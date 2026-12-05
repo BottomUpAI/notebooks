@@ -112,8 +112,14 @@ never in this repo.
 ```sh
 uv sync                                                    # the environment, tools included
 uv run nbstripout --install --attributes .gitattributes    # once per clone: commit tools/drill.ipynb without outputs
+git update-index --skip-worktree tools/drill.ipynb         # once per clone: what you type into the drill stays out of commits
 sh tools/test.sh                                           # the tests
 ```
 
 Run the `nbstripout` line exactly as written. Without `--attributes .gitattributes` it
 strips the outputs of every notebook, and lesson notebooks are published as saved.
+
+The `skip-worktree` line makes git ignore your working copy of the drill notebook, so a
+half-typed answer or today's `start(...)` numbers are never committed. To change the
+notebook itself, run `git update-index --no-skip-worktree tools/drill.ipynb`, restore it
+with `git checkout tools/drill.ipynb`, make the change, commit, and set the flag again.

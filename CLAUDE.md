@@ -15,6 +15,7 @@ This repository is **public**. It holds Nathan's lesson notebooks, the cards dra
 - The drill's logs, the API key and the day-file ticks live in the private folder named by `$BOOT_CAMP_HOME` (default `~/Projects/ndouglas/boot-camp`). Every tool reaches it through `tools/paths.py` (`paths.PRIVATE`, `drill_log()`, `family_log()`, `env_file()`, `day_file_root()`). A tool that needs to write something private gets a function there; it never writes under `paths.REPO`.
 - Tests never touch the private folder: `tests/conftest.py` points the logs and the day-file root at a temporary folder. A new private path gets the same treatment.
 - The `nbstripout` filter covers `tools/drill.ipynb` and nothing else. Set it up with the exact line in `README.md` (`uv run nbstripout --install --attributes .gitattributes`), never a plain `nbstripout --install`, which would strip the outputs of every lesson notebook. Keep `.gitattributes` to that one filter line.
+- `tools/drill.ipynb` is marked `skip-worktree` in a working clone (`git update-index --skip-worktree tools/drill.ipynb`), because the filter strips outputs but not what is typed into the `%%submit` cell or the `start(...)` call, and the auto-commit job would publish it. To change the notebook: `--no-skip-worktree`, `git checkout tools/drill.ipynb`, edit, commit, set the flag again.
 - Copies of other people's problem statements or book text are not kept here.
 
 ## Cards and the drill

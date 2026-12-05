@@ -1,5 +1,6 @@
 """tools/drill.ipynb is committed without outputs: they would show how each card went, in a public repository."""
 import json
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -7,7 +8,9 @@ DRILL = ROOT / "tools" / "drill.ipynb"
 
 
 def test_the_drill_notebook_holds_no_outputs():
-    code = [c for c in json.loads(DRILL.read_text())["cells"] if c["cell_type"] == "code"]
+    # The committed copy, not the one on disk: the working copy holds outputs while a drill is open.
+    blob = subprocess.run(["git", "show", "HEAD:tools/drill.ipynb"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    code = [c for c in json.loads(blob)["cells"] if c["cell_type"] == "code"]
     assert code
     for cell in code:
         assert cell.get("outputs") == [] and cell.get("execution_count") is None, "".join(cell["source"])[:60]
