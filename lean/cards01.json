@@ -1,0 +1,822 @@
+[
+ {
+  "kind": "step",
+  "ask": "One tactic.",
+  "context": "(x q : MyNat)",
+  "goal": "x + q = x + q",
+  "target": [],
+  "answer": "rfl",
+  "after": "one_eq_succ_zero",
+  "notes": "rfl closes a goal X = X: both sides are already the same thing.",
+  "source": "*Natural Number Game* (Lean community, Apache 2.0), https://adam.math.hhu.de/#/g/leanprover-community/nng4 · Tutorial World, level 1",
+  "tags": [
+   "src::nng::tutorial",
+   "topic::lean",
+   "topic::proof"
+  ]
+ },
+ {
+  "kind": "step",
+  "ask": "One tactic.",
+  "context": "(x y : MyNat) (h : y = succ x)",
+  "goal": "succ y = succ (succ x)",
+  "target": [
+   "succ (succ x) = succ (succ x)"
+  ],
+  "answer": "rw [h]",
+  "after": "one_eq_succ_zero",
+  "notes": "rw [h] with h : A = B replaces every A in the goal with B.",
+  "source": "*Natural Number Game* (Lean community, Apache 2.0), https://adam.math.hhu.de/#/g/leanprover-community/nng4 · Tutorial World, level 2",
+  "tags": [
+   "src::nng::tutorial",
+   "topic::lean",
+   "topic::proof"
+  ],
+  "variants": [
+   {
+    "context": "(a b c : MyNat) (h : b = c)",
+    "goal": "a + b = a + c",
+    "target": [
+     "a + c = a + c"
+    ],
+    "answer": "rw [h]"
+   },
+   {
+    "context": "(p q : MyNat) (h : p = succ q)",
+    "goal": "p + p = succ q + succ q",
+    "target": [
+     "succ q + succ q = succ q + succ q"
+    ],
+    "answer": "rw [h]"
+   }
+  ]
+ },
+ {
+  "kind": "step",
+  "ask": "One tactic.",
+  "context": "(a b : MyNat) (h : a = b)",
+  "goal": "succ b = succ a",
+  "target": [
+   "succ a = succ a"
+  ],
+  "answer": "rw [← h]",
+  "after": "one_eq_succ_zero",
+  "notes": "rw [← h] uses h right to left: with h : A = B it replaces every B with A.",
+  "source": "*Natural Number Game* (Lean community, Apache 2.0), https://adam.math.hhu.de/#/g/leanprover-community/nng4 · Tutorial World, level 4",
+  "tags": [
+   "src::nng::tutorial",
+   "topic::lean",
+   "topic::proof"
+  ],
+  "variants": [
+   {
+    "context": "(x y : MyNat) (h : x = succ y)",
+    "goal": "succ y + 0 = x + 0",
+    "target": [
+     "x + 0 = x + 0"
+    ],
+    "answer": "rw [← h]"
+   },
+   {
+    "context": "(m n : MyNat) (h : m = n)",
+    "goal": "n + n = m + m",
+    "target": [
+     "m + m = m + m"
+    ],
+    "answer": "rw [← h]"
+   }
+  ]
+ },
+ {
+  "kind": "step",
+  "ask": "One tactic.",
+  "context": "(a : MyNat)",
+  "goal": "succ (a + 0) = succ a",
+  "target": [
+   "succ a = succ a"
+  ],
+  "answer": "rw [add_zero]",
+  "after": "add_zero",
+  "notes": "add_zero a : a + 0 = a, so rw [add_zero] drops a + 0 on the right of a sum.",
+  "source": "*Natural Number Game* (Lean community, Apache 2.0), https://adam.math.hhu.de/#/g/leanprover-community/nng4 · Tutorial World, level 5",
+  "tags": [
+   "src::nng::tutorial",
+   "topic::lean",
+   "topic::proof"
+  ],
+  "variants": [
+   {
+    "context": "(a b : MyNat)",
+    "goal": "a + (b + 0) = a + b",
+    "target": [
+     "a + b = a + b"
+    ],
+    "answer": "rw [add_zero]"
+   },
+   {
+    "context": "(x y : MyNat)",
+    "goal": "x + 0 + y = x + y",
+    "target": [
+     "x + y = x + y"
+    ],
+    "answer": "rw [add_zero]"
+   }
+  ]
+ },
+ {
+  "kind": "step",
+  "ask": "One tactic.",
+  "context": "(a b : MyNat)",
+  "goal": "a + succ b = succ (a + b)",
+  "target": [
+   "succ (a + b) = succ (a + b)"
+  ],
+  "answer": "rw [add_succ]",
+  "after": "add_succ",
+  "notes": "add_succ a d : a + succ d = succ (a + d): it moves succ from the right summand to the outside.",
+  "source": "*Natural Number Game* (Lean community, Apache 2.0), https://adam.math.hhu.de/#/g/leanprover-community/nng4 · Tutorial World, level 7",
+  "tags": [
+   "src::nng::tutorial",
+   "topic::lean",
+   "topic::proof"
+  ],
+  "variants": [
+   {
+    "context": "(n : MyNat)",
+    "goal": "n + succ 0 = succ n",
+    "target": [
+     "succ (n + 0) = succ n"
+    ],
+    "answer": "rw [add_succ]"
+   },
+   {
+    "context": "(x y : MyNat)",
+    "goal": "succ (x + succ y) = succ (succ (x + y))",
+    "target": [
+     "succ (succ (x + y)) = succ (succ (x + y))"
+    ],
+    "answer": "rw [add_succ]"
+   }
+  ]
+ },
+ {
+  "kind": "step",
+  "ask": "One tactic.",
+  "context": "(a : MyNat)",
+  "goal": "a + 1 = succ a",
+  "target": [
+   "a + succ 0 = succ a"
+  ],
+  "answer": "rw [one_eq_succ_zero]",
+  "after": "add_succ",
+  "notes": "one_eq_succ_zero : 1 = succ 0. Rewriting with it unfolds the numeral so add_succ has a succ to work on.",
+  "source": "*Natural Number Game* (Lean community, Apache 2.0), https://adam.math.hhu.de/#/g/leanprover-community/nng4 · Tutorial World, level 3",
+  "tags": [
+   "src::nng::tutorial",
+   "topic::lean",
+   "topic::proof"
+  ],
+  "variants": [
+   {
+    "context": "",
+    "goal": "2 = succ (succ 0)",
+    "target": [
+     "succ 1 = succ (succ 0)"
+    ],
+    "answer": "rw [two_eq_succ_one]"
+   },
+   {
+    "context": "(n : MyNat)",
+    "goal": "succ n = n + 1",
+    "target": [
+     "succ n = n + succ 0"
+    ],
+    "answer": "rw [one_eq_succ_zero]"
+   }
+  ]
+ },
+ {
+  "kind": "step",
+  "ask": "One tactic.",
+  "context": "",
+  "goal": "2 = succ (succ 0)",
+  "target": [
+   "2 = succ 1"
+  ],
+  "answer": "rw [← one_eq_succ_zero]",
+  "after": "add_succ",
+  "notes": "rw [← one_eq_succ_zero] folds succ 0 back into the numeral 1.",
+  "source": "*Natural Number Game* (Lean community, Apache 2.0), https://adam.math.hhu.de/#/g/leanprover-community/nng4 · Tutorial World, level 4",
+  "tags": [
+   "src::nng::tutorial",
+   "topic::lean",
+   "topic::proof"
+  ],
+  "variants": [
+   {
+    "context": "(a : MyNat)",
+    "goal": "a + succ 0 = succ a",
+    "target": [
+     "a + 1 = succ a"
+    ],
+    "answer": "rw [← one_eq_succ_zero]"
+   },
+   {
+    "context": "",
+    "goal": "succ (succ 1) = 3",
+    "target": [
+     "succ 2 = 3"
+    ],
+    "answer": "rw [← two_eq_succ_one]"
+   }
+  ]
+ },
+ {
+  "kind": "step",
+  "ask": "One tactic.",
+  "context": "",
+  "goal": "(2 : MyNat) + 2 = 4",
+  "target": [
+   "2 + succ 1 = 4"
+  ],
+  "answer": "nth_rewrite 2 [two_eq_succ_one]",
+  "after": "add_succ",
+  "notes": "nth_rewrite 2 [h] rewrites only the second place h applies; rw [h] would change every one.",
+  "source": "*Natural Number Game* (Lean community, Apache 2.0), https://adam.math.hhu.de/#/g/leanprover-community/nng4 · Tutorial World, level 8",
+  "tags": [
+   "src::nng::tutorial",
+   "topic::lean",
+   "topic::proof"
+  ],
+  "variants": [
+   {
+    "context": "",
+    "goal": "(1 : MyNat) + 1 = 2",
+    "target": [
+     "1 + succ 0 = 2"
+    ],
+    "answer": "nth_rewrite 2 [one_eq_succ_zero]"
+   },
+   {
+    "context": "(a b : MyNat) (h : a = b)",
+    "goal": "a + a = b + a",
+    "target": [
+     "a + b = b + a"
+    ],
+    "answer": "nth_rewrite 2 [h]"
+   }
+  ]
+ },
+ {
+  "kind": "step",
+  "ask": "One tactic.",
+  "context": "(a b c : MyNat)",
+  "goal": "a + (b + 0) + (c + 0) = a + b + c",
+  "target": [
+   "a + b + c = a + b + c"
+  ],
+  "answer": "repeat rw [add_zero]",
+  "after": "add_zero",
+  "notes": "repeat t runs the tactic t again and again until it fails; rw [add_zero] alone only removes the first ? + 0 it finds.",
+  "source": "*Natural Number Game* (Lean community, Apache 2.0), https://adam.math.hhu.de/#/g/leanprover-community/nng4 · Tutorial World, level 5",
+  "tags": [
+   "src::nng::tutorial",
+   "topic::lean",
+   "topic::proof"
+  ],
+  "variants": [
+   {
+    "context": "(x y : MyNat)",
+    "goal": "x + 0 + (y + 0) = x + y",
+    "target": [
+     "x + y = x + y"
+    ],
+    "answer": "repeat rw [add_zero]"
+   },
+   {
+    "context": "(a : MyNat)",
+    "goal": "a + 0 + 0 + 0 = a",
+    "target": [
+     "a = a"
+    ],
+    "answer": "repeat rw [add_zero]"
+   }
+  ]
+ },
+ {
+  "kind": "step",
+  "ask": "One tactic.",
+  "context": "(a b : MyNat)",
+  "goal": "a + succ b = a + (b + 1)",
+  "target": [
+   "a + (b + 1) = a + (b + 1)"
+  ],
+  "answer": "rw [succ_eq_add_one]",
+  "after": "succ_eq_add_one",
+  "notes": "succ_eq_add_one n : succ n = n + 1: it trades a succ for a + 1.",
+  "source": "*Natural Number Game* (Lean community, Apache 2.0), https://adam.math.hhu.de/#/g/leanprover-community/nng4 · Tutorial World, level 7",
+  "tags": [
+   "src::nng::tutorial",
+   "topic::lean",
+   "topic::proof"
+  ],
+  "variants": [
+   {
+    "context": "(n : MyNat)",
+    "goal": "succ n + 0 = n + 1 + 0",
+    "target": [
+     "n + 1 + 0 = n + 1 + 0"
+    ],
+    "answer": "rw [succ_eq_add_one]"
+   },
+   {
+    "context": "(x : MyNat)",
+    "goal": "0 + succ x = 0 + (x + 1)",
+    "target": [
+     "0 + (x + 1) = 0 + (x + 1)"
+    ],
+    "answer": "rw [succ_eq_add_one]"
+   }
+  ]
+ },
+ {
+  "kind": "step",
+  "ask": "One tactic. Call the new variable d and its hypothesis hd.",
+  "context": "(n : MyNat)",
+  "goal": "0 + n = n",
+  "target": [
+   "0 + 0 = 0",
+   "0 + succ d = succ d"
+  ],
+  "answer": "induction n with d hd",
+  "after": "succ_eq_add_one",
+  "notes": "induction n with d hd leaves two goals: the claim for 0, and the claim for succ d given hd, the claim for d.",
+  "source": "*Natural Number Game* (Lean community, Apache 2.0), https://adam.math.hhu.de/#/g/leanprover-community/nng4 · Addition World, level 1",
+  "tags": [
+   "src::nng::addition",
+   "topic::lean",
+   "topic::proof"
+  ],
+  "variants": [
+   {
+    "context": "(a b : MyNat)",
+    "goal": "succ a + b = succ (a + b)",
+    "target": [
+     "succ a + 0 = succ (a + 0)",
+     "succ a + succ d = succ (a + succ d)"
+    ],
+    "answer": "induction b with d hd"
+   },
+   {
+    "context": "(a b : MyNat)",
+    "goal": "a + b = b + a",
+    "target": [
+     "a + 0 = 0 + a",
+     "a + succ d = succ d + a"
+    ],
+    "answer": "induction b with d hd"
+   }
+  ]
+ },
+ {
+  "kind": "step",
+  "ask": "One tactic.",
+  "context": "",
+  "goal": "(0 : MyNat) + 0 = 0",
+  "target": [
+   "0 = 0"
+  ],
+  "answer": "rw [add_zero]",
+  "after": "succ_eq_add_one",
+  "notes": "The base case is about + 0, and add_zero is the lemma about + 0.",
+  "source": "*Natural Number Game* (Lean community, Apache 2.0), https://adam.math.hhu.de/#/g/leanprover-community/nng4 · Addition World, level 1",
+  "tags": [
+   "src::nng::addition",
+   "topic::lean",
+   "topic::proof"
+  ],
+  "variants": [
+   {
+    "context": "(a : MyNat)",
+    "goal": "succ a + 0 = succ (a + 0)",
+    "target": [
+     "succ a = succ (a + 0)"
+    ],
+    "answer": "rw [add_zero]"
+   },
+   {
+    "context": "(a : MyNat)",
+    "goal": "a + 0 = 0 + a",
+    "target": [
+     "a = 0 + a"
+    ],
+    "answer": "rw [add_zero]"
+   }
+  ]
+ },
+ {
+  "kind": "step",
+  "ask": "One tactic.",
+  "context": "(d : MyNat) (hd : 0 + d = d)",
+  "goal": "0 + succ d = succ d",
+  "target": [
+   "succ (0 + d) = succ d"
+  ],
+  "answer": "rw [add_succ]",
+  "after": "succ_eq_add_one",
+  "notes": "In the succ case, add_succ pulls succ outside the sum, which uncovers the left side of hd.",
+  "source": "*Natural Number Game* (Lean community, Apache 2.0), https://adam.math.hhu.de/#/g/leanprover-community/nng4 · Addition World, level 1",
+  "tags": [
+   "src::nng::addition",
+   "topic::lean",
+   "topic::proof"
+  ],
+  "variants": [
+   {
+    "context": "(a d : MyNat) (hd : succ a + d = succ (a + d))",
+    "goal": "succ a + succ d = succ (a + succ d)",
+    "target": [
+     "succ (succ a + d) = succ (a + succ d)"
+    ],
+    "answer": "rw [add_succ]"
+   },
+   {
+    "context": "(a d : MyNat) (hd : a + d = d + a)",
+    "goal": "a + succ d = succ d + a",
+    "target": [
+     "succ (a + d) = succ d + a"
+    ],
+    "answer": "rw [add_succ]"
+   }
+  ]
+ },
+ {
+  "kind": "step",
+  "ask": "One tactic.",
+  "context": "(d : MyNat) (hd : 0 + d = d)",
+  "goal": "succ (0 + d) = succ d",
+  "target": [
+   "succ d = succ d"
+  ],
+  "answer": "rw [hd]",
+  "after": "succ_eq_add_one",
+  "notes": "hd is the claim for d; once its left side appears in the goal, rw [hd] uses it.",
+  "source": "*Natural Number Game* (Lean community, Apache 2.0), https://adam.math.hhu.de/#/g/leanprover-community/nng4 · Addition World, level 1",
+  "tags": [
+   "src::nng::addition",
+   "topic::lean",
+   "topic::proof"
+  ],
+  "variants": [
+   {
+    "context": "(a d : MyNat) (hd : succ a + d = succ (a + d))",
+    "goal": "succ (succ a + d) = succ (a + succ d)",
+    "target": [
+     "succ (succ (a + d)) = succ (a + succ d)"
+    ],
+    "answer": "rw [hd]"
+   },
+   {
+    "context": "(a d : MyNat) (hd : a + d = d + a)",
+    "goal": "succ (a + d) = succ d + a",
+    "target": [
+     "succ (d + a) = succ d + a"
+    ],
+    "answer": "rw [hd]"
+   }
+  ]
+ },
+ {
+  "kind": "step",
+  "ask": "One tactic.",
+  "context": "(a : MyNat)",
+  "goal": "a = 0 + a",
+  "target": [
+   "a = a"
+  ],
+  "answer": "rw [zero_add]",
+  "after": "zero_add",
+  "notes": "zero_add n : 0 + n = n, the mirror image of add_zero; it needed induction to prove.",
+  "source": "*Natural Number Game* (Lean community, Apache 2.0), https://adam.math.hhu.de/#/g/leanprover-community/nng4 · Addition World, level 3",
+  "tags": [
+   "src::nng::addition",
+   "topic::lean",
+   "topic::proof"
+  ],
+  "variants": [
+   {
+    "context": "(b : MyNat)",
+    "goal": "succ (0 + b) = succ b",
+    "target": [
+     "succ b = succ b"
+    ],
+    "answer": "rw [zero_add]"
+   },
+   {
+    "context": "(a b : MyNat)",
+    "goal": "0 + a + b = a + b",
+    "target": [
+     "a + b = a + b"
+    ],
+    "answer": "rw [zero_add]"
+   }
+  ]
+ },
+ {
+  "kind": "step",
+  "ask": "One tactic.",
+  "context": "(a d : MyNat) (hd : a + d = d + a)",
+  "goal": "succ (d + a) = succ d + a",
+  "target": [
+   "succ (d + a) = succ (d + a)"
+  ],
+  "answer": "rw [succ_add]",
+  "after": "succ_add",
+  "notes": "succ_add a b : succ a + b = succ (a + b), the mirror image of add_succ: succ comes out of the left summand.",
+  "source": "*Natural Number Game* (Lean community, Apache 2.0), https://adam.math.hhu.de/#/g/leanprover-community/nng4 · Addition World, level 3",
+  "tags": [
+   "src::nng::addition",
+   "topic::lean",
+   "topic::proof"
+  ],
+  "variants": [
+   {
+    "context": "(a b : MyNat)",
+    "goal": "succ a + succ b = succ (succ (a + b))",
+    "target": [
+     "succ (a + succ b) = succ (succ (a + b))"
+    ],
+    "answer": "rw [succ_add]"
+   },
+   {
+    "context": "(x : MyNat)",
+    "goal": "succ 0 + x = succ x",
+    "target": [
+     "succ (0 + x) = succ x"
+    ],
+    "answer": "rw [succ_add]"
+   }
+  ]
+ },
+ {
+  "kind": "step",
+  "ask": "One tactic.",
+  "context": "(a b c : MyNat)",
+  "goal": "a + b + c = a + c + b",
+  "target": [
+   "a + (b + c) = a + c + b"
+  ],
+  "answer": "rw [add_assoc]",
+  "after": "add_assoc",
+  "notes": "a + b + c means (a + b) + c; add_assoc a b c : a + b + c = a + (b + c) moves the brackets to the right.",
+  "source": "*Natural Number Game* (Lean community, Apache 2.0), https://adam.math.hhu.de/#/g/leanprover-community/nng4 · Addition World, level 5",
+  "tags": [
+   "src::nng::addition",
+   "topic::lean",
+   "topic::proof"
+  ],
+  "variants": [
+   {
+    "context": "(x y z : MyNat)",
+    "goal": "x + y + z = x + (y + z)",
+    "target": [
+     "x + (y + z) = x + (y + z)"
+    ],
+    "answer": "rw [add_assoc]"
+   },
+   {
+    "context": "(p q : MyNat)",
+    "goal": "p + q + 0 = p + q",
+    "target": [
+     "p + (q + 0) = p + q"
+    ],
+    "answer": "rw [add_assoc]"
+   }
+  ]
+ },
+ {
+  "kind": "step",
+  "ask": "One tactic.",
+  "context": "(a b c : MyNat)",
+  "goal": "a + (b + c) = a + c + b",
+  "target": [
+   "a + (c + b) = a + c + b"
+  ],
+  "answer": "rw [add_comm b c]",
+  "after": "add_assoc",
+  "notes": "add_comm b c names the sum to swap; plain rw [add_comm] swaps the first sum it finds, here the outer one.",
+  "source": "*Natural Number Game* (Lean community, Apache 2.0), https://adam.math.hhu.de/#/g/leanprover-community/nng4 · Addition World, level 5",
+  "tags": [
+   "src::nng::addition",
+   "topic::lean",
+   "topic::proof"
+  ],
+  "variants": [
+   {
+    "context": "(x y z : MyNat)",
+    "goal": "x + (y + z) = x + z + y",
+    "target": [
+     "x + (z + y) = x + z + y"
+    ],
+    "answer": "rw [add_comm y z]"
+   },
+   {
+    "context": "(a b c : MyNat)",
+    "goal": "a + b + c = c + (b + a)",
+    "target": [
+     "b + a + c = c + (b + a)"
+    ],
+    "answer": "rw [add_comm a b]"
+   }
+  ]
+ },
+ {
+  "kind": "proof",
+  "ask": "Prove succ_eq_add_one.",
+  "context": "(n : MyNat)",
+  "goal": "succ n = n + 1",
+  "answer": "rw [one_eq_succ_zero]\nrw [add_succ]\nrw [add_zero]\nrfl",
+  "after": "add_succ",
+  "notes": "succ_eq_add_one n : succ n = n + 1: one step up and adding 1 are the same number.",
+  "source": "*Natural Number Game* (Lean community, Apache 2.0), https://adam.math.hhu.de/#/g/leanprover-community/nng4 · Tutorial World, level 7",
+  "tags": [
+   "src::nng::tutorial",
+   "topic::lean",
+   "topic::proof"
+  ],
+  "variants": [
+   {
+    "context": "(a : MyNat)",
+    "goal": "succ a = a + 1",
+    "answer": "rw [one_eq_succ_zero]\nrw [add_succ]\nrw [add_zero]\nrfl"
+   },
+   {
+    "context": "(m : MyNat)",
+    "goal": "succ m = m + 1",
+    "answer": "rw [one_eq_succ_zero]\nrw [add_succ]\nrw [add_zero]\nrfl"
+   }
+  ]
+ },
+ {
+  "kind": "proof",
+  "ask": "Prove it.",
+  "context": "",
+  "goal": "(2 : MyNat) + 2 = 4",
+  "answer": "nth_rewrite 2 [two_eq_succ_one]\nrw [add_succ]\nrw [one_eq_succ_zero]\nrw [add_succ]\nrw [add_zero]\nrw [four_eq_succ_three]\nrw [three_eq_succ_two]\nrfl",
+  "after": "add_succ",
+  "notes": "Numerals are only names: 2 is succ 1 and 4 is succ 3, so both sides are the same stack of succs.",
+  "source": "*Natural Number Game* (Lean community, Apache 2.0), https://adam.math.hhu.de/#/g/leanprover-community/nng4 · Tutorial World, level 8",
+  "tags": [
+   "src::nng::tutorial",
+   "topic::lean",
+   "topic::proof"
+  ],
+  "variants": [
+   {
+    "context": "",
+    "goal": "(1 : MyNat) + 1 = 2",
+    "answer": "nth_rewrite 2 [one_eq_succ_zero]\nrw [add_succ]\nrw [add_zero]\nrw [two_eq_succ_one]\nrfl"
+   },
+   {
+    "context": "",
+    "goal": "(2 : MyNat) + 1 = 3",
+    "answer": "rw [one_eq_succ_zero]\nrw [add_succ]\nrw [add_zero]\nrw [three_eq_succ_two]\nrfl"
+   }
+  ]
+ },
+ {
+  "kind": "proof",
+  "ask": "Prove zero_add.",
+  "context": "(n : MyNat)",
+  "goal": "0 + n = n",
+  "answer": "induction n with d hd\nrw [add_zero]\nrfl\nrw [add_succ]\nrw [hd]\nrfl",
+  "after": "succ_eq_add_one",
+  "notes": "add_zero has the 0 on the right; with the 0 on the left nothing rewrites, so it takes induction on n.",
+  "source": "*Natural Number Game* (Lean community, Apache 2.0), https://adam.math.hhu.de/#/g/leanprover-community/nng4 · Addition World, level 1",
+  "tags": [
+   "src::nng::addition",
+   "topic::lean",
+   "topic::proof"
+  ],
+  "variants": [
+   {
+    "context": "(m : MyNat)",
+    "goal": "0 + m = m",
+    "answer": "induction m with d hd\nrw [add_zero]\nrfl\nrw [add_succ]\nrw [hd]\nrfl"
+   },
+   {
+    "context": "(x : MyNat)",
+    "goal": "x = 0 + x",
+    "answer": "induction x with d hd\nrw [add_zero]\nrfl\nrw [add_succ]\nrw [← hd]\nrfl"
+   }
+  ]
+ },
+ {
+  "kind": "proof",
+  "ask": "Prove succ_add.",
+  "context": "(a b : MyNat)",
+  "goal": "succ a + b = succ (a + b)",
+  "answer": "induction b with d hd\nrw [add_zero]\nrw [add_zero]\nrfl\nrw [add_succ]\nrw [hd]\nrw [add_succ]\nrfl",
+  "after": "zero_add",
+  "notes": "Induction on b, the variable on the right of +, because add_zero and add_succ only act on the right summand.",
+  "source": "*Natural Number Game* (Lean community, Apache 2.0), https://adam.math.hhu.de/#/g/leanprover-community/nng4 · Addition World, level 2",
+  "tags": [
+   "src::nng::addition",
+   "topic::lean",
+   "topic::proof"
+  ],
+  "variants": [
+   {
+    "context": "(x y : MyNat)",
+    "goal": "succ x + y = succ (x + y)",
+    "answer": "induction y with d hd\nrw [add_zero]\nrw [add_zero]\nrfl\nrw [add_succ]\nrw [hd]\nrw [add_succ]\nrfl"
+   },
+   {
+    "context": "(m n : MyNat)",
+    "goal": "succ m + n = succ (m + n)",
+    "answer": "induction n with d hd\nrw [add_zero]\nrw [add_zero]\nrfl\nrw [add_succ]\nrw [hd]\nrw [add_succ]\nrfl"
+   }
+  ]
+ },
+ {
+  "kind": "proof",
+  "ask": "Prove add_comm.",
+  "context": "(a b : MyNat)",
+  "goal": "a + b = b + a",
+  "answer": "induction b with d hd\nrw [add_zero]\nrw [zero_add]\nrfl\nrw [add_succ]\nrw [hd]\nrw [succ_add]\nrfl",
+  "after": "succ_add",
+  "notes": "add_comm a b : a + b = b + a: the order of a sum doesn't matter.",
+  "source": "*Natural Number Game* (Lean community, Apache 2.0), https://adam.math.hhu.de/#/g/leanprover-community/nng4 · Addition World, level 3",
+  "tags": [
+   "src::nng::addition",
+   "topic::lean",
+   "topic::proof"
+  ],
+  "variants": [
+   {
+    "context": "(x y : MyNat)",
+    "goal": "x + y = y + x",
+    "answer": "induction y with d hd\nrw [add_zero]\nrw [zero_add]\nrfl\nrw [add_succ]\nrw [hd]\nrw [succ_add]\nrfl"
+   },
+   {
+    "context": "(m n : MyNat)",
+    "goal": "m + n = n + m",
+    "answer": "induction n with d hd\nrw [add_zero]\nrw [zero_add]\nrfl\nrw [add_succ]\nrw [hd]\nrw [succ_add]\nrfl"
+   }
+  ]
+ },
+ {
+  "kind": "proof",
+  "ask": "Prove add_assoc.",
+  "context": "(a b c : MyNat)",
+  "goal": "a + b + c = a + (b + c)",
+  "answer": "induction c with d hd\nrw [add_zero]\nrw [add_zero]\nrfl\nrw [add_succ]\nrw [hd]\nrw [add_succ]\nrw [add_succ]\nrfl",
+  "after": "add_comm",
+  "notes": "Induction on c, the rightmost variable, so add_zero and add_succ can act on it on both sides.",
+  "source": "*Natural Number Game* (Lean community, Apache 2.0), https://adam.math.hhu.de/#/g/leanprover-community/nng4 · Addition World, level 4",
+  "tags": [
+   "src::nng::addition",
+   "topic::lean",
+   "topic::proof"
+  ],
+  "variants": [
+   {
+    "context": "(x y z : MyNat)",
+    "goal": "x + y + z = x + (y + z)",
+    "answer": "induction z with d hd\nrw [add_zero]\nrw [add_zero]\nrfl\nrw [add_succ]\nrw [hd]\nrw [add_succ]\nrw [add_succ]\nrfl"
+   },
+   {
+    "context": "(p q r : MyNat)",
+    "goal": "p + q + r = p + (q + r)",
+    "answer": "induction r with d hd\nrw [add_zero]\nrw [add_zero]\nrfl\nrw [add_succ]\nrw [hd]\nrw [add_succ]\nrw [add_succ]\nrfl"
+   }
+  ]
+ },
+ {
+  "kind": "proof",
+  "ask": "Prove add_right_comm.",
+  "context": "(a b c : MyNat)",
+  "goal": "a + b + c = a + c + b",
+  "answer": "rw [add_assoc]\nrw [add_comm b c]\nrw [add_assoc]\nrfl",
+  "after": "add_assoc",
+  "notes": "add_right_comm a b c : a + b + c = a + c + b: the last two summands trade places.",
+  "source": "*Natural Number Game* (Lean community, Apache 2.0), https://adam.math.hhu.de/#/g/leanprover-community/nng4 · Addition World, level 5",
+  "tags": [
+   "src::nng::addition",
+   "topic::lean",
+   "topic::proof"
+  ],
+  "variants": [
+   {
+    "context": "(x y z : MyNat)",
+    "goal": "x + y + z = x + z + y",
+    "answer": "rw [add_assoc]\nrw [add_comm y z]\nrw [add_assoc]\nrfl"
+   },
+   {
+    "context": "(p q r : MyNat)",
+    "goal": "p + q + r = p + r + q",
+    "answer": "rw [add_assoc]\nrw [add_comm q r]\nrw [add_assoc]\nrfl"
+   }
+  ]
+ }
+]
