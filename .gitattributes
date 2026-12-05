@@ -1,0 +1,5 @@
+# Only the drill notebook is committed without its outputs: they would record how each
+# card went. Lesson notebooks are published as saved, so there is deliberately no
+# "*.ipynb filter" and no "*.ipynb diff" line here, and the setup command in README.md
+# (uv run nbstripout --install --attributes .gitattributes) adds none while this comment stands.
+tools/drill.ipynb filter=nbstripout

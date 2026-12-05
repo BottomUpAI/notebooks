@@ -88,3 +88,21 @@ bash tests/autocommit.test.sh     # its tests
 ```
 
 It needs BottomUpAI/site checked out beside this repo (`../site`), for the check.
+
+## Tools
+
+`tools/` (the drill engine, the tracker and the card tools), `tests/` (their tests),
+`cards/` (card sets not kept beside a notebook), `docs/` (how the cards and notebook
+families work) and `data/` (the digits the ML notebooks train on) are not subjects: they
+have no `index.yaml`, so the site ignores them. The drill keeps its logs and the API key
+in a private folder named by `$BOOT_CAMP_HOME` (default `~/Projects/ndouglas/boot-camp`),
+never in this repo.
+
+```sh
+uv sync                                                    # the environment, tools included
+uv run nbstripout --install --attributes .gitattributes    # once per clone: commit tools/drill.ipynb without outputs
+sh tools/test.sh                                           # the tests
+```
+
+Run the `nbstripout` line exactly as written. Without `--attributes .gitattributes` it
+strips the outputs of every notebook, and lesson notebooks are published as saved.
