@@ -2,6 +2,7 @@
 
 Jupyter notebooks, published at [notebooks.bottomuplabs.ai](https://notebooks.bottomuplabs.ai).
 A push to `main` publishes.
+The rules for working here, including what must never be committed, are in [`CLAUDE.md`](CLAUDE.md).
 
 ## Layout
 
