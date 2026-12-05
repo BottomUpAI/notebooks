@@ -1,5 +1,6 @@
 import json
 import re
+import subprocess
 from collections import Counter
 
 import pytest
@@ -57,13 +58,13 @@ def test_the_real_notebooks_are_found():
 
 
 def test_no_notebook_sits_deeper_than_one_level():
-    """The notebooks site allows <subject>/<name>.ipynb or <subject>/<name>/<name>.ipynb, with slug names."""
+    """Tracked notebooks only. The notebooks site allows <subject>/<name>.ipynb or <subject>/<name>/<name>.ipynb, with slug names."""
     slug = re.compile(r"^[a-z0-9-]+$")
     for subject in (s for subjects in tracker.SUBJECTS.values() for s in subjects):
         assert slug.match(subject), subject
-        for path in sorted((paths.REPO / subject).rglob("*.ipynb")):
-            if ".ipynb_checkpoints" in path.parts:
-                continue
+        tracked = subprocess.run(["git", "ls-files", "--", f"{subject}/*.ipynb", f"{subject}/**/*.ipynb"],
+                                 cwd=paths.REPO, capture_output=True, text=True).stdout.split("\n")
+        for path in sorted({paths.REPO / line for line in tracked if line}):   # ignored scratch copies don't count
             parts = path.relative_to(paths.REPO / subject).with_suffix("").parts
             assert len(parts) == 1 or (len(parts) == 2 and parts[0] == parts[1]), path
             assert slug.match(parts[-1]), path
