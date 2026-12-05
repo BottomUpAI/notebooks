@@ -1,0 +1,12 @@
+title: Optimization
+notebooks:
+  # Exercises not started yet. A draft is not published.
+  01-the-step-to-sgd:
+    status: draft
+    by: nathan-and-claude
+  02-rmsprop-to-adamw:
+    status: draft
+    by: nathan-and-claude
+  03-groups-and-search:
+    status: draft
+    by: nathan-and-claude

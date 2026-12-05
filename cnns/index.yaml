@@ -1,0 +1,14 @@
+title: CNNs
+notebooks:
+  01-modules-to-mlp:
+    status: complete
+    by: nathan-and-claude
+    started: 2026-11-24
+    completed: 2026-11-27
+  # Exercises not started yet. A draft is not published.
+  02-convolution-and-pooling:
+    status: draft
+    by: nathan-and-claude
+  03-batch-norm-to-resnet:
+    status: draft
+    by: nathan-and-claude
