@@ -4,3 +4,7 @@ __pycache__/
 anaconda_projects/
 .virtual_documents/
 data/
+# The top-level data/ holds one tracked file, the digits the ML notebooks train on.
+!/data/
+/data/*
+!/data/mnist-12k.npz

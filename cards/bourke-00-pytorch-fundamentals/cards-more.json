@@ -1,0 +1,292 @@
+[
+ {
+  "front": "`imgs: (batch 3, height 4, width 5)`. The top-left 2×2 corner of every image. Shape (3, 2, 2).",
+  "setup": "imgs = t.arange(60).reshape(3, 4, 5)",
+  "answer": "imgs[:, :2, :2]",
+  "alts": [
+   "imgs[:, 0:2, 0:2]"
+  ],
+  "compare": "",
+  "notes": "One slice per dim, each independent of the others."
+ },
+ {
+  "front": "`imgs: (batch 3, height 4, width 5)`. The bottom-right pixel of every image. Shape (3,).",
+  "setup": "imgs = t.arange(60).reshape(3, 4, 5)",
+  "answer": "imgs[:, -1, -1]",
+  "alts": [
+   "imgs[:, 3, 4]"
+  ],
+  "compare": "",
+  "notes": "Two integers drop height and width; the colon keeps batch."
+ },
+ {
+  "front": "`imgs: (batch 3, height 4, width 5)`. Trim a 1-pixel border off every image. Shape (3, 2, 3).",
+  "setup": "imgs = t.arange(60).reshape(3, 4, 5)",
+  "answer": "imgs[:, 1:-1, 1:-1]",
+  "alts": [
+   "imgs[:, 1:3, 1:4]"
+  ],
+  "compare": "",
+  "notes": "1:-1 means from index 1 up to, not including, the last."
+ },
+ {
+  "front": "`imgs: (batch 3, height 4, width 5)`. Every second row and every second column of every image. Shape (3, 2, 3).",
+  "setup": "imgs = t.arange(60).reshape(3, 4, 5)",
+  "answer": "imgs[:, ::2, ::2]",
+  "alts": [
+   "imgs[:, 0:4:2, 0:5:2]"
+  ],
+  "compare": "",
+  "notes": "A step on two dims at once: downsampling by 2."
+ },
+ {
+  "front": "`imgs: (batch 3, height 4, width 5)`. Every image mirrored left to right. (`imgs[..., ::-1]` raises: torch has no negative steps.)",
+  "setup": "imgs = t.arange(60).reshape(3, 4, 5)",
+  "answer": "imgs.flip(-1)",
+  "alts": [
+   "imgs.flip(dims=[2])",
+   "t.flip(imgs, dims=(2,))",
+   "imgs[..., t.arange(4, -1, -1)]"
+  ],
+  "compare": "",
+  "notes": "NumPy allows [::-1]; torch doesn't. flip takes the dim or dims to reverse."
+ },
+ {
+  "front": "`seq: (batch 2, position 6)` of token ids. Everything except the last position. Shape (2, 5).",
+  "setup": "seq = t.arange(12).reshape(2, 6)",
+  "answer": "seq[:, :-1]",
+  "alts": [
+   "seq[:, :5]",
+   "seq[:, 0:-1]"
+  ],
+  "compare": "",
+  "notes": "The inputs half of next-token training: each position predicts the one after it."
+ },
+ {
+  "front": "`seq: (batch 2, position 6)` of token ids. Everything except the first position. Shape (2, 5).",
+  "setup": "seq = t.arange(12).reshape(2, 6)",
+  "answer": "seq[:, 1:]",
+  "alts": [
+   "seq[:, 1:6]"
+  ],
+  "compare": "",
+  "notes": "The targets half: the same sequence shifted one to the left."
+ },
+ {
+  "front": "`x: (3, 4)`. All of its values greater than 5, as a 1-D tensor.",
+  "setup": "x = t.arange(12).reshape(3, 4)",
+  "answer": "x[x > 5]",
+  "alts": [
+   "x.flatten()[x.flatten() > 5]",
+   "t.masked_select(x, x > 5)"
+  ],
+  "compare": "",
+  "notes": "A comparison gives a bool tensor of the same shape; indexing with it keeps the True positions and flattens."
+ },
+ {
+  "front": "`x: (3, 4)`. How many of its values are greater than 5.",
+  "setup": "x = t.arange(12).reshape(3, 4)",
+  "answer": "(x > 5).sum()",
+  "alts": [
+   "len(x[x > 5])",
+   "t.count_nonzero(x > 5)"
+  ],
+  "compare": "",
+  "notes": "True counts as 1 when summed."
+ },
+ {
+  "front": "`x: (3, 4)`. The same tensor with every value of 5 or less replaced by 0.",
+  "setup": "x = t.arange(12).reshape(3, 4)",
+  "answer": "t.where(x > 5, x, 0)",
+  "alts": [
+   "x * (x > 5)",
+   "x.where(x > 5, 0)",
+   "x.masked_fill(x <= 5, 0)"
+  ],
+  "compare": "",
+  "notes": "where(condition, value if true, value if false), elementwise. Multiplying by the mask does the same when the fill is 0."
+ },
+ {
+  "front": "`m: (4, 3)`. The rows whose first entry is even. Shape (2, 3).",
+  "setup": "m = t.tensor([[2, 9, 9], [3, 8, 8], [5, 7, 7], [6, 1, 1]])",
+  "answer": "m[m[:, 0] % 2 == 0]",
+  "alts": [
+   "m[(m[:, 0] % 2 == 0)]",
+   "t.stack([r for r in m if r[0] % 2 == 0])"
+  ],
+  "compare": "",
+  "notes": "Build a (4,) mask from one column, then use it on dim 0: a 1-D mask picks whole rows."
+ },
+ {
+  "front": "`scores: (students 4, tests 3)`. Each student's best score. Shape (4,).",
+  "setup": "scores = t.tensor([[70, 85, 60], [90, 65, 95], [50, 55, 80], [88, 92, 75]])",
+  "answer": "scores.max(dim=1).values",
+  "alts": [
+   "scores.amax(dim=1)",
+   "reduce(scores, 's t -> s', 'max')",
+   "scores.max(1)[0]"
+  ],
+  "compare": "",
+  "notes": "The dim you name is the one that disappears. max(dim=...) returns both values and indices; amax returns just the values."
+ },
+ {
+  "front": "`scores: (students 4, tests 3)`. Which test (0, 1 or 2) was each student's best. Shape (4,).",
+  "setup": "scores = t.tensor([[70, 85, 60], [90, 65, 95], [50, 55, 80], [88, 92, 75]])",
+  "answer": "scores.argmax(dim=1)",
+  "alts": [
+   "scores.max(dim=1).indices",
+   "t.argmax(scores, dim=1)"
+  ],
+  "compare": "",
+  "notes": "argmax along tests: one index per student."
+ },
+ {
+  "front": "`scores: (students 4, tests 3)`. The row of scores for the student with the highest total. Shape (3,).",
+  "setup": "scores = t.tensor([[70, 85, 60], [90, 65, 95], [50, 55, 80], [88, 92, 75]])",
+  "answer": "scores[scores.sum(dim=1).argmax()]",
+  "alts": [
+   "scores[scores.sum(1).argmax(), :]",
+   "scores[t.argmax(scores.sum(dim=1))]"
+  ],
+  "compare": "",
+  "notes": "Three moves chained: total per student, where the largest is, index with it."
+ },
+ {
+  "front": "`x: (2, 3, 4)`. Flatten everything except dim 0. Shape (2, 12).",
+  "setup": "x = t.arange(24).reshape(2, 3, 4)",
+  "answer": "x.reshape(2, -1)",
+  "alts": [
+   "x.flatten(1)",
+   "x.flatten(start_dim=1)",
+   "x.view(2, -1)",
+   "rearrange(x, 'b h w -> b (h w)')"
+  ],
+  "compare": "",
+  "notes": "-1 means \"whatever size makes the count work\". Every example in a batch flattened for a linear layer."
+ },
+ {
+  "front": "`x: (12,)`. As 3 columns, with the number of rows worked out for you. Shape (4, 3).",
+  "setup": "x = t.arange(12)",
+  "answer": "x.reshape(-1, 3)",
+  "alts": [
+   "x.view(-1, 3)",
+   "x.reshape(4, 3)",
+   "rearrange(x, '(r c) -> r c', c=3)"
+  ],
+  "compare": "",
+  "notes": "Only one dim may be -1."
+ },
+ {
+  "front": "`x: (3, 4)`. Its values read column by column, as a 1-D tensor of 12. (`x.T.view(-1)` raises.)",
+  "setup": "x = t.arange(12).reshape(3, 4)",
+  "answer": "x.T.flatten()",
+  "alts": [
+   "x.T.reshape(-1)",
+   "rearrange(x, 'r c -> (c r)')",
+   "x.T.contiguous().view(-1)"
+  ],
+  "compare": "",
+  "notes": "A transpose only changes how memory is read, so the result isn't contiguous and view refuses. reshape and flatten copy when they must."
+ },
+ {
+  "front": "`x: (1, 3, 1, 4)`. Drop only the first size-1 dim. Shape (3, 1, 4).",
+  "setup": "x = t.arange(12).reshape(1, 3, 1, 4)",
+  "answer": "x.squeeze(0)",
+  "alts": [
+   "x[0]",
+   "rearrange(x, '1 a b c -> a b c')"
+  ],
+  "compare": "",
+  "notes": "squeeze() with no argument would take both and give (3, 4)."
+ },
+ {
+  "front": "`a: (2, 3)`, `b: (2, 3)`. b's rows placed under a's rows. Shape (4, 3).",
+  "setup": "a = t.arange(6).reshape(2, 3)\nb = t.arange(6, 12).reshape(2, 3)",
+  "answer": "t.cat([a, b])",
+  "alts": [
+   "t.cat([a, b], dim=0)",
+   "t.vstack([a, b])",
+   "t.concat((a, b))"
+  ],
+  "compare": "",
+  "notes": "cat joins along a dim that already exists, so that dim grows; stack makes a new one."
+ },
+ {
+  "front": "`a: (2, 3)`, `b: (2, 3)`. b's columns placed to the right of a's. Shape (2, 6).",
+  "setup": "a = t.arange(6).reshape(2, 3)\nb = t.arange(6, 12).reshape(2, 3)",
+  "answer": "t.cat([a, b], dim=1)",
+  "alts": [
+   "t.hstack([a, b])",
+   "t.cat((a, b), dim=-1)"
+  ],
+  "compare": "",
+  "notes": "Same call, other dim: every dim except the joined one must match."
+ },
+ {
+  "front": "`a: (2, 3)`, `b: (2, 3)`. Pair them up along a new last dim, so out[i, j] = [a[i, j], b[i, j]]. Shape (2, 3, 2).",
+  "setup": "a = t.arange(6).reshape(2, 3)\nb = t.arange(6, 12).reshape(2, 3)",
+  "answer": "t.stack([a, b], dim=-1)",
+  "alts": [
+   "t.stack([a, b], dim=2)",
+   "t.cat([a[..., None], b[..., None]], dim=-1)"
+  ],
+  "compare": "",
+  "notes": "stack's dim says where the new dim goes; -1 puts it last."
+ },
+ {
+  "front": "`imgs: (batch 2, height 3, width 4, channels 3)`. Channels moved to just after batch. Shape (2, 3, 3, 4).",
+  "setup": "imgs = t.arange(72).reshape(2, 3, 4, 3)",
+  "answer": "imgs.permute(0, 3, 1, 2)",
+  "alts": [
+   "rearrange(imgs, 'b h w c -> b c h w')",
+   "imgs.movedim(-1, 1)"
+  ],
+  "compare": "",
+  "notes": "Batch stays at 0; old dim 3 (channels) comes next, then height and width. The layout torch's conv layers expect."
+ },
+ {
+  "front": "`X: (samples 5, features 3)`, `w: (3,)`, `b`: a number. The linear model's prediction for every sample. Shape (5,).",
+  "setup": "X = t.arange(15).reshape(5, 3)\nw = t.tensor([2, 0, 1])\nb = 10",
+  "answer": "X @ w + b",
+  "alts": [
+   "t.matmul(X, w) + b",
+   "(X * w).sum(dim=1) + b",
+   "einsum(X, w, 's f, f -> s') + b"
+  ],
+  "compare": "",
+  "notes": "(5, 3) @ (3,) gives (5,): one weighted sum per sample. b broadcasts."
+ },
+ {
+  "front": "`X: (samples 5, in 3)`, `W: (out 2, in 3)` (the layout `nn.Linear` stores), `b: (2,)`. The layer's output. Shape (5, 2).",
+  "setup": "X = t.arange(15).reshape(5, 3)\nW = t.tensor([[1, 0, 2], [0, 1, 1]])\nb = t.tensor([10, 20])",
+  "answer": "X @ W.T + b",
+  "alts": [
+   "t.matmul(X, W.T) + b",
+   "einsum(X, W, 's i, o i -> s o') + b"
+  ],
+  "compare": "",
+  "notes": "W is stored (out, in), so it's transposed to make the inner sizes meet: (5, 3) @ (3, 2)."
+ },
+ {
+  "front": "`a: (2, 3)`. Write the shape of `(a @ a.T) @ a` as a tuple, without computing it.",
+  "setup": "a = t.ones(2, 3)",
+  "answer": "(2, 3)",
+  "alts": [
+   "tuple(((a @ a.T) @ a).shape)"
+  ],
+  "compare": "",
+  "notes": "(2, 3) @ (3, 2) is (2, 2); then (2, 2) @ (2, 3) is (2, 3)."
+ },
+ {
+  "front": "`x`: float32 values [1.9, 2.5, -0.5]. As int64.",
+  "setup": "x = t.tensor([1.9, 2.5, -0.5])",
+  "answer": "x.long()",
+  "alts": [
+   "x.type(t.int64)",
+   "x.to(t.int64)",
+   "x.int()"
+  ],
+  "compare": "",
+  "notes": "Converting to an integer dtype truncates toward zero: [1, 2, 0]. It doesn't round."
+ }
+]

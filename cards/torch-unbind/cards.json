@@ -1,0 +1,114 @@
+[
+ {
+  "front": "`m: (3, 4)`. Its rows, as a tuple of three (4,) tensors.",
+  "setup": "import torch as t\nm = t.arange(12).reshape(3, 4)",
+  "answer": "m.unbind()",
+  "alts": ["m.unbind(0)", "t.unbind(m)", "tuple(m)"],
+  "compare": "",
+  "notes": "unbind removes one dim and hands back a tuple of the slices along it; dim 0 is the default. Iterating a tensor, or unpacking it, is unbind(0)."
+ },
+ {
+  "front": "`m: (3, 4)`. Its columns, as a tuple of four (3,) tensors.",
+  "setup": "import torch as t\nm = t.arange(12).reshape(3, 4)",
+  "answer": "m.unbind(1)",
+  "alts": ["m.unbind(-1)", "m.unbind(dim=1)", "m.T.unbind()", "tuple(m.T)"],
+  "compare": "",
+  "notes": "The dim you name is the one that disappears: unbind(1) on (3, 4) gives 4 tensors of shape (3,)."
+ },
+ {
+  "front": "`x: (2, 3, 4)`. How many tensors does `x.unbind(1)` give, and what shape is each? Answer as `(count, shape)`, without computing it.",
+  "setup": "import torch as t\nx = t.arange(24).reshape(2, 3, 4)",
+  "answer": "(3, (2, 4))",
+  "alts": ["(len(x.unbind(1)), tuple(x.unbind(1)[0].shape))"],
+  "compare": "",
+  "notes": "The count is the size of the dim you unbind; each piece has the shape with that dim deleted."
+ },
+ {
+  "front": "`pts: (5, 2)`, each row a point (x, y). Fill in the right side so x and y are each (5,): `x, y = ___`",
+  "setup": "import torch as t\npts = t.arange(10.).reshape(5, 2)",
+  "answer": "pts.unbind(1)",
+  "alts": ["pts.unbind(-1)", "pts.T", "(pts[:, 0], pts[:, 1])"],
+  "compare": "",
+  "notes": "The usual use: split a coordinate dim into named variables in one line. pts.T works here too, since unpacking a tensor walks dim 0, but only unbind takes any dim on any rank."
+ },
+ {
+  "front": "`img: (3, 4, 5)`, channels first. Fill in the right side so r, g and b are each (4, 5): `r, g, b = ___`",
+  "setup": "import torch as t\nimg = t.arange(60).reshape(3, 4, 5)",
+  "answer": "img.unbind(0)",
+  "alts": ["img.unbind()", "img", "tuple(img)"],
+  "compare": "",
+  "notes": "When the dim to split is dim 0, plain unpacking already does it: `r, g, b = img`. unbind(0) says the same thing out loud."
+ },
+ {
+  "front": "`img: (4, 5, 3)`, channels last. Fill in the right side so r, g and b are each (4, 5): `r, g, b = ___`",
+  "setup": "import torch as t\nimg = t.arange(60).reshape(4, 5, 3)",
+  "answer": "img.unbind(-1)",
+  "alts": ["img.unbind(2)", "img.permute(2, 0, 1)", "img.movedim(-1, 0)", "(img[..., 0], img[..., 1], img[..., 2])"],
+  "compare": "",
+  "notes": "This is the case plain unpacking gets wrong: `r, g, b = img` would try to unpack 4 rows into 3 names. unbind(-1) splits the last dim wherever the others are."
+ },
+ {
+  "front": "`parts = x.unbind(1)` for some `x: (2, 3, 4)`. Rebuild x from parts.",
+  "setup": "import torch as t\nx = t.arange(24).reshape(2, 3, 4)\nparts = x.unbind(1)",
+  "answer": "t.stack(parts, dim=1)",
+  "alts": ["t.stack(parts, 1)", "t.stack(list(parts), dim=1)"],
+  "compare": "",
+  "notes": "stack and unbind undo each other on the same dim: stack adds a dim from a sequence, unbind removes one into a sequence."
+ },
+ {
+  "front": "`x: (2, 3)`; `r0, r1 = x.unbind()`; then `r0[0] = 99`. Did `x[0, 0]` change too? Answer True or False.",
+  "setup": "import torch as t\nx = t.arange(6).reshape(2, 3)\nr0, r1 = x.unbind()\nr0[0] = 99",
+  "answer": "True",
+  "alts": ["bool(x[0, 0] == 99)"],
+  "compare": "",
+  "notes": "The pieces are views of x, not copies, the same as x[0] would be. Nothing is allocated, and writes go through."
+ },
+ {
+  "front": "`x: (6, 4)`. Its rows in three pieces of two rows each: a tuple of three (2, 4) tensors.",
+  "setup": "import torch as t\nx = t.arange(24).reshape(6, 4)",
+  "answer": "x.split(2)",
+  "alts": ["x.chunk(3)", "x.tensor_split(3)", "t.split(x, 2)", "(x[:2], x[2:4], x[4:])"],
+  "compare": "",
+  "notes": "split takes the size of each piece; chunk takes the number of pieces. Both keep the dim (pieces are (2, 4)); unbind is the size-1 case with the dim dropped."
+ },
+ {
+  "front": "`x: (4, 6)`. Fill in the right side so left and right are each (4, 3), the two halves of the columns: `left, right = ___`",
+  "setup": "import torch as t\nx = t.arange(24).reshape(4, 6)",
+  "answer": "x.chunk(2, dim=1)",
+  "alts": ["x.chunk(2, 1)", "x.chunk(2, -1)", "x.split(3, dim=1)", "x.tensor_split(2, dim=1)", "(x[:, :3], x[:, 3:])"],
+  "compare": "",
+  "notes": "chunk(n, dim) cuts a dim into n pieces. The same call splits a doubled last dim into two halves, such as a mean half and a log-variance half."
+ },
+ {
+  "front": "`x: (5, 4)`. The shapes of the pieces `x.split(2)` gives, as a list of tuples, without computing it.",
+  "setup": "import torch as t\nx = t.arange(20).reshape(5, 4)",
+  "answer": "[(2, 4), (2, 4), (1, 4)]",
+  "alts": ["[tuple(p.shape) for p in x.split(2)]"],
+  "compare": "",
+  "notes": "split never fails on a size that doesn't divide evenly: the last piece is just shorter."
+ },
+ {
+  "front": "`x: (3, 4)`. The shape of one piece from `x.split(1)`, then the shape of one piece from `x.unbind()`, as a pair of tuples, without computing it.",
+  "setup": "import torch as t\nx = t.arange(12).reshape(3, 4)",
+  "answer": "((1, 4), (4,))",
+  "alts": ["(tuple(x.split(1)[0].shape), tuple(x.unbind()[0].shape))"],
+  "compare": "",
+  "notes": "split keeps the dim it cuts, at size 1; unbind removes it. unbind(d) is split(1, d) with a squeeze(d) on every piece."
+ },
+ {
+  "front": "`v: (3,)`. Fill in the right side so a, b and c are plain Python numbers, not tensors: `a, b, c = ___`",
+  "setup": "import torch as t\nv = t.tensor([1.5, 2.5, 3.5])",
+  "answer": "v.tolist()",
+  "alts": ["[e.item() for e in v]", "tuple(v.tolist())"],
+  "compare": "",
+  "notes": "Unpacking v itself gives three 0-dim tensors. tolist() converts all the way down to Python numbers (nested lists for more dims)."
+ },
+ {
+  "front": "`loss`: a 0-dim tensor (one number). Its value as a plain Python float.",
+  "setup": "import torch as t\nloss = t.tensor([0.5, 1.5]).mean()",
+  "answer": "loss.item()",
+  "alts": ["float(loss)", "loss.tolist()"],
+  "compare": "",
+  "notes": "item() works only on a one-element tensor, and it detaches from the graph, so it's the right thing to log or print."
+ }
+]

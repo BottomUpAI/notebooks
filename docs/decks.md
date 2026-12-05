@@ -1,0 +1,162 @@
+# Decks and tags
+
+Cards are organized by subject, not by source. The old Anki decks stay as they were and aren't used for new cards.
+
+## Decks
+
+```
+Boot Camp
+├── Systems        (storage, replication, partitioning, consistency, streams, APIs, scaling)
+├── ML             (math, deep learning, RL, training and evaluation, ML systems)
+├── AI Safety      (alignment, interpretability, evals, multi-agent, governance)
+├── Research       (methods, statistics, experiment design, writing)
+├── Formal         (Lean, proof)
+└── Interview
+    ├── System design
+    ├── Coding
+    └── Behavioral
+```
+
+In Anki: `Boot Camp::Systems`, `Boot Camp::Interview::System design`, and so on.
+
+A card goes where Nathan would *need* it. A DDIA fact about leader election goes in Systems; a tradeoff he'd argue out loud in an interview goes in Interview::System design. Add a third-level deck only when one is crowded and Nathan agrees, and record it here.
+
+## Context on every card
+
+Each card's back ends with a small source footer: author, title, venue, year, link, why it was read, and a sentence on what the source is about. A card should still make sense years later.
+
+## Tags
+
+Use as many as are useful. Every card gets at least `src::` and one `topic::`.
+
+- **Source:** `src::einops::basics`, `src::arena::0.0`, `src::bourke::00`, `src::arena::0.1`, `src::arena::0.2`, `src::mathacademy`, `src::ddia::ch05`, `src::paper::2026-gao-copies`, `src::hellointerview::<slug>`, `src::book::<book>::chNN`, `src::nng::<world>` (the Natural Number Game)
+- **Topic:** `topic::<kebab-case>`, several where they fit. Reuse ones listed below before inventing new ones.
+- **How it got here:** `how::asked-answer`, `how::fought-for`, `how::requested`
+- **Use:** `use::interview`, `use::research`
+
+### Topics in use
+
+(Add each new topic tag here the first time it's used.)
+
+- `topic::tai`, `topic::alignment-definitions`, `topic::multi-agent`, `topic::inner-outer-alignment`, `topic::evals`, `topic::spec-gaming`, `topic::data-filtering`, `topic::rlhf`, `topic::scalable-oversight`, `topic::governance`, `topic::misalignment`, `topic::situational-awareness`, `topic::einops`, `topic::torch`, `topic::interpretability`, `topic::arrays`, `topic::indexing`, `topic::tensor-creation`, `topic::linear-algebra`, `topic::debugging`, `topic::devices`, `topic::linear-layer`, `topic::loss`, `topic::convolution`, `topic::pooling`, `topic::batch-norm`, `topic::modules`, `topic::learning`, `topic::ideonomy`, `topic::lean`, `topic::proof`
+
+## Exec cards (`exec-python-v1`)
+
+A note type for programming cards that the exec-cards drill notebook can run and check. Created 2026-11-05. Use it for one-liners with a single right *value* (einops patterns, tensor idioms, NumPy-100), and tag every one `exec::python`. **Since 2026-11-07 every card is checked:** Nathan finds Anki worth it only when his answer is actually checked, so regular and cloze cards are out. Cards are code cards (here), cell cards and Lean cards (below). The drill compares values, not text, so spacing, quote style, other axis names and other methods all pass; set `Compare` to `allclose` whenever the math can be done another way in floats.
+
+| Field | What goes in it | Shown in Anki? |
+|---|---|---|
+| `Front` | The question, including the input's name and shape, e.g. `img: c h w. Max-pool 2×2.` Written in the small Markdown of `tools/card_markup.py` (`` `code` ``, `**bold**`, `*italic*`, `$math$`), stored as the HTML its `to_html` makes; the notebook drill renders it, the terminal shows it plain. `Notes` is written the same way. Use emphasis sparingly: bold for the one thing asked for, italic for the word that changes the meaning. | Front |
+| `Setup` | Self-contained Python that builds the inputs the question names, imports included, e.g. `import numpy as np` / `from einops import rearrange, reduce, repeat, einsum` / `img = np.arange(3*4*5).reshape(3, 4, 5)`. Use small shapes with distinct sizes (so a swapped axis can't pass by accident) and `np.arange` values, so every element is distinct and the plots on a miss show a gradient where you can see where things went (a float arange for `mean`). For einsum, seeded random integers so exact equality works. | No (the notebook runs it) |
+| `Answer` | The reference as a single expression, e.g. `reduce(img, "c (h 2) (w 2) -> c h w", "max")`. | Back, as code |
+| `Compare` | How to check your value against the reference: empty means exact equality (`array_equal`, or `==` for non-arrays); `allclose` for floats from different arithmetic; `shape` when only the shape matters; `dtype` for exact equality plus the same dtype (float32 against float64), when the dtype is the point. | No |
+| `Notes` | Optional: the one-line why (e.g. "outer name tiles, inner name stretches"). | Back |
+| `Source` | The source footer, as on every card. | Back |
+
+To drill them: `tools/drill.ipynb` (with plots on a miss), or `uv run tools/exec_cards.py` in a terminal. How every kind is drilled, and the rules they share, are in [The drill](#the-drill) below. Right first try → Good, right after a miss → Hard, `?` → Again. `??` → Again, plus an explanation from Claude (`tools/explainer.py`, Sonnet by default, `EXPLAIN_MODEL` to change) of the card, its answer, and your last attempt. Since Dec 5 it is no longer "for a five-year-old": it unpacks the question in full, introduces any function the answer uses that you may not have met, and explains with what you already know (C and memory, SQL, systems). Then the screen clears and you answer from memory; each miss gets a follow-up explanation aimed at what's still off, until you get it right once. `:skip` moves on; the grade is Again either way. The drill evaluates `Setup`, then your expression and `Answer` in the same namespace, and compares the two. On a miss, it lists the shape and dtype at each step of what you typed (`tools/tensor_view.py`), so a wrong shape that a later `.mean()` hides is still on the screen; if your expression raised, it lists the steps that ran first. In the notebook those steps are also drawn as grids with the numbers in the cells (a vector as a row, an `(n, 1)` as a column, three dimensions as slices along the first axis), followed by the target; an image-shaped result is still shown beside the target as images. Your steps only: the answer's steps appear after `?`. Typing `i` at a card's prompt shows the inputs `Setup` built, as shapes and values (grids in the notebook); it is free, and nothing is checked or graded. `= expr` is scratch: it runs any expression on the card's inputs and shows its steps the same way, without saying whether it matches the answer, and it isn't an attempt. Anki's editor stores fields as HTML, so the notebook should unescape entities (`&gt;` → `>`) and turn `<br>` and `<div>` back into newlines before running anything.
+
+## Every card has a notebook
+
+**Standard, set Dec 5, 2026. Draft: Nathan approves or rewords each rule.** It came out of two days of cards that asked for things he had never been shown (`.chunk()`, the `nn.Linear` init bound). A notebook introduces an idea and takes the first test; cards build it over time. A card is never the first place he meets something.
+
+1. **Notebook first.** Every idea, function and pattern a card requires has been introduced by an exercise in a notebook he has finished.
+2. **The link is a tag.** Every card carries `nb::<subject folder>/<NN>`, the same key the tracker uses (for example `nb::cnns/01`). Exercise names never change (`tools/lesson.py`), so the link doesn't rot.
+3. **Cards are drafted from finished notebooks,** as `cardsNN*.json` beside the notebook, approved by Nathan, and added with the adder tools. Nothing is written straight to Anki. "Card this" for something with no notebook is a request for a notebook rung, and the card follows it.
+4. **A new card waits for its notebook** (`tools/card_hold.py`). The drill offers a card for the first time only when the notebook its tag names is finished; a new card with no tag waits until it has one. Cards already in review are never held.
+5. **The tracker reports both directions:** a finished notebook that owes cards (`owed`, today) and a card with no notebook (`orphan`, to add).
+6. **A new subject arrives as a notebook family** reporting through `tools/lesson.py`, with its card kind plugged into `tools/drill_core.py`. No cards before its first notebook.
+7. **No exceptions.** Prose cards and design cards were removed on Dec 5, 2026 (their wording is kept in `archive/prose-cards-removed-2026-12-05.md` in the private boot-camp folder), and none are added until there is a design that gives them a notebook.
+
+**Where things stand (audit of the 526 notes in `Boot Camp`, Dec 5):**
+
+| Cards | Notes | Unseen | Conforms? | Why not, and the fix |
+|---|---|---|---|---|
+| DSA cells | 235 | 134 | Yes | Drafted from the `arrays` notebooks, section by section. |
+| Code, ARENA 0.2 set | 38 | 32 | 31 now linked | Written straight to cards on Nov 18, before the atom notebooks existed. Linked Dec 5: 11 to `cnns/01` (finished), 12 to `02`, 8 to `03`. Seven have no exercise behind them and wait for a rung: `zeros_like`, moving a tensor to a device, the ln 10 starting loss, entropy, cross-entropy and KL between two distributions, a model's device. |
+| Code, ARENA 0.0 | 98 | 0 | No | Drafted from ARENA's einops, einsum and indexing exercises, in a working copy that was deleted Dec 5. Fix: a tensor-basics notebook family that covers them. |
+| Code, ARENA 0.1 | 44 | 0 | No | Same, from Ray Tracing. Fix: the 0.1 preparation notebooks (the first capstone) cover them. |
+| Code, Bourke 00 | 59 | 0 | No | From a hand-copied tutorial notebook (`arena-preparation/pytorch-fundamentals`), which has no checked exercises. Fix: a notebook with checks over the same ground. |
+| Code, einops basics | 8 | 0 | No | Same, from `arena-preparation/einops-basics`. |
+| Code, MathAcademy | 14 | 0 | No | Written from lesson topics, with no notebook. Fix: one small notebook. |
+| Lean | 25 | 16 | Decide | From Natural Number Game worlds. The game plays the notebook's part (it introduces each tactic and checks it). Either name it as a third exception or build Lean lesson notebooks. |
+| Prose | 5 | 4 | Removed Dec 5 | Removed from Anki with their code. |
+
+All 230 seen code cards outside the 0.2 set stay in review as they are. The notebooks that go back and cover them should be quick, since the cards have taught the pieces; finishing each one is what lets its cards be linked.
+
+**Not built yet:** the hold in the cell drill (`tools/drill.ipynb`) for DSA, ML and Lean cards; the tracker's `orphan` line; the adder tools refusing a card with no `nb::` tag.
+
+## The drill
+
+One engine runs every checked card (design: `docs/superpowers/specs/2026-11-30-one-drill-engine-design.md` in the private boot-camp folder). `tools/drill_core.py` holds the rules of a review; each kind of card is a small plug-in beside its cards; and there are two ways to answer, which share those rules.
+
+**The daily drill is one notebook, `tools/drill.ipynb`** (since Dec 5, 2026): every kind that is due, shuffled together, answered in one `%%submit` cell. `start(new={"code": 3, "lean": 2, "dsa": 3, "ml": 0}, kinds=ALL, mix=True)`. Due cards always come up; `new` sets only how many new cards each kind adds, and standup sets it. A one-line code card sends its grade on a pass and shows the next card at once, and `i` and `= expr` work in the cell; the other kinds hold the grade until `next_card()`. After each grade the drill brings today's day file up to date (`tools/card_ticks.py`): each kind's line under `Anki review` (`  - [ ] Tensors: 15 + 3`; Tensors are the one-line code cards) gets how many different cards were done and is ticked when the plan is met or the drill runs out of that kind.
+
+| Kind | Cards | Input box | Cells |
+|---|---|---|---|
+| `code` | one-line Python (`exec-python-v1`) | the terminal | `tools/drill.ipynb` |
+| `lean` | Natural Number Game (`exec-lean-v1`) | the terminal | `tools/drill.ipynb` |
+| `dsa` | multi-line code (`exec-cell-v1`) | | `tools/drill.ipynb` |
+| `ml` | the same note type, deck `Boot Camp::ML` | | `tools/drill.ipynb` |
+
+- **Input box:** `drill(new=5, kinds=["code", "lean"])` in a notebook, or `uv run tools/exec_cards.py --new 5` in a terminal. A grade is sent as soon as it is decided. `?` gives up, `??` explains, `s` skips, `q` quits; on code cards `i` shows the inputs and `= expr` tries an expression without answering.
+- **Cells:** `start(new=5)`, `start(deck=ML_DECK)` or `start(kinds=["lean"])`, then a `%%submit` cell per answer. `give_up()`, `eli5()`, `lower()`, `skip()`, `next_card()`. The grade is held until `next_card()`.
+- **New cards:** `new=5` means up to five of each kind in that drill. `new={"code": 5, "lean": 2}` (terminal: `--new lean=2,code=5`) sets them separately.
+
+The rules, the same everywhere:
+
+- A machine-checked card (`code`, `lean`, `dsa`, `ml`): right first try → Good, right after a miss → Hard, gave up → Again. After `?` or `give_up()` a passing answer is owed before the card moves on, unless the check can't finish or he quits. After `??` or `eli5()` nothing is owed; he relearns it from memory.
+- Explaining before a grade is Again; after a grade it only explains.
+- Skipping leaves the card due and logs nothing. It is refused once the card has a grade. In the input box, `s`, `?` and `:commands` are commands at a card's first prompt; while retyping an answer ("Now type it", or from memory after `??`) they are checked as answers.
+- A check that couldn't finish (Lean timed out) leaves the card due.
+
+**Adding a kind** (shaders, say): subclass `Kind` in a module beside its cards, add its key to `REGISTRY` in `tools/drill_core.py`, and add its rule to `KIND_RULES` in `tools/explainer.py`. **Adding a way to answer:** anything that can hand a string to a `Review` is a front end; it holds no rules.
+
+## Cell cards (`exec-cell-v1`)
+
+Multi-line code cards for DSA, drilled in Jupyter cells (`tools/drill.ipynb`), never in the input box. Created 2026-11-07 (design: `docs/superpowers/specs/2026-11-07-dsa-atom-notebooks-design.md` in the private boot-camp folder). Deck `Boot Camp::Interview::Coding`; tag every one `exec::cell`, plus a `topic::` and `src::`. Cards come from a finished atom notebook in `arrays/`: they test the atoms, they don't teach them.
+
+**ML component cards (Nov 24)** use the same note type and tag in deck `Boot Camp::ML`, with `src::arena::<section>`: combinations, functions, methods and classes from the atom notebooks in `cnns/` and `optimization/`. Add them with `uv run tools/add_cell_cards.py <file> --deck "Boot Camp::ML"` and drill them in `tools/drill.ipynb` (the `ml` kind). The `dsa` kind selects by deck and never shows them.
+
+| Field | What goes in it | Shown in Anki? |
+|---|---|---|
+| `Front` | The task or problem statement, usually with the function signature to write. | Front |
+| `Setup` | Python that builds the inputs the tests use. | No |
+| `Solution` | The loop form (the atom), then a Pythonic form under `# Pythonic` where a clean one exists. In the JSON these are `solution` and an optional `pythonic`; the adder checks both against the tests. | Back |
+| `Tests` | Assert statements. Blank lines separate test cases, and each case runs in a fresh namespace (setup, then the answer, then the case), so in-place mutation can't leak between cases. For unordered results, compare `sorted(...)`. | No |
+| `Notes` | Optional: the one-line why, or the idiom to notice. | Back |
+| `Source` | The source footer. | Back |
+| `Variants` | Optional JSON list of rewordings, each `{front, setup, tests}`. Each review shows the card or one of its variants, so it can't be answered from one memorised string. The reference must pass every variant's tests. | No |
+
+To drill them: `start()`, write the answer in a `%%submit` cell, then `next_card()`. Passing on the first submit is Good, passing after a miss is Hard, and `give_up()` is Again. `eli5()` is `give_up()` plus a plain-language explanation from Claude of the card and its reference (contracts and meaning lines, never traces); then hide it with the button and resubmit from memory; each failed resubmit gets a follow-up explanation until one passes. After a pass, `eli5()` only explains and the grade stands. `lower()` drops a grade one step (for example, it worked but wasn't idiomatic); there's no way to raise one. Grades reach Anki only on `next_card()` or `finish()`. To add cards: draft `<subject>/cardsNN.json` (a list of `{front, setup, solution, tests, notes, source, tags}`, plus optional `pythonic` and `variants`), get Nathan's approval, then run `uv run tools/add_cell_cards.py <file>`. It refuses the whole file if any reference fails its own tests, and it HTML-escapes the fields so `<` and `&` survive.
+
+## Lean cards (`exec-lean-v1`)
+
+Cards for the [Natural Number Game](https://adam.math.hhu.de/#/g/leanprover-community/nng4), added 2026-11-30 (design: `docs/superpowers/specs/2026-11-28-lean-cards-design.md` in the private boot-camp folder). The game is where Nathan learns; the cards keep what he has beaten. Every answer is run through `lean` (`tools/lean_check.py`) against `lean/NNG.lean`, a small plain-Lean copy of the game's numbers, lemma names and tactics. Deck `Boot Camp::Formal`; tag every one `exec::lean`, plus `src::nng::<world>`, `topic::lean` and `topic::proof`.
+
+Two kinds, as a ladder:
+
+- **Step.** The card shows a goal as the game shows it, and the goal to reach. He types one tactic. Any tactic that leaves exactly the goals to reach passes.
+- **Proof.** The card states a lemma. He types the proof over several lines, ending with a line containing just `.`.
+
+Only the game's tactics up to that level are accepted (`rfl`, `rw`, `nth_rewrite`, `repeat`; `induction` from Addition World), and only lemmas up to the card's `After`. Anything else gets "isn't in the game yet".
+
+| Field | What goes in it |
+|---|---|
+| `Front` | What he sees: the ask ("One tactic.", "Prove zero_add."), the goal as Lean prints it, and for a step the goals to reach. Printed by Lean when the card is added. |
+| `Kind` | `step` or `proof`. |
+| `Context` | The variables and hypotheses, as binders: `(a b : MyNat) (h : a = b)`. |
+| `Goal` | The statement to prove. |
+| `Target` | Steps only: a JSON list of the goals the tactic must leave, in order; `[]` when it finishes the goal. |
+| `Answer` | A reference tactic or proof. |
+| `After` | The last game lemma the answer may use. A proof card for `add_comm` has `succ_add`. |
+| `Notes` | One line on what the tactic or lemma means. Never a walkthrough of the proof. |
+| `Source` | The source footer, with the world and level. |
+| `Variants` | Optional JSON list of other instances (other variable names, another goal for the same step), one shown at random per review. |
+
+**Grading**, as for code cards: right first try → Good, right after a miss → Hard, `?` → Again (it shows the answer and has him type it), `??` → Again plus an explanation. On a miss he sees Lean's message, or "That gives: … The card wants: …" when the tactic ran but landed somewhere else. A check that takes over 30 seconds leaves the card due. They drill in the terminal's input box (`uv run tools/exec_cards.py`, after the code cards) or in cells (`tools/drill.ipynb`), where a proof gets an editor.
+
+**Adding.** Each new world's cards are drafted after he finishes it, never before. Claude drafts `lean/cardsNN.json` (a list of `{kind, ask, context, goal, target, answer, after, notes, source, tags, variants}`); give every non-trivial card two variants. Check with `uv run tools/add_lean_cards.py <file> --dry-run`; after Nathan approves, run it without `--dry-run`. A draft whose reference answer fails is never added. The note type is created once by `uv run tools/make_lean_model.py`. A new world needs its lemmas (with `-- @lemma` markers, in the game's order) in `lean/NNG.lean` and its tactics in `WORLD_TACTICS` in `tools/lean_check.py` first. Drill them with the others: `uv run tools/exec_cards.py`. They come after the code cards; `--no-lean` skips them. Lean itself comes from [elan](https://github.com/leanprover/elan); if `lean` isn't on the path the drill leaves the cards due and says so.
+
+## Prose cards and design cards (removed)
+
+Prose cards (`prose-v1`, own-words answers graded by Claude) and design cards (`design-v1`, system design beats graded by Claude) were removed on Dec 5, 2026, from Anki and from the drill. Neither had a notebook behind it, so they broke the rule above that every card has a notebook. Their wording is kept in `archive/prose-cards-removed-2026-12-05.md` in the private boot-camp folder. None are added until there is a design that gives them a notebook.

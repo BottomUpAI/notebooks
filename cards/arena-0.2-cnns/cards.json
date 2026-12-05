@@ -1,0 +1,459 @@
+[
+ {
+  "front": "`x: (2, 3)` floats. ReLU of x.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nx = t.arange(-3., 3.).reshape(2, 3)",
+  "answer": "x.clamp(min=0)",
+  "alts": [
+   "F.relu(x)",
+   "t.relu(x)",
+   "t.maximum(x, t.tensor(0.0))",
+   "t.max(x, t.tensor(0.0))",
+   "t.where(x > 0, x, 0.0)"
+  ],
+  "compare": "",
+  "notes": "Negative values become 0, the rest pass through. A 0-dim tensor like t.tensor(0.0) mixes with a tensor on any device; t.zeros(*x.shape) is a full CPU tensor and fails once x is on mps or cuda.",
+  "nb": "cnns/01"
+ },
+ {
+  "front": "`x: (2, 3)` float64, possibly on a GPU. Zeros with x's shape, dtype and device.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nx = t.arange(6, dtype=t.float64).reshape(2, 3)",
+  "answer": "t.zeros_like(x)",
+  "alts": [
+   "x.new_zeros(x.shape)",
+   "t.zeros(x.shape, dtype=x.dtype, device=x.device)"
+  ],
+  "compare": "dtype",
+  "notes": "The _like constructors copy shape, dtype and device from the tensor you already have, so nothing lands on the CPU by accident.",
+  "nb": ""
+ },
+ {
+  "front": "`x: (2, 3)` lives on some device. `w: (3,)` was built on the CPU. w, moved to wherever x is.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nx = t.arange(6.).reshape(2, 3)\nw = t.tensor([1., 2., 3.])",
+  "answer": "w.to(x.device)",
+  "alts": [
+   "w.to(x)"
+  ],
+  "compare": "",
+  "notes": "'Expected all tensors to be on the same device' means some tensor was built without a device. Take the device from a tensor that's already in the right place.",
+  "nb": ""
+ },
+ {
+  "front": "`x: (5, 3)` a batch of inputs, `W: (2, 3)` stored as (out, in), `b: (2,)`. The affine map of each row, (5, 2).",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nfrom einops import einsum, reduce\nx = t.arange(15.).reshape(5, 3)\nW = t.tensor([[1., 0., -1.], [2., 1., 0.]])\nb = t.tensor([10., 20.])",
+  "answer": "x @ W.T + b",
+  "alts": [
+   "F.linear(x, W, b)",
+   "einsum(x, W, \"n i, o i -> n o\") + b"
+  ],
+  "compare": "allclose",
+  "notes": "The weight is stored (out, in), so each row of W is one output unit's weights. That's why the batch form needs W.T.",
+  "nb": "cnns/01"
+ },
+ {
+  "front": "`lin = nn.Linear(3, 2)`. The shape of its weight.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nlin = nn.Linear(3, 2)",
+  "answer": "lin.weight.shape",
+  "alts": [
+   "(2, 3)",
+   "t.Size([2, 3])"
+  ],
+  "compare": "",
+  "notes": "(out_features, in_features), the reverse of the constructor's argument order.",
+  "nb": "cnns/01"
+ },
+ {
+  "front": "`lin = nn.Linear(784, 100)`. How many learnable numbers it holds.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nlin = nn.Linear(784, 100)",
+  "answer": "sum(p.numel() for p in lin.parameters())",
+  "alts": [
+   "784 * 100 + 100",
+   "lin.weight.numel() + lin.bias.numel()"
+  ],
+  "compare": "",
+  "notes": "in × out weights plus one bias per output: 78,500. A fully connected layer's size grows with the image.",
+  "nb": "cnns/01"
+ },
+ {
+  "front": "`in_features = 100`, `out_features = 10`. `nn.Linear(in_features, out_features)` draws its weights and bias uniformly from $[-k, k]$. Write **k**.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nimport math\nfrom math import sqrt\nin_features, out_features = 100, 10",
+  "answer": "1 / in_features ** 0.5",
+  "alts": [
+   "1 / sqrt(in_features)",
+   "in_features ** -0.5",
+   "1 / math.sqrt(in_features)",
+   "1 / 100 ** 0.5",
+   "0.1"
+  ],
+  "compare": "allclose",
+  "notes": "`k = 1 / sqrt(in_features)`. More inputs feed each sum, so each weight is made smaller and the sum stays about the same size from layer to layer.",
+  "nb": "cnns/01"
+ },
+ {
+  "front": "`u: (2, 3)` uniform in [0, 1), from `t.rand`. `k = 0.5`. Rescale u to be uniform in [-k, k).",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nt.manual_seed(0)\nu = t.rand(2, 3)\nk = 0.5",
+  "answer": "(2 * u - 1) * k",
+  "alts": [
+   "2 * k * u - k",
+   "u * 2 * k - k"
+  ],
+  "compare": "allclose",
+  "notes": "Stretch [0, 1) to width 2k, then shift left by k. This is how a uniform init is built from t.rand.",
+  "nb": "cnns/01"
+ },
+ {
+  "front": "`logits: (4, 3)`, `y: (4,)` the correct classes. The fraction of predictions that are right, a float scalar.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nlogits = t.tensor([[2., 0., 1.], [0., 3., 1.], [1., 0., 4.], [5., 1., 0.]])\ny = t.tensor([0, 1, 1, 0])",
+  "answer": "(logits.argmax(-1) == y).float().mean()",
+  "alts": [
+   "(logits.argmax(1) == y).sum() / len(y)",
+   "(logits.argmax(dim=-1) == y).sum() / y.numel()"
+  ],
+  "compare": "allclose",
+  "notes": "Validation reports this, not the loss. The comparison gives bools, and mean() of bools is an error, hence .float().",
+  "nb": "cnns/01"
+ },
+ {
+  "front": "`logits: (4, 3)`, `y: (4,)`. The number of right predictions in this batch, as a Python int.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nlogits = t.tensor([[2., 0., 1.], [0., 3., 1.], [1., 0., 4.], [5., 1., 0.]])\ny = t.tensor([0, 1, 1, 0])",
+  "answer": "(logits.argmax(-1) == y).sum().item()",
+  "alts": [
+   "int((logits.argmax(1) == y).sum())"
+  ],
+  "compare": "",
+  "notes": "Add these up over the batches and divide by the dataset size once at the end: batches can differ in size, so averaging per-batch accuracies is slightly off.",
+  "nb": "cnns/01"
+ },
+ {
+  "front": "`logits: (4, 3)`. Probabilities: each row positive and summing to 1.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nlogits = t.tensor([[2., 0., 1.], [0., 3., 1.], [1., 0., 4.], [5., 1., 0.]])",
+  "answer": "logits.softmax(-1)",
+  "alts": [
+   "F.softmax(logits, dim=-1)",
+   "logits.exp() / logits.exp().sum(-1, keepdim=True)"
+  ],
+  "compare": "allclose",
+  "notes": "Exponentiate, then divide each row by its sum. The dim is the classes axis.",
+  "nb": "cnns/01"
+ },
+ {
+  "front": "`logits: (4, 3)`, `y: (4,)` the correct classes. The cross-entropy loss, straight from the logits, a scalar.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nlogits = t.tensor([[2., 0., 1.], [0., 3., 1.], [1., 0., 4.], [5., 1., 0.]])\ny = t.tensor([0, 1, 1, 0])",
+  "answer": "F.cross_entropy(logits, y)",
+  "alts": [
+   "-logits.log_softmax(-1)[t.arange(4), y].mean()",
+   "F.nll_loss(logits.log_softmax(-1), y)",
+   "nn.CrossEntropyLoss()(logits, y)"
+  ],
+  "compare": "allclose",
+  "notes": "It takes raw logits and integer labels; the log-softmax happens inside. Passing probabilities in applies softmax twice.",
+  "nb": "cnns/01"
+ },
+ {
+  "front": "A model that is sure of nothing: `logits = t.zeros(4, 10)`. Its cross-entropy on any labels `y`.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nimport math\nlogits = t.zeros(4, 10)\ny = t.tensor([3, 1, 4, 1])",
+  "answer": "math.log(10)",
+  "alts": [
+   "F.cross_entropy(logits, y)",
+   "t.tensor(10.).log()",
+   "-t.tensor(0.1).log()"
+  ],
+  "compare": "allclose",
+  "notes": "-ln(1/10) = ln 10 ≈ 2.30. An untrained 10-class model's loss should start near here; far above it means something is wrong before training begins.",
+  "nb": ""
+ },
+ {
+  "front": "`p: (3,)` a probability distribution. Its entropy H(p), in nats.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\np = t.tensor([0.5, 0.25, 0.25])",
+  "answer": "-(p * p.log()).sum()",
+  "alts": [
+   "(p * -p.log()).sum()",
+   "t.distributions.Categorical(probs=p).entropy()"
+  ],
+  "compare": "allclose",
+  "notes": "The average surprise, -log p, of a draw from p, weighted by how often each outcome happens.",
+  "nb": ""
+ },
+ {
+  "front": "`p: (3,)` the true distribution, `q: (3,)` the model's. The cross-entropy H(p, q), in nats.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\np = t.tensor([0.5, 0.25, 0.25])\nq = t.tensor([0.25, 0.25, 0.5])",
+  "answer": "-(p * q.log()).sum()",
+  "alts": [
+   "(p * -q.log()).sum()"
+  ],
+  "compare": "allclose",
+  "notes": "The average surprise when outcomes come from p but you score them with q. With a one-hot p it's -log q[correct], the classification loss.",
+  "nb": ""
+ },
+ {
+  "front": "`p: (3,)` the true distribution, `q: (3,)` the model's. KL(p ‖ q), in nats.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\np = t.tensor([0.5, 0.25, 0.25])\nq = t.tensor([0.25, 0.25, 0.5])",
+  "answer": "(p * (p / q).log()).sum()",
+  "alts": [
+   "(p * (p.log() - q.log())).sum()",
+   "-(p * q.log()).sum() + (p * p.log()).sum()",
+   "F.kl_div(q.log(), p, reduction=\"sum\")"
+  ],
+  "compare": "allclose",
+  "notes": "KL(p‖q) = H(p, q) − H(p): the extra surprise from using q in place of p. Zero when q = p, never negative, not symmetric.",
+  "nb": ""
+ },
+ {
+  "front": "`x: (7,)`. Every length-3 window of x, one per row, (5, 3).",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nx = t.tensor([1., 4., 2., 8., 5., 7., 3.])",
+  "answer": "x.unfold(0, 3, 1)",
+  "alts": [
+   "t.stack([x[i:i + 3] for i in range(5)])"
+  ],
+  "compare": "",
+  "notes": "unfold(dim, size, step). 7 − 3 + 1 = 5 windows.",
+  "nb": "cnns/02"
+ },
+ {
+  "front": "`x: (7,)`, `k: (3,)`. Slide k along x and take the dot product at each position, (5,).",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nx = t.tensor([1., 4., 2., 8., 5., 7., 3.])\nk = t.tensor([1., 0., -1.])",
+  "answer": "x.unfold(0, 3, 1) @ k",
+  "alts": [
+   "F.conv1d(x[None, None], k[None, None])[0, 0]",
+   "t.stack([x[i:i + 3] @ k for i in range(5)])"
+  ],
+  "compare": "allclose",
+  "notes": "This is all a conv layer does: one small set of weights, dotted with every window. torch doesn't flip the kernel, so strictly it's cross-correlation.",
+  "nb": "cnns/02"
+ },
+ {
+  "front": "`h, k, s, p = 28, 3, 2, 1`: input size, kernel size, stride, padding. The output size of a conv along that dim.",
+  "setup": "h, k, s, p = 28, 3, 2, 1",
+  "answer": "(h + 2 * p - k) // s + 1",
+  "alts": [
+   "(28 + 2 * 1 - 3) // 2 + 1",
+   "14"
+  ],
+  "compare": "",
+  "notes": "Pad both ends, count the positions the kernel's left edge can take, keep every s-th one. The floor drops a last partial step.",
+  "nb": "cnns/02"
+ },
+ {
+  "front": "`conv = nn.Conv2d(3, 5, kernel_size=3)`. The shape of its weight.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nconv = nn.Conv2d(3, 5, kernel_size=3)",
+  "answer": "conv.weight.shape",
+  "alts": [
+   "(5, 3, 3, 3)",
+   "t.Size([5, 3, 3, 3])"
+  ],
+  "compare": "",
+  "notes": "(out_channels, in_channels, kernel_h, kernel_w): one 3-channel 3×3 kernel for each of the 5 output channels.",
+  "nb": "cnns/02"
+ },
+ {
+  "front": "`x: (2, 3, 8, 8)` (batch, channels, height, width), `conv = nn.Conv2d(3, 5, kernel_size=3)`. The shape of `conv(x)`.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nx = t.arange(2 * 3 * 8 * 8.).reshape(2, 3, 8, 8)\nconv = nn.Conv2d(3, 5, kernel_size=3)",
+  "answer": "conv(x).shape",
+  "alts": [
+   "(2, 5, 6, 6)",
+   "t.Size([2, 5, 6, 6])"
+  ],
+  "compare": "",
+  "notes": "Channels go 3 → 5. With no padding each spatial dim shrinks by k − 1: 8 − 3 + 1 = 6.",
+  "nb": "cnns/02"
+ },
+ {
+  "front": "`conv = nn.Conv2d(3, 5, kernel_size=3)`. How many learnable numbers it holds.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nconv = nn.Conv2d(3, 5, kernel_size=3)",
+  "answer": "sum(p.numel() for p in conv.parameters())",
+  "alts": [
+   "5 * 3 * 3 * 3 + 5",
+   "conv.weight.numel() + conv.bias.numel()"
+  ],
+  "compare": "",
+  "notes": "140, whatever the image size. The same kernels are reused at every position, which is the saving over a Linear layer.",
+  "nb": "cnns/02"
+ },
+ {
+  "front": "`x: (1, 3, 8, 8)`, `w: (5, 3, 3, 3)`. Convolve x with w so the output keeps height and width at 8.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nt.manual_seed(0)\nx = t.randint(-3, 4, (1, 3, 8, 8)).float()\nw = t.randint(-2, 3, (5, 3, 3, 3)).float()",
+  "answer": "F.conv2d(x, w, padding=1)",
+  "alts": [
+   "F.conv2d(x, w, padding=\"same\")",
+   "F.conv2d(F.pad(x, (1, 1, 1, 1)), w)"
+  ],
+  "compare": "",
+  "notes": "For an odd kernel at stride 1, padding = k // 2 keeps the size. The padding is zeros.",
+  "nb": "cnns/02"
+ },
+ {
+  "front": "`x: (1, 3, 8, 8)`, `w: (5, 3, 3, 3)`. Convolve x with w, halving height and width: (1, 5, 4, 4).",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nt.manual_seed(0)\nx = t.randint(-3, 4, (1, 3, 8, 8)).float()\nw = t.randint(-2, 3, (5, 3, 3, 3)).float()",
+  "answer": "F.conv2d(x, w, stride=2, padding=1)",
+  "alts": [
+   "F.conv2d(x, w, padding=1)[:, :, ::2, ::2]"
+  ],
+  "compare": "",
+  "notes": "(8 + 2 − 3) // 2 + 1 = 4. A stride-2 conv is the stride-1 result with every other position kept.",
+  "nb": "cnns/02"
+ },
+ {
+  "front": "`x: (1, 3, 8, 8)`, `w: (5, 3, 3, 3)`. One number: output channel 0 at the top-left position of the unpadded convolution, written from the patch of x it looks at.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nfrom einops import einsum, reduce\nt.manual_seed(0)\nx = t.randint(-3, 4, (1, 3, 8, 8)).float()\nw = t.randint(-2, 3, (5, 3, 3, 3)).float()",
+  "answer": "(x[0, :, :3, :3] * w[0]).sum()",
+  "alts": [
+   "F.conv2d(x, w)[0, 0, 0, 0]",
+   "einsum(x[0, :, :3, :3], w[0], \"c h w, c h w ->\")"
+  ],
+  "compare": "allclose",
+  "notes": "One output number is one kernel dotted with one (in_channels, k, k) patch. The kernel covers every input channel at once.",
+  "nb": "cnns/02"
+ },
+ {
+  "front": "`x: (2, 3, 4, 4)`, `w: (5, 3, 1, 1)`. A 1×1 convolution, written with einsum, (2, 5, 4, 4).",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nfrom einops import einsum, reduce\nx = t.arange(2 * 3 * 4 * 4.).reshape(2, 3, 4, 4)\nw = t.arange(15.).reshape(5, 3, 1, 1) - 7",
+  "answer": "einsum(x, w[:, :, 0, 0], \"b c h w, o c -> b o h w\")",
+  "alts": [
+   "F.conv2d(x, w)",
+   "(x.permute(0, 2, 3, 1) @ w[:, :, 0, 0].T).permute(0, 3, 1, 2)"
+  ],
+  "compare": "allclose",
+  "notes": "A 1×1 conv is a Linear layer over the channels, applied at every pixel. It changes the channel count and leaves the picture's layout alone.",
+  "nb": "cnns/02"
+ },
+ {
+  "front": "`img: (1, 1, 6, 6)`. A 3×3 mean blur with `F.conv2d`, (1, 1, 4, 4).",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nimg = t.arange(36.).reshape(1, 1, 6, 6)",
+  "answer": "F.conv2d(img, t.ones(1, 1, 3, 3) / 9)",
+  "alts": [
+   "F.avg_pool2d(img, 3, stride=1)",
+   "F.conv2d(img, t.full((1, 1, 3, 3), 1 / 9))"
+  ],
+  "compare": "allclose",
+  "notes": "A hand-made kernel: nine equal weights that sum to 1. Average pooling is this kernel with a stride.",
+  "nb": "cnns/02"
+ },
+ {
+  "front": "`x: (2, 3, 8, 8)`. 2×2 max pooling, (2, 3, 4, 4), in torch.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nfrom einops import einsum, reduce\nx = t.arange(2 * 3 * 8 * 8.).reshape(2, 3, 8, 8)",
+  "answer": "F.max_pool2d(x, 2)",
+  "alts": [
+   "nn.MaxPool2d(2)(x)",
+   "reduce(x, \"b c (h 2) (w 2) -> b c h w\", \"max\")"
+  ],
+  "compare": "",
+  "notes": "The stride defaults to the kernel size, so the windows don't overlap. Each channel is pooled on its own and nothing is learned.",
+  "nb": "cnns/02"
+ },
+ {
+  "front": "`x: (2, 3, 8, 8)`. Global average pooling: one number per channel per image, (2, 3).",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nfrom einops import einsum, reduce\nx = t.arange(2 * 3 * 8 * 8.).reshape(2, 3, 8, 8)",
+  "answer": "x.mean(dim=(2, 3))",
+  "alts": [
+   "reduce(x, \"b c h w -> b c\", \"mean\")",
+   "F.adaptive_avg_pool2d(x, 1).flatten(1)"
+  ],
+  "compare": "allclose",
+  "notes": "Averages away height and width, so the layer after it sees (batch, channels) whatever the image size was.",
+  "nb": "cnns/03"
+ },
+ {
+  "front": "`x: (4, 3, 2, 2)`. Each channel's mean over the batch and both spatial dims, shaped (1, 3, 1, 1) so it broadcasts against x.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nfrom einops import einsum, reduce\nx = t.arange(48.).reshape(4, 3, 2, 2) ** 1.5",
+  "answer": "x.mean(dim=(0, 2, 3), keepdim=True)",
+  "alts": [
+   "reduce(x, \"b c h w -> 1 c 1 1\", \"mean\")",
+   "x.mean((0, 2, 3))[None, :, None, None]"
+  ],
+  "compare": "allclose",
+  "notes": "BatchNorm2d keeps one statistic per channel. Everything except the channel dim is averaged away.",
+  "nb": "cnns/03"
+ },
+ {
+  "front": "`x: (4, 3, 2, 2)`. x with each channel shifted and scaled to mean 0 and variance 1 over the batch and space.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nx = t.arange(48.).reshape(4, 3, 2, 2) ** 1.5",
+  "answer": "(x - x.mean((0, 2, 3), keepdim=True)) / x.var((0, 2, 3), keepdim=True, unbiased=False).sqrt()",
+  "alts": [
+   "(x - x.mean((0, 2, 3), keepdim=True)) / x.std((0, 2, 3), keepdim=True, unbiased=False)"
+  ],
+  "compare": "allclose",
+  "notes": "What BatchNorm2d does in training mode, before its learned scale and shift (and without eps). The batch variance divides by N, hence unbiased=False.",
+  "nb": "cnns/03"
+ },
+ {
+  "front": "`bn = nn.BatchNorm2d(3)`. The names of its learnable parameters, as a list.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nbn = nn.BatchNorm2d(3)",
+  "answer": "[name for name, _ in bn.named_parameters()]",
+  "alts": [
+   "[\"weight\", \"bias\"]",
+   "list(dict(bn.named_parameters()))"
+  ],
+  "compare": "",
+  "notes": "A scale and a shift per channel, starting at 1 and 0, so the layer can undo the normalization if that helps.",
+  "nb": "cnns/03"
+ },
+ {
+  "front": "`bn = nn.BatchNorm2d(3)`. The names of its buffers, as a list.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nbn = nn.BatchNorm2d(3)",
+  "answer": "[name for name, _ in bn.named_buffers()]",
+  "alts": [
+   "[\"running_mean\", \"running_var\", \"num_batches_tracked\"]",
+   "list(dict(bn.named_buffers()))"
+  ],
+  "compare": "",
+  "notes": "Buffers are state the optimizer doesn't touch: they move with .to(device) and are saved in state_dict, but have no gradient.",
+  "nb": "cnns/03"
+ },
+ {
+  "front": "`bn = nn.BatchNorm2d(3)` is fresh (running_mean all zeros, momentum 0.1). After one training-mode forward pass on `x: (4, 3, 2, 2)`, what is `bn.running_mean`? Write it from x.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nx = t.arange(48.).reshape(4, 3, 2, 2) ** 1.5\nbn = nn.BatchNorm2d(3)",
+  "answer": "0.1 * x.mean((0, 2, 3))",
+  "alts": [
+   "0.9 * t.zeros(3) + 0.1 * x.mean(dim=(0, 2, 3))",
+   "(1 - bn.momentum) * bn.running_mean + bn.momentum * x.mean((0, 2, 3))"
+  ],
+  "compare": "allclose",
+  "notes": "running = (1 − momentum) × running + momentum × batch statistic. torch's momentum is the weight on the new batch, the opposite of an optimizer's.",
+  "nb": "cnns/03"
+ },
+ {
+  "front": "`x: (4, 3, 2, 2)`, running statistics `mu: (3,)` and `var: (3,)`. x normalized with them, eps 1e-5: what BatchNorm2d does in eval mode, before its scale and shift.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nx = t.arange(48.).reshape(4, 3, 2, 2) ** 1.5\nmu = t.tensor([10., 20., 30.])\nvar = t.tensor([4., 9., 16.])",
+  "answer": "(x - mu[:, None, None]) / (var[:, None, None] + 1e-5).sqrt()",
+  "alts": [
+   "(x - mu.view(1, 3, 1, 1)) / (var.view(1, 3, 1, 1) + 1e-5).sqrt()",
+   "F.batch_norm(x, mu, var)"
+  ],
+  "compare": "allclose",
+  "notes": "In eval mode the stored statistics are used, so an image's output no longer depends on what else is in its batch.",
+  "nb": "cnns/03"
+ },
+ {
+  "front": "`model` holds a BatchNorm layer. Put it into evaluation behavior (the expression returns the model).",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nmodel = nn.Sequential(nn.Conv2d(3, 5, 3), nn.BatchNorm2d(5), nn.ReLU())",
+  "answer": "model.eval()",
+  "alts": [
+   "model.train(False)"
+  ],
+  "compare": "",
+  "notes": "eval() switches BatchNorm to its running statistics (and turns Dropout off). It does not stop gradients: that's t.inference_mode() or t.no_grad(). model.train() switches back.",
+  "nb": "cnns/03"
+ },
+ {
+  "front": "`model = nn.Sequential(nn.Linear(4, 3), nn.ReLU(), nn.Linear(3, 2))`. Its total number of learnable parameters.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nmodel = nn.Sequential(nn.Linear(4, 3), nn.ReLU(), nn.Linear(3, 2))",
+  "answer": "sum(p.numel() for p in model.parameters())",
+  "alts": [
+   "4 * 3 + 3 + 3 * 2 + 2",
+   "23"
+  ],
+  "compare": "",
+  "notes": "parameters() walks every submodule. ReLU adds none.",
+  "nb": "cnns/01"
+ },
+ {
+  "front": "`model = nn.Sequential(nn.Linear(4, 3), nn.ReLU(), nn.Linear(3, 2))`. The device its parameters live on.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nmodel = nn.Sequential(nn.Linear(4, 3), nn.ReLU(), nn.Linear(3, 2))",
+  "answer": "next(model.parameters()).device",
+  "alts": [
+   "model[0].weight.device"
+  ],
+  "compare": "",
+  "notes": "A module has no .device of its own; ask one of its parameters. Useful for building new tensors in the right place inside forward.",
+  "nb": ""
+ }
+]

@@ -1,0 +1,437 @@
+[
+ {
+  "front": "`m: (4, 3)`. Divide each row by its L2 norm.",
+  "setup": "m = t.arange(1., 13.).reshape(4, 3)",
+  "answer": "m / m.norm(dim=1, keepdim=True)",
+  "alts": [
+   "m / t.linalg.norm(m, dim=-1, keepdim=True)"
+  ],
+  "compare": "allclose",
+  "notes": "keepdim leaves (4, 1), which stretches across the columns. Without it, (4,) lines up with the 3 columns and fails, or on a square matrix is silently wrong."
+ },
+ {
+  "front": "`m: (4, 3)`. Divide each column by its L2 norm.",
+  "setup": "m = t.arange(1., 13.).reshape(4, 3)",
+  "answer": "m / m.norm(dim=0, keepdim=True)",
+  "alts": [
+   "m / m.norm(dim=0)"
+  ],
+  "compare": "allclose",
+  "notes": "Plain m.norm(dim=0) works too: (3,) already lines up with the trailing axis."
+ },
+ {
+  "front": "`m: (4, 3)`. Subtract each row's mean from that row.",
+  "setup": "m = t.arange(12.).reshape(4, 3) ** 2",
+  "answer": "m - m.mean(dim=1, keepdim=True)",
+  "alts": [
+   "m - reduce(m, 'r c -> r 1', 'mean')"
+  ],
+  "compare": "allclose",
+  "notes": "Same shape rule as dividing rows by their norm: keep the reduced axis as 1 so it stretches."
+ },
+ {
+  "front": "`a: (4, 3)`. The (4, 4) matrix of dot products between every pair of rows.",
+  "setup": "t.manual_seed(0)\na = t.randint(-5, 6, (4, 3))",
+  "answer": "a @ a.T",
+  "alts": [
+   "einsum(a, a, 'i k, j k -> i j')"
+  ],
+  "compare": "",
+  "notes": "(4, 3) @ (3, 4): the inner sizes meet and are summed, the outer ones remain. With rows normalized, this is cosine similarity."
+ },
+ {
+  "front": "`a: (4, 3)`. The (3, 3) matrix of dot products between every pair of columns.",
+  "setup": "t.manual_seed(0)\na = t.randint(-5, 6, (4, 3))",
+  "answer": "a.T @ a",
+  "alts": [
+   "einsum(a, a, 'k i, k j -> i j')"
+  ],
+  "compare": "",
+  "notes": "Which side the .T goes on decides what you're pairing: a @ a.T pairs rows, a.T @ a pairs columns."
+ },
+ {
+  "front": "`x: (5, 3)`, `y: (4, 3)`. The (5, 4) matrix of dot products of each row of x with each row of y.",
+  "setup": "t.manual_seed(1)\nx = t.randint(-5, 6, (5, 3))\ny = t.randint(-5, 6, (4, 3))",
+  "answer": "x @ y.T",
+  "alts": [
+   "einsum(x, y, 'i k, j k -> i j')"
+  ],
+  "compare": "",
+  "notes": "The einsum 'i k, j k -> i j' spells it out: k is shared and dropped, so it's summed."
+ },
+ {
+  "front": "`x: (5,)`, `y: (3,)`. The (5, 3) table out[i, j] = x[i] + y[j], no loops.",
+  "setup": "x = t.arange(5) * 10\ny = t.arange(3)",
+  "answer": "x[:, None] + y",
+  "alts": [
+   "x.unsqueeze(1) + y.unsqueeze(0)",
+   "rearrange(x, 'i -> i 1') + y"
+  ],
+  "compare": "",
+  "notes": "An 'outer' anything is (n, 1) against (m,): broadcasting fills the grid."
+ },
+ {
+  "front": "`temps: (21,)`, three weeks of days. Subtract each week's mean from each day in it.",
+  "setup": "temps = t.arange(21.) ** 1.5",
+  "answer": "temps - repeat(reduce(temps, \"(w 7) -> w\", \"mean\"), \"w -> (w 7)\")",
+  "alts": [
+   "(temps.view(3, 7) - temps.view(3, 7).mean(1, keepdim=True)).flatten()"
+  ],
+  "compare": "allclose",
+  "notes": "Either repeat the weekly means back out, or reshape to (3, 7) and use keepdim."
+ },
+ {
+  "front": "`probs: (4,)` sums to 1; `u: (6,)` uniform in [0, 1). For each u, the index of the event it picks, no loops.",
+  "setup": "probs = t.tensor([0.1, 0.2, 0.3, 0.4])\nu = t.tensor([0.05, 0.15, 0.31, 0.59, 0.61, 0.99])",
+  "answer": "(u[:, None] > probs.cumsum(0)).sum(-1)",
+  "alts": [
+   "t.searchsorted(probs.cumsum(0), u, right=True)"
+  ],
+  "compare": "",
+  "notes": "Count the cumulative boundaries each u has passed. (6, 1) against (4,) broadcasts to (6, 4)."
+ },
+ {
+  "front": "`s: (3, 5)`. The index of the largest value in each column.",
+  "setup": "t.manual_seed(2)\ns = t.randint(0, 50, (3, 5))",
+  "answer": "s.argmax(dim=0)",
+  "alts": [
+   "t.argmax(s, 0)"
+  ],
+  "compare": "",
+  "notes": "dim names the axis that disappears: dim=0 gives one per column, dim=1 one per row. Predicted class = argmax over the classes."
+ },
+ {
+  "front": "`v: (6,)` bools. The fraction that are True.",
+  "setup": "v = t.tensor([True, False, True, True, False, True])",
+  "answer": "v.float().mean()",
+  "alts": [
+   "v.sum() / len(v)"
+  ],
+  "compare": "allclose",
+  "notes": "True counts as 1, so the mean is the fraction. Accuracy is this applied to pred == label."
+ },
+ {
+  "front": "`letters: (5,)`, `idx: (7,)` ints in [0, 5). The (7,) tensor whose k-th entry is letters[idx[k]].",
+  "setup": "letters = t.arange(5) * 10\nidx = t.tensor([4, 0, 0, 2, 3, 2, 1])",
+  "answer": "letters[idx]",
+  "alts": [
+   "t.stack([letters[i] for i in idx])"
+  ],
+  "compare": "",
+  "notes": "An int tensor as an index looks up each of its entries; the output takes idx's shape, and repeats are fine. Embedding lookup works this way."
+ },
+ {
+  "front": "`m: (3, 4)`, `rows: (5,)`, `cols: (5,)`. The (5,) values m[rows[k], cols[k]].",
+  "setup": "m = t.arange(12).reshape(3, 4)\nrows = t.tensor([0, 2, 2, 1, 0])\ncols = t.tensor([3, 0, 1, 1, 2])",
+  "answer": "m[rows, cols]",
+  "alts": [
+   "t.stack([m[r, c] for r, c in zip(rows, cols)])"
+  ],
+  "compare": "",
+  "notes": "Two index tensors pair up like zip, not like a grid (a grid would be m[rows[:, None], cols]). Picks the true-class logit per example."
+ },
+ {
+  "front": "`m: (3, 4, 5)`, `c: (3,)` an int tensor holding one coordinate. The single value at that coordinate.",
+  "setup": "m = t.arange(60).reshape(3, 4, 5)\nc = t.tensor([2, 1, 4])",
+  "answer": "m[tuple(c)]",
+  "alts": [
+   "m[c[0], c[1], c[2]]"
+  ],
+  "compare": "",
+  "notes": "A tuple spreads across the axes. m[c] would instead take 3 whole slabs along axis 0."
+ },
+ {
+  "front": "`m: (3, 4)`, `idx: (2, 4)` ints in [0, 3). out[i][j] = m[idx[i][j]][j].",
+  "setup": "m = t.arange(12).reshape(3, 4)\nidx = t.tensor([[2, 0, 1, 2], [0, 0, 2, 1]])",
+  "answer": "m.gather(0, idx)",
+  "alts": [
+   "m[idx, t.arange(4)]"
+  ],
+  "compare": "",
+  "notes": "The output has idx's shape. Each position keeps its own coordinates, except along dim, where idx's value takes over."
+ },
+ {
+  "front": "`m: (3, 4)`, values near 1000. Each row's max, shape (3, 1).",
+  "setup": "m = t.arange(12.).reshape(3, 4) + 1000",
+  "answer": "m.max(dim=1, keepdim=True).values",
+  "alts": [
+   "m.amax(1, keepdim=True)"
+  ],
+  "compare": "",
+  "notes": "With dim, max returns (values, indices), so take .values; amax returns values only. You subtract it before exp."
+ },
+ {
+  "front": "`x: (4,)`, values near 1000. log(sum(exp(x))) without getting inf, and without t.logsumexp.",
+  "setup": "x = t.tensor([1000., 1001., 999., 1002.])",
+  "answer": "x.max() + (x - x.max()).exp().sum().log()",
+  "alts": [
+   "t.logsumexp(x, 0)"
+  ],
+  "compare": "allclose",
+  "notes": "log Σ e^x = c + log Σ e^(x − c). With c = max, the largest term is e^0 = 1: nothing overflows and the log stays finite. The naive version gives inf."
+ },
+ {
+  "front": "`m: (3, 4)`, positive. Divide each row by its sum, so each row sums to 1.",
+  "setup": "m = t.arange(1., 13.).reshape(3, 4)",
+  "answer": "m / m.sum(dim=1, keepdim=True)",
+  "alts": [
+   "m / reduce(m, 'r c -> r 1', 'sum')"
+  ],
+  "compare": "allclose",
+  "notes": "Same keepdim rule as row norms. The last step of softmax."
+ },
+ {
+  "front": "`a: (3, 3)`. Its diagonal as (3,), with einsum.",
+  "setup": "a = t.arange(9).reshape(3, 3)",
+  "answer": "einsum(a, 'i i -> i')",
+  "alts": [
+   "a.diagonal()"
+  ],
+  "compare": "",
+  "notes": "Repeating an index on one input keeps only the entries where the two are equal."
+ },
+ {
+  "front": "`a: (3, 4)`. Each column's sum, with einsum.",
+  "setup": "a = t.arange(12).reshape(3, 4)",
+  "answer": "einsum(a, 'i j -> j')",
+  "alts": [
+   "a.sum(0)"
+  ],
+  "compare": "",
+  "notes": "An index left out of the output is summed over."
+ },
+ {
+  "front": "`a: (2, 3, 4)`, `b: (2, 4, 5)`. Batched matmul, (2, 3, 5), with einsum.",
+  "setup": "t.manual_seed(3)\na = t.randint(-3, 4, (2, 3, 4))\nb = t.randint(-3, 4, (2, 4, 5))",
+  "answer": "einsum(a, b, 'b i k, b k j -> b i j')",
+  "alts": [
+   "a @ b"
+  ],
+  "compare": "",
+  "notes": "k is in both inputs but not the output, so it's summed; b is in all three, so it's matched and kept."
+ },
+ {
+  "front": "`a: (5, 1)`, `b: (3,)`. Write the shape of a + b as a tuple, without computing it.",
+  "setup": "a = np.zeros((5, 1))\nb = np.zeros(3)",
+  "answer": "(5, 3)",
+  "alts": [
+   "(a + b).shape"
+  ],
+  "compare": "",
+  "notes": "Line the shapes up from the right. Each pair must be equal or include a 1, and a 1 stretches. A missing axis counts as 1."
+ },
+ {
+  "front": "`a: (2, 1, 4)`, `b: (3, 1)`. Write the shape of a * b as a tuple, without computing it.",
+  "setup": "a = np.zeros((2, 1, 4))\nb = np.zeros((3, 1))",
+  "answer": "(2, 3, 4)",
+  "alts": [
+   "(a * b).shape"
+  ],
+  "compare": "",
+  "notes": "From the right: 4 vs 1 → 4, 1 vs 3 → 3, 2 vs nothing → 2."
+ },
+ {
+  "front": "`x: (5,)`. Make it a column, (5, 1).",
+  "setup": "x = np.arange(5)",
+  "answer": "x[:, None]",
+  "alts": [
+   "x.reshape(5, 1)",
+   "rearrange(x, 'i -> i 1')"
+  ],
+  "compare": "",
+  "notes": "None inserts a size-1 axis where it's written."
+ },
+ {
+  "front": "`x: (5,)`. Make it a row, (1, 5).",
+  "setup": "x = np.arange(5)",
+  "answer": "x[None, :]",
+  "alts": [
+   "x.reshape(1, 5)"
+  ],
+  "compare": "",
+  "notes": "Broadcasting adds leading 1s on its own, which is why x[:, None] + y needs no y[None, :]."
+ },
+ {
+  "front": "`a: (3, 4)`. The sum of every element, with einsum.",
+  "setup": "a = np.arange(12).reshape(3, 4)",
+  "answer": "einsum(a, 'i j ->')",
+  "alts": [
+   "a.sum()"
+  ],
+  "compare": "",
+  "notes": "An empty output sums every index: you get a scalar."
+ },
+ {
+  "front": "`x, y: (5,)`. Their elementwise product, (5,), with einsum.",
+  "setup": "x = np.arange(5)\ny = np.arange(5) + 10",
+  "answer": "einsum(x, y, 'i, i -> i')",
+  "alts": [
+   "x * y"
+  ],
+  "compare": "",
+  "notes": "A shared index that stays in the output is matched, not summed. Drop it from the output and it's summed."
+ },
+ {
+  "front": "`a: (2, 3)`, `v: (4,)`. out[i, j, k] = a[i, j] * v[k], with einsum.",
+  "setup": "a = np.arange(6).reshape(2, 3)\nv = np.arange(4) + 1",
+  "answer": "einsum(a, v, 'i j, k -> i j k')",
+  "alts": [
+   "a[:, :, None] * v"
+  ],
+  "compare": "",
+  "notes": "With no shared index nothing is summed: every combination is multiplied."
+ },
+ {
+  "front": "`v: (3,)`, `a: (3, 4)`. vᵀa, shape (4,), with einsum.",
+  "setup": "v = np.arange(3) + 1\na = np.arange(12).reshape(3, 4)",
+  "answer": "einsum(v, a, 'i, i j -> j')",
+  "alts": [
+   "v @ a"
+  ],
+  "compare": "",
+  "notes": "Whichever index the two share is the one summed."
+ },
+ {
+  "front": "`a: (3, 4)`. Each column's sum, with torch.einsum (not einops).",
+  "setup": "a = t.arange(12).reshape(3, 4)",
+  "answer": "t.einsum('ij->j', a)",
+  "alts": [
+   "a.sum(0)"
+  ],
+  "compare": "",
+  "notes": "torch.einsum takes the string first, with no spaces; einops.einsum takes the arrays first, with spaces."
+ },
+ {
+  "front": "`m: (3, 4)`. Each row's standard deviation, (3,), with einops reduce.",
+  "setup": "m = t.arange(12.).reshape(3, 4) ** 2",
+  "answer": "reduce(m, \"r c -> r\", t.std)",
+  "alts": [
+   "m.std(dim=1)"
+  ],
+  "compare": "allclose",
+  "notes": "reduce takes a function as well as a name: it's called as fn(tensor, axes_tuple), which t.std accepts. t.std divides by n − 1 by default (unbiased)."
+ },
+ {
+  "front": "`m: (3, 4)`. Each column's max, kept as shape (1, 4), with einops.",
+  "setup": "m = t.arange(12).reshape(3, 4) % 5",
+  "answer": "reduce(m, \"r c -> 1 c\", \"max\")",
+  "alts": [
+   "m.amax(dim=0, keepdim=True)",
+   "m.max(dim=0, keepdim=True).values"
+  ],
+  "compare": "",
+  "notes": "Writing 1 in the output is einops' keepdim. And reduce 'max' gives values only, unlike t.max(dim=...), which gives (values, indices)."
+ },
+ {
+  "front": "`x: (24,)`, 4 days of 6 readings each, day by day. The index (0–5) of each day's highest reading.",
+  "setup": "t.manual_seed(4)\nx = t.randint(0, 100, (24,))",
+  "answer": "rearrange(x, \"(d h) -> d h\", h=6).argmax(dim=1)",
+  "alts": [
+   "x.view(4, 6).argmax(1)"
+  ],
+  "compare": "",
+  "notes": "einops has no argmax: shape it with einops, then hand the axis to torch."
+ },
+ {
+  "front": "`w: (3,)`, one value per week. Give each of 21 days its week's value: [a a a a a a a b b ...].",
+  "setup": "w = t.tensor([10, 20, 30])",
+  "answer": "repeat(w, \"w -> (w 7)\")",
+  "alts": [
+   "w.repeat_interleave(7)"
+  ],
+  "compare": "",
+  "notes": "In a group, the left name varies slowest: (w 7) copies each value 7 times in a row. Undoes reduce '(w 7) -> w'."
+ },
+ {
+  "front": "`w: (3,)`. Tile it 4 times: [a b c a b c ...], (12,).",
+  "setup": "w = t.tensor([10, 20, 30])",
+  "answer": "repeat(w, \"w -> (4 w)\")",
+  "alts": [
+   "w.repeat(4)",
+   "w.tile(4)"
+  ],
+  "compare": "",
+  "notes": "Trap: torch's .repeat tiles, which is einops (4 w). Einops' (w 4) is torch's repeat_interleave."
+ },
+ {
+  "front": "`m: (3, 4)`. Rescale each row to run from 0 to 1 (min → 0, max → 1).",
+  "setup": "m = t.tensor([[1., 5., 3., 9.], [2., 2., 4., 6.], [0., 10., 5., 1.]])",
+  "answer": "(m - m.amin(1, keepdim=True)) / (m.amax(1, keepdim=True) - m.amin(1, keepdim=True))",
+  "alts": [
+   "(m - reduce(m, 'r c -> r 1', 'min')) / (reduce(m, 'r c -> r 1', 'max') - reduce(m, 'r c -> r 1', 'min'))"
+  ],
+  "compare": "allclose",
+  "notes": "Two keepdim reductions, both (3, 1), stretching across the columns."
+ },
+ {
+  "front": "`ims: (b, c, h, w)`. The mean of each channel over the whole batch, shape (c,).",
+  "setup": "ims = t.arange(2*3*4*5.).reshape(2, 3, 4, 5)",
+  "answer": "reduce(ims, \"b c h w -> c\", \"mean\")",
+  "alts": [
+   "ims.mean(dim=(0, 2, 3))"
+  ],
+  "compare": "allclose",
+  "notes": "torch takes a tuple of dims to reduce several at once. These are the per-channel stats used to normalize image inputs."
+ },
+ {
+  "front": "`ims: (b, c, h, w)`. Subtract each channel's mean (over batch, height, width) from that channel.",
+  "setup": "ims = t.arange(2*3*4*5.).reshape(2, 3, 4, 5) ** 1.2",
+  "answer": "ims - reduce(ims, \"b c h w -> 1 c 1 1\", \"mean\")",
+  "alts": [
+   "ims - ims.mean(dim=(0, 2, 3), keepdim=True)"
+  ],
+  "compare": "allclose",
+  "notes": "(1, c, 1, 1) broadcasts against (b, c, h, w): the 1s stretch, the c lines up."
+ },
+ {
+  "front": "`x: (b, c, h, w)`. Flatten each example for a linear layer: (b, c·h·w).",
+  "setup": "x = t.arange(2*3*4*5).reshape(2, 3, 4, 5)",
+  "answer": "rearrange(x, \"b c h w -> b (c h w)\")",
+  "alts": [
+   "x.flatten(1)",
+   "x.view(x.shape[0], -1)"
+  ],
+  "compare": "",
+  "notes": "flatten(1) keeps dim 0 and merges the rest. -1 in view means 'whatever's left'."
+ },
+ {
+  "front": "`img: (c, 4, 6)`. Cut it into 2×2 patches: (number of patches, c·2·2), patches in row order.",
+  "setup": "img = t.arange(3*4*6).reshape(3, 4, 6)",
+  "answer": "rearrange(img, \"c (h p1) (w p2) -> (h w) (c p1 p2)\", p1=2, p2=2)",
+  "alts": [
+   "img.unfold(1, 2, 2).unfold(2, 2, 2).permute(1, 2, 0, 3, 4).reshape(6, 12)"
+  ],
+  "compare": "",
+  "notes": "(h p1): h counts patches down, p1 is the row within a patch. A vision transformer's first step."
+ },
+ {
+  "front": "`x: (b, s, 12)`. Split the last axis into 3 heads of 4 and move heads before s: (b, 3, s, 4).",
+  "setup": "x = t.arange(2*5*12).reshape(2, 5, 12)",
+  "answer": "rearrange(x, \"b s (h d) -> b h s d\", h=3)",
+  "alts": [
+   "x.view(2, 5, 3, 4).transpose(1, 2)"
+  ],
+  "compare": "",
+  "notes": "(h d) with h outer: head 0 gets features 0–3. Multi-head attention splits this way."
+ },
+ {
+  "front": "`y: (b, h, s, d)`. Merge the heads back: (b, s, h·d).",
+  "setup": "y = t.arange(2*3*5*4).reshape(2, 3, 5, 4)",
+  "answer": "rearrange(y, \"b h s d -> b s (h d)\")",
+  "alts": [
+   "y.transpose(1, 2).reshape(2, 5, 12)"
+  ],
+  "compare": "",
+  "notes": "The inverse of splitting heads. In torch, transpose makes it non-contiguous, so it needs reshape, not view."
+ },
+ {
+  "front": "`q, k: (b, h, s, d)`. Attention scores (b, h, s, s): every query dotted with every key, per head, with einsum.",
+  "setup": "t.manual_seed(5)\nq = t.randint(-3, 4, (2, 3, 5, 4))\nk = t.randint(-3, 4, (2, 3, 5, 4))",
+  "answer": "einsum(q, k, \"b h sq d, b h sk d -> b h sq sk\")",
+  "alts": [
+   "q @ k.transpose(-1, -2)"
+  ],
+  "compare": "",
+  "notes": "einops axis names can be words. sq and sk are the same length but need different names: one name s makes '-> b h s s' an error, and '-> b h s' pairs query i only with key i. d is shared and dropped, so it's summed."
+ }
+]
