@@ -1,0 +1,66 @@
+title: Arrays
+notebooks:
+  01-traversal:
+    status: complete
+    by: nathan-and-claude
+    started: 2026-11-07
+    completed: 2026-11-08
+  02-while-loops:
+    status: complete
+    by: nathan-and-claude
+    started: 2026-11-07
+    completed: 2026-11-08
+  03-ranges:
+    status: complete
+    by: nathan-and-claude
+    started: 2026-11-08
+    completed: 2026-11-09
+  04-index-arithmetic:
+    status: complete
+    by: nathan-and-claude
+    started: 2026-11-09
+    completed: 2026-11-11
+  05-two-pointers:
+    status: complete
+    by: nathan-and-claude
+    started: 2026-11-09
+    completed: 2026-11-11
+  06-write-pointer:
+    status: complete
+    by: nathan-and-claude
+    started: 2026-11-09
+    completed: 2026-11-13
+  07-building-results:
+    status: complete
+    by: nathan-and-claude
+    started: 2026-11-13
+    completed: 2026-11-16
+  08-running-values:
+    status: complete
+    by: nathan-and-claude
+    started: 2026-11-14
+    completed: 2026-11-16
+  09-prefix-suffix:
+    status: complete
+    by: nathan-and-claude
+    started: 2026-11-16
+    completed: 2026-11-24
+  10-triple-reversal:
+    status: complete
+    by: nathan-and-claude
+    started: 2026-11-25
+    completed: 2026-11-27
+  11-dutch-flag:
+    status: complete
+    by: nathan-and-claude
+    started: 2026-11-27
+    completed: 2026-11-28
+  12-two-states:
+    status: complete
+    by: nathan-and-claude
+    started: 2026-11-28
+    completed: 2026-12-02
+  # Not started yet. A draft is not published.
+  13-maxima-both-ends:
+    status: draft
+    by: nathan-and-claude
