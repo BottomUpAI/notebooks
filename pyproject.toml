@@ -27,5 +27,12 @@ greenstone = { path = "../../ndouglas/greenstone/python", editable = true }
 
 [dependency-groups]
 dev = [
+    "httpx",
     "jupyterlab>=4.6.5",
+    "nbformat",
+    "nbstripout",
+    "pytest",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
