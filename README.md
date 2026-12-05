@@ -68,8 +68,10 @@ To see what a push would publish, with the site repo checked out beside this one
 node ../site/sites/notebooks/scripts/check-content.mjs .
 ```
 
-A change to the site's code reaches this site at the next push here, or when
-the Publish workflow is run by hand.
+A change to the site's code reaches this site within about half an hour: the
+Publish workflow checks on a schedule whether the live site was built from the
+site repo's current `main`, and rebuilds if not. To publish at once, run the
+workflow by hand with its dry-run option off.
 
 ## Automatic commits
 
