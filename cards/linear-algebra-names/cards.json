@@ -69,7 +69,7 @@
   "notes": "Inner product is another name for the dot product: share the letter, keep nothing."
  },
  {
-  "front": "`a: (3, 4)`, each row a vector. `v: (4,)`. A (3,) tensor of bools: True where the row is orthogonal to v.",
+  "front": "`a: (3, 4)`, each row a vector. `v: (4,)`. A (3,) tensor of bools: True where the row is orthogonal to `v`.",
   "setup": "import torch as t\nfrom einops import einsum\na = t.tensor([[1., 0., 4., 0.], [2., 3., 2., 1.], [1., 0., 0., 3.]])\nv = t.tensor([0., 1., 1., 0.])",
   "answer": "a @ v == 0",
   "alts": [
@@ -111,7 +111,7 @@
   "notes": "A table joined to itself on its second axis. The diagonal holds each row dotted with itself."
  },
  {
-  "front": "`signs: (3, 3, 3)`, the table of +1 and −1 for the cross product. `u: (3,)`, `v: (3,)`. The cross product u × v, with einsum.",
+  "front": "`signs: (3, 3, 3)`, the table of +1 and −1 for the cross product. `u: (3,)`, `v: (3,)`. The cross product `u × v`, with einsum.",
   "setup": "import torch as t\nfrom einops import einsum\nsigns = t.zeros(3, 3, 3)\nfor i, j, k in [(0, 1, 2), (1, 2, 0), (2, 0, 1)]:\n    signs[i, j, k] = 1.\n    signs[i, k, j] = -1.\nu = t.tensor([1., 2., 0.])\nv = t.tensor([0., 1., 3.])",
   "answer": "einsum(signs, u, v, \"i j k, j, k -> i\")",
   "alts": [

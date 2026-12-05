@@ -141,7 +141,7 @@
   "notes": "argmax along tests: one index per student."
  },
  {
-  "front": "`scores: (students 4, tests 3)`. The row of scores for the student with the highest total. Shape (3,).",
+  "front": "`scores: (students 4, tests 3)`. The row of `scores` for the student with the highest total. Shape (3,).",
   "setup": "scores = t.tensor([[70, 85, 60], [90, 65, 95], [50, 55, 80], [88, 92, 75]])",
   "answer": "scores[scores.sum(dim=1).argmax()]",
   "alts": [
@@ -200,7 +200,7 @@
   "notes": "squeeze() with no argument would take both and give (3, 4)."
  },
  {
-  "front": "`a: (2, 3)`, `b: (2, 3)`. b's rows placed under a's rows. Shape (4, 3).",
+  "front": "`a: (2, 3)`, `b: (2, 3)`. `b`'s rows placed under `a`'s rows. Shape (4, 3).",
   "setup": "a = t.arange(6).reshape(2, 3)\nb = t.arange(6, 12).reshape(2, 3)",
   "answer": "t.cat([a, b])",
   "alts": [
@@ -212,7 +212,7 @@
   "notes": "cat joins along a dim that already exists, so that dim grows; stack makes a new one."
  },
  {
-  "front": "`a: (2, 3)`, `b: (2, 3)`. b's columns placed to the right of a's. Shape (2, 6).",
+  "front": "`a: (2, 3)`, `b: (2, 3)`. `b`'s columns placed to the right of `a`'s. Shape (2, 6).",
   "setup": "a = t.arange(6).reshape(2, 3)\nb = t.arange(6, 12).reshape(2, 3)",
   "answer": "t.cat([a, b], dim=1)",
   "alts": [
@@ -223,7 +223,7 @@
   "notes": "Same call, other dim: every dim except the joined one must match."
  },
  {
-  "front": "`a: (2, 3)`, `b: (2, 3)`. Pair them up along a new last dim, so out[i, j] = [a[i, j], b[i, j]]. Shape (2, 3, 2).",
+  "front": "`a: (2, 3)`, `b: (2, 3)`. Pair them up along a new last dim, so `out[i, j] = [a[i, j], b[i, j]]`. Shape (2, 3, 2).",
   "setup": "a = t.arange(6).reshape(2, 3)\nb = t.arange(6, 12).reshape(2, 3)",
   "answer": "t.stack([a, b], dim=-1)",
   "alts": [

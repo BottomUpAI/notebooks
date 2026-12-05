@@ -1,6 +1,6 @@
 [
  {
-  "front": "`x: (2, 3)` floats. ReLU of x.",
+  "front": "`x: (2, 3)` floats. ReLU of `x`.",
   "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nx = t.arange(-3., 3.).reshape(2, 3)",
   "answer": "x.clamp(min=0)",
   "alts": [
@@ -15,7 +15,7 @@
   "nb": "cnns/01"
  },
  {
-  "front": "`x: (2, 3)` float64, possibly on a GPU. Zeros with x's shape, dtype and device.",
+  "front": "`x: (2, 3)` float64, possibly on a GPU. Zeros with `x`'s shape, dtype and device.",
   "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nx = t.arange(6, dtype=t.float64).reshape(2, 3)",
   "answer": "t.zeros_like(x)",
   "alts": [
@@ -27,7 +27,7 @@
   "nb": ""
  },
  {
-  "front": "`x: (2, 3)` lives on some device. `w: (3,)` was built on the CPU. w, moved to wherever x is.",
+  "front": "`x: (2, 3)` lives on some device. `w: (3,)` was built on the CPU. `w`, moved to wherever `x` is.",
   "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nx = t.arange(6.).reshape(2, 3)\nw = t.tensor([1., 2., 3.])",
   "answer": "w.to(x.device)",
   "alts": [
@@ -89,7 +89,7 @@
   "nb": "cnns/01"
  },
  {
-  "front": "`u: (2, 3)` uniform in [0, 1), from `t.rand`. `k = 0.5`. Rescale u to be uniform in [-k, k).",
+  "front": "`u: (2, 3)` uniform in [0, 1), from `t.rand`. `k = 0.5`. Rescale `u` to be uniform in [-`k`, `k`).",
   "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nt.manual_seed(0)\nu = t.rand(2, 3)\nk = 0.5",
   "answer": "(2 * u - 1) * k",
   "alts": [
@@ -136,7 +136,7 @@
   "nb": "cnns/01"
  },
  {
-  "front": "`logits: (4, 3)`, `y: (4,)` the correct classes. The cross-entropy loss, straight from the logits, a scalar.",
+  "front": "`logits: (4, 3)`, `y: (4,)` the correct classes. The cross-entropy loss, straight from the `logits`, a scalar.",
   "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nlogits = t.tensor([[2., 0., 1.], [0., 3., 1.], [1., 0., 4.], [5., 1., 0.]])\ny = t.tensor([0, 1, 1, 0])",
   "answer": "F.cross_entropy(logits, y)",
   "alts": [
@@ -162,7 +162,7 @@
   "nb": ""
  },
  {
-  "front": "`p: (3,)` a probability distribution. Its entropy H(p), in nats.",
+  "front": "`p: (3,)` a probability distribution. Its entropy `H(p)`, in nats.",
   "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\np = t.tensor([0.5, 0.25, 0.25])",
   "answer": "-(p * p.log()).sum()",
   "alts": [
@@ -174,7 +174,7 @@
   "nb": ""
  },
  {
-  "front": "`p: (3,)` the true distribution, `q: (3,)` the model's. The cross-entropy H(p, q), in nats.",
+  "front": "`p: (3,)` the true distribution, `q: (3,)` the model's. The cross-entropy `H(p, q)`, in nats.",
   "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\np = t.tensor([0.5, 0.25, 0.25])\nq = t.tensor([0.25, 0.25, 0.5])",
   "answer": "-(p * q.log()).sum()",
   "alts": [
@@ -185,7 +185,7 @@
   "nb": ""
  },
  {
-  "front": "`p: (3,)` the true distribution, `q: (3,)` the model's. KL(p ‖ q), in nats.",
+  "front": "`p: (3,)` the true distribution, `q: (3,)` the model's. `KL(p ‖ q)`, in nats.",
   "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\np = t.tensor([0.5, 0.25, 0.25])\nq = t.tensor([0.25, 0.25, 0.5])",
   "answer": "(p * (p / q).log()).sum()",
   "alts": [
@@ -198,7 +198,7 @@
   "nb": ""
  },
  {
-  "front": "`x: (7,)`. Every length-3 window of x, one per row, (5, 3).",
+  "front": "`x: (7,)`. Every length-3 window of `x`, one per row, (5, 3).",
   "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nx = t.tensor([1., 4., 2., 8., 5., 7., 3.])",
   "answer": "x.unfold(0, 3, 1)",
   "alts": [
@@ -209,7 +209,7 @@
   "nb": "cnns/02"
  },
  {
-  "front": "`x: (7,)`, `k: (3,)`. Slide k along x and take the dot product at each position, (5,).",
+  "front": "`x: (7,)`, `k: (3,)`. Slide `k` along `x` and take the dot product at each position, (5,).",
   "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nx = t.tensor([1., 4., 2., 8., 5., 7., 3.])\nk = t.tensor([1., 0., -1.])",
   "answer": "x.unfold(0, 3, 1) @ k",
   "alts": [
@@ -269,7 +269,7 @@
   "nb": "cnns/02"
  },
  {
-  "front": "`x: (1, 3, 8, 8)`, `w: (5, 3, 3, 3)`. Convolve x with w so the output keeps height and width at 8.",
+  "front": "`x: (1, 3, 8, 8)`, `w: (5, 3, 3, 3)`. Convolve `x` with `w` so the output keeps height and width at 8.",
   "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nt.manual_seed(0)\nx = t.randint(-3, 4, (1, 3, 8, 8)).float()\nw = t.randint(-2, 3, (5, 3, 3, 3)).float()",
   "answer": "F.conv2d(x, w, padding=1)",
   "alts": [
@@ -281,7 +281,7 @@
   "nb": "cnns/02"
  },
  {
-  "front": "`x: (1, 3, 8, 8)`, `w: (5, 3, 3, 3)`. Convolve x with w, halving height and width: (1, 5, 4, 4).",
+  "front": "`x: (1, 3, 8, 8)`, `w: (5, 3, 3, 3)`. Convolve `x` with `w`, halving height and width: (1, 5, 4, 4).",
   "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nt.manual_seed(0)\nx = t.randint(-3, 4, (1, 3, 8, 8)).float()\nw = t.randint(-2, 3, (5, 3, 3, 3)).float()",
   "answer": "F.conv2d(x, w, stride=2, padding=1)",
   "alts": [
@@ -292,7 +292,7 @@
   "nb": "cnns/02"
  },
  {
-  "front": "`x: (1, 3, 8, 8)`, `w: (5, 3, 3, 3)`. One number: output channel 0 at the top-left position of the unpadded convolution, written from the patch of x it looks at.",
+  "front": "`x: (1, 3, 8, 8)`, `w: (5, 3, 3, 3)`. One number: output channel 0 at the top-left position of the unpadded convolution, written from the patch of `x` it looks at.",
   "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nfrom einops import einsum, reduce\nt.manual_seed(0)\nx = t.randint(-3, 4, (1, 3, 8, 8)).float()\nw = t.randint(-2, 3, (5, 3, 3, 3)).float()",
   "answer": "(x[0, :, :3, :3] * w[0]).sum()",
   "alts": [
@@ -352,7 +352,7 @@
   "nb": "cnns/03"
  },
  {
-  "front": "`x: (4, 3, 2, 2)`. Each channel's mean over the batch and both spatial dims, shaped (1, 3, 1, 1) so it broadcasts against x.",
+  "front": "`x: (4, 3, 2, 2)`. Each channel's mean over the batch and both spatial dims, shaped (1, 3, 1, 1) so it broadcasts against `x`.",
   "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nfrom einops import einsum, reduce\nx = t.arange(48.).reshape(4, 3, 2, 2) ** 1.5",
   "answer": "x.mean(dim=(0, 2, 3), keepdim=True)",
   "alts": [
@@ -364,7 +364,7 @@
   "nb": "cnns/03"
  },
  {
-  "front": "`x: (4, 3, 2, 2)`. x with each channel shifted and scaled to mean 0 and variance 1 over the batch and space.",
+  "front": "`x: (4, 3, 2, 2)`. `x` with each channel shifted and scaled to mean 0 and variance 1 over the batch and space.",
   "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nx = t.arange(48.).reshape(4, 3, 2, 2) ** 1.5",
   "answer": "(x - x.mean((0, 2, 3), keepdim=True)) / x.var((0, 2, 3), keepdim=True, unbiased=False).sqrt()",
   "alts": [
@@ -399,7 +399,7 @@
   "nb": "cnns/03"
  },
  {
-  "front": "`bn = nn.BatchNorm2d(3)` is fresh (running_mean all zeros, momentum 0.1). After one training-mode forward pass on `x: (4, 3, 2, 2)`, what is `bn.running_mean`? Write it from x.",
+  "front": "`bn = nn.BatchNorm2d(3)` is fresh (running_mean all zeros, momentum 0.1). After one training-mode forward pass on `x: (4, 3, 2, 2)`, what is `bn.running_mean`? Write it from `x`.",
   "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nx = t.arange(48.).reshape(4, 3, 2, 2) ** 1.5\nbn = nn.BatchNorm2d(3)",
   "answer": "0.1 * x.mean((0, 2, 3))",
   "alts": [
@@ -411,7 +411,7 @@
   "nb": "cnns/03"
  },
  {
-  "front": "`x: (4, 3, 2, 2)`, running statistics `mu: (3,)` and `var: (3,)`. x normalized with them, eps 1e-5: what BatchNorm2d does in eval mode, before its scale and shift.",
+  "front": "`x: (4, 3, 2, 2)`, running statistics `mu: (3,)` and `var: (3,)`. `x` normalized with them, eps 1e-5: what BatchNorm2d does in eval mode, before its scale and shift.",
   "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nx = t.arange(48.).reshape(4, 3, 2, 2) ** 1.5\nmu = t.tensor([10., 20., 30.])\nvar = t.tensor([4., 9., 16.])",
   "answer": "(x - mu[:, None, None]) / (var[:, None, None] + 1e-5).sqrt()",
   "alts": [
@@ -423,7 +423,7 @@
   "nb": "cnns/03"
  },
  {
-  "front": "`model` holds a BatchNorm layer. Put it into evaluation behavior (the expression returns the model).",
+  "front": "`model` holds a BatchNorm layer. Put it into evaluation behavior (the expression returns the `model`).",
   "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nmodel = nn.Sequential(nn.Conv2d(3, 5, 3), nn.BatchNorm2d(5), nn.ReLU())",
   "answer": "model.eval()",
   "alts": [

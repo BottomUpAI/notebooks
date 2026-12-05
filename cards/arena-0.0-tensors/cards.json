@@ -50,7 +50,7 @@
   "notes": "Which side the .T goes on decides what you're pairing: a @ a.T pairs rows, a.T @ a pairs columns."
  },
  {
-  "front": "`x: (5, 3)`, `y: (4, 3)`. The (5, 4) matrix of dot products of each row of x with each row of y.",
+  "front": "`x: (5, 3)`, `y: (4, 3)`. The (5, 4) matrix of dot products of each row of `x` with each row of `y`.",
   "setup": "t.manual_seed(1)\nx = t.randint(-5, 6, (5, 3))\ny = t.randint(-5, 6, (4, 3))",
   "answer": "x @ y.T",
   "alts": [
@@ -60,7 +60,7 @@
   "notes": "The einsum 'i k, j k -> i j' spells it out: k is shared and dropped, so it's summed."
  },
  {
-  "front": "`x: (5,)`, `y: (3,)`. The (5, 3) table out[i, j] = x[i] + y[j], no loops.",
+  "front": "`x: (5,)`, `y: (3,)`. The (5, 3) table `out[i, j] = x[i] + y[j]`, no loops.",
   "setup": "x = t.arange(5) * 10\ny = t.arange(3)",
   "answer": "x[:, None] + y",
   "alts": [
@@ -81,7 +81,7 @@
   "notes": "Either repeat the weekly means back out, or reshape to (3, 7) and use keepdim."
  },
  {
-  "front": "`probs: (4,)` sums to 1; `u: (6,)` uniform in [0, 1). For each u, the index of the event it picks, no loops.",
+  "front": "`probs: (4,)` sums to 1; `u: (6,)` uniform in [0, 1). For each `u`, the index of the event it picks, no loops.",
   "setup": "probs = t.tensor([0.1, 0.2, 0.3, 0.4])\nu = t.tensor([0.05, 0.15, 0.31, 0.59, 0.61, 0.99])",
   "answer": "(u[:, None] > probs.cumsum(0)).sum(-1)",
   "alts": [
@@ -111,7 +111,7 @@
   "notes": "True counts as 1, so the mean is the fraction. Accuracy is this applied to pred == label."
  },
  {
-  "front": "`letters: (5,)`, `idx: (7,)` ints in [0, 5). The (7,) tensor whose k-th entry is letters[idx[k]].",
+  "front": "`letters: (5,)`, `idx: (7,)` ints in [0, 5). The (7,) tensor whose k-th entry is `letters[idx[k]]`.",
   "setup": "letters = t.arange(5) * 10\nidx = t.tensor([4, 0, 0, 2, 3, 2, 1])",
   "answer": "letters[idx]",
   "alts": [
@@ -121,7 +121,7 @@
   "notes": "An int tensor as an index looks up each of its entries; the output takes idx's shape, and repeats are fine. Embedding lookup works this way."
  },
  {
-  "front": "`m: (3, 4)`, `rows: (5,)`, `cols: (5,)`. The (5,) values m[rows[k], cols[k]].",
+  "front": "`m: (3, 4)`, `rows: (5,)`, `cols: (5,)`. The (5,) values `m[rows[k], cols[k]]`.",
   "setup": "m = t.arange(12).reshape(3, 4)\nrows = t.tensor([0, 2, 2, 1, 0])\ncols = t.tensor([3, 0, 1, 1, 2])",
   "answer": "m[rows, cols]",
   "alts": [
@@ -141,7 +141,7 @@
   "notes": "A tuple spreads across the axes. m[c] would instead take 3 whole slabs along axis 0."
  },
  {
-  "front": "`m: (3, 4)`, `idx: (2, 4)` ints in [0, 3). out[i][j] = m[idx[i][j]][j].",
+  "front": "`m: (3, 4)`, `idx: (2, 4)` ints in [0, 3). `out[i][j] = m[idx[i][j]][j]`.",
   "setup": "m = t.arange(12).reshape(3, 4)\nidx = t.tensor([[2, 0, 1, 2], [0, 0, 2, 1]])",
   "answer": "m.gather(0, idx)",
   "alts": [
@@ -161,7 +161,7 @@
   "notes": "With dim, max returns (values, indices), so take .values; amax returns values only. You subtract it before exp."
  },
  {
-  "front": "`x: (4,)`, values near 1000. log(sum(exp(x))) without getting inf, and without t.logsumexp.",
+  "front": "`x: (4,)`, values near 1000. `log(sum(exp(x)))` without getting inf, and without `t.logsumexp`.",
   "setup": "x = t.tensor([1000., 1001., 999., 1002.])",
   "answer": "x.max() + (x - x.max()).exp().sum().log()",
   "alts": [
@@ -211,7 +211,7 @@
   "notes": "k is in both inputs but not the output, so it's summed; b is in all three, so it's matched and kept."
  },
  {
-  "front": "`a: (5, 1)`, `b: (3,)`. Write the shape of a + b as a tuple, without computing it.",
+  "front": "`a: (5, 1)`, `b: (3,)`. Write the shape of `a + b` as a tuple, without computing it.",
   "setup": "a = np.zeros((5, 1))\nb = np.zeros(3)",
   "answer": "(5, 3)",
   "alts": [
@@ -221,7 +221,7 @@
   "notes": "Line the shapes up from the right. Each pair must be equal or include a 1, and a 1 stretches. A missing axis counts as 1."
  },
  {
-  "front": "`a: (2, 1, 4)`, `b: (3, 1)`. Write the shape of a * b as a tuple, without computing it.",
+  "front": "`a: (2, 1, 4)`, `b: (3, 1)`. Write the shape of `a * b` as a tuple, without computing it.",
   "setup": "a = np.zeros((2, 1, 4))\nb = np.zeros((3, 1))",
   "answer": "(2, 3, 4)",
   "alts": [
@@ -272,7 +272,7 @@
   "notes": "A shared index that stays in the output is matched, not summed. Drop it from the output and it's summed."
  },
  {
-  "front": "`a: (2, 3)`, `v: (4,)`. out[i, j, k] = a[i, j] * v[k], with einsum.",
+  "front": "`a: (2, 3)`, `v: (4,)`. `out[i, j, k] = a[i, j] * v[k]`, with einsum.",
   "setup": "a = np.arange(6).reshape(2, 3)\nv = np.arange(4) + 1",
   "answer": "einsum(a, v, 'i j, k -> i j k')",
   "alts": [

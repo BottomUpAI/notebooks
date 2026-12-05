@@ -24,7 +24,7 @@
   "notes": "The count is the size of the dim you unbind; each piece has the shape with that dim deleted."
  },
  {
-  "front": "`pts: (5, 2)`, each row a point (x, y). Fill in the right side so x and y are each (5,): `x, y = ___`",
+  "front": "`pts: (5, 2)`, each row a point (`x`, `y`). Fill in the right side so `x` and `y` are each (5,): `x, y = ___`",
   "setup": "import torch as t\npts = t.arange(10.).reshape(5, 2)",
   "answer": "pts.unbind(1)",
   "alts": ["pts.unbind(-1)", "pts.T", "(pts[:, 0], pts[:, 1])"],
@@ -48,7 +48,7 @@
   "notes": "This is the case plain unpacking gets wrong: `r, g, b = img` would try to unpack 4 rows into 3 names. unbind(-1) splits the last dim wherever the others are."
  },
  {
-  "front": "`parts = x.unbind(1)` for some `x: (2, 3, 4)`. Rebuild x from parts.",
+  "front": "`parts = x.unbind(1)` for some `x: (2, 3, 4)`. Rebuild `x` from `parts`.",
   "setup": "import torch as t\nx = t.arange(24).reshape(2, 3, 4)\nparts = x.unbind(1)",
   "answer": "t.stack(parts, dim=1)",
   "alts": ["t.stack(parts, 1)", "t.stack(list(parts), dim=1)"],
@@ -72,7 +72,7 @@
   "notes": "split takes the size of each piece; chunk takes the number of pieces. Both keep the dim (pieces are (2, 4)); unbind is the size-1 case with the dim dropped."
  },
  {
-  "front": "`x: (4, 6)`. Fill in the right side so left and right are each (4, 3), the two halves of the columns: `left, right = ___`",
+  "front": "`x: (4, 6)`. Fill in the right side so `left` and `right` are each (4, 3), the two halves of the columns: `left, right = ___`",
   "setup": "import torch as t\nx = t.arange(24).reshape(4, 6)",
   "answer": "x.chunk(2, dim=1)",
   "alts": ["x.chunk(2, 1)", "x.chunk(2, -1)", "x.split(3, dim=1)", "x.tensor_split(2, dim=1)", "(x[:, :3], x[:, 3:])"],
@@ -96,7 +96,7 @@
   "notes": "split keeps the dim it cuts, at size 1; unbind removes it. unbind(d) is split(1, d) with a squeeze(d) on every piece."
  },
  {
-  "front": "`v: (3,)`. Fill in the right side so a, b and c are plain Python numbers, not tensors: `a, b, c = ___`",
+  "front": "`v: (3,)`. Fill in the right side so `a`, `b` and `c` are plain Python numbers, not tensors: `a, b, c = ___`",
   "setup": "import torch as t\nv = t.tensor([1.5, 2.5, 3.5])",
   "answer": "v.tolist()",
   "alts": ["[e.item() for e in v]", "tuple(v.tolist())"],
