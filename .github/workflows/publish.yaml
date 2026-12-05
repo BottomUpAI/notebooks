@@ -3,7 +3,14 @@ name: Publish
 # main publishes. The site's code lives in BottomUpAI/site (sites/notebooks);
 # this repo holds only the notebooks and says which of them are published
 # (each subject folder's index.yaml).
+#
+# A change to the site's code publishes too: every half hour this looks at
+# which commit of BottomUpAI/site the live site was built from
+# (/site-version.txt) and rebuilds if that repo's main has moved on. It asks
+# nothing of the site repo, so neither repo holds a token for the other.
 on:
+  schedule:
+    - cron: "7,37 * * * *"
   push:
     branches:
       - main
@@ -27,10 +34,39 @@ env:
   DRYRUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dryrun == true }}
 
 jobs:
+  # On the half-hourly run: is the live site built from the site repo's current
+  # main? Every other kind of run always builds.
+  changed:
+    name: "Site code changed?"
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.compare.outputs.build }}
+    steps:
+      - id: compare
+        run: |
+          if [[ $EVENT != schedule ]]; then
+            echo "build=true" >>"$GITHUB_OUTPUT"
+            exit 0
+          fi
+          current=$(git ls-remote https://github.com/BottomUpAI/site.git refs/heads/main | cut -f1)
+          live=$(curl -fsS --max-time 20 https://notebooks.bottomuplabs.ai/site-version.txt || true)
+          echo "site repo main: ${current:-unknown}"
+          echo "live site built from: ${live:-unknown}"
+          # If the site repo can't be read, leave the live site as it is.
+          if [[ -n $current && $current != "$live" ]]; then
+            echo "build=true" >>"$GITHUB_OUTPUT"
+          else
+            echo "build=false" >>"$GITHUB_OUTPUT"
+          fi
+        env:
+          EVENT: ${{ github.event_name }}
+
   # Installs the site's dependencies and builds, with no way to get AWS
   # credentials: no package code ever runs where the deploy role could be assumed.
   build:
     name: "Build"
+    needs: [changed]
+    if: ${{ needs.changed.outputs.build == 'true' }}
     runs-on: ubuntu-latest
     steps:
       # Full history: a notebook's started and updated dates come from its commits.
@@ -74,6 +110,11 @@ jobs:
       # Notebooks are not held to the site's own page standards: these report, never fail.
       - name: HTML and size report
         run: npm run verify -w @bottomuplabs/notebooks || echo "::warning::The built pages have HTML or size findings (see the log above); publishing anyway."
+        working-directory: site
+
+      # Which commit of the site's code this is a build of, for the half-hourly check.
+      - name: Record the site's version
+        run: git rev-parse HEAD >sites/notebooks/dist/site-version.txt
         working-directory: site
 
       - name: Upload build
