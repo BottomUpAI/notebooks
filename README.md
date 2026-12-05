@@ -69,3 +69,22 @@ node ../site/sites/notebooks/scripts/check-content.mjs .
 
 A change to the site's code reaches this site at the next push here, or when
 the Publish workflow is run by hand.
+
+## Automatic commits
+
+`tools/autocommit/autocommit.sh` commits and pushes whatever has changed here,
+so that working in a notebook is all it takes to publish it. It commits only if
+the site's content check passes, never while a file was saved in the last two
+minutes, and never a `.env` or `*.jsonl` file. If it can't commit or push it
+changes nothing, shows a notification and writes the reason to
+`~/Library/Logs/notebooks-autocommit.log`. It only ever adds a commit and
+pushes it; it never rewrites or discards anything.
+
+```sh
+tools/autocommit/install.sh       # run it every 10 minutes (a launchd agent)
+tools/autocommit/uninstall.sh     # stop
+tools/autocommit/autocommit.sh --dry-run   # what would it do right now?
+bash tests/autocommit.test.sh     # its tests
+```
+
+It needs BottomUpAI/site checked out beside this repo (`../site`), for the check.
