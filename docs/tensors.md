@@ -475,7 +475,7 @@ When `tensors/01` is finished, these four notes get the tag `nb::tensors/01` (no
 | 1794513469894 | x: (7,); z = x.view(1, 7); then z[:, 0] = 5. Did x[0] change too? | `shared-cell` |
 | 1794513469918 | x: (3, 4). Its values read column by column, as a 1-D tensor of 12. | `column-order` |
 
-New cards drafted from notebook 01 are in `tensors/cards01.json`, for approval.
+New cards drafted from notebook 01 are in `tensors/cards01.json`, for approval: 12 cards with 2 variants each, every setup, answer and alternative run through the drill's own comparison (`exec_cards.same`). None is in Anki.
 
 ### The full list
 
