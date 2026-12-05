@@ -2,7 +2,7 @@
 
 Atom notebooks for each ARENA section, with their check modules, card drafts and the component-card drill. Each section is a ladder in ARENA's own build order: expression, combination, function or method, class, then an assembly that runs the section's small model. See the design, `docs/superpowers/specs/2026-11-24-arena-tour-and-atoms-design.md` in the private boot-camp folder.
 
-Nothing here is published. The teaching text, worked examples and checks are Claude's; only the exercise answers are Nathan's. The public record is the ARENA tour entries, the rebuilds and the NES notebooks.
+A notebook here is published once its subject's `index.yaml` lists it. The teaching text, worked examples and checks are drafted by Claude to Nathan's design; the exercise answers are Nathan's.
 
 - A section's notebooks: `<subject>/NN-<name>.ipynb` (`cnns/` is ARENA 0.2, `optimization/` is 0.3), opened with `uv run jupyter lab <subject>/<file>`.
 - Every check is declared with a number and a stable name, `@exercise(3, "relu")`, and returns a hint or `None` when the answer is right. `exercise` comes from `tools/lesson.py` (each section's `checks01.py` puts `tools/` on the path and passes its own wording for an answer that raises). A name never changes once chosen; new ones are added to the table in `tests/test_lesson_files.py`.

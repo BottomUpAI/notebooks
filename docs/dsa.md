@@ -35,5 +35,5 @@ uv run jupyter lab arrays/
 - **After each finished notebook,** a few whole problems under neutral names, built only from rows already drilled (the Problems column of `docs/dsa-atoms.md`). Like a quiz after a unit: in reach by construction.
 - **Checks** run your cell in a fresh namespace with a 2-second limit per case, so an infinite loop says so instead of hanging. Many include `against(...)`: a few hundred random inputs compared with the reference, reporting the smallest that fails.
 - **Closing:** each notebook ends with a question or two to argue out with Claude for a few minutes.
-- Not published: the teaching text is Claude's, and the problem text belongs to LeetCode. Boot-camp has no remote.
+- The teaching text is drafted by Claude to Nathan's design, and every exercise is written for these notebooks. No LeetCode problem text goes into a notebook, a card or this repository: it belongs to LeetCode.
 - LeetCode copies go in git-ignored `library/leetcode/` in the private boot-camp folder, and only the problems the next notebook needs.
