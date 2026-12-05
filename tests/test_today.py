@@ -1,0 +1,97 @@
+import json
+from datetime import date
+
+import today
+
+DAY = """# Saturday
+
+## Fixed today
+
+- A call: `(cd x && .venv/bin/jupyter lab nes/09-not-an-item.ipynb)`
+
+## Givens
+
+- [ ] Anki review: `(cd ~/Projects/BottomUpLabs/notebooks && .venv/bin/jupyter lab tools/drill.ipynb)`, `start(new={"code": 3}, kinds=ALL, mix=True)`. Answer in the cell.
+  - [x] Tensors: 15 + 3, 18 done
+  - [ ] DSA: 13 + 3
+- [ ] MathAcademy: `open https://mathacademy.com/learn`
+- [ ] DSA: `(cd ~/Projects/BottomUpLabs/notebooks && .venv/bin/jupyter lab arrays/13-maxima-both-ends.ipynb)`
+
+## Deep
+
+- [x] CNNs 2, first half: sections 1-4: `(cd ~/Projects/BottomUpLabs/notebooks && .venv/bin/jupyter lab cnns/02-convolution-and-pooling.ipynb)` deep
+- [ ] Read a paper: say `study` to Claude
+
+## Notes
+
+- `jupyter lab shaders/00-one-pixel-at-a-time.ipynb` was fun
+"""
+
+
+def notebook(path, heading="", outputs=""):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    cells = [{"cell_type": "markdown", "metadata": {}, "source": [f"# {heading}\n"]}] if heading else []
+    if outputs is not None:
+        cells.append({"cell_type": "code", "metadata": {}, "execution_count": 1, "source": ["check.ex1(f)\n", "check.ex2(g)"],
+                      "outputs": [{"output_type": "stream", "name": "stdout", "text": [outputs]}]})
+    path.write_text(json.dumps({"cells": cells, "metadata": {}, "nbformat": 4, "nbformat_minor": 5}))
+
+
+def test_the_day_file_gives_the_drill_call_the_card_lines_and_the_notebooks_in_order():
+    plan = today.day_plan(DAY)
+    assert plan["start"] == 'start(new={"code": 3}, kinds=ALL, mix=True)'
+    assert plan["cards"] == [("x", "Tensors: 15 + 3, 18 done"), (" ", "DSA: 13 + 3")]
+    assert plan["items"] == [("arrays/13-maxima-both-ends.ipynb", "DSA", False),
+                             ("cnns/02-convolution-and-pooling.ipynb", "CNNs 2, first half: sections 1-4 deep", True)]
+
+
+def test_an_empty_day_file_is_an_empty_plan():
+    assert today.day_plan("") == {"start": "", "cards": [], "items": []}
+
+
+def test_statuses_come_from_each_subjects_index(tmp_path):
+    (tmp_path / "nes").mkdir()
+    (tmp_path / "nes" / "index.yaml").write_text(
+        "title: NES\nnotebooks:\n  # a comment\n  00-meet:\n    status: complete\n    by: nathan\n  01-one:\n    status: in-progress\n")
+    assert today.statuses(tmp_path) == {"nes/00-meet": "complete", "nes/01-one": "in-progress"}
+
+
+def test_unfinished_sorts_started_from_not_started_and_drops_the_finished(tmp_path, monkeypatch):
+    import tracker
+    monkeypatch.setattr(tracker, "SUBJECTS", {"NES": ("nes",)})
+    notebook(tmp_path / "nes" / "00-done.ipynb", "Done", "Exercise 1: correct.\nExercise 2: correct.\n")
+    notebook(tmp_path / "nes" / "01-half.ipynb", "Half", "Exercise 1: correct.\n")
+    notebook(tmp_path / "nes" / "02-new.ipynb", "New", "")
+    notebook(tmp_path / "misc" / "essay" / "essay.ipynb", "An essay", None)       # no exercises: the index decides
+    notebook(tmp_path / "misc" / "idea.ipynb", "An idea", None)
+    notebook(tmp_path / "misc" / "old.ipynb", "Old", None)
+    (tmp_path / "misc" / "index.yaml").write_text(
+        "title: Misc\nnotebooks:\n  essay:\n    status: in-progress\n  idea:\n    status: draft\n  old:\n    status: complete\n")
+    started, waiting = today.unfinished(tmp_path)
+    assert started == [("misc/essay/essay.ipynb", "An essay", "in progress"), ("nes/01-half.ipynb", "Half", "1 of 2 exercises")]
+    assert waiting == [("misc/idea.ipynb", "An idea", "not started"), ("nes/02-new.ipynb", "New", "0 of 2 exercises")]
+
+
+def test_the_page_lists_the_drill_then_todays_notebooks_then_what_is_started(tmp_path):
+    notebook(tmp_path / "arrays" / "13-maxima-both-ends.ipynb", "Arrays 13: running maxima")
+    started = [("arrays/13-maxima-both-ends.ipynb", "Arrays 13: running maxima", "3 of 16 exercises"),
+               ("nes/01-half.ipynb", "Half", "1 of 2 exercises")]
+    text = today.page(date(2026, 12, 5), today.day_plan(DAY), started, [("nes/02-new.ipynb", "New", "")], tmp_path)
+    assert text.startswith("# Saturday, December 5\n")
+    drill, mine, half = (text.index(s) for s in ("(tools/drill.ipynb)", "- [ ] [Arrays 13: running maxima](arrays/13-maxima-both-ends.ipynb): DSA", "- [Half](nes/01-half.ipynb): 1 of 2 exercises"))
+    assert drill < text.index('start(new={"code": 3}, kinds=ALL, mix=True)') < text.index("- [x] Tensors: 15 + 3, 18 done") < mine < half
+    assert "- [x] [cnns/02-convolution-and-pooling.ipynb](cnns/02-convolution-and-pooling.ipynb)" in text    # a missing notebook keeps its path
+    assert text.count("13-maxima-both-ends.ipynb") == 1          # on today's list, so not repeated under started
+    assert "Not started yet (1)" in text and "- [New](nes/02-new.ipynb)" in text
+    assert "shaders/00" not in text and "nes/09" not in text     # only Givens and the zone sections are read
+
+
+def test_build_writes_one_markdown_cell_and_copes_with_no_day_file(tmp_path, monkeypatch):
+    import paths
+    import tracker
+    monkeypatch.setattr(tracker, "SUBJECTS", {})
+    monkeypatch.setattr(paths, "PRIVATE", tmp_path / "nowhere")
+    out = today.build(date(2026, 12, 5), tmp_path)
+    nb = json.loads(out.read_text())
+    assert out == tmp_path / "today.ipynb" and [c["cell_type"] for c in nb["cells"]] == ["markdown"]
+    assert "None named in today's day file." in "".join(nb["cells"][0]["source"])

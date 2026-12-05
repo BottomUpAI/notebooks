@@ -55,3 +55,7 @@ node ../site/sites/notebooks/scripts/check-content.mjs .    # what a push would 
 ```
 
 Both must pass. Commit messages carry no attribution lines and no session links. `tools/autocommit/`, `tests/autocommit.test.sh` and `.github/` belong to the site's publishing; leave them alone unless that is the task.
+
+## One place to work
+
+`uv run tools/today.py` writes `today.ipynb` (git-ignored: it is built from the private day file) and opens it in one JupyterLab: the drill, then the notebooks today's day file names, then every notebook that is started and not finished. `--no-launch` only rewrites it. Keep it the single way in: a new notebook family needs no new command, only an entry in `tracker.SUBJECTS` (for exercise progress) or its subject's `index.yaml`.

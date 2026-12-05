@@ -92,6 +92,14 @@ It needs BottomUpAI/site checked out beside this repo (`../site`), for the check
 
 ## Tools
 
+Start a working session with one command, from the root of this repository:
+
+```
+uv run tools/today.py
+```
+
+It writes `today.ipynb` (not committed) and opens it in JupyterLab: the drill, today's notebooks in order, and whatever is started and not finished.
+
 `tools/` (the drill engine, the tracker and the card tools), `tests/` (their tests),
 `cards/` (card sets not kept beside a notebook), `docs/` (how the cards and notebook
 families work) and `data/` (the digits the ML notebooks train on) are not subjects: they

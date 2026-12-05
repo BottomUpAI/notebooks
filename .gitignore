@@ -12,3 +12,6 @@ data/
 # Never commit secrets or logs (the drill keeps its own in the private folder).
 .env
 *.jsonl
+
+# The landing page (tools/today.py): it is built from the private day file.
+/today.ipynb

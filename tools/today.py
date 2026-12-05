@@ -1,0 +1,184 @@
+"""One place to work: write today.ipynb and open it in one JupyterLab.
+
+    uv run tools/today.py              # from the root of this repository
+    uv run tools/today.py --no-launch  # only rewrite the page (standup does this)
+
+The page is a list of links, in the order to take them: the drill, then the notebooks today's
+day file names (the DSA given, then Deep, Medium and Light), then every notebook that is
+started and not finished, so nothing drops out of sight. A link opens in the same JupyterLab.
+
+The day file is private (tools/paths.py) and so is the page: today.ipynb is git-ignored.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+from datetime import date
+from pathlib import Path
+
+import paths
+
+PAGE = "today.ipynb"
+DRILL = "tools/drill.ipynb"
+NOTEBOOK = re.compile(r"jupyter lab ([\w./-]+\.ipynb)")
+START = re.compile(r"`(start\([^`]*\))`")
+ITEM = re.compile(r"^- \[( |x|X)\] (.*)$")
+CARD = re.compile(r"^  - \[( |x|X)\] ((?:Tensors|Lean|DSA|ML):.*)$")
+COMMAND = re.compile(r":?\s*`[^`]*jupyter lab[^`]*`")
+SECTIONS = ("Givens", "Deep", "Medium", "Light")
+ENTRY = re.compile(r"^  ([a-z0-9-]+):\s*$")
+STATUS = re.compile(r"^    status:\s*([\w-]+)")
+
+
+def day_plan(text: str) -> dict:
+    """What today's day file says to do in notebooks: the drill's call and card lines, and the
+    notebook items in order as (path, what the item says, done)."""
+    plan = {"start": "", "cards": [], "items": []}
+    section = ""
+    for line in text.splitlines():
+        if line.startswith("## "):
+            section = line[3:].strip()
+            continue
+        if section not in SECTIONS:
+            continue
+        card = CARD.match(line)
+        if card and section == "Givens":
+            plan["cards"].append(("x" if card.group(1) != " " else " ", card.group(2)))
+            continue
+        item = ITEM.match(line)
+        if not item:
+            continue
+        done, words = item.group(1) != " ", item.group(2)
+        found = NOTEBOOK.search(words)
+        if not found:
+            continue
+        if found.group(1) == DRILL:
+            call = START.search(words)
+            plan["start"] = call.group(1) if call else ""
+            continue
+        said = COMMAND.sub("", words).strip().rstrip(":").strip()
+        plan["items"].append((found.group(1), said, done))
+    return plan
+
+
+def statuses(root: Path) -> dict[str, str]:
+    """`<subject>/<notebook>` -> its status in the subject's index.yaml, for every listed notebook."""
+    out = {}
+    for index in sorted(root.glob("*/index.yaml")):
+        name = None
+        for line in index.read_text().splitlines():
+            entry, status = ENTRY.match(line), STATUS.match(line)
+            if entry:
+                name = entry.group(1)
+            elif status and name:
+                out[f"{index.parent.name}/{name}"] = status.group(1)
+    return out
+
+
+def title(path: Path) -> str:
+    """A notebook's own first heading, or its file name."""
+    try:
+        for cell in json.loads(path.read_text())["cells"]:
+            if cell["cell_type"] == "markdown":
+                for line in "".join(cell["source"]).splitlines():
+                    if line.startswith("# "):
+                        return line[2:].strip()
+    except (OSError, ValueError, KeyError):
+        pass
+    return path.stem
+
+
+def find(root: Path, key: str) -> Path | None:
+    """The notebook a key names: <subject>/<name>.ipynb, or <subject>/<name>/<name>.ipynb."""
+    subject, name = key.split("/", 1)
+    for path in (root / subject / f"{name}.ipynb", root / subject / name / f"{name}.ipynb"):
+        if path.exists():
+            return path
+    return None
+
+
+def unfinished(root: Path) -> tuple[list, list]:
+    """(started, not started): every notebook that isn't finished, as (path, title, how far).
+
+    A notebook with checked exercises is measured by them. One without is started when its
+    index.yaml says in-progress, and finished when it says complete."""
+    import tracker
+
+    rows, _ = tracker.collect(root, None, None, None)
+    counted = {r.name: r for r in rows if r.total}
+    started, waiting = [], []
+    for key in sorted(set(counted) | set(statuses(root))):
+        path = find(root, key)
+        if path is None:
+            continue
+        rel, row, status = path.relative_to(root).as_posix(), counted.get(key), statuses(root).get(key, "")
+        if row is not None:
+            if row.done >= row.total:
+                continue
+            entry = (rel, title(path), f"{row.done} of {row.total} exercises")
+            (started if row.done else waiting).append(entry)
+        elif status == "in-progress":
+            started.append((rel, title(path), "in progress"))
+        elif status != "complete":
+            waiting.append((rel, title(path), "not started"))
+    return started, waiting
+
+
+def page(day: date, plan: dict, started: list, waiting: list, root: Path) -> str:
+    """The page, as Markdown."""
+    out = [f"# {day:%A}, {day:%B} {day.day}", "", "Take these in order. Each link opens here, in this JupyterLab.", ""]
+    out += ["## 1. The drill", "", f"[Every card that is due, mixed]({DRILL})", ""]
+    if plan["start"]:
+        out += ["```python", plan["start"], "```", ""]
+    out += [f"- [{box}] {words}" for box, words in plan["cards"]] + ([""] if plan["cards"] else [])
+    out += ["## 2. Today's notebooks", ""]
+    for path, said, done in plan["items"]:
+        name = title(root / path) if (root / path).exists() else path
+        out.append(f"- [{'x' if done else ' '}] [{name}]({path})" + (f": {said}" if said else ""))
+    if not plan["items"]:
+        out.append("None named in today's day file.")
+    today = {path for path, _, _ in plan["items"]}
+    rest = [e for e in started if e[0] not in today]
+    out += ["", "## Started, not finished", ""]
+    out += [f"- [{name}]({path}): {far}" for path, name, far in rest] or ["Nothing: everything started is finished or on today's list."]
+    if waiting:
+        out += ["", f"<details><summary>Not started yet ({len(waiting)})</summary>", ""]
+        out += [f"- [{name}]({path})" for path, name, _ in waiting] + ["", "</details>"]
+    return "\n".join(out) + "\n"
+
+
+def write(path: Path, markdown: str) -> None:
+    nb = {"cells": [{"cell_type": "markdown", "metadata": {}, "source": markdown.splitlines(keepends=True)}],
+          "metadata": {"kernelspec": {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}},
+          "nbformat": 4, "nbformat_minor": 5}
+    path.write_text(json.dumps(nb, indent=1) + "\n")
+
+
+def build(day: date | None = None, root: Path | None = None) -> Path:
+    day, root = day or date.today(), root or paths.REPO
+    day_file = paths.day_file_root() / f"{day.year}" / f"{day.month:02d}" / f"{day.day:02d}.md"
+    plan = day_plan(day_file.read_text() if day_file.exists() else "")
+    started, waiting = unfinished(root)
+    write(root / PAGE, page(day, plan, started, waiting, root))
+    return root / PAGE
+
+
+def main() -> int:
+    p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    p.add_argument("--no-launch", action="store_true", help="write the page and stop")
+    a = p.parse_args()
+    out = build()
+    print(f"Wrote {out.name}.")
+    if a.no_launch:
+        return 0
+    os.chdir(paths.REPO)
+    jupyter = Path(sys.executable).parent / "jupyter"
+    os.execv(str(jupyter), [str(jupyter), "lab", PAGE])
+
+
+if __name__ == "__main__":
+    sys.exit(main())
