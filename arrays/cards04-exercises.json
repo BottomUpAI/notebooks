@@ -1,0 +1,278 @@
+[
+ {
+  "front": "Write `rises(xs)`: how many items are bigger than the one before them. Use `for i in range(1, len(xs))` and compare `xs[i]` with `xs[i - 1]`. Range line first.",
+  "setup": "",
+  "solution": "# range line: i runs over [1, n), so every i has a left neighbor, i - 1\ndef rises(xs):\n    count = 0\n    for i in range(1, len(xs)):\n        if xs[i] > xs[i - 1]:\n            count += 1\n    return count",
+  "tests": "assert rises([1, 3, 2, 5]) == 2\n\nassert rises([5, 4, 3]) == 0\n\nassert rises([7]) == 0\n\nassert rises([]) == 0\n\nagainst(rises, lambda xs: sum(b > a for a, b in zip(xs, xs[1:])), lambda r: ([r.randint(-5, 5) for _ in range(r.randint(0, 10))],))",
+  "notes": "Starting at 0 would compare xs[0] with xs[-1], the *last* item: Python's negative index makes that silently wrap instead of failing.",
+  "source": "dsa/arrays/04-index-arithmetic",
+  "tags": [
+   "dsa",
+   "arrays",
+   "index-arithmetic",
+   "atom::neighbors-by-index",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def rises(xs):\n    return sum(b > a for a, b in zip(xs, xs[1:]))"
+ },
+ {
+  "front": "Write `first_drop(xs)`: the index of the first item that's smaller than the one before it, or `-1` if there isn't one. Range line first.",
+  "setup": "",
+  "solution": "# range line: i runs over [1, n), so every i has a left neighbor, i - 1\ndef first_drop(xs):\n    for i in range(1, len(xs)):\n        if xs[i] < xs[i - 1]:\n            return i\n    return -1",
+  "tests": "assert first_drop([1, 3, 2, 5, 4]) == 2\n\nassert first_drop([1, 2, 2, 3]) == -1\n\nassert first_drop([4, 1]) == 1\n\nassert first_drop([]) == -1\n\nagainst(first_drop, lambda xs: next((i for i in range(1, len(xs)) if xs[i] < xs[i - 1]), -1), lambda r: ([r.randint(-5, 5) for _ in range(r.randint(0, 10))],))",
+  "notes": "The answer is i, the smaller item: the one that drops. Returning i - 1 would name the item before the drop, a different question.",
+  "source": "dsa/arrays/04-index-arithmetic",
+  "tags": [
+   "dsa",
+   "arrays",
+   "index-arithmetic",
+   "atom::neighbors-by-index",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `diffs(xs)`: a new list of each item minus the one before it. For `[1, 4, 6]` that's `[3, 2]`, one shorter than `xs`. Range line first.",
+  "setup": "",
+  "solution": "# range line: i runs over [1, n), so every i has a left neighbor, i - 1\ndef diffs(xs):\n    out = []\n    for i in range(1, len(xs)):\n        out.append(xs[i] - xs[i - 1])\n    return out",
+  "tests": "assert diffs([1, 4, 6]) == [3, 2]\n\nassert diffs([5, 5, 2]) == [0, -3]\n\nassert diffs([9]) == []\n\nassert diffs([]) == []\n\nagainst(diffs, lambda xs: [b - a for a, b in zip(xs, xs[1:])], lambda r: ([r.randint(-5, 5) for _ in range(r.randint(0, 10))],))",
+  "notes": "There are n - 1 neighbor pairs, and [1, n) has exactly n - 1 indices, so the length comes out right with nothing added or subtracted.",
+  "source": "dsa/arrays/04-index-arithmetic",
+  "tags": [
+   "dsa",
+   "arrays",
+   "index-arithmetic",
+   "atom::neighbors-by-index",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def diffs(xs):\n    return [b - a for a, b in zip(xs, xs[1:])]"
+ },
+ {
+  "front": "Write `running_total(xs)`: in place, replace each item with the sum of itself and everything before it. `[1, 2, 3]` becomes `[1, 3, 6]`. It returns nothing. Range line first.",
+  "setup": "",
+  "solution": "# range line: i runs over [1, n); xs[i - 1] already holds the total up to i - 1\ndef running_total(xs):\n    for i in range(1, len(xs)):\n        xs[i] += xs[i - 1]",
+  "tests": "xs = [1, 2, 3]\nassert running_total(xs) is None\nassert xs == [1, 3, 6]\n\nxs = [5]\nrunning_total(xs)\nassert xs == [5]\n\nxs = []\nrunning_total(xs)\nassert xs == []\n\nagainst(lambda xs: (running_total(xs), xs)[1], lambda xs: [sum(xs[:i + 1]) for i in range(len(xs))], lambda r: ([r.randint(-5, 5) for _ in range(r.randint(0, 10))],))",
+  "notes": "It works left to right because xs[i - 1] has already been updated when you read it. Going right to left would add the old values instead.",
+  "source": "dsa/arrays/04-index-arithmetic",
+  "tags": [
+   "dsa",
+   "arrays",
+   "index-arithmetic",
+   "atom::neighbors-by-index",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `is_palindrome(xs)`: whether `xs` reads the same backwards. Compare `xs[i]` with `xs[n - 1 - i]` over the left half, and stop at the first mismatch. Range line first.",
+  "setup": "",
+  "solution": "# range line: i runs over [0, n // 2), the left half; each i pairs with n - 1 - i\ndef is_palindrome(xs):\n    n = len(xs)\n    for i in range(n // 2):\n        if xs[i] != xs[n - 1 - i]:\n            return False\n    return True",
+  "tests": "assert is_palindrome([1, 2, 1]) is True\n\nassert is_palindrome([1, 2, 2, 1]) is True\n\nassert is_palindrome([1, 2, 3]) is False\n\nassert is_palindrome([7]) is True\n\nassert is_palindrome([]) is True\n\nagainst(is_palindrome, lambda xs: xs == xs[::-1], lambda r: ((h := [r.randint(0, 2) for _ in range(r.randint(0, 5))]) + [r.randint(0, 2)] * r.randint(0, 1) + h[::-1] if r.random() < 0.5 else [r.randint(0, 2) for _ in range(r.randint(0, 9))],))",
+  "notes": "The Pythonic form builds a reversed copy and compares all of it. The loop checks half and stops early, which is the shape two-pointer problems need.",
+  "source": "dsa/arrays/04-index-arithmetic",
+  "tags": [
+   "dsa",
+   "arrays",
+   "index-arithmetic",
+   "atom::mirror-index",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def is_palindrome(xs):\n    return xs == xs[::-1]"
+ },
+ {
+  "front": "Write `mismatches(xs)`: how many mirrored pairs differ. That's how many items you'd have to change to make `xs` a palindrome. Range line first.",
+  "setup": "",
+  "solution": "# range line: i runs over [0, n // 2), the left half; each pair is counted once\ndef mismatches(xs):\n    n = len(xs)\n    count = 0\n    for i in range(n // 2):\n        if xs[i] != xs[n - 1 - i]:\n            count += 1\n    return count",
+  "tests": "assert mismatches([1, 2, 3, 1]) == 1\n\nassert mismatches([1, 2, 3, 4]) == 2\n\nassert mismatches([1, 9, 1]) == 0\n\nassert mismatches([]) == 0\n\nagainst(mismatches, lambda xs: sum(a != b for a, b in zip(xs, xs[::-1])) // 2, lambda r: ((h := [r.randint(0, 2) for _ in range(r.randint(0, 5))]) + [r.randint(0, 2)] * r.randint(0, 1) + h[::-1] if r.random() < 0.5 else [r.randint(0, 2) for _ in range(r.randint(0, 9))],))",
+  "notes": "Looping over all of [0, n) would visit every pair twice, once from each end, and count each mismatch twice.",
+  "source": "dsa/arrays/04-index-arithmetic",
+  "tags": [
+   "dsa",
+   "arrays",
+   "index-arithmetic",
+   "atom::mirror-index",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `mirror_pairs(xs)`: a list of `(left, right)` pairs from the outside in. For `[1, 2, 3, 4, 5]` that's `[(1, 5), (2, 4)]`; the middle item has no pair. Range line first.",
+  "setup": "",
+  "solution": "# range line: i runs over [0, n // 2), the left half; the middle of an odd list is left out\ndef mirror_pairs(xs):\n    n = len(xs)\n    out = []\n    for i in range(n // 2):\n        out.append((xs[i], xs[n - 1 - i]))\n    return out",
+  "tests": "assert mirror_pairs([1, 2, 3, 4, 5]) == [(1, 5), (2, 4)]\n\nassert mirror_pairs([1, 2, 3, 4]) == [(1, 4), (2, 3)]\n\nassert mirror_pairs([1]) == []\n\nassert mirror_pairs([]) == []\n\nagainst(mirror_pairs, lambda xs: list(zip(xs, xs[::-1]))[:len(xs) // 2], lambda r: ([r.randint(-5, 5) for _ in range(r.randint(0, 10))],))",
+  "notes": "(n + 1) // 2 would include the middle of an odd list, paired with itself.",
+  "source": "dsa/arrays/04-index-arithmetic",
+  "tags": [
+   "dsa",
+   "arrays",
+   "index-arithmetic",
+   "atom::mirror-index",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def mirror_pairs(xs):\n    n = len(xs)\n    return [(xs[i], xs[n - 1 - i]) for i in range(n // 2)]"
+ },
+ {
+  "front": "Write `middle(xs)`: the middle item of a non-empty list, the left one when there are two. The indices are the closed range `[0, len(xs) - 1]`, so use `(lo + hi) // 2`.",
+  "setup": "",
+  "solution": "def middle(xs):\n    lo, hi = 0, len(xs) - 1  # closed: both ends are indices\n    return xs[(lo + hi) // 2]",
+  "tests": "assert middle([1, 2, 3]) == 2\n\nassert middle([1, 2, 3, 4]) == 2\n\nassert middle([7]) == 7\n\nassert middle([7, 8]) == 7\n\nagainst(middle, lambda xs: xs[(len(xs) - 1) // 2], lambda r: ([r.randint(-5, 5) for _ in range(r.randint(1, 10))],))",
+  "notes": "With lo = 0 and hi = len(xs) - 1, this is xs[(len(xs) - 1) // 2]. Naming lo and hi first keeps the kind of range visible.",
+  "source": "dsa/arrays/04-index-arithmetic",
+  "tags": [
+   "dsa",
+   "arrays",
+   "index-arithmetic",
+   "atom::midpoint",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `right_middle(xs)`: the middle item of a non-empty list, the *right* one when there are two. Use the half-open range of indices, `[0, len(xs))`.",
+  "setup": "",
+  "solution": "def right_middle(xs):\n    lo, hi = 0, len(xs)  # half-open: hi is one past the end\n    return xs[(lo + hi) // 2]",
+  "tests": "assert right_middle([1, 2, 3]) == 2\n\nassert right_middle([1, 2, 3, 4]) == 3\n\nassert right_middle([7]) == 7\n\nassert right_middle([7, 8]) == 8\n\nagainst(right_middle, lambda xs: xs[len(xs) // 2], lambda r: ([r.randint(-5, 5) for _ in range(r.randint(1, 10))],))",
+  "notes": "Same formula, different range. That's the whole difference between len(xs) // 2 and (len(xs) - 1) // 2, and with an odd count both name the same item.",
+  "source": "dsa/arrays/04-index-arithmetic",
+  "tags": [
+   "dsa",
+   "arrays",
+   "index-arithmetic",
+   "atom::midpoint",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `split_half(xs)`: return `(front, back)`, two new lists that together are `xs`, with the extra item in `front` when the length is odd. Build them with loops, no slicing. Work out the split index first, as a comment saying which range each half covers.",
+  "setup": "",
+  "solution": "# m = (n + 1) // 2: front is [0, m), back is [m, n); front gets the extra when n is odd\ndef split_half(xs):\n    n = len(xs)\n    m = (n + 1) // 2\n    front, back = [], []\n    for i in range(m):\n        front.append(xs[i])\n    for i in range(m, n):\n        back.append(xs[i])\n    return front, back",
+  "tests": "assert split_half([1, 2, 3, 4, 5]) == ([1, 2, 3], [4, 5])\n\nassert split_half([1, 2, 3, 4]) == ([1, 2], [3, 4])\n\nassert split_half([1]) == ([1], [])\n\nassert split_half([]) == ([], [])\n\nagainst(split_half, lambda xs: (xs[:(len(xs) + 1) // 2], xs[(len(xs) + 1) // 2:]), lambda r: ([r.randint(-5, 5) for _ in range(r.randint(0, 10))],))",
+  "notes": "m is one past the left middle: (n - 1) // 2 + 1, which simplifies to (n + 1) // 2. The halves meet at m with nothing lost, the half-open split from 03.",
+  "source": "dsa/arrays/04-index-arithmetic",
+  "tags": [
+   "dsa",
+   "arrays",
+   "index-arithmetic",
+   "atom::midpoint",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def split_half(xs):\n    m = (len(xs) + 1) // 2\n    return xs[:m], xs[m:]"
+ },
+ {
+  "front": "The list is a circle: after the last item comes the first. Write `circular_rises(xs)`: how many items are smaller than the one after them, using `xs[(i + 1) % n]`. Range line first.",
+  "setup": "",
+  "solution": "# range line: i runs over [0, n); every i has a next, (i + 1) % n, including the last\ndef circular_rises(xs):\n    n = len(xs)\n    count = 0\n    for i in range(n):\n        if xs[(i + 1) % n] > xs[i]:\n            count += 1\n    return count",
+  "tests": "assert circular_rises([3, 1, 2]) == 2\n\nassert circular_rises([3, 2, 1]) == 1\n\nassert circular_rises([5, 5]) == 0\n\nassert circular_rises([4]) == 0\n\nassert circular_rises([]) == 0\n\nagainst(circular_rises, lambda xs: sum(b > a for a, b in zip(xs, xs[1:] + xs[:1])), lambda r: ([r.randint(-5, 5) for _ in range(r.randint(0, 10))],))",
+  "notes": "On a circle there are n neighbor pairs, not n - 1: the extra one is last-to-first. With one item, it's its own next.",
+  "source": "dsa/arrays/04-index-arithmetic",
+  "tags": [
+   "dsa",
+   "arrays",
+   "index-arithmetic",
+   "atom::wraparound",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `rotated(xs, k)`: a new list where the item at index `i` moves to index `(i + k) % n`. `k` can be bigger than `n`, or negative.",
+  "setup": "",
+  "solution": "def rotated(xs, k):\n    n = len(xs)\n    out = [None] * n\n    for i in range(n):\n        out[(i + k) % n] = xs[i]\n    return out",
+  "tests": "assert rotated([1, 2, 3, 4], 1) == [4, 1, 2, 3]\n\nassert rotated([1, 2, 3, 4], 6) == [3, 4, 1, 2]\n\nassert rotated([1, 2, 3, 4], -1) == [2, 3, 4, 1]\n\nassert rotated([], 3) == []\n\nagainst(rotated, lambda xs, k: [xs[(i - k) % len(xs)] for i in range(len(xs))], lambda r: ([r.randint(0, 9) for _ in range(r.randint(0, 8))], r.randint(-10, 10)))",
+  "notes": "Filling by index lets each item go straight to its spot; appending would need the target order worked out first. Python's % keeps the result in [0, n) even for negative k.",
+  "source": "dsa/arrays/04-index-arithmetic",
+  "tags": [
+   "dsa",
+   "arrays",
+   "index-arithmetic",
+   "atom::wraparound",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `clock(h, d)`: the hour on a 12-hour clock `d` hours after hour `h`. Hours run 1 to 12, and `d` may be negative. No loop.",
+  "setup": "",
+  "solution": "def clock(h, d):\n    return (h - 1 + d) % 12 + 1  # shift to 0..11, wrap, shift back",
+  "tests": "assert clock(3, 4) == 7\n\nassert clock(11, 2) == 1\n\nassert clock(12, 12) == 12\n\nassert clock(1, -1) == 12\n\nagainst(clock, lambda h, d: [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11][(h + d) % 12], lambda r: (r.randint(1, 12), r.randint(-30, 30)))",
+  "notes": "% wraps into [0, 12), but hours live in [1, 12]. (h + d) % 12 gets every hour right except 12, which comes out as 0: shift down first, wrap, then shift back.",
+  "source": "dsa/arrays/04-index-arithmetic",
+  "tags": [
+   "dsa",
+   "arrays",
+   "index-arithmetic",
+   "atom::wraparound",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "The list is a circle: after the last item comes the first, and before the first comes the last. Write `circle_sums(xs)`: a new list where each item is replaced by itself plus its two neighbors on the circle. Range line first.",
+  "setup": "",
+  "solution": "# range line: i runs over [0, n); the neighbors are (i - 1) % n and (i + 1) % n\ndef circle_sums(xs):\n    n = len(xs)\n    out = []\n    for i in range(n):\n        out.append(xs[(i - 1) % n] + xs[i] + xs[(i + 1) % n])\n    return out",
+  "tests": "assert circle_sums([1, 2, 3, 4]) == [7, 6, 9, 8]\n\nassert circle_sums([1, 2]) == [5, 4]\n\nassert circle_sums([5]) == [15]\n\nassert circle_sums([]) == []\n\nagainst(circle_sums, lambda xs: [xs[i - 1] + xs[i] + xs[(i + 1) % len(xs)] for i in range(len(xs))], lambda r: ([r.randint(-5, 5) for _ in range(r.randint(0, 10))],))",
+  "notes": "xs[i - 1] already wraps at i = 0, since xs[-1] is the last item; the right side needs % because xs[n] fails. Writing % on both sides says on purpose what the left side does by accident.",
+  "source": "dsa/arrays/04-index-arithmetic",
+  "tags": [
+   "dsa",
+   "arrays",
+   "index-arithmetic",
+   "atom::wraparound",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def circle_sums(xs):\n    n = len(xs)\n    return [xs[i - 1] + xs[i] + xs[(i + 1) % n] for i in range(n)]"
+ },
+ {
+  "front": "Write `swap_ends(xs)`: in place, swap the first and last items, with `xs[i], xs[j] = xs[j], xs[i]`. A list with fewer than two items stays as it is. It returns nothing.",
+  "setup": "",
+  "solution": "def swap_ends(xs):\n    if len(xs) > 1:\n        i, j = 0, len(xs) - 1\n        xs[i], xs[j] = xs[j], xs[i]",
+  "tests": "xs = [1, 2, 3]\nassert swap_ends(xs) is None\nassert xs == [3, 2, 1]\n\nxs = [1, 2]\nswap_ends(xs)\nassert xs == [2, 1]\n\nxs = [7]\nswap_ends(xs)\nassert xs == [7]\n\nxs = []\nswap_ends(xs)\nassert xs == []\n\nagainst(lambda xs: (swap_ends(xs), xs)[1], lambda xs: xs[-1:] + xs[1:-1] + xs[:1] if len(xs) > 1 else xs, lambda r: ([r.randint(-5, 5) for _ in range(r.randint(0, 10))],))",
+  "notes": "With one item, i and j are both 0 and the swap does nothing, so only the empty list needs the guard; the guard here covers both. Two plain assignments (xs[0] = xs[-1], then xs[-1] = xs[0]) would copy one value over the other.",
+  "source": "dsa/arrays/04-index-arithmetic",
+  "tags": [
+   "dsa",
+   "arrays",
+   "index-arithmetic",
+   "atom::swap",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `swap_pairs(xs)`: in place, swap items 0 and 1, then 2 and 3, and so on. An odd item left at the end stays put. Range line first: which indices does your loop visit?",
+  "setup": "",
+  "solution": "# range line: i runs over the odd indices in [1, n); each pairs with its left neighbor, i - 1\ndef swap_pairs(xs):\n    for i in range(1, len(xs), 2):\n        xs[i - 1], xs[i] = xs[i], xs[i - 1]",
+  "tests": "xs = [1, 2, 3, 4]\nassert swap_pairs(xs) is None\nassert xs == [2, 1, 4, 3]\n\nxs = [1, 2, 3]\nswap_pairs(xs)\nassert xs == [2, 1, 3]\n\nxs = [1]\nswap_pairs(xs)\nassert xs == [1]\n\nxs = []\nswap_pairs(xs)\nassert xs == []\n\nagainst(lambda xs: (swap_pairs(xs), xs)[1], lambda xs: [xs[i ^ 1] if i ^ 1 < len(xs) else xs[i] for i in range(len(xs))], lambda r: ([r.randint(-5, 5) for _ in range(r.randint(0, 10))],))",
+  "notes": "Visiting the right item of each pair means every i has a partner, so an odd leftover is never touched. range(0, n, 2) with xs[i + 1] needs n - 1 as its stop to say the same thing.",
+  "source": "dsa/arrays/04-index-arithmetic",
+  "tags": [
+   "dsa",
+   "arrays",
+   "index-arithmetic",
+   "atom::swap",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `min_to_front(xs)`: in place, swap the smallest item (its first occurrence) with the item at index 0. An empty list stays empty. It returns nothing.",
+  "setup": "",
+  "solution": "def min_to_front(xs):\n    if not xs:\n        return\n    best = 0\n    for i in range(1, len(xs)):\n        if xs[i] < xs[best]:\n            best = i\n    xs[0], xs[best] = xs[best], xs[0]",
+  "tests": "xs = [4, 2, 5, 2]\nassert min_to_front(xs) is None\nassert xs == [2, 4, 5, 2]\n\nxs = [1, 3]\nmin_to_front(xs)\nassert xs == [1, 3]\n\nxs = []\nmin_to_front(xs)\nassert xs == []\n\nagainst(lambda xs: (min_to_front(xs), xs)[1], lambda xs: xs if not xs else (i := xs.index(min(xs)), xs[i:i + 1] + xs[1:i] + xs[:1] + xs[i + 1:] if i else xs)[1], lambda r: ([r.randint(0, 3) for _ in range(r.randint(0, 10))],))",
+  "notes": "Find the index first, then swap. `xs[0], xs[xs.index(m)] = m, xs[0]` looks right but fails: xs[0] is assigned before xs.index(m) runs, so the index search finds the new value at 0.",
+  "source": "dsa/arrays/04-index-arithmetic",
+  "tags": [
+   "dsa",
+   "arrays",
+   "index-arithmetic",
+   "atom::swap",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `bubble_pass(xs)`: walk once from left to right, and wherever an item is bigger than the one after it, swap them. Return how many swaps you made. After one pass the biggest item is at the end. Range line first.",
+  "setup": "",
+  "solution": "# range line: i runs over [1, n); each i is compared with its left neighbor, i - 1\ndef bubble_pass(xs):\n    count = 0\n    for i in range(1, len(xs)):\n        if xs[i - 1] > xs[i]:\n            xs[i - 1], xs[i] = xs[i], xs[i - 1]\n            count += 1\n    return count",
+  "tests": "xs = [3, 1, 2]\nassert bubble_pass(xs) == 2\nassert xs == [1, 2, 3]\n\nxs = [1, 2, 3]\nassert bubble_pass(xs) == 0\nassert xs == [1, 2, 3]\n\nxs = [2, 3, 1]\nassert bubble_pass(xs) == 1\nassert xs == [2, 1, 3]\n\nxs = []\nassert bubble_pass(xs) == 0\n\ndef _one_pass(xs):\n    count = 0\n    for a in range(len(xs) - 1):\n        if xs[a] > xs[a + 1]:\n            xs[a], xs[a + 1] = xs[a + 1], xs[a]\n            count += 1\n    return count, xs\nagainst(lambda xs: (bubble_pass(xs), xs), _one_pass, lambda r: ([r.randint(0, 3) for _ in range(r.randint(0, 10))],))",
+  "notes": "Neighbors by index plus a swap: the big item is carried right because each comparison sees the value the previous swap moved there.",
+  "source": "dsa/arrays/04-index-arithmetic",
+  "tags": [
+   "dsa",
+   "arrays",
+   "index-arithmetic",
+   "atom::swap",
+   "src::notebook-exercise"
+  ]
+ }
+]

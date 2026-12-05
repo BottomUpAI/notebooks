@@ -1,0 +1,206 @@
+[
+ {
+  "front": "Write `evens(xs)`: a new list of the even items of `xs`, in order. `xs` is left alone. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
+  "setup": "",
+  "solution": "# out = the even items read so far, in order; starts empty\ndef evens(xs):\n    out = []\n    for x in xs:\n        if x % 2 == 0:\n            out.append(x)\n    return out",
+  "tests": "assert evens([1, 2, 3, 4, 6]) == [2, 4, 6]\n\nassert evens([1, 3]) == []\n\nassert evens([0, -2]) == [0, -2]\n\nassert evens([]) == []\n\nassert unchanged(evens, [1, 2, 3]) == [2]\n\nagainst(evens, lambda xs: [x for x in xs if x % 2 == 0], lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
+  "notes": "The comprehension is the same loop with the append left unsaid. It fits when each item is kept or dropped on its own, with no state carried between items.",
+  "source": "dsa/arrays/07-building-results",
+  "tags": [
+   "dsa",
+   "arrays",
+   "building-results",
+   "atom::append",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def evens(xs):\n    return [x for x in xs if x % 2 == 0]"
+ },
+ {
+  "front": "`pairs` holds `(value, count)` pairs. Write `expand(pairs)`: a new list with each value repeated `count` times, in order. `[('a', 2), ('b', 0), ('c', 1)]` gives `['a', 'a', 'c']`, so one item in can mean any number out. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
+  "setup": "",
+  "solution": "# out = the expansion of the pairs read so far, in order; starts empty\ndef expand(pairs):\n    out = []\n    for x, n in pairs:\n        for _ in range(n):\n            out.append(x)\n    return out",
+  "tests": "assert expand([(\"a\", 2), (\"b\", 0), (\"c\", 1)]) == [\"a\", \"a\", \"c\"]\n\nassert expand([(\"x\", 3)]) == [\"x\", \"x\", \"x\"]\n\nassert expand([(\"x\", 0)]) == []\n\nassert expand([]) == []\n\nagainst(expand, lambda pairs: [x for x, n in pairs for _ in range(n)], lambda r: ([(r.choice('abc'), r.randint(0, 3)) for _ in range(r.randint(0, 5))],))",
+  "notes": "`out.extend([x] * n)` does the inner loop in one call. The length of out is the sum of the counts, which nothing knows until the end: the case append is for.",
+  "source": "dsa/arrays/07-building-results",
+  "tags": [
+   "dsa",
+   "arrays",
+   "building-results",
+   "atom::append",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def expand(pairs):\n    return [x for x, n in pairs for _ in range(n)]"
+ },
+ {
+  "front": "Write `chunk(xs, k)`, `k >= 1`: `xs` split into lists of `k` items, in order, as a list of lists; the last may be short. `chunk([1, 2, 3, 4, 5], 2)` gives `[[1, 2], [3, 4], [5]]`. Build each chunk by append, with no slicing. Two lists are growing, so first write one comment line for each: what it holds, which items it covers, its starting value. Say what is still in hand when the loop ends.",
+  "setup": "",
+  "solution": "# out = the full chunks of the items read so far; starts empty\n# row = the items read since the last full chunk, fewer than k of them; starts empty\ndef chunk(xs, k):\n    out = []\n    row = []\n    for x in xs:\n        row.append(x)\n        if len(row) == k:\n            out.append(row)\n            row = []\n    if row:\n        out.append(row)\n    return out",
+  "tests": "assert chunk([1, 2, 3, 4, 5], 2) == [[1, 2], [3, 4], [5]]\n\nassert chunk([1, 2, 3, 4], 2) == [[1, 2], [3, 4]]\n\nassert chunk([1, 2], 5) == [[1, 2]]\n\nassert chunk([1, 2, 3], 1) == [[1], [2], [3]]\n\nassert chunk([], 3) == []\n\nagainst(chunk, lambda xs, k: [xs[lo:lo + k] for lo in range(0, len(xs), k)], lambda r: ([r.randint(0, 9) for _ in range(r.randint(0, 10))], r.randint(1, 4)))",
+  "notes": "`row = []` makes a new list. `row.clear()` would empty the list that's already inside out, because out holds the list itself, not a copy. The Pythonic form is 05's block starts, `range(0, n, k)`, with a slice for each.",
+  "source": "dsa/arrays/07-building-results",
+  "tags": [
+   "dsa",
+   "arrays",
+   "building-results",
+   "atom::append",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def chunk(xs, k):\n    return [xs[lo:lo + k] for lo in range(0, len(xs), k)]"
+ },
+ {
+  "front": "`xs` and `ys` are sorted. Write `merge(xs, ys)`: a new sorted list holding every item of both. Walk each with its own index and append the smaller. First, one comment line for the pair of indices and one for the list you build: what each holds, which items it covers, its starting value. Say what's left when the loop ends.",
+  "setup": "",
+  "solution": "# i, j = how much of xs and ys has been used: xs[:i] and ys[:j]; start at 0\n# out  = xs[:i] and ys[:j] merged, in order, with nothing bigger than anything left; starts empty\ndef merge(xs, ys):\n    out = []\n    i = j = 0\n    while i < len(xs) and j < len(ys):\n        if xs[i] <= ys[j]:\n            out.append(xs[i])\n            i += 1\n        else:\n            out.append(ys[j])\n            j += 1\n    while i < len(xs):\n        out.append(xs[i])\n        i += 1\n    while j < len(ys):\n        out.append(ys[j])\n        j += 1\n    return out",
+  "tests": "assert merge([1, 4, 6], [2, 3, 7]) == [1, 2, 3, 4, 6, 7]\n\nassert merge([1, 2], [1, 2]) == [1, 1, 2, 2]\n\nassert merge([5], []) == [5]\n\nassert merge([], [5, 6]) == [5, 6]\n\nassert merge([], []) == []\n\nagainst(merge, lambda xs, ys: sorted(xs + ys), lambda r: (sorted(r.randint(-9, 9) for _ in range(r.randint(0, 6))), sorted(r.randint(-9, 9) for _ in range(r.randint(0, 6)))))",
+  "notes": "At most one of the two tail loops runs, the one for the list that isn't used up. `sorted(xs + ys)` passes, but it throws away what you were told about the inputs; the loop is what carries over to merging linked lists and files.",
+  "source": "dsa/arrays/07-building-results",
+  "tags": [
+   "dsa",
+   "arrays",
+   "building-results",
+   "atom::append",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def merge(xs, ys):\n    return sorted(xs + ys)"
+ },
+ {
+  "front": "Write `twice(xs)`: a new list holding `xs` followed by `xs` again: preallocate, then fill by index. No `+` or `*` on `xs` itself. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
+  "setup": "",
+  "solution": "# i = how many items are placed: for every j < i, out[j] and out[j + n] hold xs[j], with n = len(xs); starts at 0\ndef twice(xs):\n    n = len(xs)\n    out = [0] * (2 * n)\n    for i in range(n):\n        out[i] = xs[i]\n        out[i + n] = xs[i]\n    return out",
+  "tests": "assert twice([1, 2, 3]) == [1, 2, 3, 1, 2, 3]\n\nassert twice([7]) == [7, 7]\n\nassert twice([]) == []\n\nassert unchanged(twice, [1, 2]) == [1, 2, 1, 2]\n\nagainst(twice, lambda xs: xs + xs, lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
+  "notes": "The Pythonic form is the right one in real code. The loop is here for the atom: a slot's index worked out from the item's index.",
+  "source": "dsa/arrays/07-building-results",
+  "tags": [
+   "dsa",
+   "arrays",
+   "building-results",
+   "atom::preallocate",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def twice(xs):\n    return xs + xs"
+ },
+ {
+  "front": "Write `reversed_copy(xs)`: a new list with the items of `xs` in reverse order, preallocated and filled by index. `xs` is left alone. No slicing. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Say why no slot is missed.",
+  "setup": "",
+  "solution": "# i = how many items are placed: for every j < i, out[n - 1 - j] holds xs[j]; starts at 0\ndef reversed_copy(xs):\n    n = len(xs)\n    out = [0] * n\n    for i in range(n):\n        out[n - 1 - i] = xs[i]\n    return out",
+  "tests": "assert reversed_copy([1, 2, 3]) == [3, 2, 1]\n\nassert reversed_copy([1, 2, 3, 4]) == [4, 3, 2, 1]\n\nassert reversed_copy([7]) == [7]\n\nassert reversed_copy([]) == []\n\nassert unchanged(reversed_copy, [1, 2, 3]) == [3, 2, 1]\n\nagainst(reversed_copy, lambda xs: xs[::-1], lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
+  "notes": "The mirror index from 04, used to pick a slot. Reading forwards and writing backwards is the same result as reading backwards and appending; preallocating lets you choose.",
+  "source": "dsa/arrays/07-building-results",
+  "tags": [
+   "dsa",
+   "arrays",
+   "building-results",
+   "atom::preallocate",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def reversed_copy(xs):\n    return xs[::-1]"
+ },
+ {
+  "front": "`xs` and `ys` have the same length. Write `interleave(xs, ys)`: a new list `[xs[0], ys[0], xs[1], ys[1], ...]`, preallocated and filled by index. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Say which slot each item gets.",
+  "setup": "",
+  "solution": "# i = how many pairs are placed: for every j < i, out[2 * j] holds xs[j] and out[2 * j + 1] holds ys[j]; starts at 0\ndef interleave(xs, ys):\n    n = len(xs)\n    out = [0] * (2 * n)\n    for i in range(n):\n        out[2 * i] = xs[i]\n        out[2 * i + 1] = ys[i]\n    return out",
+  "tests": "assert interleave([1, 2, 3], [10, 20, 30]) == [1, 10, 2, 20, 3, 30]\n\nassert interleave([1], [2]) == [1, 2]\n\nassert interleave([], []) == []\n\nagainst(interleave, lambda xs, ys: [v for pair in zip(xs, ys) for v in pair], lambda r: (lambda n: ([r.randint(0, 9) for _ in range(n)], [r.randint(10, 19) for _ in range(n)]))(r.randint(0, 6)))",
+  "notes": "Append works here too (append xs[i], then ys[i]), because the visit order happens to be the output order. The index form says where each item goes without leaning on that.",
+  "source": "dsa/arrays/07-building-results",
+  "tags": [
+   "dsa",
+   "arrays",
+   "building-results",
+   "atom::preallocate",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def interleave(xs, ys):\n    return [v for pair in zip(xs, ys) for v in pair]"
+ },
+ {
+  "front": "`where` holds each index from `0` to `len(xs) - 1` exactly once. Write `place(xs, where)`: a new list in which `xs[i]` sits at index `where[i]`. `place(['a', 'b', 'c'], [2, 0, 1])` gives `['b', 'c', 'a']`, so the slot comes from data, not arithmetic. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Why every slot gets filled needs the fact you were given about `where`.",
+  "setup": "",
+  "solution": "# i = how many items are placed: for every j < i, out[where[j]] holds xs[j]; starts at 0\ndef place(xs, where):\n    out = [None] * len(xs)\n    for i in range(len(xs)):\n        out[where[i]] = xs[i]\n    return out",
+  "tests": "assert place([\"a\", \"b\", \"c\"], [2, 0, 1]) == [\"b\", \"c\", \"a\"]\n\nassert place([5, 6], [0, 1]) == [5, 6]\n\nassert place([5, 6], [1, 0]) == [6, 5]\n\nassert place([], []) == []\n\nassert unchanged(place, [1, 2, 3], [1, 2, 0]) == [3, 1, 2]\n\nagainst(place, lambda xs, where: [x for _, x in sorted(zip(where, xs))], lambda r: (lambda n: ([r.randint(0, 9) for _ in range(n)], r.sample(range(n), n)))(r.randint(0, 7)))",
+  "notes": "This one append can't do: the items arrive in an order that isn't the output order. `None` is a better filler than 0 when the items aren't numbers, since a missed slot then stands out. No clean Pythonic form; sorting the pairs by slot works but costs a sort.",
+  "source": "dsa/arrays/07-building-results",
+  "tags": [
+   "dsa",
+   "arrays",
+   "building-results",
+   "atom::preallocate",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `identity(n)`: an `n` by `n` grid (a list of `n` rows, each a list of `n` numbers) that's all 0 except for a 1 at `[i][i]` in every row. Preallocate each row. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
+  "setup": "",
+  "solution": "# i = how many rows are built: out holds rows 0 to i - 1, each its own list with its 1 in place; starts at 0\ndef identity(n):\n    out = []\n    for i in range(n):\n        row = [0] * n\n        row[i] = 1\n        out.append(row)\n    return out",
+  "tests": "assert identity(3) == [[1, 0, 0], [0, 1, 0], [0, 0, 1]]\n\nassert identity(2) == [[1, 0], [0, 1]]\n\nassert identity(1) == [[1]]\n\nassert identity(0) == []\n\ng = identity(3)\ng[0][2] = 9\nassert g[1] == [0, 1, 0]",
+  "notes": "`[[0] * n] * n` would be one row, n times, and setting any [i][i] would set that column in every row. `[0] * n` is safe inside the loop because it runs again for each row. The outer list is built by append, the inner ones preallocated: both tools in one function.",
+  "source": "dsa/arrays/07-building-results",
+  "tags": [
+   "dsa",
+   "arrays",
+   "building-results",
+   "atom::preallocate",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def identity(n):\n    return [[1 if i == j else 0 for j in range(n)] for i in range(n)]"
+ },
+ {
+  "front": "`xs` is sorted and may hold negatives. Write `sorted_squares(xs)`: a new list of the squares, sorted. No `sort` or `sorted`: preallocate, read `xs` with a pointer at each end, and fill the result from the back. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Also say how the write index is tied to the two read pointers.",
+  "setup": "",
+  "solution": "# lo, hi = the ends of the items not yet squared; start at 0 and n - 1\n# w = the next slot to fill, from the back: out[w + 1:] holds the squares of the items outside [lo, hi], in final order,\n#     and none of them is smaller than any square still inside; starts at n - 1\n# unread items are hi - lo + 1 and unfilled slots are w + 1, and the two stay equal\ndef sorted_squares(xs):\n    n = len(xs)\n    out = [0] * n\n    lo, hi = 0, n - 1\n    w = n - 1\n    while lo <= hi:\n        if abs(xs[lo]) > abs(xs[hi]):\n            out[w] = xs[lo] ** 2\n            lo += 1\n        else:\n            out[w] = xs[hi] ** 2\n            hi -= 1\n        w -= 1\n    return out",
+  "tests": "assert sorted_squares([-4, -1, 0, 3, 10]) == [0, 1, 9, 16, 100]\n\nassert sorted_squares([-3, -2, -1]) == [1, 4, 9]\n\nassert sorted_squares([1, 2, 3]) == [1, 4, 9]\n\nassert sorted_squares([-2, 2]) == [4, 4]\n\nassert sorted_squares([5]) == [25]\n\nassert sorted_squares([]) == []\n\nassert unchanged(sorted_squares, [-2, 1]) == [1, 4]\n\nagainst(sorted_squares, lambda xs: sorted(x * x for x in xs), lambda r: (sorted(r.randint(-9, 9) for _ in range(r.randint(0, 9))),))",
+  "notes": "The Pythonic form sorts again, O(n log n), and ignores that xs came sorted. The loop is O(n) because sortedness already says where the next largest is.",
+  "source": "dsa/arrays/07-building-results",
+  "tags": [
+   "dsa",
+   "arrays",
+   "building-results",
+   "atom::fill-both-ends",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def sorted_squares(xs):\n    return sorted(x * x for x in xs)"
+ },
+ {
+  "front": "`xs` is sorted and may hold negatives. Write `squares_descending(xs)`: a new list of the squares from largest to smallest. No `sort` or `sorted`: read `xs` with a pointer at each end, and decide which end of the result you fill from. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
+  "setup": "",
+  "solution": "# lo, hi = the ends of the items not yet squared; start at 0 and n - 1\n# w = the next slot to fill, from the front: out[:w] holds the squares of the items outside [lo, hi], largest first,\n#     and none of them is smaller than any square still inside; starts at 0\ndef squares_descending(xs):\n    n = len(xs)\n    out = [0] * n\n    lo, hi = 0, n - 1\n    w = 0\n    while lo <= hi:\n        if abs(xs[lo]) > abs(xs[hi]):\n            out[w] = xs[lo] ** 2\n            lo += 1\n        else:\n            out[w] = xs[hi] ** 2\n            hi -= 1\n        w += 1\n    return out",
+  "tests": "assert squares_descending([-4, -1, 0, 3, 10]) == [100, 16, 9, 1, 0]\n\nassert squares_descending([-3, -2, -1]) == [9, 4, 1]\n\nassert squares_descending([1, 2]) == [4, 1]\n\nassert squares_descending([5]) == [25]\n\nassert squares_descending([]) == []\n\nagainst(squares_descending, lambda xs: sorted((x * x for x in xs), reverse=True), lambda r: (sorted(r.randint(-9, 9) for _ in range(r.randint(0, 9))),))",
+  "notes": "Filling from the front in order is what append does, so `out = []` and `out.append(...)` would work here with no w at all. Filling from the back is the case that needs the preallocated list.",
+  "source": "dsa/arrays/07-building-results",
+  "tags": [
+   "dsa",
+   "arrays",
+   "building-results",
+   "atom::fill-both-ends",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `split_parity(xs)`: a new list of the same length, with the even items at the front in their original order and the odd items at the back, the first odd one last. `[1, 2, 3, 4, 5]` gives `[2, 4, 5, 3, 1]`. The two pointers are on the *output*, one writing from each end, and the input is read front to back. First, one comment line for each write pointer: what it holds, which items it covers, its starting value. Say why no slot is left empty.",
+  "setup": "",
+  "solution": "# f = the next slot from the front: out[:f] holds the even items read so far, in order; starts at 0\n# b = the next slot from the back: out[b + 1:] holds the odd items read so far, the first one last; starts at n - 1\n# each item read fills one slot, so after n items f == b + 1 and the stretches meet with no gap\ndef split_parity(xs):\n    n = len(xs)\n    out = [0] * n\n    f, b = 0, n - 1\n    for x in xs:\n        if x % 2 == 0:\n            out[f] = x\n            f += 1\n        else:\n            out[b] = x\n            b -= 1\n    return out",
+  "tests": "assert split_parity([1, 2, 3, 4, 5]) == [2, 4, 5, 3, 1]\n\nassert split_parity([2, 4]) == [2, 4]\n\nassert split_parity([1, 3]) == [3, 1]\n\nassert split_parity([7]) == [7]\n\nassert split_parity([]) == []\n\nassert unchanged(split_parity, [1, 2]) == [2, 1]\n\nagainst(split_parity, lambda xs: [x for x in xs if x % 2 == 0] + [x for x in xs if x % 2 != 0][::-1], lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
+  "notes": "The back half comes out reversed because the first odd item takes the last slot. The two write pointers never collide for the same reason w was tied to lo and hi: slots left always equals items left.",
+  "source": "dsa/arrays/07-building-results",
+  "tags": [
+   "dsa",
+   "arrays",
+   "building-results",
+   "atom::fill-both-ends",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "`xs` holds `m` sorted items followed by `len(ys)` spare slots, and `ys` is sorted. Write `merge_into(xs, m, ys)`: in place, make `xs` the sorted merge of its first `m` items and `ys`. It returns nothing and makes no new list. Fill `xs` from the back, taking the larger of the two last unused items. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Also say why a write never lands on an item of `xs` you haven't read yet.",
+  "setup": "",
+  "solution": "# i, j = the last unplaced items: xs[:i + 1] and ys[:j + 1] are not yet placed; start at m - 1 and len(ys) - 1\n# w = the next slot to fill, from the back: xs[w + 1:] holds every placed item, in final order,\n#     and none is smaller than any unplaced one; starts at len(xs) - 1\n# unplaced items are (i + 1) + (j + 1) and unfilled slots are w + 1, so w == i + j + 1 >= i:\n#     a write lands at or past i, never on an unread item before it\ndef merge_into(xs, m, ys):\n    i, j = m - 1, len(ys) - 1\n    w = len(xs) - 1\n    while j >= 0:\n        if i >= 0 and xs[i] > ys[j]:\n            xs[w] = xs[i]\n            i -= 1\n        else:\n            xs[w] = ys[j]\n            j -= 1\n        w -= 1",
+  "tests": "xs = [1, 3, 5, 0, 0, 0]\nassert merge_into(xs, 3, [2, 4, 6]) is None\nassert xs == [1, 2, 3, 4, 5, 6]\n\nxs = [4, 5, 0, 0]\nmerge_into(xs, 2, [1, 2])\nassert xs == [1, 2, 4, 5]\n\nxs = [0]\nmerge_into(xs, 0, [1])\nassert xs == [1]\n\nxs = [1]\nmerge_into(xs, 1, [])\nassert xs == [1]\n\nagainst(lambda xs, m, ys: (merge_into(xs, m, ys), xs), lambda xs, m, ys: (None, sorted(xs[:m] + ys)), lambda r: (lambda a, b: (a + [0] * len(b), len(a), b))(sorted(r.randint(-9, 9) for _ in range(r.randint(0, 6))), sorted(r.randint(-9, 9) for _ in range(r.randint(0, 6)))))",
+  "notes": "The loop runs on j alone: once ys is used up, w == i and the rest of xs is already in place. This is the write pointer's safety argument from 06 turned around: there the write stayed behind the read, here it stays ahead of it. No clean Pythonic form that stays in place without a second list.",
+  "source": "dsa/arrays/07-building-results",
+  "tags": [
+   "dsa",
+   "arrays",
+   "building-results",
+   "atom::fill-both-ends",
+   "src::notebook-exercise"
+  ]
+ }
+]

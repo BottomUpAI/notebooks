@@ -1,0 +1,132 @@
+[
+ {
+  "front": "Write `common_prefix_len(a, b)`: how many items at the start of lists `a` and `b` are equal, position by position. Use a `while` loop.",
+  "setup": "",
+  "solution": "def common_prefix_len(a, b):\n    i = 0\n    while i < len(a) and i < len(b) and a[i] == b[i]:\n        i += 1\n    return i",
+  "tests": "assert common_prefix_len([1, 2, 3], [1, 2, 4]) == 2\n\nassert common_prefix_len([1, 2], [1, 2, 3]) == 2\n\nassert common_prefix_len([1, 2, 3], [1, 2]) == 2\n\nassert common_prefix_len([5], [6]) == 0\n\nassert common_prefix_len([], [1]) == 0",
+  "notes": "Two bounds and a stop condition in one test. Bounds first: `a[i]` and `b[i]` must exist before you compare them. When the loop ends, i is the answer.",
+  "source": "dsa/arrays/02-while-loops",
+  "tags": [
+   "dsa",
+   "arrays",
+   "while-loops",
+   "atom::while-loop"
+  ],
+  "variants": [
+   {
+    "front": "Two versions of a document are lists of lines, `old` and `new`. Write `common_prefix_len(old, new)`, the number of lines at the top that didn't change.",
+    "setup": "old = ['a', 'b', 'c']\nnew = ['a', 'b', 'x', 'y']",
+    "tests": "assert common_prefix_len(old, new) == 2\n\nassert common_prefix_len(['a'], ['a', 'b']) == 1\n\nassert common_prefix_len(['a', 'b'], ['a']) == 1\n\nassert common_prefix_len([], []) == 0"
+   },
+   {
+    "front": "Write `common_prefix_len(s, t)` for two strings: the length of their longest common prefix.",
+    "setup": "",
+    "tests": "assert common_prefix_len('flower', 'flow') == 4\n\nassert common_prefix_len('flow', 'flower') == 4\n\nassert common_prefix_len('dog', 'cat') == 0\n\nassert common_prefix_len('', 'a') == 0"
+   }
+  ]
+ },
+ {
+  "front": "Write `zeros_end(xs, i)`: from index `i`, the index just past the run of zeros starting there (`i` itself if `xs[i]` isn't 0).",
+  "setup": "",
+  "solution": "def zeros_end(xs, i):\n    j = i\n    while j < len(xs) and xs[j] == 0:\n        j += 1\n    return j",
+  "tests": "assert zeros_end([1, 0, 0, 2], 1) == 3\n\nassert zeros_end([0, 0], 0) == 2\n\nassert zeros_end([3, 0], 0) == 0\n\nassert zeros_end([5, 0], 1) == 2",
+  "notes": "j stops one past the stretch: on the first non-zero, or at len(xs). The bounds check comes first so xs[j] exists.",
+  "source": "dsa/arrays/02-while-loops",
+  "tags": [
+   "dsa",
+   "arrays",
+   "while-loops",
+   "atom::advance-while"
+  ],
+  "variants": [
+   {
+    "front": "A sensor logs 0 when it reads nothing. Write `zeros_end(readings, i)`: from position `i`, the index of the next real reading, or `len(readings)` if there isn't one.",
+    "setup": "readings = [4, 0, 0, 0, 7]",
+    "tests": "assert zeros_end(readings, 1) == 4\n\nassert zeros_end(readings, 0) == 0\n\nassert zeros_end([0, 0, 0], 0) == 3\n\nassert zeros_end([1, 0], 1) == 2"
+   },
+   {
+    "front": "Write `zeros_end(xs, i)`. The stretch `xs[i:j]` is all zeros; return the largest `j` that keeps it so.",
+    "setup": "",
+    "tests": "assert zeros_end([0, 0, 1, 0], 0) == 2\n\nassert zeros_end([0, 0, 1, 0], 3) == 4\n\nassert zeros_end([0, 0, 1, 0], 2) == 2"
+   }
+  ]
+ },
+ {
+  "front": "Write `last_nonzero(xs)`: the index of the last value in `xs` that isn't 0, or `-1` if there isn't one. Use a `while` loop from the end.",
+  "setup": "",
+  "solution": "def last_nonzero(xs):\n    j = len(xs) - 1\n    while j >= 0 and xs[j] == 0:\n        j -= 1\n    return j",
+  "tests": "assert last_nonzero([3, 0, 4, 0, 0]) == 2\n\nassert last_nonzero([5]) == 0\n\nassert last_nonzero([5, 0]) == 0\n\nassert last_nonzero([0, 0]) == -1\n\nassert last_nonzero([]) == -1",
+  "notes": "What `j` holds: everything after `j` is a 0. True at len(xs) - 1 (nothing's after it). Test the item you're on, guard with j >= 0. If it's all zeros, j walks off the front to -1, which is the answer.",
+  "source": "dsa/arrays/02-while-loops",
+  "tags": [
+   "dsa",
+   "arrays",
+   "while-loops",
+   "atom::move-left-current"
+  ],
+  "variants": [
+   {
+    "front": "`digits` is a number as a list of digits, most significant first. Write `last_nonzero(digits)`, the index of its last non-zero digit, or -1 if the number is all zeros.",
+    "setup": "digits = [1, 2, 0, 0]",
+    "tests": "assert last_nonzero(digits) == 1\n\nassert last_nonzero([7]) == 0\n\nassert last_nonzero([9, 0, 0, 0]) == 0\n\nassert last_nonzero([0]) == -1"
+   },
+   {
+    "front": "A playlist's `plays` counts how often each song was played, in order. Write `last_nonzero(plays)`, the index of the last song anyone played, or -1.",
+    "setup": "plays = [3, 0, 1, 0]",
+    "tests": "assert last_nonzero(plays) == 2\n\nassert last_nonzero([1, 0, 0]) == 0\n\nassert last_nonzero([0, 0, 0]) == -1\n\nassert last_nonzero([]) == -1"
+   }
+  ]
+ },
+ {
+  "front": "Write `zeros_start(xs)`: the index where the trailing zeros of `xs` begin (`len(xs)` if there are none). Peek at the item before `j`.",
+  "setup": "",
+  "solution": "def zeros_start(xs):\n    j = len(xs)\n    while j > 0 and xs[j - 1] == 0:\n        j -= 1\n    return j",
+  "tests": "assert zeros_start([3, 0, 4, 0, 0]) == 3\n\nassert zeros_start([3, 4]) == 2\n\nassert zeros_start([0, 0]) == 0\n\nassert zeros_start([5, 0]) == 1\n\nassert zeros_start([]) == 0",
+  "notes": "What `j` holds: everything from `j` on is a 0. True at len(xs), because xs[len(xs):] is empty. Peek at xs[j - 1], guard with j > 0. At the end: what `j` holds, plus either j == 0 or xs[j - 1] isn't 0, so j is the start.",
+  "source": "dsa/arrays/02-while-loops",
+  "tags": [
+   "dsa",
+   "arrays",
+   "while-loops",
+   "atom::move-left-peek"
+  ],
+  "variants": [
+   {
+    "front": "Write `zeros_start(xs)` so that `xs[:zeros_start(xs)]` is `xs` with its trailing zeros removed.",
+    "setup": "",
+    "tests": "assert zeros_start([1, 0, 2, 0]) == 3\n\nassert zeros_start([1, 2]) == 2\n\nassert zeros_start([0]) == 0\n\nassert zeros_start([]) == 0"
+   },
+   {
+    "front": "`bids` is padded with 0s at the end to a fixed length. Write `zeros_start(bids)`, the number of real bids (the padding starts there; a real bid is never 0).",
+    "setup": "bids = [10, 12, 15, 0, 0, 0]",
+    "tests": "assert zeros_start(bids) == 3\n\nassert zeros_start([1, 2, 3]) == 3\n\nassert zeros_start([0, 0, 0]) == 0\n\nassert zeros_start([7, 0]) == 1"
+   }
+  ]
+ },
+ {
+  "front": "Write `run_end(xs, i)` (the index just past the run starting at `i`), then `runs(xs)`: a list of `(start, end)` pairs, one per run of equal values, with `end` one past the run.",
+  "setup": "",
+  "solution": "def run_end(xs, i):\n    j = i\n    while j < len(xs) and xs[j] == xs[i]:\n        j += 1\n    return j\n\n\ndef runs(xs):\n    out = []\n    i = 0\n    while i < len(xs):\n        j = run_end(xs, i)\n        out.append((i, j))\n        i = j\n    return out",
+  "tests": "assert runs([1, 1, 2, 3, 3, 3]) == [(0, 2), (2, 3), (3, 6)]\n\nassert runs([4]) == [(0, 1)]\n\nassert runs([]) == []\n\nassert run_end([1, 1, 2], 0) == 2",
+  "notes": "The loop jumps: i = run_end(xs, i). Each index is still visited once, so O(n).",
+  "source": "dsa/arrays/02-while-loops",
+  "tags": [
+   "dsa",
+   "arrays",
+   "while-loops",
+   "atom::run-length"
+  ],
+  "variants": [
+   {
+    "front": "Write `run_end(xs, i)`, then `runs(xs)`: one `(start, end)` pair per stretch of equal values, half-open.",
+    "setup": "",
+    "tests": "assert runs([0, 0, 0]) == [(0, 3)]\n\nassert runs([1, 2, 1]) == [(0, 1), (1, 2), (2, 3)]\n\nassert runs([]) == []"
+   },
+   {
+    "front": "`s` is a string. Write `run_end(s, i)`, then `runs(s)`: the `(start, end)` of each run of the same character, `end` one past.",
+    "setup": "",
+    "tests": "assert runs('aabccc') == [(0, 2), (2, 3), (3, 6)]\n\nassert runs('x') == [(0, 1)]\n\nassert runs('') == []"
+   }
+  ]
+ }
+]

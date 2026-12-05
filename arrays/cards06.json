@@ -1,0 +1,132 @@
+[
+ {
+  "front": "`xs` and `ys` are sorted, each with no repeats. Write `common_count(xs, ys)`: how many values are in both, with no set and no `in`. Walk each list with its own index. First, one comment line for the pair of indices and one for anything else you keep: what each holds, which items it covers, its starting value.",
+  "setup": "",
+  "solution": "# i, j = how much of xs and ys has been compared: nothing in xs[:i] or ys[:j] matches anything left; start at 0\n# n = how many values xs[:i] and ys[:j] share; starts at 0\ndef common_count(xs, ys):\n    i = j = n = 0\n    while i < len(xs) and j < len(ys):\n        if xs[i] == ys[j]:\n            n += 1\n            i += 1\n            j += 1\n        elif xs[i] < ys[j]:\n            i += 1\n        else:\n            j += 1\n    return n",
+  "tests": "assert common_count([1, 3, 5], [1, 2, 3, 4]) == 2\n\nassert common_count([1, 2], [3, 4]) == 0\n\nassert common_count([1, 2, 3], [1, 2, 3]) == 3\n\nassert common_count([2], [2]) == 1\n\nassert common_count([], [1]) == 0",
+  "notes": "The smaller of xs[i] and ys[j] can't appear later in the other list, because that list only goes up: so its index moves. On a match both move, since neither list repeats.",
+  "source": "dsa/arrays/06-write-pointer",
+  "tags": [
+   "dsa",
+   "arrays",
+   "write-pointer",
+   "atom::fast-slow"
+  ],
+  "variants": [
+   {
+    "front": "Two sorted lists of ticket numbers, no repeats within a list: `mine` and `yours`. Write `common_count(mine, yours)`: how many tickets are on both lists, with no set and no `in`.",
+    "setup": "mine = [3, 8, 12, 20]\nyours = [1, 8, 20, 21]",
+    "tests": "assert common_count(mine, yours) == 2\n\nassert common_count(mine, []) == 0"
+   },
+   {
+    "front": "Write `common_count(xs, ys)` for strictly increasing lists: equal to `len(set(xs) & set(ys))`, but in one pass over both with no extra storage.",
+    "setup": "",
+    "tests": "assert common_count([0, 5, 10, 15], [5, 6, 7, 15, 30]) == 2\n\nassert common_count([4], [1, 2, 3]) == 0"
+   }
+  ]
+ },
+ {
+  "front": "Write `match_end(sub, xs)`: the smallest `j` such that the items of `sub` all appear, in order, within `xs[:j]`, or `None` if they never all do. An empty `sub` gives 0. First, one comment line for each pointer: what it holds, which items it covers, its starting value. The return should follow from those lines, with no patching.",
+  "setup": "",
+  "solution": "# j = how much of xs has been read: xs[:j]; starts at 0\n# i = how much of sub has been found: sub[:i] appears in xs[:j], in order, and no more of sub does; starts at 0\ndef match_end(sub, xs):\n    i = j = 0\n    while i < len(sub) and j < len(xs):\n        if xs[j] == sub[i]:\n            i += 1\n        j += 1\n    return j if i == len(sub) else None",
+  "tests": "assert match_end([1, 3], [1, 2, 3, 4]) == 3\n\nassert match_end([3, 1], [1, 2, 3]) is None\n\nassert match_end([2, 2], [2, 1, 2]) == 3\n\nassert match_end([1], [1, 1]) == 1\n\nassert match_end([], [1, 2]) == 0\n\nassert match_end([1], []) is None",
+  "notes": "The loop stops the moment i reaches len(sub), so j is just past the last match: the fast pointer's definition line is the answer. Which exit happened decides between j and None.",
+  "source": "dsa/arrays/06-write-pointer",
+  "tags": [
+   "dsa",
+   "arrays",
+   "write-pointer",
+   "atom::fast-slow"
+  ],
+  "variants": [
+   {
+    "front": "Events are in `log`, oldest first. Write `match_end(steps, log)`: how many log entries you have to read before the events in `steps` have all happened, in that order, or `None` if they never do.",
+    "setup": "log = [\"boot\", \"warn\", \"login\", \"warn\", \"error\"]",
+    "tests": "assert match_end([\"warn\", \"error\"], log) == 5\n\nassert match_end([\"boot\", \"login\"], log) == 3\n\nassert match_end([\"error\", \"boot\"], log) is None"
+   },
+   {
+    "front": "Write `match_end(sub, xs)`: one past the index in `xs` where the last item of `sub` is matched, when each item of `sub` is matched at its earliest chance, in order. 0 for an empty `sub`; `None` if `sub` isn't a subsequence of `xs`.",
+    "setup": "",
+    "tests": "assert match_end(\"ace\", \"abcde\") == 5\n\nassert match_end(\"aec\", \"abcde\") is None\n\nassert match_end(\"\", \"abc\") == 0"
+   }
+  ]
+ },
+ {
+  "front": "Write `drop_short(words, n)`: in place, keep the words with at least `n` letters at the front, in order, and return how many there are. With `k = drop_short(words, n)`, `words[:k]` is what's kept. No new list. First, one comment line for each pointer: what it holds, which items it covers, its starting value.",
+  "setup": "",
+  "solution": "# r = how much of words has been read: words[:r]; starts at 0\n# w = how many words are kept: words[:w] holds the words of words[:r] with at least n letters, in order; starts at 0\ndef drop_short(words, n):\n    w = 0\n    for r in range(len(words)):\n        if len(words[r]) >= n:\n            words[w] = words[r]\n            w += 1\n    return w",
+  "tests": "words = [\"a\", \"tree\", \"is\", \"green\", \"now\"]\nk = drop_short(words, 3)\nassert (k, words[:k]) == (3, [\"tree\", \"green\", \"now\"])\n\nwords = [\"hi\", \"yo\"]\nk = drop_short(words, 3)\nassert (k, words[:k]) == (0, [])\n\nwords = [\"hi\", \"yo\"]\nk = drop_short(words, 2)\nassert (k, words[:k]) == (2, [\"hi\", \"yo\"])\n\nassert drop_short([], 1) == 0",
+  "notes": "Only the keep test is new. Phrase it as what you keep (len >= n), and the write pointer's definition line keeps its shape.",
+  "source": "dsa/arrays/06-write-pointer",
+  "tags": [
+   "dsa",
+   "arrays",
+   "write-pointer",
+   "atom::write-pointer"
+  ],
+  "variants": [
+   {
+    "front": "Name tags are in `names`. Tags shorter than `n` letters get tossed. Write `drop_short(names, n)`: in place, the surviving tags move to the front in order, and it returns how many survive. No new list.",
+    "setup": "names = [\"Al\", \"Beatrice\", \"Cy\", \"Dolores\"]",
+    "tests": "k = drop_short(names, 3)\nassert (k, names[:k]) == (2, [\"Beatrice\", \"Dolores\"])"
+   },
+   {
+    "front": "Write `drop_short(words, n)`: compact `words` in place so its first `k` slots hold exactly what `[w for w in words if len(w) >= n]` would, and return `k`. One pass, no second list.",
+    "setup": "",
+    "tests": "words = [\"abc\", \"\", \"abcd\", \"ab\"]\nk = drop_short(words, 3)\nassert (k, words[:k]) == (2, [\"abc\", \"abcd\"])\n\nwords = [\"\", \"\"]\nassert drop_short(words, 0) == 2"
+   }
+  ]
+ },
+ {
+  "front": "`xs` is sorted. Write `dedupe_two(xs)`: in place, keep at most two copies of each value at the front, in order, and return how many items are kept. The keep test looks at what you've already written. First, one comment line for each pointer: what it holds, which items it covers, its starting value.",
+  "setup": "",
+  "solution": "# r = how much of xs has been read: xs[:r]; starts at 0\n# w = how many items are kept: xs[:w] holds the items of xs[:r], at most two copies of each value, in order; starts at 0\ndef dedupe_two(xs):\n    w = 0\n    for r in range(len(xs)):\n        if w < 2 or xs[r] != xs[w - 2]:\n            xs[w] = xs[r]\n            w += 1\n    return w",
+  "tests": "xs = [1, 1, 1, 2, 2, 3]\nk = dedupe_two(xs)\nassert (k, xs[:k]) == (5, [1, 1, 2, 2, 3])\n\nxs = [5, 5, 5, 5]\nk = dedupe_two(xs)\nassert (k, xs[:k]) == (2, [5, 5])\n\nxs = [1, 2, 3]\nk = dedupe_two(xs)\nassert (k, xs[:k]) == (3, [1, 2, 3])\n\nassert dedupe_two([7]) == 1\n\nassert dedupe_two([]) == 0",
+  "notes": "xs[w - 2] is the kept item two back. If it equals xs[r], then both of the last two kept items do (sorted), so this would be a third copy. w < 2 is the case where fewer than two are kept, so anything fits.",
+  "source": "dsa/arrays/06-write-pointer",
+  "tags": [
+   "dsa",
+   "arrays",
+   "write-pointer",
+   "atom::write-pointer"
+  ],
+  "variants": [
+   {
+    "front": "A sorted roster lists a worker's id once per shift, and nobody may work more than two. Write `dedupe_two(shifts)`: in place, cut every worker down to at most two entries at the front, order kept, and return how many entries remain.",
+    "setup": "shifts = [1, 1, 1, 1, 2, 3, 3, 3]",
+    "tests": "k = dedupe_two(shifts)\nassert (k, shifts[:k]) == (5, [1, 1, 2, 3, 3])"
+   },
+   {
+    "front": "Write `dedupe_two(xs)` for sorted `xs`: afterwards `xs[:k]` is sorted and holds every value of the original, twice if it appeared at least twice and once otherwise. Return `k`. In place, one pass.",
+    "setup": "",
+    "tests": "xs = [0, 0, 0, 0, 0, 1]\nk = dedupe_two(xs)\nassert (k, xs[:k]) == (3, [0, 0, 1])\n\nxs = [2, 2]\nk = dedupe_two(xs)\nassert (k, xs[:k]) == (2, [2, 2])"
+   }
+  ]
+ },
+ {
+  "front": "Write `drop_none(xs)`: in place, remove every `None`, keeping the rest in order. This time the list itself gets shorter, and the function returns nothing. Compact first, then deal with the tail. First, one comment line for each pointer: what it holds, which items it covers, its starting value.",
+  "setup": "",
+  "solution": "# r = how much of xs has been read: xs[:r]; starts at 0\n# w = how many items are kept: xs[:w] holds the items of xs[:r] that aren't None, in order; starts at 0\ndef drop_none(xs):\n    w = 0\n    for r in range(len(xs)):\n        if xs[r] is not None:\n            xs[w] = xs[r]\n            w += 1\n    del xs[w:]",
+  "tests": "xs = [1, None, 2, None]\nassert drop_none(xs) is None\nassert xs == [1, 2]\n\nxs = [0, None, False, \"\"]\ndrop_none(xs)\nassert xs == [0, False, \"\"]\n\nxs = [None, None]\ndrop_none(xs)\nassert xs == []\n\nxs = []\ndrop_none(xs)\nassert xs == []",
+  "notes": "When the loop ends, xs[:w] is everything kept, so the tail to cut is the half-open range [w, len(xs)). The keep test is `is not None`, not truthiness: 0, False and \"\" stay.",
+  "source": "dsa/arrays/06-write-pointer",
+  "tags": [
+   "dsa",
+   "arrays",
+   "write-pointer",
+   "atom::write-pointer"
+  ],
+  "variants": [
+   {
+    "front": "A sensor log `readings` has `None` wherever a reading failed. Write `drop_none(readings)`: delete the failures from that same list, order kept. It returns nothing.",
+    "setup": "readings = [20.5, None, 0.0, None, 19.0]",
+    "tests": "drop_none(readings)\nassert readings == [20.5, 0.0, 19.0]"
+   },
+   {
+    "front": "Write `drop_none(xs)`: afterwards the same list object holds exactly its non-`None` items, in order, and `len(xs)` has shrunk to match. It returns `None`. No new list.",
+    "setup": "",
+    "tests": "xs = [None, \"a\", \"\"]\nsame = xs\ndrop_none(xs)\nassert xs == [\"a\", \"\"] and xs is same"
+   }
+  ]
+ }
+]

@@ -1,0 +1,212 @@
+[
+ {
+  "front": "Write `prefix_below(xs, limit)`: how many items at the start of `xs` are less than `limit`. First, as a comment, one line for the index you keep: what it holds, which items it covers, its starting value. Then the `while` loop.",
+  "setup": "",
+  "solution": "# j = how many leading items are known to be below limit: xs[:j] is all below limit; starts at 0\ndef prefix_below(xs, limit):\n    j = 0\n    while j < len(xs) and xs[j] < limit:\n        j += 1\n    return j",
+  "tests": "assert prefix_below([1, 2, 9, 0], 5) == 2\n\nassert prefix_below([7, 1], 5) == 0\n\nassert prefix_below([1, 2], 5) == 2\n\nassert prefix_below([], 5) == 0",
+  "notes": "Forward form: the stretch is before j, so it starts empty at 0 and the answer is j itself. The exit fact is the meaning plus the failed test, which covers running off the end.",
+  "source": "dsa/arrays/03-ranges",
+  "tags": [
+   "dsa",
+   "arrays",
+   "ranges",
+   "atom::three-questions"
+  ],
+  "variants": [
+   {
+    "front": "A runner's lap times are in `laps`. Write `prefix_below(laps, limit)`: how many laps in a row, from the first, were under `limit` seconds. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
+    "setup": "laps = [58, 59, 61, 57]",
+    "tests": "assert prefix_below(laps, 60) == 2\n\nassert prefix_below(laps, 70) == 4\n\nassert prefix_below(laps, 50) == 0\n\nassert prefix_below([], 60) == 0"
+   },
+   {
+    "front": "Write `prefix_below(xs, limit)` so that `xs[:prefix_below(xs, limit)]` is the longest opening stretch of `xs` with every item under `limit`.",
+    "setup": "",
+    "tests": "assert prefix_below([3, 4, 5, 1], 5) == 2\n\nassert prefix_below([5], 5) == 0\n\nassert prefix_below([0, 0, 0], 1) == 3"
+   }
+  ]
+ },
+ {
+  "front": "Write `last_run_start(xs)`: the index where the final run of equal values in `xs` begins (0 for an empty list). Peek at the item before `j`. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
+  "setup": "",
+  "solution": "# j = where the last run is known to begin: everything in xs[j:] equals the last item; starts at len(xs)\ndef last_run_start(xs):\n    j = len(xs)\n    while j > 0 and xs[j - 1] == xs[-1]:\n        j -= 1\n    return j",
+  "tests": "assert last_run_start([1, 2, 2, 3, 3]) == 3\n\nassert last_run_start([4, 4, 4]) == 0\n\nassert last_run_start([1, 2]) == 1\n\nassert last_run_start([7]) == 0\n\nassert last_run_start([]) == 0",
+  "notes": "Peek form: the stretch is from j on, so it starts empty at len(xs), with nothing to check. The guard j > 0 comes first, which also keeps xs[-1] from being read on an empty list.",
+  "source": "dsa/arrays/03-ranges",
+  "tags": [
+   "dsa",
+   "arrays",
+   "ranges",
+   "atom::three-questions"
+  ],
+  "variants": [
+   {
+    "front": "`moods` logs a mood word per day. Write `last_run_start(moods)`: the day the current streak (the run of the latest mood) began, or 0 if there's no log.",
+    "setup": "moods = ['ok', 'good', 'good', 'good']",
+    "tests": "assert last_run_start(moods) == 1\n\nassert last_run_start(['bad', 'ok']) == 1\n\nassert last_run_start(['ok', 'ok']) == 0\n\nassert last_run_start([]) == 0"
+   },
+   {
+    "front": "Write `last_run_start(xs)` so that `xs[last_run_start(xs):]` is the longest stretch at the end of `xs` made of one repeated value.",
+    "setup": "",
+    "tests": "assert last_run_start([5, 6, 6]) == 1\n\nassert last_run_start([5, 6]) == 1\n\nassert last_run_start([9, 9]) == 0"
+   }
+  ]
+ },
+ {
+  "front": "Write `trailing_negatives(xs)`: how many negative numbers `xs` ends with. Test the item you're on (`j >= 0`). First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. The return should follow from those lines, with no patching.",
+  "setup": "",
+  "solution": "# j = index of the item being tested: everything in xs[j + 1:] is negative; starts at len(xs) - 1\n# the negatives are xs[j + 1:], so there are len(xs) - 1 - j of them\ndef trailing_negatives(xs):\n    j = len(xs) - 1\n    while j >= 0 and xs[j] < 0:\n        j -= 1\n    return len(xs) - 1 - j",
+  "tests": "assert trailing_negatives([3, -1, 2, -4, -5]) == 2\n\nassert trailing_negatives([3, 4]) == 0\n\nassert trailing_negatives([-1, -2]) == 2\n\nassert trailing_negatives([]) == 0",
+  "notes": "Test-current form: the stretch is after j, so the stretch is xs[j + 1:] and its length is len(xs) - (j + 1). That arithmetic comes from the line saying what `j` holds, not from patching the return.",
+  "source": "dsa/arrays/03-ranges",
+  "tags": [
+   "dsa",
+   "arrays",
+   "ranges",
+   "atom::three-questions"
+  ],
+  "variants": [
+   {
+    "front": "`balance` holds an account's daily balances. Write `trailing_negatives(balance)`: how many days in a row, ending today (the last entry), it has been overdrawn. Test the item you're on.",
+    "setup": "balance = [100, -5, 20, -10, -30]",
+    "tests": "assert trailing_negatives(balance) == 2\n\nassert trailing_negatives([5]) == 0\n\nassert trailing_negatives([-1]) == 1\n\nassert trailing_negatives([]) == 0"
+   },
+   {
+    "front": "Write `trailing_negatives(xs)`. Use `j` with the meaning \"everything after `j` is negative\", and return the length of that stretch at the exit.",
+    "setup": "",
+    "tests": "assert trailing_negatives([-3, 1, -2]) == 1\n\nassert trailing_negatives([-3, -2]) == 2\n\nassert trailing_negatives([0]) == 0"
+   }
+  ]
+ },
+ {
+  "front": "Write `count_in(xs, lo, hi, x)`: how many times `x` appears in the half-open range `xs[lo:hi]`. Use a `while` loop, no slicing. `lo == hi` is the empty range. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
+  "setup": "",
+  "solution": "# i = next index to look at, from lo up to hi\n# c = how many x are in xs[lo:i]; starts at 0\ndef count_in(xs, lo, hi, x):\n    c, i = 0, lo\n    while i < hi:\n        if xs[i] == x:\n            c += 1\n        i += 1\n    return c",
+  "pythonic": "def count_in(xs, lo, hi, x):\n    return xs[lo:hi].count(x)",
+  "tests": "assert count_in([1, 2, 1, 1, 3], 1, 4, 1) == 2\n\nassert count_in([1, 2, 1], 0, 3, 1) == 2\n\nassert count_in([1, 2, 1], 2, 2, 1) == 0\n\nassert count_in([], 0, 0, 1) == 0",
+  "notes": "Half-open: i runs from lo while i < hi, and hi itself is never read. The Pythonic slice says the same range directly; xs[lo:hi] means exactly [lo, hi).",
+  "source": "dsa/arrays/03-ranges",
+  "tags": [
+   "dsa",
+   "arrays",
+   "ranges",
+   "atom::half-open"
+  ],
+  "variants": [
+   {
+    "front": "`log` is a list of HTTP status codes. Write `count_in(log, lo, hi, x)`: how many entries from index `lo` up to but not including `hi` equal `x`.",
+    "setup": "log = [200, 500, 200, 404, 500]",
+    "tests": "assert count_in(log, 0, 5, 500) == 2\n\nassert count_in(log, 1, 4, 500) == 1\n\nassert count_in(log, 3, 3, 404) == 0"
+   },
+   {
+    "front": "Write `count_in(s, lo, hi, ch)` for a string `s`: how many times the character `ch` occurs in `s[lo:hi]`, without slicing.",
+    "setup": "",
+    "tests": "assert count_in('banana', 1, 4, 'a') == 2\n\nassert count_in('banana', 0, 6, 'n') == 2\n\nassert count_in('banana', 4, 4, 'a') == 0"
+   }
+  ]
+ },
+ {
+  "front": "`a` and `b` are half-open ranges, each a `(lo, hi)` pair. Write `clash(a, b)`: `True` if some integer is in both. Ranges that only touch, like `(1, 3)` and `(3, 5)`, don't clash. No loop.",
+  "setup": "",
+  "solution": "def clash(a, b):\n    return max(a[0], b[0]) < min(a[1], b[1])",
+  "tests": "assert clash((1, 4), (3, 6)) is True\n\nassert clash((1, 3), (3, 5)) is False\n\nassert clash((0, 10), (2, 3)) is True\n\nassert clash((5, 6), (1, 2)) is False\n\nassert clash((2, 2), (0, 5)) is False",
+  "notes": "The overlap is [max of the los, min of the his), and a half-open range is non-empty when lo < hi. Touching ranges give lo == hi: empty, so no clash. An empty input range can never clash.",
+  "source": "dsa/arrays/03-ranges",
+  "tags": [
+   "dsa",
+   "arrays",
+   "ranges",
+   "atom::half-open"
+  ],
+  "variants": [
+   {
+    "front": "Meetings are `(start, end)` hours, half-open: a 9-to-10 meeting ends as a 10 o'clock one starts. Write `clash(a, b)`: do two meetings overlap?",
+    "setup": "",
+    "tests": "assert clash((9, 10), (10, 11)) is False\n\nassert clash((9, 11), (10, 12)) is True\n\nassert clash((13, 14), (9, 17)) is True\n\nassert clash((9, 10), (14, 15)) is False"
+   },
+   {
+    "front": "Two slices `xs[a0:a1]` and `xs[b0:b1]` are given as `(a0, a1)` and `(b0, b1)`. Write `clash(a, b)`: do they share any index?",
+    "setup": "",
+    "tests": "assert clash((0, 2), (1, 3)) is True\n\nassert clash((0, 2), (2, 4)) is False\n\nassert clash((3, 3), (0, 9)) is False"
+   }
+  ]
+ },
+ {
+  "front": "Show `n` items `k` per page. Write `page_bounds(n, k, p)`: page `p`'s half-open range of item indices as `(lo, hi)`, counting pages from 0. The last page may be short, and a page past the end is the empty range `(n, n)`.",
+  "setup": "",
+  "solution": "def page_bounds(n, k, p):\n    lo = min(p * k, n)\n    hi = min(lo + k, n)\n    return (lo, hi)",
+  "tests": "assert page_bounds(7, 3, 0) == (0, 3)\n\nassert page_bounds(7, 3, 2) == (6, 7)\n\nassert page_bounds(7, 3, 3) == (7, 7)\n\nassert page_bounds(6, 3, 1) == (3, 6)\n\nassert page_bounds(0, 3, 0) == (0, 0)",
+  "notes": "Pages are pieces of [0, n): each starts where the last ended, so one formula, lo = p * k, and the length is hi - lo. Clipping both ends to n keeps every range inside [0, n), and past the end that clipping gives the empty (n, n).",
+  "source": "dsa/arrays/03-ranges",
+  "tags": [
+   "dsa",
+   "arrays",
+   "ranges",
+   "atom::half-open"
+  ],
+  "variants": [
+   {
+    "front": "A table of `n` rows is fetched in batches of `k`. Write `page_bounds(n, k, p)`: the `(lo, hi)` for batch `p` (from 0), half-open, so `rows[lo:hi]` is that batch, and `(n, n)` once the rows run out.",
+    "setup": "",
+    "tests": "assert page_bounds(10, 4, 2) == (8, 10)\n\nassert page_bounds(10, 4, 1) == (4, 8)\n\nassert page_bounds(10, 4, 5) == (10, 10)\n\nassert page_bounds(8, 4, 1) == (4, 8)"
+   },
+   {
+    "front": "Write `page_bounds(n, k, p)` so that `hi - lo` is the number of items on page `p` when `n` items are split into pages of `k` (pages counted from 0).",
+    "setup": "",
+    "tests": "assert page_bounds(5, 2, 2) == (4, 5)\n\nassert page_bounds(5, 5, 0) == (0, 5)\n\nassert page_bounds(5, 5, 1) == (5, 5)"
+   }
+  ]
+ },
+ {
+  "front": "Write `count_between(xs, first, last, x)`: how many times `x` appears in `xs[first]` through `xs[last]`, both included. Use a `while` loop, no slicing. `first > last` is the empty range. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
+  "setup": "",
+  "solution": "# i = next index to look at, from first up to last inclusive, so the loop ends at last + 1\n# c = how many x are in xs[first:i]; starts at 0\ndef count_between(xs, first, last, x):\n    c, i = 0, first\n    while i <= last:\n        if xs[i] == x:\n            c += 1\n        i += 1\n    return c",
+  "pythonic": "def count_between(xs, first, last, x):\n    return xs[first:last + 1].count(x)",
+  "tests": "assert count_between([1, 2, 1, 1, 3], 1, 3, 1) == 2\n\nassert count_between([1, 2, 1], 0, 2, 1) == 2\n\nassert count_between([1, 2, 1], 2, 2, 1) == 1\n\nassert count_between([1, 2, 1], 2, 1, 1) == 0",
+  "notes": "The definition line is the same as the half-open loop's: c counts xs[first:i]. Only the test changes, to i <= last, so the exit is i == last + 1. The + 1 belongs where the closed range turns into a slice (xs[first:last + 1]), nowhere else.",
+  "source": "dsa/arrays/03-ranges",
+  "tags": [
+   "dsa",
+   "arrays",
+   "ranges",
+   "atom::closed-range"
+  ],
+  "variants": [
+   {
+    "front": "`sales[d]` is the number of sales on day `d`. Write `count_between(sales, first, last, x)`: on how many days from `first` through `last` (inclusive) were there exactly `x` sales?",
+    "setup": "sales = [0, 3, 3, 1, 3, 0]",
+    "tests": "assert count_between(sales, 1, 4, 3) == 3\n\nassert count_between(sales, 0, 5, 0) == 2\n\nassert count_between(sales, 3, 3, 1) == 1\n\nassert count_between(sales, 4, 3, 3) == 0"
+   },
+   {
+    "front": "Write `count_between(s, first, last, ch)`: how many times `ch` occurs in the characters of `s` at positions `first` through `last`, inclusive.",
+    "setup": "",
+    "tests": "assert count_between('banana', 1, 3, 'a') == 2\n\nassert count_between('banana', 0, 5, 'a') == 3\n\nassert count_between('banana', 5, 5, 'a') == 1\n\nassert count_between('banana', 3, 2, 'a') == 0"
+   }
+  ]
+ },
+ {
+  "front": "Binary search on a closed range `[lo, hi]` looks at `mid = (lo + hi) // 2`, then keeps one side *without* `mid`. Write `sides(lo, hi)`: the two closed ranges left of and right of `mid`, as `((lo, a), (b, hi))`. Either may be empty.",
+  "setup": "",
+  "solution": "def sides(lo, hi):\n    mid = (lo + hi) // 2\n    return ((lo, mid - 1), (mid + 1, hi))",
+  "tests": "assert sides(0, 6) == ((0, 2), (4, 6))\n\nassert sides(0, 1) == ((0, -1), (1, 1))\n\nassert sides(3, 3) == ((3, 2), (4, 3))\n\nassert sides(2, 5) == ((2, 2), (4, 5))",
+  "notes": "Closed ranges split around a point: [lo, mid - 1] and [mid + 1, hi]. Their lengths add to (hi - lo + 1) - 1, everything but mid. An empty closed range is lo > hi, so (3, 2) is fine as an answer.",
+  "source": "dsa/arrays/03-ranges",
+  "tags": [
+   "dsa",
+   "arrays",
+   "ranges",
+   "atom::closed-range"
+  ],
+  "variants": [
+   {
+    "front": "Guessing a number in `[lo, hi]` (inclusive), you guess `mid = (lo + hi) // 2` and hear \"wrong.\" Write `sides(lo, hi)`: the two closed ranges still possible, below and above the guess, as `((lo, a), (b, hi))`.",
+    "setup": "",
+    "tests": "assert sides(1, 100) == ((1, 49), (51, 100))\n\nassert sides(1, 2) == ((1, 0), (2, 2))\n\nassert sides(7, 7) == ((7, 6), (8, 7))"
+   },
+   {
+    "front": "Write `sides(lo, hi)` for a closed range `[lo, hi]` and `mid = (lo + hi) // 2`, so that the two returned closed ranges plus `mid` cover `[lo, hi]` exactly once each.",
+    "setup": "",
+    "tests": "assert sides(0, 4) == ((0, 1), (3, 4))\n\nassert sides(10, 13) == ((10, 10), (12, 13))\n\nassert sides(0, 0) == ((0, -1), (1, 0))"
+   }
+  ]
+ }
+]

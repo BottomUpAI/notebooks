@@ -1,0 +1,231 @@
+[
+  {
+    "front": "Write `count_negative(xs)`, the number of negative values in `xs`.",
+    "setup": "xs = [3, -1, 4, -1, -5, 9]",
+    "solution": "def count_negative(xs):\n    n = 0\n    for x in xs:\n        if x < 0:\n            n += 1\n    return n",
+    "tests": "assert count_negative(xs) == 3\n\nassert count_negative([0, 2]) == 0\n\nassert count_negative([]) == 0",
+    "notes": "Loop over the values themselves: no index needed. A count is a sum of comparisons.",
+    "source": "dsa/arrays/01-traversal",
+    "tags": [
+      "dsa",
+      "arrays",
+      "traversal",
+      "atom::by-value"
+    ],
+    "family": "by-value",
+    "pythonic": "def count_negative(xs):\n    return sum(x < 0 for x in xs)"
+  },
+  {
+    "front": "Write `zero_negatives(xs)`. In place, every negative value becomes 0. It returns nothing.",
+    "setup": "",
+    "solution": "def zero_negatives(xs):\n    for i in range(len(xs)):\n        if xs[i] < 0:\n            xs[i] = 0",
+    "tests": "ys = [3, -1, 4, -5]\nzero_negatives(ys)\nassert ys == [3, 0, 4, 0]\n\nys = []\nzero_negatives(ys)\nassert ys == []\n\nassert zero_negatives([1]) is None",
+    "notes": "Writing to the list needs the slot, so loop over indices. `x = 0` in a value loop only rebinds x.",
+    "source": "dsa/arrays/01-traversal",
+    "tags": [
+      "dsa",
+      "arrays",
+      "traversal",
+      "atom::by-index"
+    ],
+    "variants": [
+      {
+        "front": "`balances` holds account balances. Write `zero_negatives(balances)`: in place, any overdrawn (negative) balance becomes 0. It returns nothing.",
+        "setup": "",
+        "tests": "b = [50, -20, 0, -1]\nzero_negatives(b)\nassert b == [50, 0, 0, 0]\n\nb = [7]\nzero_negatives(b)\nassert b == [7]\n\nassert zero_negatives([-3]) is None"
+      },
+      {
+        "front": "A sensor sometimes reports negative readings, which are impossible. Write `zero_negatives(readings)`: in place, replace each negative reading with 0, and return nothing.",
+        "setup": "",
+        "tests": "r = [-2, -2, 5]\nzero_negatives(r)\nassert r == [0, 0, 5]\n\nr = []\nzero_negatives(r)\nassert r == []\n\nassert zero_negatives([0]) is None"
+      }
+    ]
+  },
+  {
+    "front": "Write `indices_negative(xs)`, a list of the indices whose value is negative.",
+    "setup": "",
+    "solution": "def indices_negative(xs):\n    out = []\n    for i, x in enumerate(xs):\n        if x < 0:\n            out.append(i)\n    return out",
+    "tests": "assert indices_negative([3, -1, 4, -5]) == [1, 3]\n\nassert indices_negative([1, 2]) == []\n\nassert indices_negative([]) == []",
+    "notes": "Index and value together: enumerate, not range(len(...)) plus xs[i]. A filter, so a comprehension fits.",
+    "source": "dsa/arrays/01-traversal",
+    "tags": [
+      "dsa",
+      "arrays",
+      "traversal",
+      "atom::enumerate"
+    ],
+    "variants": [
+      {
+        "front": "`changes` holds a stock's daily price changes. Write `indices_negative(changes)`, the day numbers (indices) when it fell.",
+        "setup": "changes = [0.5, -1.2, 0.0, -0.3]",
+        "tests": "assert indices_negative(changes) == [1, 3]\n\nassert indices_negative([0.0]) == []\n\nassert indices_negative([]) == []"
+      },
+      {
+        "front": "Write `indices_negative(scores)`, the positions of the negative scores, in order.",
+        "setup": "",
+        "tests": "assert indices_negative([-1, -1, 2]) == [0, 1]\n\nassert indices_negative([5]) == []\n\nassert indices_negative([]) == []"
+      }
+    ],
+    "pythonic": "def indices_negative(xs):\n    return [i for i, x in enumerate(xs) if x < 0]"
+  },
+  {
+    "front": "Write `newest_first_even(xs)`, the even values of `xs`, last one first.",
+    "setup": "",
+    "solution": "def newest_first_even(xs):\n    out = []\n    for x in reversed(xs):\n        if x % 2 == 0:\n            out.append(x)\n    return out",
+    "tests": "assert newest_first_even([1, 2, 3, 4, 6]) == [6, 4, 2]\n\nassert newest_first_even([1, 3]) == []\n\nassert newest_first_even([]) == []",
+    "notes": "Values only, backwards: reversed(xs) walks without copying. A filter, so a comprehension fits.",
+    "source": "dsa/arrays/01-traversal",
+    "tags": [
+      "dsa",
+      "arrays",
+      "traversal",
+      "atom::reverse-values"
+    ],
+    "variants": [
+      {
+        "front": "`orders` holds order sizes, oldest first. Write `newest_first_even(orders)`, the even-sized orders, newest first.",
+        "setup": "orders = [4, 7, 10, 3, 2]",
+        "tests": "assert newest_first_even(orders) == [2, 10, 4]\n\nassert newest_first_even([5]) == []\n\nassert newest_first_even([]) == []"
+      },
+      {
+        "front": "Write `newest_first_even(xs)`: walking from the end of `xs` to the start, collect the even numbers.",
+        "setup": "",
+        "tests": "assert newest_first_even([0, 1, -2]) == [-2, 0]\n\nassert newest_first_even([7, 9]) == []\n\nassert newest_first_even([]) == []"
+      }
+    ],
+    "pythonic": "def newest_first_even(xs):\n    return [x for x in reversed(xs) if x % 2 == 0]"
+  },
+  {
+    "front": "Write `last_negative(xs)`, the index of the last negative value, or `-1` if there isn't one.",
+    "setup": "",
+    "solution": "def last_negative(xs):\n    for i in range(len(xs) - 1, -1, -1):\n        if xs[i] < 0:\n            return i\n    return -1",
+    "tests": "assert last_negative([3, -1, 4, -5, 2]) == 3\n\nassert last_negative([-1, 2]) == 0\n\nassert last_negative([1]) == -1\n\nassert last_negative([]) == -1",
+    "notes": "Count down: range(len(xs) - 1, -1, -1). The stop is -1 so index 0 is included. It stops early, so no comprehension.",
+    "source": "dsa/arrays/01-traversal",
+    "tags": [
+      "dsa",
+      "arrays",
+      "traversal",
+      "atom::reverse-index"
+    ],
+    "variants": [
+      {
+        "front": "`changes` holds daily balance changes. Write `last_negative(changes)`, the index of the most recent withdrawal (negative change), or -1.",
+        "setup": "changes = [-10, 20, -5, 30]",
+        "tests": "assert last_negative(changes) == 2\n\nassert last_negative([-1]) == 0\n\nassert last_negative([0]) == -1\n\nassert last_negative([]) == -1"
+      },
+      {
+        "front": "Write `last_negative(xs)`: search `xs` from the end and return the index of the first negative value you meet, or -1.",
+        "setup": "",
+        "tests": "assert last_negative([-3, -2, -1]) == 2\n\nassert last_negative([-4, 1, 1]) == 0\n\nassert last_negative([]) == -1"
+      }
+    ]
+  },
+  {
+    "front": "Write `falls(xs)`, the number of values lower than the one just before them.",
+    "setup": "",
+    "solution": "def falls(xs):\n    n = 0\n    for a, b in zip(xs, xs[1:]):\n        if b < a:\n            n += 1\n    return n",
+    "tests": "assert falls([5, 3, 3, 4, 1]) == 2\n\nassert falls([1, 2, 3]) == 0\n\nassert falls([7]) == 0\n\nassert falls([]) == 0",
+    "notes": "Compare neighbors with zip(xs, xs[1:]): it stops at the end on its own, so there's no off-by-one.",
+    "source": "dsa/arrays/01-traversal",
+    "tags": [
+      "dsa",
+      "arrays",
+      "traversal",
+      "atom::neighbors"
+    ],
+    "variants": [
+      {
+        "front": "`prices` holds a stock's closing prices. Write `falls(prices)`, the number of days it closed lower than the day before.",
+        "setup": "prices = [10, 9, 9, 12, 11, 8]",
+        "tests": "assert falls(prices) == 3\n\nassert falls([10, 10]) == 0\n\nassert falls([]) == 0"
+      },
+      {
+        "front": "Write `falls(xs)`: walk through consecutive pairs `(previous, current)` and count the pairs where current is smaller.",
+        "setup": "",
+        "tests": "assert falls([3, 2, 1]) == 2\n\nassert falls([1, 1, 1]) == 0\n\nassert falls([4]) == 0"
+      }
+    ],
+    "pythonic": "def falls(xs):\n    return sum(b < a for a, b in zip(xs, xs[1:]))"
+  },
+  {
+    "front": "Write `running_min(xs)`, the lowest value so far at each step. For `[4, 2, 3, 1]` that's `[4, 2, 2, 1]`.",
+    "setup": "",
+    "solution": "def running_min(xs):\n    out = []\n    for x in xs:\n        if not out or x < out[-1]:\n            out.append(x)\n        else:\n            out.append(out[-1])\n    return out",
+    "tests": "assert running_min([4, 2, 3, 1]) == [4, 2, 2, 1]\n\nassert running_min([-1, 5]) == [-1, -1]\n\nassert running_min([]) == []",
+    "notes": "Carry one value forward and record it each step. accumulate(xs, min) is the library form.",
+    "source": "dsa/arrays/01-traversal",
+    "tags": [
+      "dsa",
+      "arrays",
+      "traversal",
+      "atom::carrying-state"
+    ],
+    "variants": [
+      {
+        "front": "`temps` holds daily lows. Write `running_min(temps)`: for each day, the coldest low seen up to and including that day.",
+        "setup": "temps = [50, 47, 49, 41, 45]",
+        "tests": "assert running_min(temps) == [50, 47, 47, 41, 41]\n\nassert running_min([3]) == [3]\n\nassert running_min([]) == []"
+      },
+      {
+        "front": "Write `running_min(prices)`, the best (lowest) price so far at each step.",
+        "setup": "",
+        "tests": "assert running_min([9, 9, 8, 10]) == [9, 9, 8, 8]\n\nassert running_min([-2, -5, 0]) == [-2, -5, -5]\n\nassert running_min([]) == []"
+      }
+    ],
+    "pythonic": "from itertools import accumulate\n\ndef running_min(xs):\n    return list(accumulate(xs, min))"
+  },
+  {
+    "front": "Write `first_below(xs, t)`, the index of the first value below `t`, or `-1`. Stop looking once you've found it.",
+    "setup": "",
+    "solution": "def first_below(xs, t):\n    for i, x in enumerate(xs):\n        if x < t:\n            return i\n    return -1",
+    "tests": "assert first_below([5, 3, 1], 4) == 1\n\nassert first_below([5, 3], 9) == 0\n\nassert first_below([5, 6], 1) == -1\n\nassert first_below([], 0) == -1\n\nassert first_below([1, None], 2) == 0",
+    "notes": "Return the moment you find it; the line after the loop runs only if nothing matched. (The None case checks that you stopped.)",
+    "source": "dsa/arrays/01-traversal",
+    "tags": [
+      "dsa",
+      "arrays",
+      "traversal",
+      "atom::stopping-early"
+    ],
+    "variants": [
+      {
+        "front": "`levels` holds hourly battery levels. Write `first_below(levels, t)`, the first hour the level dropped below `t`, or -1. Stop once you've found it.",
+        "setup": "levels = [100, 80, 55, 20, 5]",
+        "tests": "assert first_below(levels, 50) == 3\n\nassert first_below(levels, 1) == -1\n\nassert first_below([], 10) == -1\n\nassert first_below([3, None], 10) == 0"
+      },
+      {
+        "front": "Write `first_below(xs, t)`: scan from the start, and return the index of the first value under `t` as soon as you see it (or -1 at the end).",
+        "setup": "",
+        "tests": "assert first_below([2, 2, 1], 2) == 2\n\nassert first_below([0], 1) == 0\n\nassert first_below([4], 4) == -1\n\nassert first_below([0, None], 1) == 0"
+      }
+    ],
+    "pythonic": "def first_below(xs, t):\n    return next((i for i, x in enumerate(xs) if x < t), -1)"
+  },
+  {
+    "front": "Write `odd_indexed(xs)`, the items at indices 1, 3, 5, and so on.",
+    "setup": "",
+    "solution": "def odd_indexed(xs):\n    return xs[1::2]",
+    "tests": "assert odd_indexed([0, 1, 2, 3, 4]) == [1, 3]\n\nassert odd_indexed([9]) == []\n\nassert odd_indexed([]) == []",
+    "notes": "A slice with a start and a step: xs[start:stop:step], any part left out.",
+    "source": "dsa/arrays/01-traversal",
+    "tags": [
+      "dsa",
+      "arrays",
+      "traversal",
+      "atom::steps"
+    ],
+    "variants": [
+      {
+        "front": "`readings` alternates (morning, evening, morning, evening, ...). Write `odd_indexed(readings)`, just the evening readings.",
+        "setup": "readings = [60, 72, 58, 75, 61, 70]",
+        "tests": "assert odd_indexed(readings) == [72, 75, 70]\n\nassert odd_indexed([60]) == []\n\nassert odd_indexed([]) == []"
+      },
+      {
+        "front": "Write `odd_indexed(xs)`: skip the first item, then take every second one.",
+        "setup": "",
+        "tests": "assert odd_indexed(list('abcdefg')) == ['b', 'd', 'f']\n\nassert odd_indexed([1, 2]) == [2]\n\nassert odd_indexed([]) == []"
+      }
+    ]
+  }
+]

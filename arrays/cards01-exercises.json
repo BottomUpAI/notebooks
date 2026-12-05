@@ -1,0 +1,410 @@
+[
+ {
+  "front": "Write `count_above(temps, t)`, the number of readings above `t`.",
+  "setup": "temps = [61, 64, 59, 70, 72, 68]",
+  "solution": "def count_above(temps, t):\n    n = 0\n    for x in temps:\n        if x > t:\n            n += 1\n    return n",
+  "tests": "assert count_above(temps, 65) == 3\n\nassert count_above(temps, 64) == 3\n\nassert count_above(temps, 100) == 0\n\nassert count_above([], 0) == 0",
+  "notes": "A count is a sum of comparisons: True counts as 1.",
+  "source": "dsa/arrays/01-traversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "traversal",
+   "atom::by-value",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def count_above(temps, t):\n    return sum(x > t for x in temps)"
+ },
+ {
+  "front": "Write `total_above(temps, t)`, the sum of the readings above `t`.",
+  "setup": "temps = [61, 64, 59, 70, 72, 68]",
+  "solution": "def total_above(temps, t):\n    s = 0\n    for x in temps:\n        if x > t:\n            s += x\n    return s",
+  "tests": "assert total_above(temps, 65) == 210\n\nassert total_above(temps, 100) == 0\n\nassert total_above([], 0) == 0\n\nagainst(total_above, lambda xs, t: sum(x for x in xs if x > t), lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 12))], r.randint(-9, 9)))",
+  "notes": "Same loop as count_above; only what you add changes: x instead of 1.",
+  "source": "dsa/arrays/01-traversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "traversal",
+   "atom::by-value",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def total_above(temps, t):\n    return sum(x for x in temps if x > t)"
+ },
+ {
+  "front": "Write `clamp(temps, hi)`. It changes the list in place, replacing every reading above `hi` with `hi`, and returns nothing.",
+  "setup": "temps = [61, 64, 59, 70, 72, 68]",
+  "solution": "def clamp(temps, hi):\n    for i in range(len(temps)):\n        if temps[i] > hi:\n            temps[i] = hi",
+  "tests": "xs = [61, 64, 59, 70, 72, 68]\nclamp(xs, 65)\nassert xs == [61, 64, 59, 65, 65, 65]\n\nxs = []\nclamp(xs, 1)\nassert xs == []\n\nassert clamp([1], 0) is None",
+  "notes": "A value loop can't do this: `x = hi` rebinds the name x, not the slot in the list. No comprehension either: it changes the list in place.",
+  "source": "dsa/arrays/01-traversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "traversal",
+   "atom::by-index",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `raise_floor(temps, lo)`. In place, every reading below `lo` becomes `lo`. It returns nothing.",
+  "setup": "temps = [61, 64, 59, 70, 72, 68]",
+  "solution": "def raise_floor(temps, lo):\n    for i in range(len(temps)):\n        if temps[i] < lo:\n            temps[i] = lo",
+  "tests": "xs = [61, 64, 59, 70]\nraise_floor(xs, 62)\nassert xs == [62, 64, 62, 70]\n\nxs = [5, 6]\nraise_floor(xs, 0)\nassert xs == [5, 6]\n\nxs = []\nraise_floor(xs, 1)\nassert xs == []\n\nassert raise_floor([1], 5) is None",
+  "notes": "clamp with the comparison flipped.",
+  "source": "dsa/arrays/01-traversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "traversal",
+   "atom::by-index",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `shift(temps, d)`. In place, add `d` to every reading. It returns nothing.",
+  "setup": "temps = [61, 64, 59, 70, 72, 68]",
+  "solution": "def shift(temps, d):\n    for i in range(len(temps)):\n        temps[i] += d",
+  "tests": "xs = [1, 2, 3]\nshift(xs, -1)\nassert xs == [0, 1, 2]\n\nxs = []\nshift(xs, 5)\nassert xs == []\n\nassert shift([1], 1) is None",
+  "notes": "No condition this time: every slot changes. `temps = [x + d for x in temps]` inside the function builds a new list and leaves the caller's alone.",
+  "source": "dsa/arrays/01-traversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "traversal",
+   "atom::by-index",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `indices_above(temps, t)`, a list of the indices whose reading is above `t`.",
+  "setup": "temps = [61, 64, 59, 70, 72, 68]",
+  "solution": "def indices_above(temps, t):\n    out = []\n    for i, x in enumerate(temps):\n        if x > t:\n            out.append(i)\n    return out",
+  "tests": "assert indices_above(temps, 65) == [3, 4, 5]\n\nassert indices_above(temps, 100) == []\n\nassert indices_above([], 0) == []",
+  "notes": "enumerate gives (index, value) pairs: no temps[i] lookups. It's a filter (each index goes in or out on its own), so a comprehension fits.",
+  "source": "dsa/arrays/01-traversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "traversal",
+   "atom::enumerate",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def indices_above(temps, t):\n    return [i for i, x in enumerate(temps) if x > t]"
+ },
+ {
+  "front": "Write `indices_of(xs, v)`, a list of every index where `xs` holds `v`.",
+  "setup": "",
+  "solution": "def indices_of(xs, v):\n    out = []\n    for i, x in enumerate(xs):\n        if x == v:\n            out.append(i)\n    return out",
+  "tests": "assert indices_of([3, 1, 3, 3], 3) == [0, 2, 3]\n\nassert indices_of([1], 2) == []\n\nassert indices_of([], 0) == []\n\nagainst(indices_of, lambda xs, v: [i for i in range(len(xs)) if xs[i] == v], lambda r: ([r.randint(0, 3) for _ in range(r.randint(0, 12))], r.randint(0, 3)))",
+  "notes": "xs.index(v) finds only the first one.",
+  "source": "dsa/arrays/01-traversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "traversal",
+   "atom::enumerate",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def indices_of(xs, v):\n    return [i for i, x in enumerate(xs) if x == v]"
+ },
+ {
+  "front": "Write `pairs_above(temps, t)`, a list of `(day, reading)` tuples for the readings above `t`.",
+  "setup": "temps = [61, 64, 59, 70, 72, 68]",
+  "solution": "def pairs_above(temps, t):\n    out = []\n    for i, x in enumerate(temps):\n        if x > t:\n            out.append((i, x))\n    return out",
+  "tests": "assert pairs_above(temps, 65) == [(3, 70), (4, 72), (5, 68)]\n\nassert pairs_above(temps, 100) == []\n\nassert pairs_above([], 0) == []",
+  "notes": "enumerate already yields these tuples; you keep the ones you want.",
+  "source": "dsa/arrays/01-traversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "traversal",
+   "atom::enumerate",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def pairs_above(temps, t):\n    return [(i, x) for i, x in enumerate(temps) if x > t]"
+ },
+ {
+  "front": "Write `newest_first_above(temps, t)`, the readings above `t`, newest first.",
+  "setup": "temps = [61, 64, 59, 70, 72, 68]",
+  "solution": "def newest_first_above(temps, t):\n    out = []\n    for x in reversed(temps):\n        if x > t:\n            out.append(x)\n    return out",
+  "tests": "assert newest_first_above(temps, 65) == [68, 72, 70]\n\nassert newest_first_above(temps, 100) == []\n\nassert newest_first_above([], 0) == []",
+  "notes": "reversed(xs) walks backwards without copying (xs[::-1] builds a new list). It's a filter, so a comprehension fits.",
+  "source": "dsa/arrays/01-traversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "traversal",
+   "atom::reverse-values",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def newest_first_above(temps, t):\n    return [x for x in reversed(temps) if x > t]"
+ },
+ {
+  "front": "Write `newest_first(temps)`, a new list of every reading, newest first. Leave `temps` as it was.",
+  "setup": "temps = [61, 64, 59, 70, 72, 68]",
+  "solution": "def newest_first(temps):\n    out = []\n    for x in reversed(temps):\n        out.append(x)\n    return out",
+  "tests": "assert unchanged(newest_first, temps) == [68, 72, 70, 59, 64, 61]\n\nassert newest_first([5]) == [5]\n\nassert newest_first([]) == []",
+  "notes": "The slice is the canonical reversed copy. `list(reversed(temps))` gives the same list and follows from this section, but it's not what experienced Python programmers write: reversed() only saves memory when you walk the values without keeping them. temps.reverse() would flip the caller's list in place and return None.",
+  "source": "dsa/arrays/01-traversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "traversal",
+   "atom::reverse-values",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def newest_first(temps):\n    return temps[::-1]"
+ },
+ {
+  "front": "Write `newest_first_capped(temps, hi)`: every reading, newest first, with any reading above `hi` given as `hi`.",
+  "setup": "temps = [61, 64, 59, 70, 72, 68]",
+  "solution": "def newest_first_capped(temps, hi):\n    out = []\n    for x in reversed(temps):\n        if x > hi:\n            out.append(hi)\n        else:\n            out.append(x)\n    return out",
+  "tests": "assert newest_first_capped(temps, 65) == [65, 65, 65, 59, 64, 61]\n\nassert newest_first_capped(temps, 100) == [68, 72, 70, 59, 64, 61]\n\nassert newest_first_capped([], 0) == []",
+  "notes": "A map, not a filter: every reading comes out, some changed.",
+  "source": "dsa/arrays/01-traversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "traversal",
+   "atom::reverse-values",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def newest_first_capped(temps, hi):\n    return [min(x, hi) for x in reversed(temps)]"
+ },
+ {
+  "front": "Write `last_above(temps, t)`, the index of the last reading above `t`, or `-1`.",
+  "setup": "temps = [61, 64, 59, 70, 72, 68]",
+  "solution": "def last_above(temps, t):\n    for i in range(len(temps) - 1, -1, -1):\n        if temps[i] > t:\n            return i\n    return -1",
+  "tests": "assert last_above(temps, 65) == 5\n\nassert last_above([70, 50, 50], 65) == 0\n\nassert last_above(temps, 100) == -1\n\nassert last_above([], 0) == -1",
+  "notes": "Start at len - 1, stop *before* -1 (so index 0 is included), step -1. No comprehension: it stops early.",
+  "source": "dsa/arrays/01-traversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "traversal",
+   "atom::reverse-index",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `last_index_of(xs, v)`, the index of the last `v` in `xs`, or `-1`.",
+  "setup": "",
+  "solution": "def last_index_of(xs, v):\n    for i in range(len(xs) - 1, -1, -1):\n        if xs[i] == v:\n            return i\n    return -1",
+  "tests": "assert last_index_of([3, 1, 3], 3) == 2\n\nassert last_index_of([3, 1], 3) == 0\n\nassert last_index_of([1, 2], 5) == -1\n\nassert last_index_of([], 0) == -1\n\nagainst(last_index_of, lambda xs, v: max((i for i, x in enumerate(xs) if x == v), default=-1), lambda r: ([r.randint(0, 3) for _ in range(r.randint(0, 12))], r.randint(0, 3)))",
+  "notes": "Searching from the end means the first hit is the last one.",
+  "source": "dsa/arrays/01-traversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "traversal",
+   "atom::reverse-index",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `indices_newest_first_above(temps, t)`, the indices of the readings above `t`, last day first.",
+  "setup": "temps = [61, 64, 59, 70, 72, 68]",
+  "solution": "def indices_newest_first_above(temps, t):\n    out = []\n    for i in range(len(temps) - 1, -1, -1):\n        if temps[i] > t:\n            out.append(i)\n    return out",
+  "tests": "assert indices_newest_first_above(temps, 65) == [5, 4, 3]\n\nassert indices_newest_first_above([70, 50], 65) == [0]\n\nassert indices_newest_first_above(temps, 100) == []\n\nassert indices_newest_first_above([], 0) == []",
+  "notes": "No early stop this time, so it's a filter and a comprehension fits.",
+  "source": "dsa/arrays/01-traversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "traversal",
+   "atom::reverse-index",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def indices_newest_first_above(temps, t):\n    return [i for i in range(len(temps) - 1, -1, -1) if temps[i] > t]"
+ },
+ {
+  "front": "Write `rises(temps)`, the number of days warmer than the day before.",
+  "setup": "temps = [61, 64, 59, 70, 72, 68]",
+  "solution": "def rises(temps):\n    n = 0\n    for a, b in zip(temps, temps[1:]):\n        if b > a:\n            n += 1\n    return n",
+  "tests": "assert rises(temps) == 3\n\nassert rises([3, 3, 4]) == 1\n\nassert rises([5]) == 0\n\nassert rises([]) == 0",
+  "notes": "zip stops at the shorter list, so there's no off-by-one to guard. itertools.pairwise(temps) does the same without the slice copy.",
+  "source": "dsa/arrays/01-traversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "traversal",
+   "atom::neighbors",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def rises(temps):\n    return sum(b > a for a, b in zip(temps, temps[1:]))"
+ },
+ {
+  "front": "Write `changes(temps)`, the list of day-to-day changes: each reading minus the one before it.",
+  "setup": "temps = [61, 64, 59, 70, 72, 68]",
+  "solution": "def changes(temps):\n    out = []\n    for a, b in zip(temps, temps[1:]):\n        out.append(b - a)\n    return out",
+  "tests": "assert changes(temps) == [3, -5, 11, 2, -4]\n\nassert changes([5]) == []\n\nassert changes([]) == []",
+  "notes": "One shorter than the input: n readings have n - 1 gaps.",
+  "source": "dsa/arrays/01-traversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "traversal",
+   "atom::neighbors",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def changes(temps):\n    return [b - a for a, b in zip(temps, temps[1:])]"
+ },
+ {
+  "front": "Write `peaks(temps)`, the number of days warmer than both the day before and the day after. The first and last days don't count.",
+  "setup": "temps = [61, 64, 59, 70, 72, 68]",
+  "solution": "def peaks(temps):\n    n = 0\n    for a, b, c in zip(temps, temps[1:], temps[2:]):\n        if b > a and b > c:\n            n += 1\n    return n",
+  "tests": "assert peaks(temps) == 2\n\nassert peaks([1, 3, 1]) == 1\n\nassert peaks([1, 3, 3, 1]) == 0\n\nassert peaks([1, 2]) == 0\n\nassert peaks([]) == 0",
+  "notes": "zip takes any number of lists, so a window of three is one more slice.",
+  "source": "dsa/arrays/01-traversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "traversal",
+   "atom::neighbors",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def peaks(temps):\n    return sum(a < b > c for a, b, c in zip(temps, temps[1:], temps[2:]))"
+ },
+ {
+  "front": "Write `running(xs)`, the list of running sums. For `[1, 2, 3, 4]` that's `[1, 3, 6, 10]`.",
+  "setup": "temps = [61, 64, 59, 70, 72, 68]",
+  "solution": "def running(xs):\n    out, total = [], 0\n    for x in xs:\n        total += x\n        out.append(total)\n    return out",
+  "tests": "assert running([1, 2, 3, 4]) == [1, 3, 6, 10]\n\nassert running([]) == []\n\nassert running(temps)[-1] == sum(temps)",
+  "notes": "No comprehension: each step depends on the one before. The library has it, though. This loop comes back as prefix sums.",
+  "source": "dsa/arrays/01-traversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "traversal",
+   "atom::carrying-state",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "from itertools import accumulate\n\ndef running(xs):\n    return list(accumulate(xs))"
+ },
+ {
+  "front": "Write `warmest(temps)`, the highest reading, without `max()`. `temps` is never empty.",
+  "setup": "temps = [61, 64, 59, 70, 72, 68]",
+  "solution": "def warmest(temps):\n    best = temps[0]\n    for x in temps:\n        if x > best:\n            best = x\n    return best",
+  "tests": "assert warmest(temps) == 72\n\nassert warmest([5]) == 5\n\nassert warmest([-3, -1, -2]) == -1\n\nagainst(warmest, max, lambda r: ([r.randint(-9, 9) for _ in range(r.randint(1, 12))],))",
+  "notes": "Start from the first reading, not 0: 0 is wrong when every reading is negative. The Pythonic form breaks this exercise's rule on purpose: in real code it's just max(temps). There's no clean Pythonic form without max(): sorted(temps)[-1] sorts the whole list, O(n log n), to read one value, and functools.reduce is this loop in disguise.",
+  "source": "dsa/arrays/01-traversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "traversal",
+   "atom::carrying-state",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def warmest(temps):\n    return max(temps)"
+ },
+ {
+  "front": "Write `running_max(xs)`, the warmest reading so far at each step. For `[1, 3, 2, 5]` that's `[1, 3, 3, 5]`.",
+  "setup": "temps = [61, 64, 59, 70, 72, 68]",
+  "solution": "def running_max(xs):\n    out = []\n    for x in xs:\n        if not out or x > out[-1]:\n            out.append(x)\n        else:\n            out.append(out[-1])\n    return out",
+  "tests": "assert running_max([1, 3, 2, 5]) == [1, 3, 3, 5]\n\nassert running_max([-2, -5]) == [-2, -2]\n\nassert running_max([]) == []\n\nfrom itertools import accumulate\nagainst(running_max, lambda xs: list(accumulate(xs, max)), lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 12))],))",
+  "notes": "The state is the last thing recorded, so out[-1] can carry it. accumulate takes any two-argument function.",
+  "source": "dsa/arrays/01-traversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "traversal",
+   "atom::carrying-state",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "from itertools import accumulate\n\ndef running_max(xs):\n    return list(accumulate(xs, max))"
+ },
+ {
+  "front": "Write `first_above(temps, t)`, the index of the first reading above `t`, or `-1`.",
+  "setup": "temps = [61, 64, 59, 70, 72, 68]",
+  "solution": "def first_above(temps, t):\n    for i, x in enumerate(temps):\n        if x > t:\n            return i\n    return -1",
+  "tests": "assert first_above(temps, 65) == 3\n\nassert first_above(temps, 60) == 0\n\nassert first_above(temps, 100) == -1\n\nassert first_above([], 0) == -1",
+  "notes": "Return stops at the first hit. A list comprehension can't stop early, but next() over a generator takes just the first match, with -1 as the default.",
+  "source": "dsa/arrays/01-traversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "traversal",
+   "atom::stopping-early",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def first_above(temps, t):\n    return next((i for i, x in enumerate(temps) if x > t), -1)"
+ },
+ {
+  "front": "Write `any_freezing(temps)`: `True` if any reading is 32 or below, else `False`. Stop looking once you know.",
+  "setup": "temps = [61, 64, 59, 70, 72, 68]",
+  "solution": "def any_freezing(temps):\n    for x in temps:\n        if x <= 32:\n            return True\n    return False",
+  "tests": "assert any_freezing(temps) is False\n\nassert any_freezing([40, 31, 50]) is True\n\nassert any_freezing([32]) is True\n\nassert any_freezing([]) is False\n\nassert any_freezing([30, None]) is True",
+  "notes": "The None case checks that you stopped: comparing None to 32 raises. any() over a generator stops at the first True.",
+  "source": "dsa/arrays/01-traversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "traversal",
+   "atom::stopping-early",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def any_freezing(temps):\n    return any(x <= 32 for x in temps)"
+ },
+ {
+  "front": "Write `all_above(temps, t)`: `True` if every reading is above `t`, else `False`. Stop looking once you know.",
+  "setup": "temps = [61, 64, 59, 70, 72, 68]",
+  "solution": "def all_above(temps, t):\n    for x in temps:\n        if x <= t:\n            return False\n    return True",
+  "tests": "assert all_above(temps, 58) is True\n\nassert all_above(temps, 60) is False\n\nassert all_above([50, None], 60) is False\n\nassert all_above([], 0) is True",
+  "notes": "Look for a counterexample and stop at the first one. An empty list has none, so it's True.",
+  "source": "dsa/arrays/01-traversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "traversal",
+   "atom::stopping-early",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def all_above(temps, t):\n    return all(x > t for x in temps)"
+ },
+ {
+  "front": "Write `every_other(xs, start)`, the readings at `start`, `start + 2`, and so on.",
+  "setup": "temps = [61, 64, 59, 70, 72, 68]",
+  "solution": "def every_other(xs, start):\n    return xs[start::2]",
+  "tests": "assert every_other(temps, 0) == [61, 59, 72]\n\nassert every_other(temps, 1) == [64, 70, 68]\n\nassert every_other([], 0) == []",
+  "notes": "Here the slice is the atom, not a shortcut for a loop: xs[start:stop:step], any part can be left out, and a negative step walks backwards.",
+  "source": "dsa/arrays/01-traversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "traversal",
+   "atom::steps",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `every_kth(xs, k)`, the items at index 0, `k`, `2k`, and so on.",
+  "setup": "",
+  "solution": "def every_kth(xs, k):\n    return xs[::k]",
+  "tests": "assert every_kth(list(range(10)), 3) == [0, 3, 6, 9]\n\nassert every_kth([1, 2], 5) == [1]\n\nassert every_kth([1, 2, 3], 1) == [1, 2, 3]\n\nassert every_kth([], 2) == []",
+  "notes": "Start and stop left out; the step can be any variable.",
+  "source": "dsa/arrays/01-traversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "traversal",
+   "atom::steps",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `backwards_every_other(xs)`: the last item, then every other one going back toward the start.",
+  "setup": "",
+  "solution": "def backwards_every_other(xs):\n    return xs[::-2]",
+  "tests": "assert backwards_every_other([1, 2, 3, 4, 5]) == [5, 3, 1]\n\nassert backwards_every_other([1, 2, 3, 4]) == [4, 2]\n\nassert backwards_every_other([7]) == [7]\n\nassert backwards_every_other([]) == []",
+  "notes": "With a negative step, a left-out start means the last item.",
+  "source": "dsa/arrays/01-traversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "traversal",
+   "atom::steps",
+   "src::notebook-exercise"
+  ]
+ }
+]

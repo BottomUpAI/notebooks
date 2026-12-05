@@ -1,0 +1,158 @@
+[
+ {
+  "front": "`s` is a string of brackets from `()[]`. Write `nested(s)`: `True` if it's one perfect nest, like `([()])`: each outside-in pair is an opener with its own closer, and nothing is left in the middle. The empty string counts. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. The return should follow from those lines, with no patching.",
+  "setup": "",
+  "solution": "# lo, hi = the ends of the part not yet checked: every pair outside [lo, hi] is an opener with its own closer; start at 0 and len(s) - 1\ndef nested(s):\n    closer = {\"(\": \")\", \"[\": \"]\"}\n    lo, hi = 0, len(s) - 1\n    while lo < hi:\n        if closer.get(s[lo]) != s[hi]:\n            return False\n        lo += 1\n        hi -= 1\n    return lo > hi",
+  "tests": "assert nested(\"([()])\") is True\n\nassert nested(\"(]\") is False\n\nassert nested(\"([)\") is False\n\nassert nested(\"()()\") is False\n\nassert nested(\")(\") is False\n\nassert nested(\"\") is True",
+  "notes": "The exit has two cases, and here they differ: lo == hi leaves a bracket with no partner, lo > hi leaves nothing. So the return is the exit test itself.",
+  "source": "dsa/arrays/05-two-pointers",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-pointers",
+   "atom::two-pointers-ends"
+  ],
+  "variants": [
+   {
+    "front": "Write `nested(s)` for a string over `()[]`: `True` exactly when the length is even and, for every `i` in the left half, `s[i]` opens and `s[-1 - i]` closes the same kind.",
+    "setup": "s = \"[[()]]\"",
+    "tests": "assert nested(s) is True\n\nassert nested(\"[(])\") is False\n\nassert nested(\"[\") is False"
+   },
+   {
+    "front": "A set of nesting dolls is written in brackets: `(` or `[` for a doll's left half, the same kind's closer for its right. Write `nested(s)`: whether `s` is one set, each doll directly inside the last, with nothing loose in the middle.",
+    "setup": "",
+    "tests": "assert nested(\"(())\") is True\n\nassert nested(\"[()\") is False\n\nassert nested(\"([(])\") is False\n\nassert nested(\"\") is True"
+   }
+  ]
+ },
+ {
+  "front": "Write `max_pair(xs)`: pair the items outside-in (first with last, second with second-to-last) and return the largest pair sum. A middle item counts on its own. An empty list gives `None`. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Say what happens to a middle item when the loop ends.",
+  "setup": "",
+  "solution": "# lo, hi = the ends of the part not yet paired; start at 0 and len(xs) - 1\n# best = largest sum among the pairs outside [lo, hi]; None while there are none\ndef max_pair(xs):\n    best = None\n    lo, hi = 0, len(xs) - 1\n    while lo < hi:\n        s = xs[lo] + xs[hi]\n        if best is None or s > best:\n            best = s\n        lo += 1\n        hi -= 1\n    if lo == hi and (best is None or xs[lo] > best):\n        best = xs[lo]\n    return best",
+  "tests": "assert max_pair([1, 5, 2, 3]) == 7\n\nassert max_pair([1, 9, 2]) == 9\n\nassert max_pair([-5, -1, -2]) == -1\n\nassert max_pair([-3, -4]) == -7\n\nassert max_pair([4]) == 4\n\nassert max_pair([]) is None",
+  "notes": "best starts as None, not 0, so all-negative input works. The if after the loop is the lo == hi case: one item left, with no partner.",
+  "source": "dsa/arrays/05-two-pointers",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-pointers",
+   "atom::two-pointers-ends"
+  ],
+  "variants": [
+   {
+    "front": "Kids in a line pair up for a dance: first with last, second with second-to-last; an odd one out dances alone. Their heights are in `heights`. Write `max_pair(heights)`: the tallest combined height on the floor (a solo dancer counts alone), or `None` for an empty line.",
+    "setup": "heights = [120, 150, 130, 110, 145]",
+    "tests": "assert max_pair(heights) == 265\n\nassert max_pair([100]) == 100\n\nassert max_pair([]) is None"
+   },
+   {
+    "front": "Write `max_pair(xs)`: the largest of `xs[i] + xs[-1 - i]` over the left half, where the middle item of an odd-length list also competes on its own. `None` when `xs` is empty.",
+    "setup": "",
+    "tests": "assert max_pair([0, 10, 0]) == 10\n\nassert max_pair([2, 3]) == 5\n\nassert max_pair([1, 2, 3, 4, 5, 6]) == 7"
+   }
+  ]
+ },
+ {
+  "front": "Write `rotate_left(xs, k)`: in place, move the first `k` items to the end, order kept (`[1, 2, 3, 4, 5]` with `k = 2` becomes `[3, 4, 5, 1, 2]`). `0 <= k <= len(xs)`. It returns nothing. No slicing: reverse `xs[:k]`, reverse `xs[k:]`, then reverse all of it, using one helper that reverses a half-open stretch. First, one comment line for the helper's pair of indices: what it holds, which items it covers, its starting value.",
+  "setup": "",
+  "solution": "# i, j = the ends of the part of xs[lo:hi] not yet swapped: inside xs[lo:hi], every item outside [i, j] is in its final place; start at lo and hi - 1\ndef reverse_part(xs, lo, hi):\n    i, j = lo, hi - 1\n    while i < j:\n        xs[i], xs[j] = xs[j], xs[i]\n        i += 1\n        j -= 1\n\ndef rotate_left(xs, k):\n    reverse_part(xs, 0, k)\n    reverse_part(xs, k, len(xs))\n    reverse_part(xs, 0, len(xs))",
+  "tests": "xs = [1, 2, 3, 4, 5]\nassert rotate_left(xs, 2) is None\nassert xs == [3, 4, 5, 1, 2]\n\nxs = [1, 2, 3]\nrotate_left(xs, 0)\nassert xs == [1, 2, 3]\n\nxs = [1, 2, 3]\nrotate_left(xs, 3)\nassert xs == [1, 2, 3]\n\nxs = []\nrotate_left(xs, 0)\nassert xs == []",
+  "notes": "The half-open end becomes a closed one once, inside the helper (j = hi - 1), so the three calls read as plain half-open pieces: [0, k), [k, n), [0, n).",
+  "source": "dsa/arrays/05-two-pointers",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-pointers",
+   "atom::in-place-reversal"
+  ],
+  "variants": [
+   {
+    "front": "People wait in `line`. The first `k` step out and rejoin at the back, in the same order. Write `rotate_left(line, k)`: change `line` in place with three in-place reversals, no slicing. It returns nothing.",
+    "setup": "line = [\"a\", \"b\", \"c\", \"d\"]",
+    "tests": "rotate_left(line, 1)\nassert line == [\"b\", \"c\", \"d\", \"a\"]\n\nrotate_left(line, 2)\nassert line == [\"c\", \"d\", \"a\", \"b\"]"
+   },
+   {
+    "front": "Write `rotate_left(xs, k)`, `0 <= k <= len(xs)`: afterwards the same list object holds what `xs[k:] + xs[:k]` was. Build it from a helper that reverses a half-open stretch in place.",
+    "setup": "",
+    "tests": "xs = [1, 2, 3]\nsame = xs\nrotate_left(xs, 2)\nassert xs == [3, 1, 2] and xs is same\n\nxs = [7]\nrotate_left(xs, 1)\nassert xs == [7]"
+   }
+  ]
+ },
+ {
+  "front": "Write `flip_blocks(xs, k)`, `k >= 1`: in place, reverse each block of `k` items; a short last block is reversed too (`[1, 2, 3, 4, 5]` with `k = 2` becomes `[2, 1, 4, 3, 5]`). It returns nothing. No slicing. Say each block as a half-open range, and write one comment line for the reversal's pair of indices first: what it holds, which items it covers, its starting value.",
+  "setup": "",
+  "solution": "# i, j = the ends of the part of xs[lo:hi] not yet swapped: inside xs[lo:hi], every item outside [i, j] is in its final place; start at lo and hi - 1\ndef reverse_part(xs, lo, hi):\n    i, j = lo, hi - 1\n    while i < j:\n        xs[i], xs[j] = xs[j], xs[i]\n        i += 1\n        j -= 1\n\ndef flip_blocks(xs, k):\n    for lo in range(0, len(xs), k):\n        reverse_part(xs, lo, min(lo + k, len(xs)))",
+  "tests": "xs = [1, 2, 3, 4, 5]\nassert flip_blocks(xs, 2) is None\nassert xs == [2, 1, 4, 3, 5]\n\nxs = [1, 2, 3, 4, 5, 6]\nflip_blocks(xs, 3)\nassert xs == [3, 2, 1, 6, 5, 4]\n\nxs = [1, 2, 3]\nflip_blocks(xs, 1)\nassert xs == [1, 2, 3]\n\nxs = [1, 2, 3]\nflip_blocks(xs, 5)\nassert xs == [3, 2, 1]\n\nxs = []\nflip_blocks(xs, 2)\nassert xs == []",
+  "notes": "Block starts are range(0, n, k), and each block is [lo, min(lo + k, n)): the min is the short last block. The reversal never needs to know about blocks.",
+  "source": "dsa/arrays/05-two-pointers",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-pointers",
+   "atom::in-place-reversal"
+  ],
+  "variants": [
+   {
+    "front": "Deal `cards` into packets of `k` (the last may be short) and turn each packet over where it lies. Write `flip_blocks(cards, k)`: do it to the list in place. It returns nothing.",
+    "setup": "cards = list(\"abcdefg\")",
+    "tests": "flip_blocks(cards, 3)\nassert cards == list(\"cbafedg\")"
+   },
+   {
+    "front": "Write `flip_blocks(xs, k)`, `k >= 1`: in place, reverse every half-open stretch `[lo, lo + k)` for `lo = 0, k, 2k, ...`, cutting the last one off at the end of the list.",
+    "setup": "",
+    "tests": "xs = [1, 2, 3, 4]\nflip_blocks(xs, 4)\nassert xs == [4, 3, 2, 1]\n\nxs = [1, 2, 3, 4, 5]\nflip_blocks(xs, 4)\nassert xs == [4, 3, 2, 1, 5]"
+   }
+  ]
+ },
+ {
+  "front": "`xs` is sorted. Write `pair_indices(xs, t)`: indices `(lo, hi)` with `lo < hi` and `xs[lo] + xs[hi] == t`, or `None` if no pair works. (The checks use inputs with at most one such pair.) First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Also say why each branch settles its end.",
+  "setup": "",
+  "solution": "# lo, hi = the ends of the indices still in play: no pair using an index outside [lo, hi] sums to t; start at 0 and len(xs) - 1\ndef pair_indices(xs, t):\n    lo, hi = 0, len(xs) - 1\n    while lo < hi:\n        s = xs[lo] + xs[hi]\n        if s == t:\n            return lo, hi\n        if s < t:\n            lo += 1\n        else:\n            hi -= 1\n    return None",
+  "tests": "assert pair_indices([1, 3, 4, 6], 9) == (1, 3)\n\nassert pair_indices([1, 3, 4, 6], 5) == (0, 2)\n\nassert pair_indices([2, 2], 4) == (0, 1)\n\nassert pair_indices([1, 2, 4], 10) is None\n\nassert pair_indices([2], 4) is None\n\nassert pair_indices([], 0) is None",
+  "notes": "s < t settles lo: xs[hi] is the biggest partner lo has left, and even that falls short. s > t settles hi the same way. Sortedness is what makes dropping an end safe.",
+  "source": "dsa/arrays/05-two-pointers",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-pointers",
+   "atom::one-end-at-a-time"
+  ],
+  "variants": [
+   {
+    "front": "Crates sorted by weight are in `weights`, and a lift carries exactly `t`. Write `pair_indices(weights, t)`: the positions `(lo, hi)`, `lo < hi`, of two crates that weigh `t` together, or `None`.",
+    "setup": "weights = [10, 20, 35, 50]",
+    "tests": "assert pair_indices(weights, 55) == (1, 2)\n\nassert pair_indices(weights, 60) == (0, 3)\n\nassert pair_indices(weights, 40) is None"
+   },
+   {
+    "front": "Write `pair_indices(xs, t)` for sorted `xs`, in one pass with no dict or set: `(i, j)`, `i < j`, with `xs[i] + xs[j] == t`, else `None`.",
+    "setup": "",
+    "tests": "assert pair_indices([-3, 0, 2, 8], -1) == (0, 2)\n\nassert pair_indices([-3, 0, 2, 8], 8) == (1, 3)\n\nassert pair_indices([1, 2], 4) is None"
+   }
+  ]
+ },
+ {
+  "front": "`xs` is sorted and has at least two items. Write `closest_sum(xs, t)`: the sum of two items at different indices that's nearest to `t`; on a tie, the smaller sum. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Also say why each branch settles its end.",
+  "setup": "",
+  "solution": "# lo, hi = the ends of the indices still in play; start at 0 and len(xs) - 1\n# best = nearest sum to t among pairs using an index outside [lo, hi]; None while there are none\ndef closest_sum(xs, t):\n    best = None\n    lo, hi = 0, len(xs) - 1\n    while lo < hi:\n        s = xs[lo] + xs[hi]\n        if best is None or (abs(s - t), s) < (abs(best - t), best):\n            best = s\n        if s == t:\n            return s\n        if s < t:\n            lo += 1\n        else:\n            hi -= 1\n    return best",
+  "tests": "assert closest_sum([1, 3, 4, 6], 8) == 7\n\nassert closest_sum([1, 3, 4, 6], 100) == 10\n\nassert closest_sum([1, 3, 4, 6], -5) == 4\n\nassert closest_sum([1, 2, 3], 4) == 4\n\nassert closest_sum([2, 5], 0) == 7",
+  "notes": "When s < t, xs[hi] is lo's largest partner left, so s is the nearest lo can get: record it and settle lo. The (distance, sum) pair makes the tie rule one comparison.",
+  "source": "dsa/arrays/05-two-pointers",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-pointers",
+   "atom::one-end-at-a-time"
+  ],
+  "variants": [
+   {
+    "front": "Sorted plank lengths are in `lengths`. You need a shelf of length `t` from two planks end to end. Write `closest_sum(lengths, t)`: the combined length nearest `t`, the shorter one if two are equally near.",
+    "setup": "lengths = [30, 45, 60, 80]",
+    "tests": "assert closest_sum(lengths, 100) == 105\n\nassert closest_sum(lengths, 82) == 75\n\nassert closest_sum(lengths, 500) == 140"
+   },
+   {
+    "front": "Write `closest_sum(xs, t)` for sorted `xs` with two or more items: among all `xs[i] + xs[j]`, `i < j`, the one with the smallest `abs(sum - t)`, taking the smaller sum on a tie. One pass.",
+    "setup": "",
+    "tests": "assert closest_sum([-4, -1, 2, 9], 0) == 1\n\nassert closest_sum([0, 0], 3) == 0\n\nassert closest_sum([1, 2, 5], 5) == 6"
+   }
+  ]
+ }
+]

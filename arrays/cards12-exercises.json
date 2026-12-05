@@ -1,0 +1,248 @@
+[
+ {
+  "front": "`row` is a list of cells, each 1 (live) or 0 (dead). Write `live_neighbors(row, i)`: how many of cell `i`'s two neighbors are live. A neighbor that would be off the row counts as dead. First, one line saying which indices the neighbors are and when each one exists, and one line for `count`.",
+  "setup": "",
+  "solution": "# i = the cell asked about; its neighbors are i - 1 and i + 1, each only if it is inside [0, n)\n# count = how many of those neighbors are live; starts at 0\ndef live_neighbors(row, i):\n    count = 0\n    if i - 1 >= 0:\n        count += row[i - 1]\n    if i + 1 < len(row):\n        count += row[i + 1]\n    return count",
+  "tests": "assert live_neighbors([1, 0, 1], 1) == 2\nassert live_neighbors([1, 0, 1], 0) == 0\nassert live_neighbors([0, 0, 1], 0) == 0\nassert live_neighbors([1, 0, 0], 2) == 0\nassert live_neighbors([0, 1, 1], 2) == 1\nassert live_neighbors([1, 1], 0) == 1\nassert live_neighbors([1, 1], 1) == 1\nassert live_neighbors([1], 0) == 0\n\nassert unchanged(live_neighbors, [1, 1, 0], 1) == 1\n\nagainst(live_neighbors, lambda row, i: sum(row[j] for j in (i - 1, i + 1) if 0 <= j < len(row)), lambda r: (lambda row: (row, r.randrange(len(row))))([r.randint(0, 1) for _ in range(r.randint(1, 8))]))",
+  "notes": "The Pythonic form fits because both neighbors pass the same test: the index is inside `[0, n)`. `[0, 0, 1]` at `i = 0` is the case that catches a missing left test, where `row[-1]` reads the last cell.",
+  "source": "dsa/arrays/12-two-states",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-states",
+   "atom::next-in-copy",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def live_neighbors(row, i):\n    return sum(row[j] for j in (i - 1, i + 1) if 0 <= j < len(row))"
+ },
+ {
+  "front": "`live_neighbors(row, i)` is given: how many of cell `i`'s two neighbors in `row` are live (1), where a neighbor that would be off the row counts as dead. Write `next_row(row)`: a *new* list where cell `i` is 1 when exactly one of its neighbors in `row` is live, and 0 otherwise. `next_row([0, 1, 0, 0])` is `[1, 0, 1, 0]`. Preallocate and fill by index, and leave `row` as it was. First, one line for the new list: what slot `i` holds, and which slots are filled so far.",
+  "setup": "def live_neighbors(row, i):\n    count = 0\n    if i - 1 >= 0:\n        count += row[i - 1]\n    if i + 1 < len(row):\n        count += row[i + 1]\n    return count",
+  "solution": "# out[i] = cell i's next state, worked out from row; slots [0, i) are filled; starts as n zeros\ndef next_row(row):\n    n = len(row)\n    out = [0] * n\n    for i in range(n):\n        if live_neighbors(row, i) == 1:\n            out[i] = 1\n    return out",
+  "tests": "assert next_row([0, 1, 0, 0]) == [1, 0, 1, 0]\nassert next_row([1, 0, 1]) == [0, 0, 0]\nassert next_row([1, 1]) == [1, 1]\nassert next_row([1]) == [0]\nassert next_row([0, 0, 0]) == [0, 0, 0]\nassert next_row([]) == []\n\nassert unchanged(next_row, [1, 0, 0]) == [0, 1, 0]\n\nrow = [0]\nassert next_row(row) is not row\n\nagainst(next_row, lambda row: [int(sum(row[j] for j in (i - 1, i + 1) if 0 <= j < len(row)) == 1) for i in range(len(row))], lambda r: ([r.randint(0, 1) for _ in range(r.randint(0, 8))],))",
+  "notes": "The Pythonic form fits: each slot depends only on `row`, which doesn't change, so the slots can be made in one expression. `[1, 0, 1]` is the case to keep: the middle cell has two live neighbors, and the rule asks for exactly one.",
+  "source": "dsa/arrays/12-two-states",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-states",
+   "atom::next-in-copy",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def next_row(row):\n    return [int(live_neighbors(row, i) == 1) for i in range(len(row))]"
+ },
+ {
+  "front": "Write `packed(old, new)`: one number that holds a cell's state now (`old`, 0 or 1) and its state next (`new`, 0 or 1), so that the result `% 2` gives `old` back and the result `// 2` gives `new`. `packed(1, 0)` is 1 and `packed(0, 1)` is 2. First, one line saying how each state is read back out of the result.",
+  "setup": "",
+  "solution": "# the result % 2 is old, and the result // 2 is new\ndef packed(old, new):\n    return old + 2 * new",
+  "tests": "assert packed(0, 0) == 0\nassert packed(1, 0) == 1\nassert packed(0, 1) == 2\nassert packed(1, 1) == 3\n\nfor old in (0, 1):\n    for new in (0, 1):\n        assert packed(old, new) % 2 == old\n        assert packed(old, new) // 2 == new",
+  "notes": "This is the same arithmetic as two digits in base 2: `old` is the ones digit and `new` is the twos digit. `% 2` reads the ones digit and `// 2` drops it.",
+  "source": "dsa/arrays/12-two-states",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-states",
+   "atom::two-in-one-cell",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "`cells` is a list of packed cells, each 0, 1, 2 or 3. A packed cell holds `old + 2 * new`, for an old state and a new state that are each 0 or 1. Write `old_states(cells)`: a new list of their old states. `old_states([3, 2, 1, 0])` is `[1, 0, 1, 0]`. `cells` is left as it was. First, one line for the new list.",
+  "setup": "",
+  "solution": "# out = the old states of the cells read so far, in reading order; starts empty\ndef old_states(cells):\n    out = []\n    for cell in cells:\n        out.append(cell % 2)\n    return out",
+  "tests": "assert old_states([3, 2, 1, 0]) == [1, 0, 1, 0]\nassert old_states([2, 2]) == [0, 0]\nassert old_states([1]) == [1]\nassert old_states([]) == []\n\nassert unchanged(old_states, [3, 2]) == [1, 0]\n\nagainst(old_states, lambda cells: [c % 2 for c in cells], lambda r: ([r.randint(0, 3) for _ in range(r.randint(0, 8))],))",
+  "notes": "A 2 is a dead cell that will be live, so its old state is 0. Reading it as \"live\" because it isn't 0 is the slip the `% 2` prevents.",
+  "source": "dsa/arrays/12-two-states",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-states",
+   "atom::two-in-one-cell",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def old_states(cells):\n    return [cell % 2 for cell in cells]"
+ },
+ {
+  "front": "`cells` is a list of packed cells, each 0, 1, 2 or 3. A packed cell holds `old + 2 * new`, for an old state and a new state that are each 0 or 1. Write `finish(cells)`: in place, replace each cell with its new state. `[3, 2, 1, 0]` becomes `[1, 1, 0, 0]`. It returns nothing. First, one line saying what a cell holds before its turn and what it holds after.",
+  "setup": "",
+  "solution": "# i = the cell being finished: cells[:i] hold new states only, and cells[i:] are still packed\ndef finish(cells):\n    for i in range(len(cells)):\n        cells[i] //= 2",
+  "tests": "cells = [3, 2, 1, 0]\nfinish(cells)\nassert cells == [1, 1, 0, 0]\n\ncells = [1, 1]\nfinish(cells)\nassert cells == [0, 0]\n\ncells = [2]\nfinish(cells)\nassert cells == [1]\n\ncells = []\nfinish(cells)\nassert cells == []\n\nassert finish([3, 0]) is None\n\nagainst(lambda cells: (finish(cells), cells), lambda cells: (None, [c // 2 for c in cells]), lambda r: ([r.randint(0, 3) for _ in range(r.randint(0, 8))],))",
+  "notes": "The loop goes by index because it writes: `for cell in cells: cell //= 2` changes a local name and leaves the list alone. The Pythonic form builds a second list before copying it back, which gives up the room the trick was saving.",
+  "source": "dsa/arrays/12-two-states",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-states",
+   "atom::two-in-one-cell",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def finish(cells):\n    cells[:] = [cell // 2 for cell in cells]"
+ },
+ {
+  "front": "`row` is a list of cells, each 1 (live) or 0 (dead). Every cell changes at once: a cell is live next when exactly one of its two neighbors is live now, and a missing neighbor counts as dead. Write `step_row(row)`: in place, with no second list, and returning nothing. Use two loops: mark each cell with its new state packed beside its old one, then finish. `[0, 1, 0, 0]` becomes `[1, 0, 1, 0]`. First, one line saying what `row[j] % 2` is during the first loop, and one for `i`.",
+  "setup": "",
+  "solution": "# all through the first loop, row[j] % 2 is cell j's old state, for every j, marked or not\n# i = the cell being marked: row[:i] has been marked and row[i:] has not\ndef step_row(row):\n    n = len(row)\n    for i in range(n):\n        count = 0\n        if i - 1 >= 0:\n            count += row[i - 1] % 2\n        if i + 1 < n:\n            count += row[i + 1] % 2\n        if count == 1:\n            row[i] += 2\n    for i in range(n):\n        row[i] //= 2",
+  "tests": "row = [0, 1, 0, 0]\nstep_row(row)\nassert row == [1, 0, 1, 0]\n\nrow = [1, 0, 1]\nstep_row(row)\nassert row == [0, 0, 0]\n\nrow = [1, 1, 1]\nstep_row(row)\nassert row == [1, 0, 1]\n\nrow = [1, 1]\nstep_row(row)\nassert row == [1, 1]\n\nrow = [1]\nstep_row(row)\nassert row == [0]\n\nrow = []\nstep_row(row)\nassert row == []\n\nassert step_row([0, 1]) is None\n\nagainst(lambda row: (step_row(row), row), lambda row: (None, (lambda row: [int(sum(row[j] for j in (i - 1, i + 1) if 0 <= j < len(row)) == 1) for i in range(len(row))])(row)), lambda r: ([r.randint(0, 1) for _ in range(r.randint(0, 8))],))",
+  "notes": "No clean Pythonic form: the point is to change the list in place with no second list. `[1, 1]` is the case that catches a left neighbor read without `% 2`: cell 0 is marked to 3, and cell 1 then counts 3 where it should count 1.",
+  "source": "dsa/arrays/12-two-states",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-states",
+   "atom::row-in-place",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "`row` is a list of cells, each 1 (live) or 0 (dead). Every cell changes at once: a cell is live next when exactly one of *itself and its left neighbor* is live now. Cell 0 has no left neighbor, and the missing one counts as dead. Write `step_row_left(row)`: in place, with no second list, and returning nothing. `[1, 1, 0]` becomes `[1, 0, 1]`. First, one line saying what `row[j] % 2` is during the first loop, and one for `i`.",
+  "setup": "",
+  "solution": "# all through the first loop, row[j] % 2 is cell j's old state, for every j, marked or not\n# i = the cell being marked: row[:i] has been marked and row[i:] has not\ndef step_row_left(row):\n    n = len(row)\n    for i in range(n):\n        count = row[i]\n        if i - 1 >= 0:\n            count += row[i - 1] % 2\n        if count == 1:\n            row[i] += 2\n    for i in range(n):\n        row[i] //= 2",
+  "tests": "row = [1, 1, 0]\nstep_row_left(row)\nassert row == [1, 0, 1]\n\nrow = [1, 0, 0]\nstep_row_left(row)\nassert row == [1, 1, 0]\n\nrow = [1, 1, 1, 1]\nstep_row_left(row)\nassert row == [1, 0, 0, 0]\n\nrow = [0, 1]\nstep_row_left(row)\nassert row == [0, 1]\n\nrow = [1]\nstep_row_left(row)\nassert row == [1]\n\nrow = []\nstep_row_left(row)\nassert row == []\n\nassert step_row_left([0, 1]) is None\n\nagainst(lambda row: (step_row_left(row), row), lambda row: (None, [int(row[i] + (row[i - 1] if i >= 1 else 0) == 1) for i in range(len(row))]), lambda r: ([r.randint(0, 1) for _ in range(r.randint(0, 8))],))",
+  "notes": "`row[i]` is read before it is marked, so it is still 0 or 1 and needs no `% 2`. This rule only looks left, so there is a second in-place answer with no packing: walk from the right end, and every cell is written after the one cell that reads it. `[1, 0, 0]` is the case that catches a missing `% 2`: cell 0 is marked to 3, and cell 1 then counts 3.",
+  "source": "dsa/arrays/12-two-states",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-states",
+   "atom::row-in-place",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "`row` is a list of cells, each 1 (live) or 0 (dead), and it is a circle: the last cell's right neighbor is cell 0, and cell 0's left neighbor is the last cell. Every cell changes at once: a cell is live next when exactly one of its two neighbors is live now. Write `step_circle(row)`: in place, with no second list, and returning nothing. The neighbors of cell `i` are cells `(i - 1) % n` and `(i + 1) % n`, even when those are the same cell or cell `i` itself. First, one line saying what `row[j] % 2` is during the first loop, one for `i`, and one for the two neighbor indices.",
+  "setup": "",
+  "solution": "# all through the first loop, row[j] % 2 is cell j's old state, for every j, marked or not\n# i = the cell being marked: row[:i] has been marked and row[i:] has not\n# cell i's neighbors are (i - 1) % n and (i + 1) % n: the cells one step each way around the circle\ndef step_circle(row):\n    n = len(row)\n    for i in range(n):\n        count = row[(i - 1) % n] % 2 + row[(i + 1) % n] % 2\n        if count == 1:\n            row[i] += 2\n    for i in range(n):\n        row[i] //= 2",
+  "tests": "row = [0, 1, 0, 0]\nstep_circle(row)\nassert row == [1, 0, 1, 0]\n\nrow = [1, 0, 0, 0]\nstep_circle(row)\nassert row == [0, 1, 0, 1]\n\nrow = [1, 0, 0]\nstep_circle(row)\nassert row == [0, 1, 1]\n\nrow = [0, 1, 0]\nstep_circle(row)\nassert row == [1, 0, 1]\n\nrow = [1, 1, 0]\nstep_circle(row)\nassert row == [1, 1, 0]\n\nrow = [1, 0]\nstep_circle(row)\nassert row == [0, 0]\n\nrow = [1]\nstep_circle(row)\nassert row == [0]\n\nrow = []\nstep_circle(row)\nassert row == []\n\nassert step_circle([0, 1, 0]) is None\n\nagainst(lambda row: (step_circle(row), row), lambda row: (None, [int(row[(i - 1) % len(row)] + row[(i + 1) % len(row)] == 1) for i in range(len(row))]), lambda r: ([r.randint(0, 1) for _ in range(r.randint(0, 8))],))",
+  "notes": "Here the *right* neighbor can be a marked cell too: the last cell's right neighbor is cell 0, the first one marked. `[0, 1, 0]` is the case that catches a right neighbor read without `% 2`: cell 0 is marked to 2, and the last cell then counts it as live. The two `%` signs do different jobs: `% n` wraps an index, and `% 2` reads an old state.",
+  "source": "dsa/arrays/12-two-states",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-states",
+   "atom::row-in-place",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "`grid` is a list of rows of 0s and 1s, with at least one row and one column. Write `around(grid, r, c)`: how many of the up to eight cells around `grid[r][c]` are live. Loop over the 3-by-3 block centered on the cell; the cell itself isn't counted, and anything off the grid counts as dead. First, one line each for `(r, c)`, for `rr` and `cc`, and for `count`.",
+  "setup": "def _want_around(g, r, c):\n    return sum(g[rr][cc] % 2 for rr in range(r - 1, r + 2) for cc in range(c - 1, c + 2)\n               if (rr, cc) != (r, c) and 0 <= rr < len(g) and 0 <= cc < len(g[0]))\n\ndef _want_life(g):\n    return [[int(_want_around(g, r, c) == 3 or (g[r][c] == 1 and _want_around(g, r, c) == 2))\n             for c in range(len(g[0]))] for r in range(len(g))]\n",
+  "solution": "# (r, c) = the cell asked about\n# rr, cc = the row and column of one cell of the 3-by-3 block centered on (r, c)\n# count = the live cells read so far, leaving out (r, c) itself and anything off the grid; starts at 0\ndef around(grid, r, c):\n    rows, cols = len(grid), len(grid[0])\n    count = 0\n    for rr in range(r - 1, r + 2):\n        for cc in range(c - 1, c + 2):\n            if (rr, cc) == (r, c):\n                continue\n            if 0 <= rr < rows and 0 <= cc < cols:\n                count += grid[rr][cc]\n    return count",
+  "tests": "g = [[1, 1, 1],\n     [1, 0, 1],\n     [1, 1, 1]]\nassert around(g, 1, 1) == 8\nassert around(g, 0, 0) == 2\nassert around(g, 0, 1) == 4\nassert around(g, 2, 2) == 2\n\ng = [[0, 0, 0],\n     [0, 1, 0],\n     [0, 0, 0]]\nassert around(g, 1, 1) == 0\nassert around(g, 0, 0) == 1\nassert around(g, 2, 1) == 1\n\ng = [[0, 0, 1],\n     [0, 0, 0],\n     [1, 0, 0]]\nassert around(g, 0, 0) == 0\nassert around(g, 2, 2) == 0\n\nassert around([[1]], 0, 0) == 0\nassert around([[1, 1, 0]], 0, 1) == 1\nassert around([[1], [1], [1]], 1, 0) == 2\n\nassert unchanged(around, [[1, 0], [1, 1]], 0, 1) == 3\n\nagainst(around, _want_around, lambda r: (lambda g: (g, r.randrange(len(g)), r.randrange(len(g[0]))))((lambda rows, cols: [[r.randint(0, 1) for _ in range(cols)] for _ in range(rows)])(r.randint(1, 5), r.randint(1, 5))))",
+  "notes": "A comprehension over the same nine cells exists, and it is one long line with three conditions, so the loop is the form to keep. The grid with live cells in two opposite corners is the case that catches a missing bounds test: row `-1` and column `-1` would wrap to the far side.",
+  "source": "dsa/arrays/12-two-states",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-states",
+   "atom::grid-neighbors",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "`around(grid, r, c)` is given: how many of the up to eight cells around `grid[r][c]` are live, not counting the cell itself, with anything off the grid counting as dead. `grid` is a list of rows of 0s and 1s, with at least one row and one column. Write `neighbor_counts(grid)`: a *new* grid of the same shape, where each cell holds the number of live cells around that cell of `grid`. `neighbor_counts([[1, 0], [0, 1]])` is `[[1, 2], [2, 1]]`. `grid` is left as it was. First, one line for the new grid: what `out[r][c]` holds, and how its rows are made.",
+  "setup": "def around(grid, r, c):\n    rows, cols = len(grid), len(grid[0])\n    count = 0\n    for rr in range(r - 1, r + 2):\n        for cc in range(c - 1, c + 2):\n            if (rr, cc) == (r, c):\n                continue\n            if 0 <= rr < rows and 0 <= cc < cols:\n                count += grid[rr][cc]\n    return count\n\ndef _want_around(g, r, c):\n    return sum(g[rr][cc] % 2 for rr in range(r - 1, r + 2) for cc in range(c - 1, c + 2)\n               if (rr, cc) != (r, c) and 0 <= rr < len(g) and 0 <= cc < len(g[0]))\n\ndef _want_life(g):\n    return [[int(_want_around(g, r, c) == 3 or (g[r][c] == 1 and _want_around(g, r, c) == 2))\n             for c in range(len(g[0]))] for r in range(len(g))]",
+  "solution": "# out[r][c] = the number of live cells around grid[r][c]; each row of out is its own new list of cols zeros\ndef neighbor_counts(grid):\n    rows, cols = len(grid), len(grid[0])\n    out = [[0] * cols for _ in range(rows)]\n    for r in range(rows):\n        for c in range(cols):\n            out[r][c] = around(grid, r, c)\n    return out",
+  "tests": "assert neighbor_counts([[1, 0], [0, 1]]) == [[1, 2], [2, 1]]\nassert neighbor_counts([[1, 1, 1]]) == [[1, 2, 1]]\nassert neighbor_counts([[1]]) == [[0]]\nassert neighbor_counts([[0, 0], [0, 0], [0, 1]]) == [[0, 0], [1, 1], [1, 0]]\n\nassert unchanged(neighbor_counts, [[1, 0], [1, 1]]) == [[2, 3], [2, 2]]\n\ng = [[0, 0], [0, 0]]\nout = neighbor_counts(g)\nassert out is not g\nassert out[0] is not out[1]\nassert out[0] is not g[0]\n\nagainst(neighbor_counts, lambda g: [[_want_around(g, r, c) for c in range(len(g[0]))] for r in range(len(g))], lambda r: (lambda rows, cols: ([[r.randint(0, 1) for _ in range(cols)] for _ in range(rows)],))(r.randint(1, 5), r.randint(1, 5)))",
+  "notes": "The Pythonic form fits: every slot depends only on `grid`, and the nested comprehension makes a new list for each row by itself. With `[[0] * cols] * rows` every row of `out` is the same list, so each row would end up as a copy of the last one written.",
+  "source": "dsa/arrays/12-two-states",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-states",
+   "atom::grid-neighbors",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def neighbor_counts(grid):\n    return [[around(grid, r, c) for c in range(len(grid[0]))] for r in range(len(grid))]"
+ },
+ {
+  "front": "`around(grid, r, c)` is given: how many of the up to eight cells around `grid[r][c]` are live, not counting the cell itself, with anything off the grid counting as dead. `grid` is a list of rows of 0s and 1s, with at least one row and one column. Write `next_grid(grid)`: a *new* grid holding the next state of every cell under the Game of Life rule. A live cell with 2 or 3 live neighbors stays live, a dead cell with exactly 3 becomes live, and every other cell is dead. `grid` is left as it was. First, one line for the new grid.",
+  "setup": "def around(grid, r, c):\n    rows, cols = len(grid), len(grid[0])\n    count = 0\n    for rr in range(r - 1, r + 2):\n        for cc in range(c - 1, c + 2):\n            if (rr, cc) == (r, c):\n                continue\n            if 0 <= rr < rows and 0 <= cc < cols:\n                count += grid[rr][cc]\n    return count\n\ndef _want_around(g, r, c):\n    return sum(g[rr][cc] % 2 for rr in range(r - 1, r + 2) for cc in range(c - 1, c + 2)\n               if (rr, cc) != (r, c) and 0 <= rr < len(g) and 0 <= cc < len(g[0]))\n\ndef _want_life(g):\n    return [[int(_want_around(g, r, c) == 3 or (g[r][c] == 1 and _want_around(g, r, c) == 2))\n             for c in range(len(g[0]))] for r in range(len(g))]",
+  "solution": "# out[r][c] = the next state of grid[r][c]; each row of out is its own new list, and starts as zeros\ndef next_grid(grid):\n    rows, cols = len(grid), len(grid[0])\n    out = [[0] * cols for _ in range(rows)]\n    for r in range(rows):\n        for c in range(cols):\n            count = around(grid, r, c)\n            if count == 3 or (grid[r][c] == 1 and count == 2):\n                out[r][c] = 1\n    return out",
+  "tests": "g = [[0, 1, 0],\n     [0, 1, 0],\n     [0, 1, 0]]\nassert next_grid(g) == [[0, 0, 0],\n                        [1, 1, 1],\n                        [0, 0, 0]]\n\ng = [[1, 1],\n     [1, 1]]\nassert next_grid(g) == [[1, 1], [1, 1]]\n\ng = [[1, 1],\n     [1, 0]]\nassert next_grid(g) == [[1, 1], [1, 1]]\n\ng = [[1, 1, 1],\n     [1, 1, 1],\n     [1, 1, 1]]\nassert next_grid(g) == [[1, 0, 1],\n                        [0, 0, 0],\n                        [1, 0, 1]]\n\nassert next_grid([[1]]) == [[0]]\nassert next_grid([[1, 1, 1]]) == [[0, 1, 0]]\nassert next_grid([[0, 0], [0, 0]]) == [[0, 0], [0, 0]]\n\nassert unchanged(next_grid, [[1, 1], [1, 0]]) == [[1, 1], [1, 1]]\n\ng = [[0, 0], [0, 0]]\nout = next_grid(g)\nassert out is not g\nassert out[0] is not out[1]\n\nagainst(next_grid, _want_life, lambda r: (lambda rows, cols: ([[r.randint(0, 1) for _ in range(cols)] for _ in range(rows)],))(r.randint(1, 5), r.randint(1, 5)))",
+  "notes": "A nested comprehension could do it, with the rule squeezed into one expression; the loop keeps the rule readable. A count of 3 gives a live cell whatever the cell was, so the cell's own state only matters at a count of 2.",
+  "source": "dsa/arrays/12-two-states",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-states",
+   "atom::grid-neighbors",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "`grid` is a grid of packed cells, each 0, 1, 2 or 3, with at least one cell. A packed cell holds `old + 2 * new`, for an old state and a new state that are each 0 or 1. Write `around_old(grid, r, c)`: how many of the up to eight cells around `grid[r][c]` have a live *old* state. The cell itself isn't counted, and anything off the grid counts as dead. On a grid of plain 0s and 1s it counts the live cells around the cell. First, one line for `(r, c)` and one for `count`.",
+  "setup": "def _want_around(g, r, c):\n    return sum(g[rr][cc] % 2 for rr in range(r - 1, r + 2) for cc in range(c - 1, c + 2)\n               if (rr, cc) != (r, c) and 0 <= rr < len(g) and 0 <= cc < len(g[0]))\n\ndef _want_life(g):\n    return [[int(_want_around(g, r, c) == 3 or (g[r][c] == 1 and _want_around(g, r, c) == 2))\n             for c in range(len(g[0]))] for r in range(len(g))]\n",
+  "solution": "# (r, c) = the cell asked about; the grid may be partly marked\n# count = the neighbors whose old state is live, among those read so far; starts at 0\ndef around_old(grid, r, c):\n    rows, cols = len(grid), len(grid[0])\n    count = 0\n    for rr in range(r - 1, r + 2):\n        for cc in range(c - 1, c + 2):\n            if (rr, cc) == (r, c):\n                continue\n            if 0 <= rr < rows and 0 <= cc < cols:\n                count += grid[rr][cc] % 2\n    return count",
+  "tests": "g = [[3, 2, 1],\n     [2, 0, 2],\n     [1, 2, 3]]\nassert around_old(g, 1, 1) == 4\nassert around_old(g, 0, 0) == 0\nassert around_old(g, 0, 1) == 2\n\ng = [[2, 2],\n     [2, 2]]\nassert around_old(g, 0, 0) == 0\n\ng = [[3, 3],\n     [3, 1]]\nassert around_old(g, 1, 1) == 3\n\ng = [[1, 1, 1],\n     [1, 0, 1],\n     [1, 1, 1]]\nassert around_old(g, 1, 1) == 8\nassert around_old(g, 0, 0) == 2\n\nassert around_old([[3]], 0, 0) == 0\n\nassert unchanged(around_old, [[3, 0], [2, 1]], 0, 1) == 2\n\nagainst(around_old, _want_around, lambda r: (lambda g: (g, r.randrange(len(g)), r.randrange(len(g[0]))))((lambda rows, cols: [[r.randint(0, 3) for _ in range(cols)] for _ in range(rows)])(r.randint(1, 5), r.randint(1, 5))))",
+  "notes": "Only the `% 2` changed. A neighbor holding 2 is dead now, and one holding 3 is one live cell, not three.",
+  "source": "dsa/arrays/12-two-states",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-states",
+   "atom::life-in-place",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "`around_old(grid, r, c)` is given: how many of the up to eight cells around `grid[r][c]` have a live old state (`% 2` is 1), so it still counts correctly on a grid that is partly marked. `grid` is a grid of 0s and 1s with at least one cell. Write `life_step(grid)`: in place, give every cell its next state under the Game of Life rule, all at once. A live cell with 2 or 3 live neighbors stays live, a dead cell with exactly 3 becomes live, and every other cell is dead. It returns nothing and makes no second grid. First, one line saying what `grid[r][c] % 2` is during the marking pass, and one for the cell being marked.",
+  "setup": "def around_old(grid, r, c):\n    rows, cols = len(grid), len(grid[0])\n    count = 0\n    for rr in range(r - 1, r + 2):\n        for cc in range(c - 1, c + 2):\n            if (rr, cc) == (r, c):\n                continue\n            if 0 <= rr < rows and 0 <= cc < cols:\n                count += grid[rr][cc] % 2\n    return count\n\ndef _want_around(g, r, c):\n    return sum(g[rr][cc] % 2 for rr in range(r - 1, r + 2) for cc in range(c - 1, c + 2)\n               if (rr, cc) != (r, c) and 0 <= rr < len(g) and 0 <= cc < len(g[0]))\n\ndef _want_life(g):\n    return [[int(_want_around(g, r, c) == 3 or (g[r][c] == 1 and _want_around(g, r, c) == 2))\n             for c in range(len(g[0]))] for r in range(len(g))]",
+  "solution": "# all through the first pass, grid[r][c] % 2 is that cell's old state, for every cell, marked or not\n# (r, c) = the cell being marked: the rows above it and the cells to its left in its row are marked\ndef life_step(grid):\n    rows, cols = len(grid), len(grid[0])\n    for r in range(rows):\n        for c in range(cols):\n            count = around_old(grid, r, c)\n            if count == 3 or (grid[r][c] == 1 and count == 2):\n                grid[r][c] += 2\n    for r in range(rows):\n        for c in range(cols):\n            grid[r][c] //= 2",
+  "tests": "g = [[0, 1, 0],\n     [0, 1, 0],\n     [0, 1, 0]]\nlife_step(g)\nassert g == [[0, 0, 0],\n             [1, 1, 1],\n             [0, 0, 0]]\n\ng = [[1, 1],\n     [1, 1]]\nlife_step(g)\nassert g == [[1, 1], [1, 1]]\n\ng = [[1, 1],\n     [1, 0]]\nlife_step(g)\nassert g == [[1, 1], [1, 1]]\n\ng = [[1, 1, 1],\n     [1, 1, 1],\n     [1, 1, 1]]\nlife_step(g)\nassert g == [[1, 0, 1],\n             [0, 0, 0],\n             [1, 0, 1]]\n\ng = [[1, 1, 1]]\nlife_step(g)\nassert g == [[0, 1, 0]]\n\ng = [[1]]\nlife_step(g)\nassert g == [[0]]\n\nrows = [[0, 1], [1, 1]]\ng = rows\nlife_step(g)\nassert g is rows and g == [[1, 1], [1, 1]]\n\nassert life_step([[1, 0]]) is None\n\nagainst(lambda g: (life_step(g), g), lambda g: (None, _want_life(g)), lambda r: (lambda rows, cols: ([[r.randint(0, 1) for _ in range(cols)] for _ in range(rows)],))(r.randint(1, 5), r.randint(1, 5)))",
+  "notes": "No clean Pythonic form: the grid is changed in place, with no second grid. `grid[r][c] == 1` is safe because the cell is read before it is marked. Three live cells in a column is the case that catches a count taken without `% 2`.",
+  "source": "dsa/arrays/12-two-states",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-states",
+   "atom::life-in-place",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "`around_old(grid, r, c)` is given: how many of the up to eight cells around `grid[r][c]` have a live old state (`% 2` is 1), so it still counts correctly on a grid that is partly marked. `grid` is a grid of 0s and 1s with at least one cell. Write `life_step_changed(grid)`: in place and with no second grid, give every cell its next state under the Game of Life rule, all at once, and return how many cells changed state. A live cell with 2 or 3 live neighbors stays live, a dead cell with exactly 3 becomes live, and every other cell is dead. A grid that stays the same returns 0. First, one line saying what `grid[r][c] % 2` is during the marking pass, one for the cell being marked, and one saying which packed values mean a cell changed.",
+  "setup": "def around_old(grid, r, c):\n    rows, cols = len(grid), len(grid[0])\n    count = 0\n    for rr in range(r - 1, r + 2):\n        for cc in range(c - 1, c + 2):\n            if (rr, cc) == (r, c):\n                continue\n            if 0 <= rr < rows and 0 <= cc < cols:\n                count += grid[rr][cc] % 2\n    return count\n\ndef _want_around(g, r, c):\n    return sum(g[rr][cc] % 2 for rr in range(r - 1, r + 2) for cc in range(c - 1, c + 2)\n               if (rr, cc) != (r, c) and 0 <= rr < len(g) and 0 <= cc < len(g[0]))\n\ndef _want_life(g):\n    return [[int(_want_around(g, r, c) == 3 or (g[r][c] == 1 and _want_around(g, r, c) == 2))\n             for c in range(len(g[0]))] for r in range(len(g))]",
+  "solution": "# all through the first pass, grid[r][c] % 2 is that cell's old state, for every cell, marked or not\n# (r, c) = the cell being marked: the rows above it and the cells to its left in its row are marked\n# a packed 1 (live, then dead) or 2 (dead, then live) is a cell that changed; 0 and 3 stayed as they were\n# changed = how many of the cells finished so far changed; starts at 0\ndef life_step_changed(grid):\n    rows, cols = len(grid), len(grid[0])\n    for r in range(rows):\n        for c in range(cols):\n            count = around_old(grid, r, c)\n            if count == 3 or (grid[r][c] == 1 and count == 2):\n                grid[r][c] += 2\n    changed = 0\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] in (1, 2):\n                changed += 1\n            grid[r][c] //= 2\n    return changed",
+  "tests": "g = [[0, 1, 0],\n     [0, 1, 0],\n     [0, 1, 0]]\nassert life_step_changed(g) == 4\nassert g == [[0, 0, 0],\n             [1, 1, 1],\n             [0, 0, 0]]\n\ng = [[1, 1],\n     [1, 1]]\nassert life_step_changed(g) == 0\nassert g == [[1, 1], [1, 1]]\n\ng = [[1, 1],\n     [1, 0]]\nassert life_step_changed(g) == 1\nassert g == [[1, 1], [1, 1]]\n\ng = [[1]]\nassert life_step_changed(g) == 1\nassert g == [[0]]\n\ng = [[0, 0]]\nassert life_step_changed(g) == 0\nassert g == [[0, 0]]\n\nagainst(lambda g: (life_step_changed(g), g), lambda g: (sum(a != b for old, new in zip(g, _want_life(g)) for a, b in zip(old, new)), _want_life(g)), lambda r: (lambda rows, cols: ([[r.randint(0, 1) for _ in range(cols)] for _ in range(rows)],))(r.randint(1, 5), r.randint(1, 5)))",
+  "notes": "Between the two passes a cell holds both states, so the answer is read straight off the packed value. It could be counted in the marking pass too: a cell changes when its new state differs from `grid[r][c]`, read before the mark.",
+  "source": "dsa/arrays/12-two-states",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-states",
+   "atom::life-in-place",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "`row` holds any whole numbers. Write `smoothed(row)`: a *new* list where each cell is itself plus its two neighbors in `row`, with a missing neighbor counting as 0. `smoothed([1, 2, 3])` is `[3, 6, 5]`, and `row` is left as it was. Preallocate and fill by index. First, one line for the new list.",
+  "setup": "",
+  "solution": "# out[i] = row[i] plus its neighbors in row; slots [0, i) are filled; starts as n zeros\ndef smoothed(row):\n    n = len(row)\n    out = [0] * n\n    for i in range(n):\n        total = row[i]\n        if i - 1 >= 0:\n            total += row[i - 1]\n        if i + 1 < n:\n            total += row[i + 1]\n        out[i] = total\n    return out",
+  "tests": "assert smoothed([1, 2, 3]) == [3, 6, 5]\nassert smoothed([5, 0, 0, 1]) == [5, 5, 1, 1]\nassert smoothed([4, -4]) == [0, 0]\nassert smoothed([7]) == [7]\nassert smoothed([]) == []\n\nassert unchanged(smoothed, [1, 1, 1]) == [2, 3, 2]\n\nrow = [0]\nassert smoothed(row) is not row\n\nagainst(smoothed, lambda row: [sum(row[j] for j in (i - 1, i, i + 1) if 0 <= j < len(row)) for i in range(len(row))], lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 8))],))",
+  "notes": "The Pythonic form fits because the three cells are one slice. A slice forgives a stop past the end, but not a negative start: `row[-1:2]` is not the first two cells, so the start needs `max(i - 1, 0)`.",
+  "source": "dsa/arrays/12-two-states",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-states",
+   "atom::no-spare-room",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def smoothed(row):\n    return [sum(row[max(i - 1, 0):i + 2]) for i in range(len(row))]"
+ },
+ {
+  "front": "`row` holds any whole numbers. Write `smooth_in_place(row)`: in place, with no second list, each cell becomes itself plus the numbers its two neighbors held *before* the change, with a missing neighbor counting as 0. It returns nothing. `[1, 2, 3]` becomes `[3, 6, 5]`. The numbers can be anything, so nothing can be packed into a cell. First, one line for the carried value: which cell's number it is, and its starting value.",
+  "setup": "",
+  "solution": "# left = the old number of cell i - 1, or 0 when there is no such cell; starts at 0\n# i = the cell being written: row[:i] hold new numbers and row[i:] hold old ones\ndef smooth_in_place(row):\n    n = len(row)\n    left = 0\n    for i in range(n):\n        old = row[i]\n        total = left + old\n        if i + 1 < n:\n            total += row[i + 1]\n        row[i] = total\n        left = old",
+  "tests": "row = [1, 2, 3]\nsmooth_in_place(row)\nassert row == [3, 6, 5]\n\nrow = [5, 0, 0, 1]\nsmooth_in_place(row)\nassert row == [5, 5, 1, 1]\n\nrow = [1, 1, 1, 1]\nsmooth_in_place(row)\nassert row == [2, 3, 3, 2]\n\nrow = [4, -4]\nsmooth_in_place(row)\nassert row == [0, 0]\n\nrow = [7]\nsmooth_in_place(row)\nassert row == [7]\n\nrow = []\nsmooth_in_place(row)\nassert row == []\n\nassert smooth_in_place([1, 2]) is None\n\nagainst(lambda row: (smooth_in_place(row), row), lambda row: (None, [sum(row[j] for j in (i - 1, i, i + 1) if 0 <= j < len(row)) for i in range(len(row))]), lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 8))],))",
+  "notes": "No clean Pythonic form: the carried value changes on every pass. `left` starting at 0 is the missing neighbor of cell 0, so the left end needs no test. On a grid the same idea has to carry a whole row of old numbers, which is why the Game of Life packs them instead.",
+  "source": "dsa/arrays/12-two-states",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-states",
+   "atom::no-spare-room",
+   "src::notebook-exercise"
+  ]
+ }
+]

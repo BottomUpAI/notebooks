@@ -1,0 +1,134 @@
+[
+ {
+  "front": "Write `nonzeros_first(xs)`: in place, with one loop of swaps, move the items that aren't 0 in front of the zeros, and return the boundary: the index where the zeros start. The items that aren't 0 must keep the order they had. `[0, 3, 0, 1, 2]` becomes `[3, 1, 2, 0, 0]`, with a return of 3. No second list and no second loop. First, one line for the write index and one for the read index.",
+  "setup": "",
+  "solution": "# w = where the next non-zero item goes: xs[:w] are the non-zero items read so far, in reading order; starts at 0\n# r = the item being read: xs[w:r] are the zeros read so far, and xs[r:] is unread\ndef nonzeros_first(xs):\n    w = 0\n    for r in range(len(xs)):\n        if xs[r] != 0:\n            xs[w], xs[r] = xs[r], xs[w]\n            w += 1\n    return w",
+  "tests": "xs = [0, 3, 0, 1, 2]\nw = nonzeros_first(xs)\nassert w == 3\nassert xs == [3, 1, 2, 0, 0]\n\nxs = [1, 2, 3]\nassert nonzeros_first(xs) == 3\nassert xs == [1, 2, 3]\n\nxs = [0, 0]\nassert nonzeros_first(xs) == 0\nassert xs == [0, 0]\n\nxs = [0, 5]\nassert nonzeros_first(xs) == 1\nassert xs == [5, 0]\n\nxs = [4, 0, 0, 7]\nassert nonzeros_first(xs) == 2\nassert xs == [4, 7, 0, 0]\n\nxs = []\nassert nonzeros_first(xs) == 0\nassert xs == []\n\nagainst(lambda xs: (nonzeros_first(xs), xs), lambda xs: (sum(x != 0 for x in xs), [x for x in xs if x != 0] + [0] * xs.count(0)), lambda r: ([r.randint(0, 3) for _ in range(r.randint(0, 8))],))",
+  "notes": "The front group is filled in reading order, so it keeps its order, and the contract can ask for that. The back group could come out in any order, and here it doesn't matter because every item in it is a 0. The line for `w` is where \"in reading order\" gets said.",
+  "source": "dsa/arrays/11-dutch-flag",
+  "tags": [
+   "dsa",
+   "arrays",
+   "dutch-flag",
+   "atom::partition-front"
+  ],
+  "variants": [
+   {
+    "front": "`shelf` holds the number of copies of each book title, left to right, and a 0 is a title that has sold out. Write `nonzeros_first(shelf)`: in place, with one loop of swaps, slide the titles still in stock to the left end, in the order they were in, so that the sold-out ones sit together at the right. Return how many titles are still in stock.",
+    "setup": "shelf = [2, 0, 5, 0, 0, 1]",
+    "tests": "assert nonzeros_first(shelf) == 3\nassert shelf == [2, 5, 1, 0, 0, 0]\n\nassert nonzeros_first(shelf) == 3\nassert shelf == [2, 5, 1, 0, 0, 0]\n\nxs = [0, 0, 9]\nassert nonzeros_first(xs) == 1\nassert xs == [9, 0, 0]\n\nxs = [0]\nassert nonzeros_first(xs) == 0\nassert xs == [0]"
+   },
+   {
+    "front": "Write `nonzeros_first(xs)`: in place, rearrange `xs` so that, with `w` the number of items that aren't 0, `xs[:w]` is those items in their original order and `xs[w:]` is all 0s. Return `w`. One loop, one swap per item at most, no second list.",
+    "setup": "",
+    "tests": "xs = [7, 0, 8, 0]\nassert nonzeros_first(xs) == 2\nassert xs == [7, 8, 0, 0]\n\nxs = [0, 0, 0, 1]\nassert nonzeros_first(xs) == 1\nassert xs == [1, 0, 0, 0]\n\nxs = [-1, 0, -2]\nassert nonzeros_first(xs) == 2\nassert xs == [-1, -2, 0]\n\nxs = [6]\nassert nonzeros_first(xs) == 1\nassert xs == [6]"
+   }
+  ]
+ },
+ {
+  "front": "Write `large_last_in(xs, lo, hi, t)`: in place, rearrange only the half-open stretch `xs[lo:hi]` so that its items above `t` come last, with a back group that grows from the stretch's end, and leave the rest of `xs` alone. Return the index where the stretch's items above `t` start, an index into `xs` from `lo` to `hi`. `[9, 5, 1, 6, 2, 0]` with `lo = 1`, `hi = 5`, `t = 4` can become `[9, 2, 1, 6, 5, 0]`, with a return of 3. The order inside a group isn't checked. `hi` is taken by the argument, so the back group's index needs a name of its own. First, one line for the read index, one for the back group's index and one for the stretch between them; the first two need their starting values.",
+  "setup": "",
+  "solution": "# r = the item being read: xs[lo:r] has been read and holds nothing above t; starts at lo\n# b = where the back group starts: xs[b:hi] are all above t; starts at hi, an empty group\n# xs[r:b] is unread\ndef large_last_in(xs, lo, hi, t):\n    r, b = lo, hi\n    while r < b:\n        if xs[r] > t:\n            b -= 1\n            xs[r], xs[b] = xs[b], xs[r]\n        else:\n            r += 1\n    return b",
+  "tests": "xs = [9, 5, 1, 6, 2, 0]\nb = large_last_in(xs, 1, 5, 4)\nassert b == 3\nassert xs[0] == 9 and xs[5] == 0\nassert sorted(xs[1:b]) == [1, 2]\nassert sorted(xs[b:5]) == [5, 6]\n\nxs = [5, 1, 6, 2]\nb = large_last_in(xs, 0, 4, 4)\nassert b == 2\nassert sorted(xs[:b]) == [1, 2]\nassert sorted(xs[b:]) == [5, 6]\n\nxs = [5, 1, 6, 2]\nassert large_last_in(xs, 2, 2, 0) == 2\nassert xs == [5, 1, 6, 2]\n\nxs = [5, 1, 6, 2]\nassert large_last_in(xs, 1, 3, 9) == 3\nassert xs == [5, 1, 6, 2]\n\nxs = [5, 1, 6, 2]\nassert large_last_in(xs, 0, 2, 0) == 0\nassert xs[2:] == [6, 2]\nassert sorted(xs[:2]) == [1, 5]\n\nxs = [8, 7, 1]\nassert large_last_in(xs, 0, 2, 7) == 1\nassert xs == [7, 8, 1]\n\nxs = []\nassert large_last_in(xs, 0, 0, 3) == 0\n\nagainst(lambda xs, lo, hi, t: (lambda b: (b, xs[:lo], sorted(xs[lo:b]), sorted(xs[b:hi]), xs[hi:]))(large_last_in(xs, lo, hi, t)), lambda xs, lo, hi, t: (lo + sum(x <= t for x in xs[lo:hi]), xs[:lo], sorted(x for x in xs[lo:hi] if x <= t), sorted(x for x in xs[lo:hi] if x > t), xs[hi:]), lambda r: (lambda xs: (lambda lo: (xs, lo, r.randint(lo, len(xs)), r.randint(-1, 7)))(r.randint(0, len(xs))))([r.randint(0, 6) for _ in range(r.randint(0, 8))]))",
+  "notes": "The back group starts empty at the stretch's end, `hi`, not at `n`, and the read index starts at `lo`, not at 0. The return is `b` itself: the line for `b` says the back group is `xs[b:hi]`, so `b` is already an index into `xs`. After a swap `r` stays, because the item that came back from slot `b` is unread.",
+  "source": "dsa/arrays/11-dutch-flag",
+  "tags": [
+   "dsa",
+   "arrays",
+   "dutch-flag",
+   "atom::partition-back"
+  ],
+  "variants": [
+   {
+    "front": "`bags` holds the weight of each bag on a conveyor. The bags at positions `lo` up to but not including `hi` are one flight's, and the ones heavier than `t` have to end up together at the back of that flight's stretch. The other flights' bags stay where they are. Write `large_last_in(bags, lo, hi, t)`: make that change in place, growing the heavy group from the stretch's end, and return the position where the heavy bags start. The order inside a group doesn't matter.",
+    "setup": "bags = [30, 25, 12, 40, 18, 50]",
+    "tests": "b = large_last_in(bags, 1, 5, 20)\nassert b == 3\nassert bags[0] == 30 and bags[5] == 50\nassert sorted(bags[1:b]) == [12, 18]\nassert sorted(bags[b:5]) == [25, 40]\n\nb = large_last_in(bags, 0, 6, 100)\nassert b == 6\nassert sorted(bags) == [12, 18, 25, 30, 40, 50]\n\nb = large_last_in(bags, 0, 1, 20)\nassert b == 0\nassert bags[0] == 30\n\nxs = [3, 9, 9, 3]\nassert large_last_in(xs, 1, 3, 5) == 1\nassert xs == [3, 9, 9, 3]"
+   },
+   {
+    "front": "Write `large_last_in(xs, lo, hi, t)` for `0 <= lo <= hi <= len(xs)`: in place, rearrange `xs` so that for the returned `b`, `lo <= b <= hi`, every item of `xs[lo:b]` is `<= t`, every item of `xs[b:hi]` is `> t`, the stretch holds the same items as before, and no slot outside `xs[lo:hi]` changes. One `while` loop, at most one swap per pass, no second list.",
+    "setup": "",
+    "tests": "xs = [0, 7, 1, 8, 2, 9]\nb = large_last_in(xs, 2, 6, 5)\nassert b == 4\nassert xs[:2] == [0, 7]\nassert sorted(xs[2:b]) == [1, 2]\nassert sorted(xs[b:]) == [8, 9]\n\nxs = [4, 4, 4]\nassert large_last_in(xs, 0, 3, 4) == 3\nassert xs == [4, 4, 4]\n\nxs = [4, 4, 4]\nassert large_last_in(xs, 1, 3, 3) == 1\nassert xs == [4, 4, 4]\n\nxs = [6, 1, 9]\nassert large_last_in(xs, 0, 2, 3) == 1\nassert xs == [1, 6, 9]"
+   }
+  ]
+ },
+ {
+  "front": "`xs` holds only the integers from `0` to `k - 1`, and `k >= 1`. Write `sort_by_count(xs, k)`: in place, put `xs` in increasing order by counting how many there are of each value and then writing the list over. `[3, 0, 2, 3, 0]` with `k = 4` becomes `[0, 0, 2, 3, 3]`. It returns nothing, and it doesn't call `sort` or `sorted`. First, one line for `counts` and one for the slot being written.",
+  "setup": "",
+  "solution": "# counts[c] = how many items of xs are the value c, for c from 0 to k - 1\n# i = the next slot to write; starts at 0, and the slots before it are final\ndef sort_by_count(xs, k):\n    counts = [0] * k\n    for x in xs:\n        counts[x] += 1\n    i = 0\n    for c in range(k):\n        for _ in range(counts[c]):\n            xs[i] = c\n            i += 1",
+  "tests": "xs = [3, 0, 2, 3, 0]\nsort_by_count(xs, 4)\nassert xs == [0, 0, 2, 3, 3]\n\nxs = [2, 0, 1, 2, 0]\nsort_by_count(xs, 3)\nassert xs == [0, 0, 1, 2, 2]\n\nxs = [0, 0, 0]\nsort_by_count(xs, 1)\nassert xs == [0, 0, 0]\n\nxs = [1, 0]\nsort_by_count(xs, 6)\nassert xs == [0, 1]\n\nxs = [4, 3, 2, 1, 0]\nsort_by_count(xs, 5)\nassert xs == [0, 1, 2, 3, 4]\n\nxs = []\nsort_by_count(xs, 3)\nassert xs == []\n\nassert sort_by_count([1, 0], 2) is None\n\nagainst(lambda xs, k: (sort_by_count(xs, k), xs), lambda xs, k: (None, sorted(xs)), lambda r: (lambda k: ([r.randint(0, k - 1) for _ in range(r.randint(0, 9))], k))(r.randint(1, 6)))",
+  "pythonic": "def sort_by_count(xs, k):\n    counts = [0] * k\n    for x in xs:\n        counts[x] += 1\n    xs[:] = [c for c in range(k) for _ in range(counts[c])]",
+  "notes": "`counts` has one slot per possible value, `k` of them, whether or not the value turns up: a count of 0 writes nothing. The value is the index into `counts`, which works because the contract promises `0` to `k - 1`. Nothing is moved; the list is written over, so this is right only when an item is nothing but its value. The Pythonic form builds a second list and copies it back.",
+  "source": "dsa/arrays/11-dutch-flag",
+  "tags": [
+   "dsa",
+   "arrays",
+   "dutch-flag",
+   "atom::three-groups-plain"
+  ],
+  "variants": [
+   {
+    "front": "A survey asked for a rating from `0` to `k - 1` stars, and `ratings` holds the answers in the order they came in. Write `sort_by_count(ratings, k)`: in place, put the ratings in increasing order by tallying how many there are of each and then writing the list over. It returns nothing, and it doesn't call `sort` or `sorted`.",
+    "setup": "ratings = [4, 1, 5, 4, 0, 4, 1]",
+    "tests": "sort_by_count(ratings, 6)\nassert ratings == [0, 1, 1, 4, 4, 4, 5]\n\nsort_by_count(ratings, 6)\nassert ratings == [0, 1, 1, 4, 4, 4, 5]\n\nxs = [1, 1, 0, 1]\nsort_by_count(xs, 2)\nassert xs == [0, 1, 1, 1]\n\nxs = [9]\nsort_by_count(xs, 10)\nassert xs == [9]"
+   },
+   {
+    "front": "Write `sort_by_count(xs, k)` for a list in which every item `x` is an integer with `0 <= x < k`: in place, make `xs` equal to `sorted(xs)` without comparing two items of `xs` with each other. Two passes: one that reads `xs` into a list of `k` counts, one that writes `xs` from the counts. It returns nothing.",
+    "setup": "",
+    "tests": "xs = [2, 2, 0, 1, 0]\nsort_by_count(xs, 3)\nassert xs == [0, 0, 1, 2, 2]\n\nxs = [7, 0, 7]\nsort_by_count(xs, 8)\nassert xs == [0, 7, 7]\n\nxs = [0]\nsort_by_count(xs, 1)\nassert xs == [0]\n\nxs = [5, 4, 5, 4]\nsort_by_count(xs, 6)\nassert xs == [4, 4, 5, 5]"
+   }
+  ]
+ },
+ {
+  "front": "Write `band_split(xs, a, b)` for `a <= b`: in place and in one pass with three indices, put the items below `a` first, then the items from `a` up to but not including `b`, then the items that are `b` or more. Return `(lo, hi)` so that `xs[lo:hi]` is exactly the middle group. `[7, 1, 4, 9, 3, 5]` with `a = 3`, `b = 6` can become `[1, 3, 4, 5, 9, 7]`, with a return of `(1, 4)`. The order inside a group isn't checked. First, one line each for the three indices and one for the unread stretch.",
+  "setup": "",
+  "solution": "# lo  = where the next small item goes: xs[:lo] are all below a; starts at 0\n# mid = the item being read: xs[lo:mid] are all at least a and below b; starts at 0\n# hi  = where the large items start: xs[hi:] are all b or more; starts at n, an empty group\n# xs[mid:hi] is unread\ndef band_split(xs, a, b):\n    lo, mid, hi = 0, 0, len(xs)\n    while mid < hi:\n        if xs[mid] < a:\n            xs[lo], xs[mid] = xs[mid], xs[lo]\n            lo += 1\n            mid += 1\n        elif xs[mid] < b:\n            mid += 1\n        else:\n            hi -= 1\n            xs[mid], xs[hi] = xs[hi], xs[mid]\n    return lo, hi",
+  "tests": "xs = [7, 1, 4, 9, 3, 5]\nlo, hi = band_split(xs, 3, 6)\nassert (lo, hi) == (1, 4)\nassert xs[:lo] == [1]\nassert sorted(xs[lo:hi]) == [3, 4, 5]\nassert sorted(xs[hi:]) == [7, 9]\n\nxs = [6, 3]\nassert band_split(xs, 3, 6) == (0, 1)\nassert xs == [3, 6]\n\nxs = [5, 2, 8]\nlo, hi = band_split(xs, 4, 4)\nassert (lo, hi) == (1, 1)\nassert xs[:1] == [2]\nassert sorted(xs[1:]) == [5, 8]\n\nxs = [1, 2]\nassert band_split(xs, 5, 9) == (2, 2)\nassert sorted(xs) == [1, 2]\n\nxs = [8, 9]\nassert band_split(xs, 0, 3) == (0, 0)\nassert sorted(xs) == [8, 9]\n\nxs = [4, 9, 1]\nlo, hi = band_split(xs, 3, 6)\nassert (lo, hi) == (1, 2)\nassert xs == [1, 4, 9]\n\nxs = []\nassert band_split(xs, 1, 2) == (0, 0)\n\nagainst(lambda xs, a, b: (lambda p: (p, sorted(xs[:p[0]]), sorted(xs[p[0]:p[1]]), sorted(xs[p[1]:])))(band_split(xs, a, b)), lambda xs, a, b: ((sum(x < a for x in xs), sum(x < b for x in xs)), sorted(x for x in xs if x < a), sorted(x for x in xs if a <= x < b), sorted(x for x in xs if x >= b)), lambda r: (lambda a: ([r.randint(0, 7) for _ in range(r.randint(0, 8))], a, r.randint(a, 8)))(r.randint(-1, 8)))",
+  "notes": "The middle group is a half-open range of values, `a <= x < b`, so `b` itself belongs to the last group. The second test can be just `xs[mid] < b`, because the first test has already ruled out everything below `a`. With `a == b` the middle group is empty and `lo == hi`. `mid` moves after a swap to the front and stays after a swap to the back, as in `sort_colors`: only the item that comes back from slot `hi` is unread.",
+  "source": "dsa/arrays/11-dutch-flag",
+  "tags": [
+   "dsa",
+   "arrays",
+   "dutch-flag",
+   "atom::dutch-flag"
+  ],
+  "variants": [
+   {
+    "front": "`temps` holds one reading per sensor. A reading below `a` is too cold, a reading of `b` or more is too hot, and anything from `a` up to but not including `b` is fine. Write `band_split(temps, a, b)`: in place and in one pass with three indices, put the cold readings first, then the fine ones, then the hot ones. Return `(lo, hi)` so that `temps[lo:hi]` is exactly the fine readings. The order inside a group doesn't matter.",
+    "setup": "temps = [22, 15, 30, 18, 25, 12, 21]",
+    "tests": "lo, hi = band_split(temps, 18, 25)\nassert (lo, hi) == (2, 5)\nassert sorted(temps[:lo]) == [12, 15]\nassert sorted(temps[lo:hi]) == [18, 21, 22]\nassert sorted(temps[hi:]) == [25, 30]\n\nlo, hi = band_split(temps, 0, 100)\nassert (lo, hi) == (0, 7)\nassert sorted(temps) == [12, 15, 18, 21, 22, 25, 30]\n\nlo, hi = band_split(temps, 26, 26)\nassert (lo, hi) == (6, 6)\nassert temps[6] == 30\n\nxs = [25, 18]\nassert band_split(xs, 18, 25) == (0, 1)\nassert xs == [18, 25]"
+   },
+   {
+    "front": "Write `band_split(xs, a, b)` for `a <= b`: in place, rearrange `xs` so that for the returned `(lo, hi)`, every item of `xs[:lo]` is `< a`, every item `x` of `xs[lo:hi]` has `a <= x < b`, and every item of `xs[hi:]` is `>= b`. `xs` holds the same items as before. One `while` loop, at most one swap per pass, no second list, no `sort` or `sorted`.",
+    "setup": "",
+    "tests": "xs = [2, 0, 1, 2, 0]\nassert band_split(xs, 1, 2) == (2, 3)\nassert xs == [0, 0, 1, 2, 2]\n\nxs = [5, 5, 5]\nassert band_split(xs, 5, 6) == (0, 3)\nassert xs == [5, 5, 5]\n\nxs = [5, 5, 5]\nassert band_split(xs, 4, 5) == (0, 0)\nassert xs == [5, 5, 5]\n\nxs = [3, 2, 1]\nlo, hi = band_split(xs, 2, 3)\nassert (lo, hi) == (1, 2)\nassert xs == [1, 2, 3]"
+   }
+  ]
+ },
+ {
+  "front": "`pairs` holds `(color, name)` pairs, and each color is 0, 1 or 2. Write `regroup_in_order(pairs)`: change the caller's list itself so that it holds the color-0 pairs first, then color 1, then color 2, and inside each color the pairs keep the order they had. `[(2, \"a\"), (1, \"b\"), (0, \"c\"), (1, \"d\")]` becomes `[(0, \"c\"), (1, \"b\"), (1, \"d\"), (2, \"a\")]`. It returns nothing. Side lists are allowed; swaps inside `pairs` are not, because they lose the order. First, one line saying what each list you build holds, and one for the slot being written.",
+  "setup": "",
+  "solution": "# zeros, ones, twos = the pairs of each color read so far, each in reading order\n# i = the next slot of pairs to write; starts at 0, and the slots before it are final\ndef regroup_in_order(pairs):\n    zeros, ones, twos = [], [], []\n    for p in pairs:\n        if p[0] == 0:\n            zeros.append(p)\n        elif p[0] == 1:\n            ones.append(p)\n        else:\n            twos.append(p)\n    i = 0\n    for group in (zeros, ones, twos):\n        for p in group:\n            pairs[i] = p\n            i += 1",
+  "tests": "ps = [(2, \"a\"), (1, \"b\"), (0, \"c\"), (1, \"d\")]\nregroup_in_order(ps)\nassert ps == [(0, \"c\"), (1, \"b\"), (1, \"d\"), (2, \"a\")]\n\nps = [(2, \"a\"), (1, \"b\"), (1, \"c\")]\nregroup_in_order(ps)\nassert ps == [(1, \"b\"), (1, \"c\"), (2, \"a\")]\n\nps = [(2, \"a\"), (0, \"b\"), (2, \"c\"), (0, \"d\"), (1, \"e\"), (2, \"f\")]\nregroup_in_order(ps)\nassert ps == [(0, \"b\"), (0, \"d\"), (1, \"e\"), (2, \"a\"), (2, \"c\"), (2, \"f\")]\n\nps = [(1, \"x\"), (1, \"y\")]\nregroup_in_order(ps)\nassert ps == [(1, \"x\"), (1, \"y\")]\n\nps = []\nregroup_in_order(ps)\nassert ps == []\n\nassert regroup_in_order([(1, \"a\"), (0, \"b\")]) is None\n\nagainst(lambda ps: (regroup_in_order(ps), ps), lambda ps: (None, sorted(ps, key=lambda p: p[0])), lambda r: ([(r.randint(0, 2), r.choice('abcd')) for _ in range(r.randint(0, 8))],))",
+  "pythonic": "def regroup_in_order(pairs):\n    pairs.sort(key=lambda p: p[0])",
+  "notes": "The three lists hold every pair before anything is written back, so writing over `pairs` loses nothing. The cost is room for a second copy of the list; what it buys is the order inside each color, which `sort_pairs` gives up. The Pythonic form fits because `list.sort` is stable and works on the caller's list.",
+  "source": "dsa/arrays/11-dutch-flag",
+  "tags": [
+   "dsa",
+   "arrays",
+   "dutch-flag",
+   "atom::stable-groups"
+  ],
+  "variants": [
+   {
+    "front": "`queue` holds `(priority, ticket)` pairs in the order the tickets came in, and each priority is 0, 1 or 2, with 0 the most urgent. Write `regroup_in_order(queue)`: change the list itself so that the priority-0 tickets come first, then priority 1, then priority 2, and tickets with the same priority are still in the order they came in. It returns nothing. Side lists are allowed.",
+    "setup": "queue = [(1, \"T1\"), (2, \"T2\"), (0, \"T3\"), (1, \"T4\"), (0, \"T5\")]",
+    "tests": "regroup_in_order(queue)\nassert queue == [(0, \"T3\"), (0, \"T5\"), (1, \"T1\"), (1, \"T4\"), (2, \"T2\")]\n\nregroup_in_order(queue)\nassert queue == [(0, \"T3\"), (0, \"T5\"), (1, \"T1\"), (1, \"T4\"), (2, \"T2\")]\n\nps = [(2, \"z\"), (2, \"y\")]\nregroup_in_order(ps)\nassert ps == [(2, \"z\"), (2, \"y\")]\n\nps = [(2, \"z\"), (0, \"y\")]\nregroup_in_order(ps)\nassert ps == [(0, \"y\"), (2, \"z\")]"
+   },
+   {
+    "front": "Write `regroup_in_order(pairs)` for a list of `(color, name)` pairs with each color 0, 1 or 2: when it returns, the caller's list is what `sorted(pairs, key=lambda p: p[0])` would have given, a stable grouping by color. It returns `None`. No `sort` or `sorted`: one pass that reads `pairs` into three lists, then one that writes `pairs` from them.",
+    "setup": "",
+    "tests": "ps = [(1, \"b\"), (1, \"a\"), (0, \"b\"), (0, \"a\")]\nregroup_in_order(ps)\nassert ps == [(0, \"b\"), (0, \"a\"), (1, \"b\"), (1, \"a\")]\n\nps = [(2, \"q\"), (1, \"q\"), (2, \"p\")]\nregroup_in_order(ps)\nassert ps == [(1, \"q\"), (2, \"q\"), (2, \"p\")]\n\nps = [(0, \"only\")]\nregroup_in_order(ps)\nassert ps == [(0, \"only\")]\n\nps = [(2, \"a\"), (1, \"b\"), (0, \"c\")]\nsame = ps\nregroup_in_order(ps)\nassert same == [(0, \"c\"), (1, \"b\"), (2, \"a\")]"
+   }
+  ]
+ }
+]

@@ -1,0 +1,161 @@
+[
+ {
+  "front": "Write `runs(xs)`: a new list with one `(value, count)` pair for each run of equal neighbors, in order. `['a', 'a', 'b', 'a']` gives `[('a', 2), ('b', 1), ('a', 1)]`. Build it by append. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Say what `out` holds and what the count is counting. Say what happens to the last run when the loop ends.",
+  "setup": "",
+  "solution": "# out = a (value, length) pair for every run that ends inside xs[:i]; starts empty\n# n   = the length so far of the run that hasn't ended; starts at 0\ndef runs(xs):\n    out = []\n    n = 0\n    for i in range(len(xs)):\n        n += 1\n        if i + 1 == len(xs) or xs[i + 1] != xs[i]:\n            out.append((xs[i], n))\n            n = 0\n    return out",
+  "pythonic": "from itertools import groupby\n\ndef runs(xs):\n    return [(v, len(list(g))) for v, g in groupby(xs)]",
+  "tests": "assert runs([\"a\", \"a\", \"b\", \"a\"]) == [(\"a\", 2), (\"b\", 1), (\"a\", 1)]\n\nassert runs([7, 7, 7]) == [(7, 3)]\n\nassert runs([1, 2, 3]) == [(1, 1), (2, 1), (3, 1)]\n\nassert runs([5]) == [(5, 1)]\n\nassert runs([]) == []\n\nassert unchanged(runs, [1, 1, 2]) == [(1, 2), (2, 1)]",
+  "notes": "One item in can mean no append at all: a pair goes out only where a run ends. Appending at the run's end, with the end of the list counting as one, means the last run needs no code after the loop.",
+  "source": "dsa/arrays/07-building-results",
+  "tags": [
+   "dsa",
+   "arrays",
+   "building-results",
+   "atom::append"
+  ],
+  "variants": [
+   {
+    "front": "A door sensor logs its state once a minute in `log`, e.g. `['open', 'open', 'shut']`. Write `runs(log)`: a new list of `(state, minutes)` pairs, one for each unbroken stretch, in order.",
+    "setup": "log = [\"open\", \"open\", \"shut\", \"shut\", \"shut\", \"open\"]",
+    "tests": "assert runs(log) == [(\"open\", 2), (\"shut\", 3), (\"open\", 1)]\n\nassert runs([\"shut\"]) == [(\"shut\", 1)]\n\nassert runs([]) == []"
+   },
+   {
+    "front": "Write `runs(xs)`: the run-length encoding of `xs`, as a list of `(value, count)` pairs. Expanding each pair back into `count` copies of `value`, in order, must give `xs` again, and no two neighboring pairs may share a value.",
+    "setup": "",
+    "tests": "assert runs([0, 0, 1, 1, 1, 1, 0]) == [(0, 2), (1, 4), (0, 1)]\n\nassert runs([3, 4, 3]) == [(3, 1), (4, 1), (3, 1)]\n\nassert runs([9, 9]) == [(9, 2)]"
+   }
+  ]
+ },
+ {
+  "front": "`xs` and `ys` are sorted, each with no repeats. Write `only_in_first(xs, ys)`: a new list of the items of `xs` that aren't in `ys`, in order, with no set and no `in`. Walk each list with its own index and append. First, one comment line for the pair of indices and one for the list you build: what each holds, which items it covers, its starting value. Say what's left when the loop ends.",
+  "setup": "",
+  "solution": "# i, j = how much of xs and ys has been compared: nothing in ys[:j] equals anything in xs[i:]; start at 0\n# out  = the items of xs[:i] that aren't in ys, in order; starts empty\ndef only_in_first(xs, ys):\n    out = []\n    i = j = 0\n    while i < len(xs) and j < len(ys):\n        if xs[i] < ys[j]:\n            out.append(xs[i])\n            i += 1\n        elif xs[i] > ys[j]:\n            j += 1\n        else:\n            i += 1\n            j += 1\n    while i < len(xs):\n        out.append(xs[i])\n        i += 1\n    return out",
+  "tests": "assert only_in_first([1, 3, 5, 7], [3, 4, 7]) == [1, 5]\n\nassert only_in_first([1, 2, 3], [1, 2, 3]) == []\n\nassert only_in_first([4, 5, 6], [1, 2]) == [4, 5, 6]\n\nassert only_in_first([1, 2], [5, 6]) == [1, 2]\n\nassert only_in_first([], [1]) == []\n\nassert only_in_first([2, 9], []) == [2, 9]",
+  "notes": "When ys runs out first, everything left in xs is kept: nothing remains that could match it. When xs runs out first, there's nothing left to keep. The two leftovers aren't symmetric, so they have to be treated separately after the loop.",
+  "source": "dsa/arrays/07-building-results",
+  "tags": [
+   "dsa",
+   "arrays",
+   "building-results",
+   "atom::append"
+  ],
+  "variants": [
+   {
+    "front": "`invited` and `came` are sorted lists of badge numbers, no repeats within a list. Write `only_in_first(invited, came)`: a new list of the badges that were invited and didn't come, in order. No set and no `in`.",
+    "setup": "invited = [102, 105, 110, 117, 120]\ncame = [105, 111, 120]",
+    "tests": "assert only_in_first(invited, came) == [102, 110, 117]\n\nassert only_in_first(invited, []) == invited\n\nassert only_in_first([], came) == []"
+   },
+   {
+    "front": "Write `only_in_first(xs, ys)` for strictly increasing lists: equal to `sorted(set(xs) - set(ys))`, but built by append in one pass over both, with no set.",
+    "setup": "",
+    "tests": "assert only_in_first([0, 5, 10, 15], [5, 6, 7, 15, 30]) == [0, 10]\n\nassert only_in_first([8], [1, 2, 3]) == [8]\n\nassert only_in_first([1, 2, 3], [0, 2, 4]) == [1, 3]"
+   }
+  ]
+ },
+ {
+  "front": "`perm` holds each index from `0` to `len(perm) - 1` exactly once. Write `invert(perm)`: a new list `inv` with `inv[perm[i]] == i` for every `i`. `invert([2, 0, 1])` gives `[1, 2, 0]`. Preallocate and fill by index. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Why every slot gets filled needs the fact you were given about `perm`.",
+  "setup": "",
+  "solution": "# i = how many items are placed: for every j < i, out[perm[j]] holds j; starts at 0\ndef invert(perm):\n    out = [0] * len(perm)\n    for i in range(len(perm)):\n        out[perm[i]] = i\n    return out",
+  "pythonic": "def invert(perm):\n    return sorted(range(len(perm)), key=lambda i: perm[i])",
+  "tests": "assert invert([2, 0, 1]) == [1, 2, 0]\n\nassert invert([0, 1, 2]) == [0, 1, 2]\n\nassert invert([1, 0]) == [1, 0]\n\nassert invert([3, 2, 1, 0]) == [3, 2, 1, 0]\n\nassert invert([0]) == [0]\n\nassert invert([]) == []\n\nassert unchanged(invert, [1, 2, 0]) == [2, 0, 1]",
+  "notes": "The slot comes from the data and the value is the index. Every slot is written exactly once because perm holds every index exactly once. The sorted form is an argsort: the indices of perm, ordered by perm's values.",
+  "source": "dsa/arrays/07-building-results",
+  "tags": [
+   "dsa",
+   "arrays",
+   "building-results",
+   "atom::preallocate"
+  ],
+  "variants": [
+   {
+    "front": "After a shuffle, `seat[k]` is the seat number that kid `k` moved to; every seat from `0` up is taken by exactly one kid. Write `invert(seat)`: a new list whose entry `s` is the kid now sitting in seat `s`.",
+    "setup": "seat = [3, 0, 4, 1, 2]",
+    "tests": "assert invert(seat) == [1, 3, 4, 0, 2]\n\nassert invert(invert(seat)) == seat\n\nassert invert([0]) == [0]"
+   },
+   {
+    "front": "`perm` is a permutation of `range(len(perm))`. Write `invert(perm)`: the permutation that undoes it, so that `invert(perm)[perm[i]] == i` and `perm[invert(perm)[i]] == i` for every `i`. One pass, no sorting.",
+    "setup": "",
+    "tests": "assert invert([1, 2, 3, 0]) == [3, 0, 1, 2]\n\nassert invert([0, 2, 1]) == [0, 2, 1]\n\nassert all(invert([4, 0, 3, 1, 2])[p] == i for i, p in enumerate([4, 0, 3, 1, 2]))"
+   }
+  ]
+ },
+ {
+  "front": "`grid` is a list of rows, at least one, all the same length. Write `transpose(grid)`: a new grid whose row `j` is column `j` of `grid`. `[[1, 2, 3], [4, 5, 6]]` gives `[[1, 4], [2, 5], [3, 6]]`. Preallocate each row, then fill by index. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Say which slot `grid[i][j]` gets.",
+  "setup": "",
+  "solution": "# i = how many rows of grid are placed: for every row a < i and every column b, out[b][a] holds grid[a][b]; starts at 0\ndef transpose(grid):\n    r, c = len(grid), len(grid[0])\n    out = []\n    for _ in range(c):\n        out.append([0] * r)\n    for i in range(r):\n        for j in range(c):\n            out[j][i] = grid[i][j]\n    return out",
+  "pythonic": "def transpose(grid):\n    return [list(col) for col in zip(*grid)]",
+  "tests": "assert transpose([[1, 2, 3], [4, 5, 6]]) == [[1, 4], [2, 5], [3, 6]]\n\nassert transpose([[1, 2], [3, 4]]) == [[1, 3], [2, 4]]\n\nassert transpose([[7, 8, 9]]) == [[7], [8], [9]]\n\nassert transpose([[7], [8], [9]]) == [[7, 8, 9]]\n\nassert transpose([[5]]) == [[5]]\n\nassert unchanged(transpose, [[1, 2], [3, 4], [5, 6]]) == [[1, 3, 5], [2, 4, 6]]",
+  "notes": "The output is c rows of r, the input's shape swapped, and each row has to be its own list: [[0] * r] * c is one row c times, so every write would show up in all of them.",
+  "source": "dsa/arrays/07-building-results",
+  "tags": [
+   "dsa",
+   "arrays",
+   "building-results",
+   "atom::preallocate"
+  ],
+  "variants": [
+   {
+    "front": "`scores[s]` is one student's list of marks, one per test; every student sat every test, and there's at least one student. Write `transpose(scores)`: a new list with one list per test, holding every student's mark on it, in student order.",
+    "setup": "scores = [[70, 80, 90], [65, 75, 85]]",
+    "tests": "assert transpose(scores) == [[70, 65], [80, 75], [90, 85]]\n\nassert transpose(transpose(scores)) == scores\n\nassert transpose([[1]]) == [[1]]"
+   },
+   {
+    "front": "Write `transpose(grid)` for a grid of `r >= 1` rows and `c` columns: a new grid `out` of `c` rows and `r` columns with `out[j][i] == grid[i][j]` everywhere. `grid` is left alone, and no two rows of `out` are the same list.",
+    "setup": "",
+    "tests": "assert transpose([[0, 1], [2, 3], [4, 5]]) == [[0, 2, 4], [1, 3, 5]]\n\nout = transpose([[1, 2, 3]])\nout[0][0] = 99\nassert out == [[99], [2], [3]]\n\nassert transpose([[\"a\", \"b\"]]) == [[\"a\"], [\"b\"]]"
+   }
+  ]
+ },
+ {
+  "front": "`xs` is sorted. Write `sorted_distances(xs, c)`: a new list of every item's distance from `c` (`abs(x - c)`), smallest first. `sorted_distances([1, 4, 6, 10], 5)` gives `[1, 1, 4, 5]`. No `sort` or `sorted`. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Also say how `w` is tied to `lo` and `hi`.",
+  "setup": "",
+  "solution": "# lo, hi = the ends of the items not yet placed; start at 0 and n - 1\n# w = the next slot to fill, from the back: out[w + 1:] holds the distances of the items outside [lo, hi], in final order,\n#     and none of them is smaller than any distance still inside; starts at n - 1\n# unplaced items are hi - lo + 1 and unfilled slots are w + 1, and the two stay equal\ndef sorted_distances(xs, c):\n    n = len(xs)\n    out = [0] * n\n    lo, hi = 0, n - 1\n    w = n - 1\n    while lo <= hi:\n        if abs(xs[lo] - c) > abs(xs[hi] - c):\n            out[w] = abs(xs[lo] - c)\n            lo += 1\n        else:\n            out[w] = abs(xs[hi] - c)\n            hi -= 1\n        w -= 1\n    return out",
+  "tests": "assert sorted_distances([1, 4, 6, 10], 5) == [1, 1, 4, 5]\n\nassert sorted_distances([-3, 0, 2], 0) == [0, 2, 3]\n\nassert sorted_distances([1, 2, 3], 10) == [7, 8, 9]\n\nassert sorted_distances([1, 2, 3], -1) == [2, 3, 4]\n\nassert sorted_distances([5, 5], 5) == [0, 0]\n\nassert sorted_distances([8], 3) == [5]\n\nassert sorted_distances([], 3) == []\n\nassert unchanged(sorted_distances, [1, 2, 9], 2) == [0, 1, 7]",
+  "notes": "Sorted squares is this with c = 0. In a sorted list the item farthest from any point c is at one of the two ends, so the largest distance is always available to write at the back. The nearest item could be anywhere, which is why the fill can't start from the front.",
+  "source": "dsa/arrays/07-building-results",
+  "tags": [
+   "dsa",
+   "arrays",
+   "building-results",
+   "atom::fill-both-ends"
+  ],
+  "variants": [
+   {
+    "front": "Houses stand along a road at the sorted positions in `houses`, and a bus stop is at position `stop`. Write `sorted_distances(houses, stop)`: a new list of the walks to the stop, shortest first. No `sort` or `sorted`.",
+    "setup": "houses = [2, 3, 9, 14, 20]\nstop = 10",
+    "tests": "assert sorted_distances(houses, stop) == [1, 4, 7, 8, 10]\n\nassert sorted_distances(houses, 0) == houses\n\nassert sorted_distances([], stop) == []"
+   },
+   {
+    "front": "`xs` is sorted. Write `sorted_distances(xs, c)`: equal to `sorted(abs(x - c) for x in xs)`, but in one pass with two read pointers and one write index, and no sorting.",
+    "setup": "",
+    "tests": "assert sorted_distances([-5, -1, 0, 3, 8], 1) == [1, 2, 2, 6, 7]\n\nassert sorted_distances([10, 20, 30], 20) == [0, 10, 10]\n\nassert sorted_distances([4], 4) == [0]"
+   }
+  ]
+ },
+ {
+  "front": "Write `outside_in(xs)`: a new list holding the first item, the last, the second, the second-to-last, and so on inward. `[1, 2, 3, 4, 5]` gives `[1, 5, 2, 4, 3]`. Preallocate; two pointers read from the ends and a write index moves forward. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Say how `w` is tied to `lo` and `hi`. Say what happens to a middle item when the loop ends.",
+  "setup": "",
+  "solution": "# lo, hi = the ends of the items not yet copied; start at 0 and n - 1\n# w = the next slot to fill: out[:w] holds the items outside [lo, hi], alternating front then back; starts at 0\n# two slots are written for every step inward, so w == 2 * lo\ndef outside_in(xs):\n    n = len(xs)\n    out = [0] * n\n    lo, hi = 0, n - 1\n    w = 0\n    while lo < hi:\n        out[w] = xs[lo]\n        out[w + 1] = xs[hi]\n        lo += 1\n        hi -= 1\n        w += 2\n    if lo == hi:\n        out[w] = xs[lo]\n    return out",
+  "tests": "assert outside_in([1, 2, 3, 4, 5]) == [1, 5, 2, 4, 3]\n\nassert outside_in([1, 2, 3, 4]) == [1, 4, 2, 3]\n\nassert outside_in([\"a\", \"b\"]) == [\"a\", \"b\"]\n\nassert outside_in([7]) == [7]\n\nassert outside_in([]) == []\n\nassert unchanged(outside_in, [1, 2, 3]) == [1, 3, 2]",
+  "notes": "Each pass writes two slots, so the loop is lo < hi, and a middle item is left with a slot but no partner: the lo == hi case after the loop. With lo <= hi instead, the middle would be written twice, the second time past the end.",
+  "source": "dsa/arrays/07-building-results",
+  "tags": [
+   "dsa",
+   "arrays",
+   "building-results",
+   "atom::fill-both-ends"
+  ],
+  "variants": [
+   {
+    "front": "A deck of cards is in `deck`, top first. Deal a new pile by taking one from the top, then one from the bottom, then the top again, until the deck is gone. Write `outside_in(deck)`: the new pile in the order dealt, as a new list.",
+    "setup": "deck = [\"A\", \"K\", \"Q\", \"J\", \"10\"]",
+    "tests": "assert outside_in(deck) == [\"A\", \"10\", \"K\", \"J\", \"Q\"]\n\nassert outside_in([\"A\", \"K\"]) == [\"A\", \"K\"]\n\nassert outside_in([]) == []"
+   },
+   {
+    "front": "Write `outside_in(xs)`: a new list `out` of the same length with `out[2 * i] == xs[i]` and `out[2 * i + 1] == xs[-1 - i]` for every `i` in the left half; in an odd-length list the middle item goes last.",
+    "setup": "",
+    "tests": "assert outside_in([0, 1, 2, 3, 4, 5]) == [0, 5, 1, 4, 2, 3]\n\nassert outside_in([9, 8, 7]) == [9, 7, 8]\n\nassert outside_in([3]) == [3]"
+   }
+  ]
+ }
+]

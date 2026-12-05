@@ -1,0 +1,140 @@
+[
+ {
+  "front": "Write `leading_zeros(xs)`: how many zeros `xs` starts with. First, as a comment, one line for `j`: what it holds, which items it covers, its starting value. Then the loop.",
+  "setup": "",
+  "solution": "# j = how many leading items are known to be 0: xs[:j] is all zeros; starts at 0\ndef leading_zeros(xs):\n    j = 0\n    while j < len(xs) and xs[j] == 0:\n        j += 1\n    return j",
+  "tests": "assert leading_zeros([0, 0, 3, 0]) == 2\n\nassert leading_zeros([4, 0]) == 0\n\nassert leading_zeros([0, 0]) == 2\n\nassert leading_zeros([]) == 0\n\nagainst(leading_zeros, lambda xs: next((i for i, x in enumerate(xs) if x != 0), len(xs)), lambda r: ([r.choice([0, 0, 1, 2]) for _ in range(r.randint(0, 10))],))",
+  "notes": "The forward version of the example: the stretch is before j, so it starts empty at 0. The answer is j itself, with no arithmetic.",
+  "source": "dsa/arrays/03-ranges",
+  "tags": [
+   "dsa",
+   "arrays",
+   "ranges",
+   "atom::three-questions",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `strip_len(xs, x)`: the length of `xs` with its trailing copies of `x` removed. Peek at the item before `j`. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
+  "setup": "",
+  "solution": "# j = where the trailing x's begin: xs[j:] is all x; starts at len(xs)\ndef strip_len(xs, x):\n    j = len(xs)\n    while j > 0 and xs[j - 1] == x:\n        j -= 1\n    return j",
+  "tests": "assert strip_len([1, 2, 1, 1], 1) == 2\n\nassert strip_len([1, 2], 1) == 2\n\nassert strip_len([1, 1], 1) == 0\n\nassert strip_len([], 1) == 0\n\nagainst(strip_len, lambda xs, x: max([i + 1 for i, v in enumerate(xs) if v != x], default=0), lambda r: ([r.choice([0, 1, 1, 2]) for _ in range(r.randint(0, 10))], 1))",
+  "notes": "trimmed_length with any value in place of the space. `j` holds the same thing, so the start, the test and the return are the same.",
+  "source": "dsa/arrays/03-ranges",
+  "tags": [
+   "dsa",
+   "arrays",
+   "ranges",
+   "atom::three-questions",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `count_trailing(xs, x)`: how many copies of `x` `xs` ends with. Test the item you're on (`j >= 0`), not the one before it. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. The return should follow from those lines, with no patching.",
+  "setup": "",
+  "solution": "# j = index of the item being tested: xs[j + 1:] is all x; starts at len(xs) - 1\n# the copies are xs[j + 1:], so there are len(xs) - 1 - j of them\ndef count_trailing(xs, x):\n    j = len(xs) - 1\n    while j >= 0 and xs[j] == x:\n        j -= 1\n    return len(xs) - 1 - j",
+  "tests": "assert count_trailing([1, 2, 1, 1], 1) == 2\n\nassert count_trailing([1, 2], 1) == 0\n\nassert count_trailing([1, 1], 1) == 2\n\nassert count_trailing([], 1) == 0\n\nagainst(count_trailing, lambda xs, x: len(xs) - max([i + 1 for i, v in enumerate(xs) if v != x], default=0), lambda r: ([r.choice([0, 1, 1, 2]) for _ in range(r.randint(0, 10))], 1))",
+  "notes": "trailing_nines with any value. The - 1 in the return isn't a patch: it comes from the line saying what `j` holds, since the stretch starts at j + 1.",
+  "source": "dsa/arrays/03-ranges",
+  "tags": [
+   "dsa",
+   "arrays",
+   "ranges",
+   "atom::three-questions",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `range_sum(xs, lo, hi)`: the sum of `xs[lo:hi]`. No `sum()`, no slicing. `lo == hi` is the empty range. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
+  "setup": "",
+  "solution": "# i = next index to add, from lo up to hi\n# t = sum of xs[lo:i]; starts at 0\ndef range_sum(xs, lo, hi):\n    t, i = 0, lo\n    while i < hi:\n        t += xs[i]\n        i += 1\n    return t",
+  "tests": "assert range_sum([3, 1, 4, 1, 5], 1, 4) == 6\n\nassert range_sum([3, 1, 4], 0, 3) == 8\n\nassert range_sum([3, 1, 4], 2, 2) == 0\n\nassert range_sum([], 0, 0) == 0\n\nagainst(range_sum, lambda xs, lo, hi: sum(xs[lo:hi]), lambda r: (xs := [r.randint(-9, 9) for _ in range(r.randint(0, 10))], lo := r.randint(0, len(xs)), r.randint(lo, len(xs))))",
+  "notes": "The Pythonic form breaks this exercise's rule on purpose. The definition line uses a half-open range itself: xs[lo:i].",
+  "source": "dsa/arrays/03-ranges",
+  "tags": [
+   "dsa",
+   "arrays",
+   "ranges",
+   "atom::half-open",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def range_sum(xs, lo, hi):\n    return sum(xs[lo:hi])"
+ },
+ {
+  "front": "`a` and `b` are half-open ranges, each a `(lo, hi)` pair. Write `overlap(a, b)`: how many integers are in both. No loop: work it out from the ends.",
+  "setup": "",
+  "solution": "def overlap(a, b):\n    lo = max(a[0], b[0])\n    hi = min(a[1], b[1])\n    return max(0, hi - lo)",
+  "tests": "assert overlap((0, 5), (3, 8)) == 2\n\nassert overlap((0, 5), (5, 8)) == 0\n\nassert overlap((2, 4), (0, 10)) == 2\n\nassert overlap((0, 3), (6, 9)) == 0\n\nassert overlap((4, 4), (0, 9)) == 0\n\nagainst(overlap, lambda a, b: len(set(range(*a)) & set(range(*b))), lambda r: ((a := r.randint(0, 9), r.randint(a, 10)), (b := r.randint(0, 9), r.randint(b, 10))))",
+  "notes": "The overlap is [max of the los, min of the his). Its length is hi - lo, which goes negative when the ranges don't meet; max(0, ...) is the empty case. Touching ranges like [0, 5) and [5, 8) share nothing.",
+  "source": "dsa/arrays/03-ranges",
+  "tags": [
+   "dsa",
+   "arrays",
+   "ranges",
+   "atom::half-open",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `chunks(n, k)`: split `[0, n)` into half-open pieces of length `k` (the last one may be shorter), as a list of `(lo, hi)` pairs. For `chunks(7, 3)` that's `[(0, 3), (3, 6), (6, 7)]`. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
+  "setup": "",
+  "solution": "# lo  = start of the next piece; starts at 0\n# out = the pieces so far as (lo, hi) pairs, covering [0, lo) end to start; starts empty\ndef chunks(n, k):\n    out = []\n    lo = 0\n    while lo < n:\n        hi = min(lo + k, n)\n        out.append((lo, hi))\n        lo = hi\n    return out",
+  "tests": "assert chunks(7, 3) == [(0, 3), (3, 6), (6, 7)]\n\nassert chunks(6, 3) == [(0, 3), (3, 6)]\n\nassert chunks(2, 5) == [(0, 2)]\n\nassert chunks(0, 3) == []\n\nagainst(chunks, lambda n, k: [(i, min(i + k, n)) for i in range(0, n, k)], lambda r: (r.randint(0, 20), r.randint(1, 5)))",
+  "notes": "Each piece starts where the last one ended, with no + 1 anywhere: that's the half-open payoff. min(lo + k, n) keeps the last piece inside [0, n).",
+  "source": "dsa/arrays/03-ranges",
+  "tags": [
+   "dsa",
+   "arrays",
+   "ranges",
+   "atom::half-open",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def chunks(n, k):\n    return [(lo, min(lo + k, n)) for lo in range(0, n, k)]"
+ },
+ {
+  "front": "Write `closed_sum(xs, lo, hi)`: the sum of `xs[lo]` through `xs[hi]`, both included. No `sum()`, no slicing. `lo > hi` is the empty range. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
+  "setup": "",
+  "solution": "# i = next index to add, from lo up to hi inclusive, so the loop ends at hi + 1\n# t = sum of xs[lo:i]; starts at 0\ndef closed_sum(xs, lo, hi):\n    t, i = 0, lo\n    while i <= hi:\n        t += xs[i]\n        i += 1\n    return t",
+  "tests": "assert closed_sum([3, 1, 4, 1, 5], 1, 3) == 6\n\nassert closed_sum([3, 1, 4], 0, 2) == 8\n\nassert closed_sum([3, 1, 4], 2, 2) == 4\n\nassert closed_sum([3, 1, 4], 2, 1) == 0\n\nagainst(closed_sum, lambda xs, lo, hi: sum(xs[lo:hi + 1]), lambda r: (xs := [r.randint(-9, 9) for _ in range(r.randint(0, 10))], lo := r.randint(0, len(xs)), r.randint(lo - 1, len(xs) - 1)))",
+  "notes": "The range you were given is closed; the one the definition line talks about is still half-open. The + 1 shows up exactly once, where they meet.",
+  "source": "dsa/arrays/03-ranges",
+  "tags": [
+   "dsa",
+   "arrays",
+   "ranges",
+   "atom::closed-range",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def closed_sum(xs, lo, hi):\n    return sum(xs[lo:hi + 1])"
+ },
+ {
+  "front": "`a` and `b` are closed ranges, each a `(lo, hi)` pair with `lo <= hi`. Write `closed_overlap(a, b)`: how many integers are in both. No loop.",
+  "setup": "",
+  "solution": "def closed_overlap(a, b):\n    lo = max(a[0], b[0])\n    hi = min(a[1], b[1])\n    return max(0, hi - lo + 1)",
+  "tests": "assert closed_overlap((0, 5), (3, 8)) == 3\n\nassert closed_overlap((0, 5), (5, 8)) == 1\n\nassert closed_overlap((2, 4), (0, 10)) == 3\n\nassert closed_overlap((0, 3), (6, 9)) == 0\n\nassert closed_overlap((0, 3), (4, 9)) == 0\n\nagainst(closed_overlap, lambda a, b: len(set(range(a[0], a[1] + 1)) & set(range(b[0], b[1] + 1))), lambda r: ((a := r.randint(0, 9), r.randint(a, 10)), (b := r.randint(0, 9), r.randint(b, 10))))",
+  "notes": "Same ends as the half-open overlap; only the length formula changes. Touching closed ranges like [0, 5] and [5, 8] share one integer.",
+  "source": "dsa/arrays/03-ranges",
+  "tags": [
+   "dsa",
+   "arrays",
+   "ranges",
+   "atom::closed-range",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `halves(lo, hi)` for a closed range `[lo, hi]` with `lo <= hi`: split it at `mid = (lo + hi) // 2` into two closed ranges that cover it with no overlap, `mid` in the first. Return them as `((lo, a), (b, hi))`.",
+  "setup": "",
+  "solution": "def halves(lo, hi):\n    mid = (lo + hi) // 2\n    return (lo, mid), (mid + 1, hi)",
+  "tests": "assert halves(0, 9) == ((0, 4), (5, 9))\n\nassert halves(3, 4) == ((3, 3), (4, 4))\n\nassert halves(5, 5) == ((5, 5), (6, 5))\n\nagainst(halves, lambda lo, hi: ((lo, (lo + hi) // 2), ((lo + hi) // 2 + 1, hi)), lambda r: (lo := r.randint(-5, 5), r.randint(lo, 10)))",
+  "notes": "Closed pieces don't join end to start: the second starts at mid + 1. With one item, the second half is empty, and lo > hi says so. This is binary search's split.",
+  "source": "dsa/arrays/03-ranges",
+  "tags": [
+   "dsa",
+   "arrays",
+   "ranges",
+   "atom::closed-range",
+   "src::notebook-exercise"
+  ]
+ }
+]

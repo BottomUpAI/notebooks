@@ -1,0 +1,184 @@
+[
+ {
+  "front": "Write `rotate_one(xs)`: in place, move every item one slot to the right and the last item to slot 0. `[1, 2, 3, 4]` becomes `[4, 1, 2, 3]`. It returns nothing. First, one line for the held item and one for what the loop does to slot `i`.",
+  "setup": "",
+  "solution": "# last = the item that was in the last slot, held while the others move\n# slot i takes the item from slot i - 1, for i from n - 1 down to 1\ndef rotate_one(xs):\n    n = len(xs)\n    if n == 0:\n        return\n    last = xs[n - 1]\n    for i in range(n - 1, 0, -1):\n        xs[i] = xs[i - 1]\n    xs[0] = last",
+  "tests": "xs = [1, 2, 3, 4]\nrotate_one(xs)\nassert xs == [4, 1, 2, 3]\n\nxs = [1, 2]\nrotate_one(xs)\nassert xs == [2, 1]\n\nxs = [7]\nrotate_one(xs)\nassert xs == [7]\n\nxs = []\nrotate_one(xs)\nassert xs == []\n\nassert rotate_one([1, 2, 3]) is None\n\nagainst(lambda xs: (rotate_one(xs), xs), lambda xs: (None, xs[-1:] + xs[:-1]), lambda r: ([r.randint(0, 9) for _ in range(r.randint(0, 8))],))",
+  "notes": "No clean Pythonic form changes the list in place without building another: `xs[:] = xs[-1:] + xs[:-1]` makes a second list first. `xs.insert(0, xs.pop())` is in place and does the same shifting inside `insert`.",
+  "source": "dsa/arrays/10-triple-reversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "triple-reversal",
+   "atom::rotate-by-one",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `rotate_one_left(xs)`: in place, move every item one slot to the left and the first item to the last slot. `[1, 2, 3, 4]` becomes `[2, 3, 4, 1]`. It returns nothing. First, one line for the held item and one for what the loop does to slot `i`; the second line decides which way the loop runs.",
+  "setup": "",
+  "solution": "# first = the item that was in slot 0, held while the others move\n# slot i takes the item from slot i + 1, for i from 0 up to n - 2\ndef rotate_one_left(xs):\n    n = len(xs)\n    if n == 0:\n        return\n    first = xs[0]\n    for i in range(n - 1):\n        xs[i] = xs[i + 1]\n    xs[n - 1] = first",
+  "tests": "xs = [1, 2, 3, 4]\nrotate_one_left(xs)\nassert xs == [2, 3, 4, 1]\n\nxs = [1, 2]\nrotate_one_left(xs)\nassert xs == [2, 1]\n\nxs = [7]\nrotate_one_left(xs)\nassert xs == [7]\n\nxs = []\nrotate_one_left(xs)\nassert xs == []\n\nassert rotate_one_left([1, 2, 3]) is None\n\nagainst(lambda xs: (rotate_one_left(xs), xs), lambda xs: (None, xs[1:] + xs[:1]), lambda r: ([r.randint(0, 9) for _ in range(r.randint(0, 8))],))",
+  "notes": "Slot `i` reads slot `i + 1`, so slot `i + 1` must still hold its old item, and the loop runs from the left. The direction of the loop follows from which neighbor is read.",
+  "source": "dsa/arrays/10-triple-reversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "triple-reversal",
+   "atom::rotate-by-one",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "`rotate_one(xs)` is given: it moves every item of `xs` one slot to the right, in place, with the last item going to slot 0. Write `rotate_slow(xs, k)` for `k >= 0`: rotate `xs` right by `k`, in place, by calling `rotate_one` the right number of times. `[1, 2, 3, 4, 5]` with `k = 2` becomes `[4, 5, 1, 2, 3]`, and `k` can be larger than the list is long. First, one line saying how many calls are needed and why that number is enough.",
+  "setup": "def rotate_one(xs):\n    n = len(xs)\n    if n == 0:\n        return\n    last = xs[n - 1]\n    for i in range(n - 1, 0, -1):\n        xs[i] = xs[i - 1]\n    xs[0] = last",
+  "solution": "# n rotations by one bring every item back to its own slot, so only k % n of them change anything\n# an empty list has nothing to rotate, and k % 0 would raise\ndef rotate_slow(xs, k):\n    n = len(xs)\n    if n == 0:\n        return\n    for _ in range(k % n):\n        rotate_one(xs)",
+  "tests": "xs = [1, 2, 3, 4, 5]\nrotate_slow(xs, 2)\nassert xs == [4, 5, 1, 2, 3]\n\nxs = [1, 2, 3]\nrotate_slow(xs, 0)\nassert xs == [1, 2, 3]\n\nxs = [1, 2, 3]\nrotate_slow(xs, 3)\nassert xs == [1, 2, 3]\n\nxs = [1, 2, 3]\nrotate_slow(xs, 7)\nassert xs == [3, 1, 2]\n\nxs = []\nrotate_slow(xs, 4)\nassert xs == []\n\nxs = list(range(50))\nrotate_slow(xs, 10 ** 9 + 1)\nassert xs == [49] + list(range(49))\n\nagainst(lambda xs, k: (rotate_slow(xs, k), xs), lambda xs, k: (None, [xs[(i - k) % len(xs)] for i in range(len(xs))]), lambda r: ([r.randint(0, 9) for _ in range(r.randint(0, 8))], r.randint(0, 20)))",
+  "notes": "Each call moves all `n` items, so this is about `n * (k % n)` moves. For `k` near `n` that is close to `n * n`, to put each item `k` places over.",
+  "source": "dsa/arrays/10-triple-reversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "triple-reversal",
+   "atom::rotate-by-one",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "`reverse_part(xs, lo, hi)` is given: it reverses the half-open stretch `xs[lo:hi]` in place and leaves the rest alone. Write `reverse_last(xs, k)` for `0 <= k <= len(xs)`: in place, reverse the last `k` items and leave the rest alone. `[1, 2, 3, 4, 5]` with `k = 3` becomes `[1, 2, 5, 4, 3]`. Call `reverse_part`. First, one line saying which half-open stretch the last `k` items are.",
+  "setup": "def reverse_part(xs, lo, hi):\n    i, j = lo, hi - 1\n    while i < j:\n        xs[i], xs[j] = xs[j], xs[i]\n        i += 1\n        j -= 1",
+  "solution": "# the last k items are xs[n - k:n]: n - k items come before them\ndef reverse_last(xs, k):\n    n = len(xs)\n    reverse_part(xs, n - k, n)",
+  "tests": "xs = [1, 2, 3, 4, 5]\nreverse_last(xs, 3)\nassert xs == [1, 2, 5, 4, 3]\n\nxs = [1, 2, 3]\nreverse_last(xs, 3)\nassert xs == [3, 2, 1]\n\nxs = [1, 2, 3]\nreverse_last(xs, 0)\nassert xs == [1, 2, 3]\n\nxs = [1, 2, 3]\nreverse_last(xs, 1)\nassert xs == [1, 2, 3]\n\nxs = []\nreverse_last(xs, 0)\nassert xs == []\n\nagainst(lambda xs, k: (reverse_last(xs, k), xs), lambda xs, k: (None, xs[:len(xs) - k] + xs[len(xs) - k:][::-1]), lambda r: (lambda xs: (xs, r.randint(0, len(xs))))([r.randint(0, 9) for _ in range(r.randint(0, 8))]))",
+  "notes": "**Watch out!** The stretch starts at `n - k`, not `n - k - 1` or `n - 1 - k`. With `k = 0` it is `xs[n:n]`, which is empty, and that settles it.",
+  "source": "dsa/arrays/10-triple-reversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "triple-reversal",
+   "atom::reverse-blocks",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "`reverse_part(xs, lo, hi)` is given: it reverses the half-open stretch `xs[lo:hi]` in place and leaves the rest alone. Write `reverse_sides(xs, m)` for `0 <= m <= len(xs)`: in place, reverse `xs[:m]` and reverse `xs[m:]`, each on its own. `[1, 2, 3, 4, 5]` with `m = 2` becomes `[2, 1, 5, 4, 3]`. Call `reverse_part`. First, one line naming each stretch as a half-open range.",
+  "setup": "def reverse_part(xs, lo, hi):\n    i, j = lo, hi - 1\n    while i < j:\n        xs[i], xs[j] = xs[j], xs[i]\n        i += 1\n        j -= 1",
+  "solution": "# the front block is xs[0:m] and the back block is xs[m:n]; m is past the end of one and the start of the other\ndef reverse_sides(xs, m):\n    n = len(xs)\n    reverse_part(xs, 0, m)\n    reverse_part(xs, m, n)",
+  "tests": "xs = [1, 2, 3, 4, 5]\nreverse_sides(xs, 2)\nassert xs == [2, 1, 5, 4, 3]\n\nxs = [1, 2, 3, 4]\nreverse_sides(xs, 0)\nassert xs == [4, 3, 2, 1]\n\nxs = [1, 2, 3, 4]\nreverse_sides(xs, 4)\nassert xs == [4, 3, 2, 1]\n\nxs = [1, 2, 3]\nreverse_sides(xs, 1)\nassert xs == [1, 3, 2]\n\nxs = []\nreverse_sides(xs, 0)\nassert xs == []\n\nagainst(lambda xs, m: (reverse_sides(xs, m), xs), lambda xs, m: (None, xs[:m][::-1] + xs[m:][::-1]), lambda r: (lambda xs: (xs, r.randint(0, len(xs))))([r.randint(0, 9) for _ in range(r.randint(0, 8))]))",
+  "notes": "With half-open stretches the same `m` ends one block and starts the next, with no `+ 1` between them. The blocks keep their places; only their insides flip.",
+  "source": "dsa/arrays/10-triple-reversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "triple-reversal",
+   "atom::reverse-blocks",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "`reverse_part(xs, lo, hi)` is given: it reverses the half-open stretch `xs[lo:hi]` in place and leaves the rest alone. Write `rotate(xs, k)`: in place, move the item at index `i` to index `(i + k) % n`, with three calls to `reverse_part` and no second list. `[1, 2, 3, 4, 5]` with `k = 2` becomes `[4, 5, 1, 2, 3]`. `k` can be any integer, and it returns nothing. First, one line for `k` after wrapping and one for what `xs[:k]` and `xs[k:]` hold after the whole reversal.",
+  "setup": "def reverse_part(xs, lo, hi):\n    i, j = lo, hi - 1\n    while i < j:\n        xs[i], xs[j] = xs[j], xs[i]\n        i += 1\n        j -= 1",
+  "solution": "# k = how many items move from the back to the front, wrapped so 0 <= k < n\n# after the whole reversal: xs[:k] = the old last k items, backwards\n#                           xs[k:] = the old first n - k items, backwards\n# after the two block reversals: both blocks read forwards\ndef rotate(xs, k):\n    n = len(xs)\n    if n == 0:\n        return\n    k %= n\n    reverse_part(xs, 0, n)\n    reverse_part(xs, 0, k)\n    reverse_part(xs, k, n)",
+  "tests": "xs = [1, 2, 3, 4, 5]\nrotate(xs, 2)\nassert xs == [4, 5, 1, 2, 3]\n\nxs = [1, 2, 3, 4]\nrotate(xs, 1)\nassert xs == [4, 1, 2, 3]\n\nxs = [1, 2, 3]\nrotate(xs, 0)\nassert xs == [1, 2, 3]\n\nxs = [1, 2, 3]\nrotate(xs, 3)\nassert xs == [1, 2, 3]\n\nxs = [1, 2, 3]\nrotate(xs, 7)\nassert xs == [3, 1, 2]\n\nxs = [1, 2, 3, 4]\nrotate(xs, -1)\nassert xs == [2, 3, 4, 1]\n\nxs = []\nrotate(xs, 3)\nassert xs == []\n\nassert rotate([1, 2, 3], 1) is None\n\nagainst(lambda xs, k: (rotate(xs, k), xs), lambda xs, k: (None, [xs[(i - k) % len(xs)] for i in range(len(xs))]), lambda r: ([r.randint(0, 9) for _ in range(r.randint(0, 8))], r.randint(-10, 20)))",
+  "notes": "The Pythonic form changes the caller's list, and it builds a whole second list to do it. The three reversals don't, which is the reason the trick exists.",
+  "source": "dsa/arrays/10-triple-reversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "triple-reversal",
+   "atom::triple-reversal",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def rotate(xs, k):\n    n = len(xs)\n    if n == 0:\n        return\n    cut = n - k % n\n    xs[:] = xs[cut:] + xs[:cut]"
+ },
+ {
+  "front": "`reverse_part(xs, lo, hi)` is given: it reverses the half-open stretch `xs[lo:hi]` in place and leaves the rest alone. Write `rotate_left(xs, k)`: in place, move the item at index `i` to index `(i - k) % n`, with three calls to `reverse_part` and no second list. `[1, 2, 3, 4, 5]` with `k = 2` becomes `[3, 4, 5, 1, 2]`. `k` can be any integer, and it returns nothing. The block that moves is the *first* `k` items. First, one line for `k` after wrapping and one for where the two blocks sit after the whole reversal.",
+  "setup": "def reverse_part(xs, lo, hi):\n    i, j = lo, hi - 1\n    while i < j:\n        xs[i], xs[j] = xs[j], xs[i]\n        i += 1\n        j -= 1",
+  "solution": "# k = how many items move from the front to the back, wrapped so 0 <= k < n\n# after the whole reversal: xs[:n - k] = the old last n - k items, backwards\n#                           xs[n - k:] = the old first k items, backwards\ndef rotate_left(xs, k):\n    n = len(xs)\n    if n == 0:\n        return\n    k %= n\n    reverse_part(xs, 0, n)\n    reverse_part(xs, 0, n - k)\n    reverse_part(xs, n - k, n)",
+  "tests": "xs = [1, 2, 3, 4, 5]\nrotate_left(xs, 2)\nassert xs == [3, 4, 5, 1, 2]\n\nxs = [1, 2, 3, 4]\nrotate_left(xs, 1)\nassert xs == [2, 3, 4, 1]\n\nxs = [1, 2, 3]\nrotate_left(xs, 0)\nassert xs == [1, 2, 3]\n\nxs = [1, 2, 3]\nrotate_left(xs, 3)\nassert xs == [1, 2, 3]\n\nxs = [1, 2, 3]\nrotate_left(xs, 7)\nassert xs == [2, 3, 1]\n\nxs = [1, 2, 3, 4]\nrotate_left(xs, -1)\nassert xs == [4, 1, 2, 3]\n\nxs = []\nrotate_left(xs, 3)\nassert xs == []\n\nagainst(lambda xs, k: (rotate_left(xs, k), xs), lambda xs, k: (None, [xs[(i + k) % len(xs)] for i in range(len(xs))]), lambda r: ([r.randint(0, 9) for _ in range(r.randint(0, 8))], r.randint(-10, 20)))",
+  "notes": "The whole reversal puts the old *back* block in front, so the split is at that block's length. Going right the back block has `k` items; going left it has `n - k`.",
+  "source": "dsa/arrays/10-triple-reversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "triple-reversal",
+   "atom::triple-reversal",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "`reverse_part(xs, lo, hi)` is given: it reverses the half-open stretch `xs[lo:hi]` in place and leaves the rest alone. Write `rotate_parts_first(xs, k)`: in place, move the item at index `i` to index `(i + k) % n`, with three calls to `reverse_part`, the whole reversal *last*: reverse each block where it stands, then reverse everything. `[1, 2, 3, 4, 5]` with `k = 2` becomes `[4, 5, 1, 2, 3]`, and `k` can be any integer. First, one line for `k` after wrapping and one for which two stretches the blocks are *before* anything has moved.",
+  "setup": "def reverse_part(xs, lo, hi):\n    i, j = lo, hi - 1\n    while i < j:\n        xs[i], xs[j] = xs[j], xs[i]\n        i += 1\n        j -= 1",
+  "solution": "# k = how many items move from the back to the front, wrapped so 0 <= k < n\n# before anything moves: xs[:n - k] is the block that ends up behind, xs[n - k:] the block that ends up in front\n# after the two block reversals each is backwards in its old place; the whole reversal trades them and flips them back\ndef rotate_parts_first(xs, k):\n    n = len(xs)\n    if n == 0:\n        return\n    k %= n\n    reverse_part(xs, 0, n - k)\n    reverse_part(xs, n - k, n)\n    reverse_part(xs, 0, n)",
+  "tests": "xs = [1, 2, 3, 4, 5]\nrotate_parts_first(xs, 2)\nassert xs == [4, 5, 1, 2, 3]\n\nxs = [1, 2, 3, 4]\nrotate_parts_first(xs, 1)\nassert xs == [4, 1, 2, 3]\n\nxs = [1, 2, 3]\nrotate_parts_first(xs, 0)\nassert xs == [1, 2, 3]\n\nxs = [1, 2, 3]\nrotate_parts_first(xs, 7)\nassert xs == [3, 1, 2]\n\nxs = [1, 2, 3, 4]\nrotate_parts_first(xs, -1)\nassert xs == [2, 3, 4, 1]\n\nxs = []\nrotate_parts_first(xs, 3)\nassert xs == []\n\nagainst(lambda xs, k: (rotate_parts_first(xs, k), xs), lambda xs, k: (None, [xs[(i - k) % len(xs)] for i in range(len(xs))]), lambda r: ([r.randint(0, 9) for _ in range(r.randint(0, 8))], r.randint(-10, 20)))",
+  "notes": "**Watch out!** The split is `n - k` here and `k` in `rotate`. The blocks are split where they are at that moment: before the whole reversal the back block starts at `n - k`, and after it that block is the first `k` slots.",
+  "source": "dsa/arrays/10-triple-reversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "triple-reversal",
+   "atom::triple-reversal",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "`reverse_part(xs, lo, hi)` is given: it reverses the half-open stretch `xs[lo:hi]` in place and leaves the rest alone. `chars` is a list of characters: words of letters with exactly one space between them, and no space at either end. Write `reverse_each_word(chars)`: in place, reverse the letters of each word and leave the words where they are. `list(\"the sky\")` becomes `list(\"eht yks\")`. It returns nothing.\n\nFirst, one line for `start` and one for `end`.",
+  "setup": "def reverse_part(xs, lo, hi):\n    i, j = lo, hi - 1\n    while i < j:\n        xs[i], xs[j] = xs[j], xs[i]\n        i += 1\n        j -= 1",
+  "solution": "# start = index of the first letter of the current word\n# end   = index just past its last letter: a space, or n\ndef reverse_each_word(chars):\n    n = len(chars)\n    start = 0\n    while start < n:\n        end = start\n        while end < n and chars[end] != \" \":\n            end += 1\n        reverse_part(chars, start, end)\n        start = end + 1",
+  "tests": "xs = list(\"the sky\")\nreverse_each_word(xs)\nassert xs == list(\"eht yks\")\n\nxs = list(\"a bc def\")\nreverse_each_word(xs)\nassert xs == list(\"a cb fed\")\n\nxs = list(\"word\")\nreverse_each_word(xs)\nassert xs == list(\"drow\")\n\nxs = []\nreverse_each_word(xs)\nassert xs == []\n\nassert reverse_each_word(list(\"ab cd\")) is None\n\nagainst(lambda cs: (reverse_each_word(cs), cs), lambda cs: (None, list(\" \".join(w[::-1] for w in \"\".join(cs).split(\" \")))), lambda r: (list(' '.join(''.join(r.choice('abc') for _ in range(r.randint(1, 3))) for _ in range(r.randint(0, 4)))),))",
+  "notes": "`start = end + 1` steps over the one space. After the last word `end` is `n`, so `start` becomes `n + 1` and the outer test ends the loop.",
+  "source": "dsa/arrays/10-triple-reversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "triple-reversal",
+   "atom::reverse-words",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "`reverse_each_word(chars)` is given: it reverses the letters of each word of `chars` in place and leaves the words and spaces where they are. `reverse_part(xs, lo, hi)` is given: it reverses the half-open stretch `xs[lo:hi]` in place and leaves the rest alone. `chars` is a list of characters: words of letters with exactly one space between them, and no space at either end. Write `reverse_words(chars)`: in place, put the words in the opposite order, each word still reading forwards. `list(\"the sky is blue\")` becomes `list(\"blue is sky the\")`. It returns nothing. Call `reverse_part` and `reverse_each_word`. First, one line for what the list holds after the whole reversal.",
+  "setup": "def reverse_each_word(chars):\n    n = len(chars)\n    start = 0\n    while start < n:\n        end = start\n        while end < n and chars[end] != \" \":\n            end += 1\n        reverse_part(chars, start, end)\n        start = end + 1\n\ndef reverse_part(xs, lo, hi):\n    i, j = lo, hi - 1\n    while i < j:\n        xs[i], xs[j] = xs[j], xs[i]\n        i += 1\n        j -= 1",
+  "solution": "# after the whole reversal: the words are in the opposite order, each one backwards, still one space apart\n# reversing each word where it stands makes it read forwards again\ndef reverse_words(chars):\n    reverse_part(chars, 0, len(chars))\n    reverse_each_word(chars)",
+  "tests": "xs = list(\"the sky is blue\")\nreverse_words(xs)\nassert xs == list(\"blue is sky the\")\n\nxs = list(\"a bc def\")\nreverse_words(xs)\nassert xs == list(\"def bc a\")\n\nxs = list(\"word\")\nreverse_words(xs)\nassert xs == list(\"word\")\n\nxs = list(\"ab ab\")\nreverse_words(xs)\nassert xs == list(\"ab ab\")\n\nxs = []\nreverse_words(xs)\nassert xs == []\n\nagainst(lambda cs: (reverse_words(cs), cs), lambda cs: (None, list(\" \".join(\"\".join(cs).split(\" \")[::-1]))), lambda r: (list(' '.join(''.join(r.choice('abc') for _ in range(r.randint(1, 3))) for _ in range(r.randint(0, 4)))),))",
+  "notes": "A single space is its own mirror image, so the whole reversal leaves one space between words and none at the ends. That is why `reverse_each_word`'s promise about spaces still holds for its input here.",
+  "source": "dsa/arrays/10-triple-reversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "triple-reversal",
+   "atom::reverse-words",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `rotated_text(s, k)`: a new string in which the character at index `i` of `s` sits at index `(i + k) % n`. `rotated_text(\"abcde\", 2)` is `\"deabc\"`. `k` can be any integer. First, one line for `k` after wrapping and one for `cut`, the index where the string is cut.",
+  "setup": "",
+  "solution": "# k   = how many characters move from the back to the front, wrapped so 0 <= k < n\n# cut = n - k: the index where the back block starts\ndef rotated_text(s, k):\n    n = len(s)\n    if n == 0:\n        return s\n    k %= n\n    cut = n - k\n    return s[cut:] + s[:cut]",
+  "tests": "assert rotated_text(\"abcde\", 2) == \"deabc\"\n\nassert rotated_text(\"abcd\", 1) == \"dabc\"\n\nassert rotated_text(\"abc\", 0) == \"abc\"\n\nassert rotated_text(\"abc\", 3) == \"abc\"\n\nassert rotated_text(\"abc\", 7) == \"cab\"\n\nassert rotated_text(\"abcd\", -1) == \"bcda\"\n\nassert rotated_text(\"\", 5) == \"\"\n\nagainst(rotated_text, lambda s, k: \"\".join(s[(i - k) % len(s)] for i in range(len(s))), lambda r: (''.join(r.choice('abcd') for _ in range(r.randint(0, 7))), r.randint(-10, 20)))",
+  "notes": "The slices are already the short form, so there's no separate Pythonic one. With `k = 0` the cut is `n`: `s[n:]` is empty and `s[:n]` is everything.",
+  "source": "dsa/arrays/10-triple-reversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "triple-reversal",
+   "atom::rotate-new",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `rotated_copy(xs, k)`: a *new* list in which the item at index `i` of `xs` sits at index `(i + k) % n`. The caller's list must be left as it was. `rotated_copy([1, 2, 3, 4, 5], 2)` is `[4, 5, 1, 2, 3]`. `k` can be any integer. First, one line for what `out[j]` holds.",
+  "setup": "",
+  "solution": "# out[j] = the item of xs that belongs at index j: out[(i + k) % n] = xs[i] for every i\ndef rotated_copy(xs, k):\n    n = len(xs)\n    out = [None] * n\n    for i in range(n):\n        out[(i + k) % n] = xs[i]\n    return out",
+  "tests": "assert rotated_copy([1, 2, 3, 4, 5], 2) == [4, 5, 1, 2, 3]\n\nassert rotated_copy([1, 2, 3, 4], 1) == [4, 1, 2, 3]\n\nassert rotated_copy([1, 2, 3], 0) == [1, 2, 3]\n\nassert rotated_copy([1, 2, 3], 7) == [3, 1, 2]\n\nassert rotated_copy([1, 2, 3, 4], -1) == [2, 3, 4, 1]\n\nassert rotated_copy([], 3) == []\n\nassert unchanged(rotated_copy, [1, 2, 3], 1) == [3, 1, 2]\n\nxs = [1, 2, 3]\nassert rotated_copy(xs, 0) is not xs\n\nagainst(rotated_copy, lambda xs, k: [xs[(i - k) % len(xs)] for i in range(len(xs))], lambda r: ([r.randint(0, 9) for _ in range(r.randint(0, 8))], r.randint(-10, 20)))",
+  "notes": "This is 04's `rotated`. Each item goes straight to its slot, once. Copying the list and calling `rotate` on the copy is also right, and it does the same work plus the swaps.",
+  "source": "dsa/arrays/10-triple-reversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "triple-reversal",
+   "atom::rotate-new",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def rotated_copy(xs, k):\n    n = len(xs)\n    if n == 0:\n        return []\n    cut = n - k % n\n    return xs[cut:] + xs[:cut]"
+ }
+]

@@ -1,0 +1,161 @@
+[
+ {
+  "front": "`row` is a list of cells, each 1 (live) or 0 (dead). Write `spread(row)`: a *new* list where cell `i` is 1 when the cell itself or either of its two neighbors is live in `row`, and 0 otherwise. A neighbor that would be off the row counts as dead. `spread([0, 0, 1, 0, 0])` is `[0, 1, 1, 1, 0]`, and `row` is left as it was. Preallocate and fill by index. First, one line for the new list: what slot `i` holds, and which slots are filled so far.",
+  "setup": "",
+  "solution": "# out[i] = 1 when cell i or one of its neighbors is live in row; slots [0, i) are filled; starts as n zeros\ndef spread(row):\n    n = len(row)\n    out = [0] * n\n    for i in range(n):\n        live = row[i]\n        if i - 1 >= 0 and row[i - 1] == 1:\n            live = 1\n        if i + 1 < n and row[i + 1] == 1:\n            live = 1\n        out[i] = live\n    return out",
+  "tests": "assert spread([0, 0, 1, 0, 0]) == [0, 1, 1, 1, 0]\nassert spread([0, 0, 1]) == [0, 1, 1]\nassert spread([1, 0, 0]) == [1, 1, 0]\nassert spread([1, 0, 0, 0, 1]) == [1, 1, 0, 1, 1]\nassert spread([0, 0]) == [0, 0]\nassert spread([1]) == [1]\nassert spread([]) == []\n\nassert unchanged(spread, [0, 1, 0]) == [1, 1, 1]\n\nrow = [0]\nassert spread(row) is not row\n\nagainst(spread, lambda row: [int(any(row[j] for j in (i - 1, i, i + 1) if 0 <= j < len(row))) for i in range(len(row))], lambda r: ([r.randint(0, 1) for _ in range(r.randint(0, 8))],))",
+  "pythonic": "def spread(row):\n    return [int(any(row[max(i - 1, 0):i + 2])) for i in range(len(row))]",
+  "notes": "Every read is of `row`, which never changes, so each slot is worked out from the row as it is now. `[0, 0, 1]` is the case that catches a missing left test: without it, cell 0 reads `row[-1]`, the last cell, as its neighbor. In the Pythonic form the slice start needs `max(i - 1, 0)` for the same reason.",
+  "source": "dsa/arrays/12-two-states",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-states",
+   "atom::next-in-copy"
+  ],
+  "variants": [
+   {
+    "front": "`damp` has one entry per fence post, in order: 1 for a post that is damp today and 0 for a dry one. By tomorrow, damp reaches the posts next to a damp one, and a damp post stays damp. Write `spread(damp)`: a *new* list for tomorrow, with `damp` left as it was. The posts at the two ends have only one neighbor.",
+    "setup": "damp = [0, 0, 0, 1, 0]",
+    "tests": "assert spread(damp) == [0, 0, 1, 1, 1]\nassert damp == [0, 0, 0, 1, 0]\nassert spread([0, 0, 1]) == [0, 1, 1]\nassert spread([1, 0, 0]) == [1, 1, 0]\nassert spread([0]) == [0]\nassert spread([]) == []"
+   },
+   {
+    "front": "Write `spread(row)` for a list of 0s and 1s: return a new list `out` of the same length with `out[i] == 1` exactly when at least one of `row[i - 1]`, `row[i]`, `row[i + 1]` is 1, counting only the indices inside `[0, len(row))`. `row` must not change.",
+    "setup": "",
+    "tests": "assert spread([0, 1, 0, 0]) == [1, 1, 1, 0]\nassert spread([0, 0, 0, 1]) == [0, 0, 1, 1]\nassert spread([1, 0, 0, 0]) == [1, 1, 0, 0]\nassert spread([0, 0, 0]) == [0, 0, 0]\nrow = [1, 0]\nassert spread(row) == [1, 1] and row == [1, 0]"
+   }
+  ]
+ },
+ {
+  "front": "`cells` is a list of packed cells, each 0, 1, 2 or 3, where a cell holds `old + 2 * new` for an old state and a new state that are each 0 or 1. Write `unpacked(cells)`: two new lists, `(olds, news)`, the old states and the new states in order. `unpacked([3, 2, 1, 0])` is `([1, 0, 1, 0], [1, 1, 0, 0])`. `cells` is left as it was. First, one line saying how each state is read out of a packed cell.",
+  "setup": "",
+  "solution": "# cell % 2 is the old state, and cell // 2 is the new state\n# olds, news = the old and new states of the cells read so far, in reading order; both start empty\ndef unpacked(cells):\n    olds, news = [], []\n    for cell in cells:\n        olds.append(cell % 2)\n        news.append(cell // 2)\n    return olds, news",
+  "tests": "assert unpacked([3, 2, 1, 0]) == ([1, 0, 1, 0], [1, 1, 0, 0])\nassert unpacked([2, 2]) == ([0, 0], [1, 1])\nassert unpacked([1]) == ([1], [0])\nassert unpacked([]) == ([], [])\n\nassert unchanged(unpacked, [3, 2]) == ([1, 0], [1, 1])\n\nagainst(unpacked, lambda cells: ([c % 2 for c in cells], [c // 2 for c in cells]), lambda r: ([r.randint(0, 3) for _ in range(r.randint(0, 8))],))",
+  "pythonic": "def unpacked(cells):\n    return [cell % 2 for cell in cells], [cell // 2 for cell in cells]",
+  "notes": "The packed number is two digits in base 2: the old state is the ones digit and the new state is the twos digit. A 2 is a dead cell that will be live, so reading it as live because it isn't 0 gets the old state wrong. The Pythonic form reads the list twice, which costs nothing that matters here.",
+  "source": "dsa/arrays/12-two-states",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-states",
+   "atom::two-in-one-cell"
+  ],
+  "variants": [
+   {
+    "front": "A row of lamps is halfway through an update. Each entry of `lamps` is one number holding both whether the lamp is on now (0 or 1) and whether it will be on next (0 or 1), packed as `now + 2 * next`. Write `unpacked(lamps)`: two new lists, the lamps as they are now and the lamps as they will be, in that order.",
+    "setup": "lamps = [1, 3, 0, 2, 2]",
+    "tests": "now, nxt = unpacked(lamps)\nassert now == [1, 1, 0, 0, 0]\nassert nxt == [0, 1, 0, 1, 1]\nassert lamps == [1, 3, 0, 2, 2]\nassert unpacked([]) == ([], [])"
+   },
+   {
+    "front": "Each item of `cells` is `a + 2 * b` with `a` and `b` each 0 or 1. Write `unpacked(cells)`: return `(olds, news)`, two new lists with `olds[i] == a` and `news[i] == b` for item `i`. `cells` must not change.",
+    "setup": "",
+    "tests": "assert unpacked([0, 1, 2, 3]) == ([0, 1, 0, 1], [0, 0, 1, 1])\nassert unpacked([3, 3]) == ([1, 1], [1, 1])\nassert unpacked([2]) == ([0], [1])\ncells = [1, 2]\nassert unpacked(cells) == ([1, 0], [0, 1]) and cells == [1, 2]"
+   }
+  ]
+ },
+ {
+  "front": "`row` is a list of cells, each 1 (live) or 0 (dead). Every cell changes at once: a cell is live next when at least two of *itself and its two neighbors* are live now, and a missing neighbor counts as dead. Write `step_majority(row)`: in place, with no second list, and returning nothing. `[1, 0, 1, 0, 0]` becomes `[0, 1, 0, 0, 0]`. First, one line saying what `row[j] % 2` is during the first loop, and one for the cell being marked.",
+  "setup": "",
+  "solution": "# all through the first loop, row[j] % 2 is cell j's old state, for every j, marked or not\n# i = the cell being marked: row[:i] has been marked and row[i:] has not\ndef step_majority(row):\n    n = len(row)\n    for i in range(n):\n        count = row[i]\n        if i - 1 >= 0:\n            count += row[i - 1] % 2\n        if i + 1 < n:\n            count += row[i + 1] % 2\n        if count >= 2:\n            row[i] += 2\n    for i in range(n):\n        row[i] //= 2",
+  "tests": "row = [1, 0, 1, 0, 0]\nstep_majority(row)\nassert row == [0, 1, 0, 0, 0]\n\nrow = [1, 1, 0, 0]\nstep_majority(row)\nassert row == [1, 1, 0, 0]\n\nrow = [0, 1, 0]\nstep_majority(row)\nassert row == [0, 0, 0]\n\nrow = [1, 1, 1]\nstep_majority(row)\nassert row == [1, 1, 1]\n\nrow = [0, 0, 1]\nstep_majority(row)\nassert row == [0, 0, 0]\n\nrow = [1]\nstep_majority(row)\nassert row == [0]\n\nrow = []\nstep_majority(row)\nassert row == []\n\nassert step_majority([1, 1]) is None\n\nagainst(lambda row: (step_majority(row), row), lambda row: (None, (lambda row: [int(sum(row[j] for j in (i - 1, i, i + 1) if 0 <= j < len(row)) >= 2) for i in range(len(row))])(row)), lambda r: ([r.randint(0, 1) for _ in range(r.randint(0, 8))],))",
+  "notes": "No clean Pythonic form: the list is changed in place, with no second list. `row[i]` is read before it is marked, so it needs no `% 2`. The left neighbor has been marked and does. `[1, 0, 1, 0, 0]` is the case that catches a left neighbor read without it: cell 1 is marked to 2, and cell 2 then counts a dead cell as two live ones.",
+  "source": "dsa/arrays/12-two-states",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-states",
+   "atom::row-in-place"
+  ],
+  "variants": [
+   {
+    "front": "`votes` has one entry per person in a line: 1 for yes and 0 for no. In one round, everyone changes at the same moment to what most of their little group says, where the group is the person and the people on either side. Someone at an end has a group of two, and with a group of two it takes both to make a yes. Write `step_majority(votes)`: do one round in place, with no second list, and return nothing.",
+    "setup": "votes = [1, 1, 0, 1, 0, 0]",
+    "tests": "step_majority(votes)\nassert votes == [1, 1, 1, 0, 0, 0]\nstep_majority(votes)\nassert votes == [1, 1, 1, 0, 0, 0]\nrow = [1, 0, 1, 0, 0]\nassert step_majority(row) is None\nassert row == [0, 1, 0, 0, 0]\nrow = [0, 1]\nstep_majority(row)\nassert row == [0, 0]"
+   },
+   {
+    "front": "Write `step_majority(row)` for a list of 0s and 1s: afterwards, `row[i]` is 1 exactly when at least two of `old[i - 1]`, `old[i]`, `old[i + 1]` were 1, where `old` is the list as it was at the call and only indices inside `[0, n)` count. Change `row` in place, build no other list, and return nothing.",
+    "setup": "",
+    "tests": "row = [0, 1, 1, 0, 1]\nstep_majority(row)\nassert row == [0, 1, 1, 1, 0]\nrow = [1, 0, 1, 0, 1]\nstep_majority(row)\nassert row == [0, 1, 0, 1, 0]\nrow = [1, 1]\nstep_majority(row)\nassert row == [1, 1]\nrow = [1]\nassert step_majority(row) is None and row == [0]"
+   }
+  ]
+ },
+ {
+  "front": "`grid` is a list of rows of 0s and 1s, with at least one row and one column. Write `beside(grid, r, c)`: how many of the up to four cells that share a *side* with `grid[r][c]` are live. Those are the cells above, below, left and right of it. Corners don't count, the cell itself doesn't count, and anything off the grid counts as dead. First, one line saying which cells are read, and one for `count`.",
+  "setup": "",
+  "solution": "# the cells read are (r - 1, c), (r + 1, c), (r, c - 1) and (r, c + 1), each only if it is on the grid\n# count = the live ones among those read so far; starts at 0\ndef beside(grid, r, c):\n    rows, cols = len(grid), len(grid[0])\n    count = 0\n    for rr, cc in ((r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1)):\n        if 0 <= rr < rows and 0 <= cc < cols:\n            count += grid[rr][cc]\n    return count",
+  "tests": "g = [[1, 1, 1],\n     [1, 0, 1],\n     [1, 1, 1]]\nassert beside(g, 1, 1) == 4\nassert beside(g, 0, 0) == 2\nassert beside(g, 0, 1) == 2\nassert beside(g, 2, 2) == 2\n\ng = [[0, 0, 1],\n     [0, 0, 0],\n     [1, 0, 0]]\nassert beside(g, 0, 0) == 0\nassert beside(g, 2, 2) == 0\nassert beside(g, 1, 1) == 0\nassert beside(g, 1, 2) == 1\n\nassert beside([[1]], 0, 0) == 0\nassert beside([[1, 1, 0]], 0, 1) == 1\nassert beside([[1], [1], [1]], 1, 0) == 2\n\nassert unchanged(beside, [[1, 0], [1, 1]], 0, 1) == 2\n\nagainst(beside, lambda g, r, c: sum(g[rr][cc] for rr, cc in ((r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1)) if 0 <= rr < len(g) and 0 <= cc < len(g[0])), lambda r: (lambda g: (g, r.randrange(len(g)), r.randrange(len(g[0]))))((lambda rows, cols: [[r.randint(0, 1) for _ in range(cols)] for _ in range(rows)])(r.randint(1, 5), r.randint(1, 5))))",
+  "pythonic": "def beside(grid, r, c):\n    return sum(grid[rr][cc] for rr, cc in ((r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1))\n               if 0 <= rr < len(grid) and 0 <= cc < len(grid[0]))",
+  "notes": "Four named cells are shorter here than two loops over a 3-by-3 block with the corners and the center cut out. The bounds test is the same one in both directions. The grid with live cells in two opposite corners is the case that catches a missing test: row `-1` and column `-1` would wrap to the far side.",
+  "source": "dsa/arrays/12-two-states",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-states",
+   "atom::grid-neighbors"
+  ],
+  "variants": [
+   {
+    "front": "`seats` is a seating chart, a list of rows, with 1 for a taken seat and 0 for an empty one. Write `beside(seats, r, c)`: how many of the seats directly in front of, behind, left of and right of seat `(r, c)` are taken. Diagonal seats don't count, and neither does the seat itself. A seat at the edge of the room has fewer seats around it.",
+    "setup": "seats = [[1, 0, 1, 1],\n         [1, 1, 0, 1],\n         [0, 1, 1, 0]]",
+    "tests": "assert beside(seats, 1, 1) == 2\nassert beside(seats, 1, 2) == 4\nassert beside(seats, 0, 0) == 1\nassert beside(seats, 2, 3) == 2\nassert beside(seats, 2, 0) == 2\nassert beside(seats, 0, 3) == 2\nassert beside([[0, 0, 1], [0, 0, 0], [1, 0, 0]], 0, 0) == 0"
+   },
+   {
+    "front": "Write `beside(grid, r, c)` for a grid of 0s and 1s with at least one cell: return `grid[r - 1][c] + grid[r + 1][c] + grid[r][c - 1] + grid[r][c + 1]`, leaving out every term whose row is outside `[0, rows)` or whose column is outside `[0, cols)`. `grid` must not change.",
+    "setup": "",
+    "tests": "g = [[0, 1, 0], [1, 1, 1], [0, 1, 0]]\nassert beside(g, 1, 1) == 4\nassert beside(g, 0, 0) == 2\nassert beside(g, 2, 1) == 1\nassert beside([[0, 1], [0, 0]], 1, 0) == 0\nassert beside([[1, 0], [0, 1]], 0, 0) == 0\nassert beside([[1]], 0, 0) == 0\nassert g == [[0, 1, 0], [1, 1, 1], [0, 1, 0]]"
+   }
+  ]
+ },
+ {
+  "front": "`grid` is a grid of 0s and 1s with at least one cell. Every cell changes at once, by this rule: a dead cell with exactly 2 live neighbors (of its up to eight) becomes live, and every live cell dies. Write `seeds_step(grid)`: in place, with no second grid, and returning nothing. `around_old(grid, r, c)` is given: it returns how many of the cells around `grid[r][c]` have a live old state (`cell % 2 == 1`), and it works on a partly marked grid. First, one line saying what `grid[r][c] % 2` is during the marking pass, and one for the cell being marked.",
+  "setup": "def around_old(grid, r, c):\n    rows, cols = len(grid), len(grid[0])\n    count = 0\n    for rr in range(r - 1, r + 2):\n        for cc in range(c - 1, c + 2):\n            if (rr, cc) == (r, c):\n                continue\n            if 0 <= rr < rows and 0 <= cc < cols:\n                count += grid[rr][cc] % 2\n    return count\n\ndef _want_seeds(g):\n    def n(r, c):\n        return sum(g[rr][cc] for rr in range(r - 1, r + 2) for cc in range(c - 1, c + 2)\n                   if (rr, cc) != (r, c) and 0 <= rr < len(g) and 0 <= cc < len(g[0]))\n    return [[int(g[r][c] == 0 and n(r, c) == 2) for c in range(len(g[0]))] for r in range(len(g))]\n",
+  "solution": "# all through the first pass, grid[r][c] % 2 is that cell's old state, for every cell, marked or not\n# (r, c) = the cell being marked: the rows above it and the cells to its left in its row are marked\ndef seeds_step(grid):\n    rows, cols = len(grid), len(grid[0])\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == 0 and around_old(grid, r, c) == 2:\n                grid[r][c] += 2\n    for r in range(rows):\n        for c in range(cols):\n            grid[r][c] //= 2",
+  "tests": "g = [[1, 1],\n     [0, 0]]\nseeds_step(g)\nassert g == [[0, 0], [1, 1]]\n\ng = [[0, 1, 0],\n     [0, 0, 0],\n     [0, 1, 0]]\nseeds_step(g)\nassert g == [[0, 0, 0],\n             [1, 1, 1],\n             [0, 0, 0]]\n\ng = [[1, 1, 1]]\nseeds_step(g)\nassert g == [[0, 0, 0]]\n\ng = [[1, 0, 1]]\nseeds_step(g)\nassert g == [[0, 1, 0]]\n\ng = [[1]]\nseeds_step(g)\nassert g == [[0]]\n\nrows = [[0, 0], [0, 0]]\ng = rows\nseeds_step(g)\nassert g is rows and g == [[0, 0], [0, 0]]\n\nassert seeds_step([[1, 0]]) is None\n\nagainst(lambda g: (seeds_step(g), g), lambda g: (None, _want_seeds(g)), lambda r: (lambda rows, cols: ([[r.randint(0, 1) for _ in range(cols)] for _ in range(rows)],))(r.randint(1, 5), r.randint(1, 5)))",
+  "notes": "No clean Pythonic form: the grid is changed in place, with no second grid. A live cell is never marked, so it holds 1 through the first pass and `// 2` makes it 0. `grid[r][c] == 0` is safe because the cell is read before it is marked. Two live cells side by side above two dead ones is the case that catches a count of new states: the first dead cell turns live and would be counted by the second.",
+  "source": "dsa/arrays/12-two-states",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-states",
+   "atom::life-in-place"
+  ],
+  "variants": [
+   {
+    "front": "`field` is a grid of plots: 1 for a plot with a plant in it and 0 for a bare one. Each season every plant dies, and a bare plot sprouts when exactly 2 of the up to eight plots around it had plants at the start of the season. Write `seeds_step(field)`: move the field one season on, in place, with no second grid, and return nothing. `around_old(grid, r, c)` is given: on a grid of packed cells it returns how many of the cells around `(r, c)` have a live old state (`cell % 2 == 1`).",
+    "setup": "def around_old(grid, r, c):\n    rows, cols = len(grid), len(grid[0])\n    count = 0\n    for rr in range(r - 1, r + 2):\n        for cc in range(c - 1, c + 2):\n            if (rr, cc) == (r, c):\n                continue\n            if 0 <= rr < rows and 0 <= cc < cols:\n                count += grid[rr][cc] % 2\n    return count\n\nfield = [[1, 0, 0],\n         [1, 0, 0],\n         [0, 0, 0]]",
+    "tests": "seeds_step(field)\nassert field == [[0, 1, 0],\n                 [0, 1, 0],\n                 [0, 0, 0]]\nseeds_step(field)\nassert field == [[1, 0, 1],\n                 [1, 0, 1],\n                 [0, 0, 0]]\ng = [[1, 1], [0, 0]]\nassert seeds_step(g) is None\nassert g == [[0, 0], [1, 1]]"
+   },
+   {
+    "front": "Write `seeds_step(grid)` for a grid of 0s and 1s: afterwards, `grid[r][c]` is 1 exactly when `old[r][c]` was 0 and exactly two of the up to eight cells around it were 1 in `old`, the grid as it was at the call. Change `grid` in place, build no other grid, and return nothing. `around_old(grid, r, c)` is given: it counts the cells around `(r, c)` whose value is odd.",
+    "setup": "def around_old(grid, r, c):\n    rows, cols = len(grid), len(grid[0])\n    count = 0\n    for rr in range(r - 1, r + 2):\n        for cc in range(c - 1, c + 2):\n            if (rr, cc) == (r, c):\n                continue\n            if 0 <= rr < rows and 0 <= cc < cols:\n                count += grid[rr][cc] % 2\n    return count\n",
+    "tests": "g = [[1, 0, 1], [0, 0, 0]]\nseeds_step(g)\nassert g == [[0, 1, 0], [0, 1, 0]]\ng = [[1, 1], [1, 1]]\nseeds_step(g)\nassert g == [[0, 0], [0, 0]]\ng = [[1, 1], [0, 0]]\nseeds_step(g)\nassert g == [[0, 0], [1, 1]]\ng = [[0]]\nassert seeds_step(g) is None and g == [[0]]"
+   }
+  ]
+ },
+ {
+  "front": "`row` holds any whole numbers. Write `differences_in_place(row)`: in place, with no second list, each cell becomes itself minus the number its left neighbor held *before* the change. Cell 0 has no left neighbor, and the missing one counts as 0. `[5, 7, 10]` becomes `[5, 2, 3]`. It returns nothing. First, one line for the carried value: which cell's number it is, and its starting value.",
+  "setup": "",
+  "solution": "# left = the old number of cell i - 1, or 0 when there is no such cell; starts at 0\n# i = the cell being written: row[:i] hold new numbers and row[i:] hold old ones\ndef differences_in_place(row):\n    left = 0\n    for i in range(len(row)):\n        old = row[i]\n        row[i] = old - left\n        left = old",
+  "tests": "row = [5, 7, 10]\ndifferences_in_place(row)\nassert row == [5, 2, 3]\n\nrow = [3, 3, 3]\ndifferences_in_place(row)\nassert row == [3, 0, 0]\n\nrow = [4, -4]\ndifferences_in_place(row)\nassert row == [4, -8]\n\nrow = [1, 2, 4, 8]\ndifferences_in_place(row)\nassert row == [1, 1, 2, 4]\n\nrow = [7]\ndifferences_in_place(row)\nassert row == [7]\n\nrow = []\ndifferences_in_place(row)\nassert row == []\n\nassert differences_in_place([1, 2]) is None\n\nagainst(lambda row: (differences_in_place(row), row), lambda row: (None, (lambda row: [row[i] - (row[i - 1] if i >= 1 else 0) for i in range(len(row))])(row)), lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 8))],))",
+  "notes": "A cell can hold any number here, so there is no spare room to pack a second one in. The only old number still needed after a write is the cell just written, and one carried value holds it. `[1, 2, 4, 8]` is the case that catches reading the left cell after it was overwritten. This rule only looks left, so walking from the right end also works, with nothing carried.",
+  "source": "dsa/arrays/12-two-states",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-states",
+   "atom::no-spare-room"
+  ],
+  "variants": [
+   {
+    "front": "`odometer` holds a car's odometer reading at the end of each day of a trip, and the car started the trip at 0. Write `differences_in_place(odometer)`: in place, with no second list, turn each reading into the distance driven that day. It returns nothing.",
+    "setup": "odometer = [120, 120, 310, 365]",
+    "tests": "assert differences_in_place(odometer) is None\nassert odometer == [120, 0, 190, 55]\nrow = [40]\ndifferences_in_place(row)\nassert row == [40]\nrow = [1, 2, 4, 8]\ndifferences_in_place(row)\nassert row == [1, 1, 2, 4]"
+   },
+   {
+    "front": "Write `differences_in_place(row)`: afterwards, `row[0]` is unchanged and `row[i] == old[i] - old[i - 1]` for every `i >= 1`, where `old` is the list as it was at the call. Change `row` in place, build no other list, and return nothing.",
+    "setup": "",
+    "tests": "row = [2, 5, 5, 1]\ndifferences_in_place(row)\nassert row == [2, 3, 0, -4]\nrow = [-3, -1]\ndifferences_in_place(row)\nassert row == [-3, 2]\nrow = [0, 0, 9]\ndifferences_in_place(row)\nassert row == [0, 0, 9]\nrow = []\nassert differences_in_place(row) is None and row == []"
+   }
+  ]
+ }
+]

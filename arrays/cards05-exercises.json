@@ -1,0 +1,140 @@
+[
+ {
+  "front": "Write `is_mirror(xs)`: whether `xs` reads the same forwards and backwards. No slicing. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
+  "setup": "",
+  "solution": "# lo, hi = the ends of the part not yet checked: every pair outside [lo, hi] matches; start at 0 and len(xs) - 1\ndef is_mirror(xs):\n    lo, hi = 0, len(xs) - 1\n    while lo < hi:\n        if xs[lo] != xs[hi]:\n            return False\n        lo += 1\n        hi -= 1\n    return True",
+  "tests": "assert is_mirror([1, 2, 3, 2, 1]) is True\n\nassert is_mirror([1, 2, 2, 1]) is True\n\nassert is_mirror([1, 2, 3]) is False\n\nassert is_mirror([7]) is True\n\nassert is_mirror([]) is True\n\nassert unchanged(is_mirror, [1, 2, 1]) is True\n\nagainst(is_mirror, lambda xs: xs == xs[::-1], lambda r: ([r.randint(0, 1) for _ in range(r.randint(0, 7))],))",
+  "notes": "The Pythonic form builds a reversed copy and compares all of it. Fine here; the loop is the atom, and it stops at the first mismatch.",
+  "source": "dsa/arrays/05-two-pointers",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-pointers",
+   "atom::two-pointers-ends",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def is_mirror(xs):\n    return xs == xs[::-1]"
+ },
+ {
+  "front": "Write `mirror_depth(xs)`: how many pairs match, counting from the outside in, before the first pair that doesn't. For `[1, 2, 3, 4, 1]` that's 1. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. The return should follow from those lines, with no patching.",
+  "setup": "",
+  "solution": "# lo, hi = the ends of the part not yet checked: every pair outside [lo, hi] matches; start at 0 and len(xs) - 1\n# lo is also how many pairs have matched\ndef mirror_depth(xs):\n    lo, hi = 0, len(xs) - 1\n    while lo < hi and xs[lo] == xs[hi]:\n        lo += 1\n        hi -= 1\n    return lo",
+  "tests": "assert mirror_depth([1, 2, 3, 4, 1]) == 1\n\nassert mirror_depth([1, 2, 3, 2, 1]) == 2\n\nassert mirror_depth([1, 2]) == 0\n\nassert mirror_depth([5]) == 0\n\nassert mirror_depth([]) == 0\n\nagainst(mirror_depth, lambda xs: next((i for i in range(len(xs) // 2) if xs[i] != xs[-1 - i]), len(xs) // 2), lambda r: ([r.randint(0, 1) for _ in range(r.randint(0, 7))],))",
+  "notes": "The count is lo itself, because lo also counts the pairs outside. When every pair matches, lo stops at len(xs) // 2 for odd and even lengths alike.",
+  "source": "dsa/arrays/05-two-pointers",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-pointers",
+   "atom::two-pointers-ends",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `count_mismatches(xs)`: how many of the outside-in pairs don't match. No early exit. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
+  "setup": "",
+  "solution": "# lo, hi = the ends of the part not yet checked; start at 0 and len(xs) - 1\n# n = how many pairs outside [lo, hi] don't match; starts at 0\ndef count_mismatches(xs):\n    n = 0\n    lo, hi = 0, len(xs) - 1\n    while lo < hi:\n        if xs[lo] != xs[hi]:\n            n += 1\n        lo += 1\n        hi -= 1\n    return n",
+  "tests": "assert count_mismatches([1, 2, 3, 4, 1]) == 1\n\nassert count_mismatches([1, 2, 3, 4]) == 2\n\nassert count_mismatches([1, 2, 1]) == 0\n\nassert count_mismatches([]) == 0\n\nagainst(count_mismatches, lambda xs: sum(xs[i] != xs[-1 - i] for i in range(len(xs) // 2)), lambda r: ([r.randint(0, 1) for _ in range(r.randint(0, 7))],))",
+  "notes": "The Pythonic form uses the mirror index -1 - i in place of hi, and len(xs) // 2 as the number of pairs.",
+  "source": "dsa/arrays/05-two-pointers",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-pointers",
+   "atom::two-pointers-ends",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def count_mismatches(xs):\n    return sum(xs[i] != xs[-1 - i] for i in range(len(xs) // 2))"
+ },
+ {
+  "front": "Write `fold(xs)`: the sums of the outside-in pairs, outermost first, as a new list. If there's a middle item, it goes last, on its own. For `[1, 2, 3]` that's `[4, 2]`. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Say what happens to a middle item when the loop ends.",
+  "setup": "",
+  "solution": "# lo, hi = the ends of the part not yet used; start at 0 and len(xs) - 1\n# out = the sums of the pairs outside [lo, hi], outermost first; starts empty\n# lo == hi at the end means one middle item is still unused\ndef fold(xs):\n    out = []\n    lo, hi = 0, len(xs) - 1\n    while lo < hi:\n        out.append(xs[lo] + xs[hi])\n        lo += 1\n        hi -= 1\n    if lo == hi:\n        out.append(xs[lo])\n    return out",
+  "tests": "assert fold([1, 2, 3, 4]) == [5, 5]\n\nassert fold([1, 2, 3]) == [4, 2]\n\nassert fold([7]) == [7]\n\nassert fold([]) == []\n\nassert unchanged(fold, [1, 2, 3]) == [4, 2]\n\nagainst(fold, lambda xs: [xs[i] + xs[-1 - i] for i in range(len(xs) // 2)] + xs[len(xs) // 2:len(xs) // 2 + len(xs) % 2], lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
+  "notes": "The if after the loop isn't a patch: the loop ends with lo > hi or lo == hi, and only lo == hi leaves an item over.",
+  "source": "dsa/arrays/05-two-pointers",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-pointers",
+   "atom::two-pointers-ends",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `reverse_in_place(xs)`: reverse `xs` in place. It returns nothing. No slicing, no `reverse()`. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
+  "setup": "",
+  "solution": "# lo, hi = the ends of the part not yet swapped: outside [lo, hi], every item is in its final place; start at 0 and len(xs) - 1\ndef reverse_in_place(xs):\n    lo, hi = 0, len(xs) - 1\n    while lo < hi:\n        xs[lo], xs[hi] = xs[hi], xs[lo]\n        lo += 1\n        hi -= 1",
+  "tests": "xs = [1, 2, 3, 4]\nreverse_in_place(xs)\nassert xs == [4, 3, 2, 1]\n\nxs = [1, 2, 3]\nreverse_in_place(xs)\nassert xs == [3, 2, 1]\n\nxs = []\nreverse_in_place(xs)\nassert xs == []\n\nassert reverse_in_place([1]) is None\n\nagainst(lambda xs: (reverse_in_place(xs), xs), lambda xs: (None, xs[::-1]), lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
+  "notes": "`xs[:] = xs[::-1]` also works in place. `xs = xs[::-1]` doesn't: it rebinds the name, and the caller's list is unchanged, the same trap as `shift` in 01.",
+  "source": "dsa/arrays/05-two-pointers",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-pointers",
+   "atom::in-place-reversal",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def reverse_in_place(xs):\n    xs.reverse()"
+ },
+ {
+  "front": "Write `mirror_fill(xs)`: in place, copy each left item over its partner on the right, so `xs` reads the same both ways (`[1, 2, 3, 4]` becomes `[1, 2, 2, 1]`). It returns nothing. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
+  "setup": "",
+  "solution": "# lo, hi = the ends of the part not yet done: every pair outside [lo, hi] matches, and the left items are unchanged; start at 0 and len(xs) - 1\ndef mirror_fill(xs):\n    lo, hi = 0, len(xs) - 1\n    while lo < hi:\n        xs[hi] = xs[lo]\n        lo += 1\n        hi -= 1",
+  "tests": "xs = [1, 2, 3, 4]\nmirror_fill(xs)\nassert xs == [1, 2, 2, 1]\n\nxs = [1, 2, 3, 4, 5]\nmirror_fill(xs)\nassert xs == [1, 2, 3, 2, 1]\n\nxs = []\nmirror_fill(xs)\nassert xs == []\n\nassert mirror_fill([1]) is None\n\nagainst(lambda xs: (mirror_fill(xs), xs), lambda xs: (None, xs[:(len(xs) + 1) // 2] + xs[:len(xs) // 2][::-1]), lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
+  "notes": "Reversal with the swap replaced by a one-way copy: the loop is the same. No clean Pythonic form; the slice version needs the same index arithmetic the loop does.",
+  "source": "dsa/arrays/05-two-pointers",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-pointers",
+   "atom::in-place-reversal",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `has_pair_sum(xs, t)`: `xs` is sorted, and the answer is whether two items at different indices sum to `t`. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Also say why each branch may move its pointer.",
+  "setup": "",
+  "solution": "# lo, hi = the ends of the indices still in play: no pair using an index outside [lo, hi] sums to t; start at 0 and len(xs) - 1\n# s < t: xs[lo] plus anything in [lo, hi] is at most s, so lo is settled\n# s > t: xs[hi] plus anything in [lo, hi] is at least s, so hi is settled\ndef has_pair_sum(xs, t):\n    lo, hi = 0, len(xs) - 1\n    while lo < hi:\n        s = xs[lo] + xs[hi]\n        if s == t:\n            return True\n        if s < t:\n            lo += 1\n        else:\n            hi -= 1\n    return False",
+  "tests": "assert has_pair_sum([1, 3, 4, 6], 7) is True\n\nassert has_pair_sum([1, 3, 4, 6], 2) is False\n\nassert has_pair_sum([2, 2], 4) is True\n\nassert has_pair_sum([2], 4) is False\n\nassert has_pair_sum([], 0) is False\n\nagainst(has_pair_sum, lambda xs, t: any(s == t for s in (xs[i] + xs[j] for i in range(len(xs)) for j in range(i + 1, len(xs)))), lambda r: (sorted(r.randint(-9, 9) for _ in range(r.randint(0, 8))), r.randint(-12, 12)))",
+  "notes": "No clean Pythonic form: checking every pair is one line, but it's O(n²), and it throws away the sortedness that makes this O(n).",
+  "source": "dsa/arrays/05-two-pointers",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-pointers",
+   "atom::one-end-at-a-time",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `best_under(xs, t)`: `xs` is sorted; return the largest sum of two items at different indices that's at most `t`, or `None` if no pair qualifies. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Say why each branch settles its end.",
+  "setup": "",
+  "solution": "# lo, hi = the ends of the indices still in play; start at 0 and len(xs) - 1\n# best = largest qualifying sum among pairs using an index outside [lo, hi]; None while there are none\n# s <= t: xs[hi] is lo's largest partner left, so s is lo's best and lo is settled\n# s > t: xs[hi] plus anything in [lo, hi] is at least s, so hi is settled\ndef best_under(xs, t):\n    best = None\n    lo, hi = 0, len(xs) - 1\n    while lo < hi:\n        s = xs[lo] + xs[hi]\n        if s <= t:\n            if best is None or s > best:\n                best = s\n            lo += 1\n        else:\n            hi -= 1\n    return best",
+  "tests": "assert best_under([1, 3, 4, 6], 8) == 7\n\nassert best_under([1, 3, 4, 6], 7) == 7\n\nassert best_under([1, 3, 4, 6], 3) is None\n\nassert best_under([5], 9) is None\n\nagainst(best_under, lambda xs, t: max((s for s in (xs[i] + xs[j] for i in range(len(xs)) for j in range(i + 1, len(xs))) if s <= t), default=None), lambda r: (sorted(r.randint(-9, 9) for _ in range(r.randint(0, 8))), r.randint(-12, 12)))",
+  "notes": "Same movement as has_pair_sum; what changes is what the step carries. The s <= t branch settles lo because nothing larger than xs[hi] is left for it.",
+  "source": "dsa/arrays/05-two-pointers",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-pointers",
+   "atom::one-end-at-a-time",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `count_pairs_under(xs, t)`: `xs` is sorted; count the pairs of indices `i < j` with `xs[i] + xs[j] < t`. When `xs[lo]` works with `xs[hi]`, how many partners does it work with? First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
+  "setup": "",
+  "solution": "# lo, hi = the ends of the indices still in play; start at 0 and len(xs) - 1\n# n = how many qualifying pairs use an index outside [lo, hi]; starts at 0\n# s < t: xs[lo] works with every index in (lo, hi], which is hi - lo pairs, and lo is settled\n# otherwise: xs[hi] plus anything in [lo, hi) is at least s, so hi is settled\ndef count_pairs_under(xs, t):\n    n = 0\n    lo, hi = 0, len(xs) - 1\n    while lo < hi:\n        if xs[lo] + xs[hi] < t:\n            n += hi - lo\n            lo += 1\n        else:\n            hi -= 1\n    return n",
+  "tests": "assert count_pairs_under([1, 2, 3, 4], 6) == 4\n\nassert count_pairs_under([1, 2, 3, 4], 3) == 0\n\nassert count_pairs_under([0, 0, 0], 1) == 3\n\nassert count_pairs_under([], 5) == 0\n\nagainst(count_pairs_under, lambda xs, t: sum(s < t for s in (xs[i] + xs[j] for i in range(len(xs)) for j in range(i + 1, len(xs)))), lambda r: (sorted(r.randint(-9, 9) for _ in range(r.randint(0, 8))), r.randint(-12, 12)))",
+  "notes": "hi - lo is the length of the half-open range (lo, hi], written [lo + 1, hi + 1): one subtraction, no + 1. One step settles a whole batch of pairs, which is why this is O(n) and not O(n²).",
+  "source": "dsa/arrays/05-two-pointers",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-pointers",
+   "atom::one-end-at-a-time",
+   "src::notebook-exercise"
+  ]
+ }
+]

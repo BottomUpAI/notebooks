@@ -1,0 +1,156 @@
+[
+ {
+  "front": "Write `suffix_sums(xs)`: a list `suffix` of length `len(xs) + 1` in which `suffix[i]` is the sum of `xs[i:]`. `[3, 1, 4]` gives `[8, 5, 4, 0]`. First, one line saying what `suffix[i]` holds and what the last slot is.",
+  "setup": "",
+  "solution": "# suffix[i] = sum of xs[i:], for i from 0 to n      so suffix[n] = 0, and there are n + 1 slots\ndef suffix_sums(xs):\n    n = len(xs)\n    suffix = [0] * (n + 1)\n    for i in range(n - 1, -1, -1):\n        suffix[i] = suffix[i + 1] + xs[i]\n    return suffix",
+  "tests": "assert suffix_sums([3, 1, 4]) == [8, 5, 4, 0]\n\nassert suffix_sums([5]) == [5, 0]\n\nassert suffix_sums([-1, 1]) == [0, 1, 0]\n\nassert suffix_sums([]) == [0]\n\nassert unchanged(suffix_sums, [3, 1, 4]) == [8, 5, 4, 0]\n\nagainst(suffix_sums, lambda xs: [sum(xs[i:]) for i in range(len(xs) + 1)], lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
+  "notes": "The Pythonic form runs 08's prefix sums over the reversed list and turns the result back around, which is the mirror image said in code.",
+  "source": "dsa/arrays/09-prefix-suffix",
+  "tags": [
+   "dsa",
+   "arrays",
+   "prefix-suffix",
+   "atom::suffix-values",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "from itertools import accumulate\n\ndef suffix_sums(xs):\n    return list(accumulate(reversed(xs), initial=0))[::-1]"
+ },
+ {
+  "front": "Write `suffix_max(xs)`: a new list the same length as `xs`, in which item `i` is the largest of `xs[i:]`. `[3, 9, 2, 5]` gives `[9, 9, 5, 5]`, and an empty list gives `[]`. There is no extra slot for the empty stretch. No `max()` on a list or slice. First, one line for `out[i]` and one for the value you carry.",
+  "setup": "",
+  "solution": "# out[i] = largest of xs[i:], for i from 0 to n - 1 (the empty stretch gets no slot)\n# best   = largest of the items to the right of i; -inf while there are none\ndef suffix_max(xs):\n    n = len(xs)\n    out = [0] * n\n    best = float(\"-inf\")\n    for i in range(n - 1, -1, -1):\n        if xs[i] > best:\n            best = xs[i]\n        out[i] = best\n    return out",
+  "tests": "assert suffix_max([3, 9, 2, 5]) == [9, 9, 5, 5]\n\nassert suffix_max([1, 2, 3]) == [3, 3, 3]\n\nassert suffix_max([3, 2, 1]) == [3, 2, 1]\n\nassert suffix_max([-4, -9]) == [-4, -9]\n\nassert suffix_max([7]) == [7]\n\nassert suffix_max([]) == []\n\nassert unchanged(suffix_max, [1, 5, 2]) == [5, 5, 2]\n\nagainst(suffix_max, lambda xs: [max(xs[i:]) for i in range(len(xs))], lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
+  "notes": "`-inf` is the honest start for a max over nothing, and it never reaches `out`, because every slot is written after its own item has been compared.",
+  "source": "dsa/arrays/09-prefix-suffix",
+  "tags": [
+   "dsa",
+   "arrays",
+   "prefix-suffix",
+   "atom::suffix-values",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "from itertools import accumulate\n\ndef suffix_max(xs):\n    return list(accumulate(reversed(xs), max))[::-1]"
+ },
+ {
+  "front": "An item is a leader if it's strictly larger than everything after it; the last item always is. Write `count_leaders(xs)`, how many leaders `xs` has: `count_leaders([5, 3, 4, 1])` is `3` (5, 4 and 1). Build no list: keep one carried value and a count. First, one line for each of the two.",
+  "setup": "",
+  "solution": "# best = largest of xs[i + 1:]; -inf while that's empty\n# n    = how many leaders are in xs[i + 1:]\ndef count_leaders(xs):\n    best = float(\"-inf\")\n    n = 0\n    for i in range(len(xs) - 1, -1, -1):\n        if xs[i] > best:\n            best = xs[i]\n            n += 1\n    return n",
+  "tests": "assert count_leaders([5, 3, 4, 1]) == 3\n\nassert count_leaders([1, 2, 3]) == 1\n\nassert count_leaders([3, 2, 1]) == 3\n\nassert count_leaders([2, 2]) == 1\n\nassert count_leaders([-1, -5]) == 2\n\nassert count_leaders([4]) == 1\n\nassert count_leaders([]) == 0\n\nagainst(count_leaders, lambda xs: sum(all(xs[i] > y for y in xs[i + 1:]) for i in range(len(xs))), lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
+  "notes": "It's 08's `records` read from the other end: a leader is a record of the reversed list. The strict `>` is why only the last of two equal items counts.",
+  "source": "dsa/arrays/09-prefix-suffix",
+  "tags": [
+   "dsa",
+   "arrays",
+   "prefix-suffix",
+   "atom::suffix-values",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `others_sum(xs)`: a new list in which item `i` is the sum of every item of `xs` except `xs[i]`. `[1, 2, 3]` gives `[5, 4, 3]`. One pass for the whole, one pass to take each item back out. First, one line for `total` and one for `out[i]`.",
+  "setup": "",
+  "solution": "# total  = sum of every item\n# out[i] = total - xs[i]: the sum without xs[i], because subtracting takes exactly that item back out\ndef others_sum(xs):\n    total = 0\n    for x in xs:\n        total += x\n    out = []\n    for x in xs:\n        out.append(total - x)\n    return out",
+  "tests": "assert others_sum([1, 2, 3]) == [5, 4, 3]\n\nassert others_sum([4, 4]) == [4, 4]\n\nassert others_sum([7]) == [0]\n\nassert others_sum([]) == []\n\nassert others_sum([-1, 0, 1]) == [1, 0, -1]\n\nassert unchanged(others_sum, [1, 2, 3]) == [5, 4, 3]\n\nagainst(others_sum, lambda xs: [sum(xs[:i] + xs[i + 1:]) for i in range(len(xs))], lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
+  "notes": "A one-item list gives `[0]`: the total is that item, and taking it back out leaves the sum of nothing.",
+  "source": "dsa/arrays/09-prefix-suffix",
+  "tags": [
+   "dsa",
+   "arrays",
+   "prefix-suffix",
+   "atom::undo-total",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def others_sum(xs):\n    total = sum(xs)\n    return [total - x for x in xs]"
+ },
+ {
+  "front": "Write `others_product_nonzero(xs)`: a new list in which item `i` is the product of every item except `xs[i]`. The contract promises that no item of `xs` is 0. `[1, 2, 3, 4]` gives `[24, 12, 8, 6]`. Use `//`. First, one line for `total` and one for `out[i]`; the second needs something from the contract, and it should say why `//` is exact.",
+  "setup": "",
+  "solution": "# total  = product of every item; starts from 1\n# out[i] = total // xs[i]: xs[i] is never 0 (the contract), and total is a multiple of it, so // is exact\ndef others_product_nonzero(xs):\n    total = 1\n    for x in xs:\n        total *= x\n    out = []\n    for x in xs:\n        out.append(total // x)\n    return out",
+  "tests": "assert others_product_nonzero([1, 2, 3, 4]) == [24, 12, 8, 6]\n\nassert others_product_nonzero([-2, 3]) == [3, -2]\n\nassert others_product_nonzero([5, 5]) == [5, 5]\n\nassert others_product_nonzero([7]) == [1]\n\nassert others_product_nonzero([]) == []\n\nassert unchanged(others_product_nonzero, [1, 2, 3]) == [6, 3, 2]\n\nagainst(others_product_nonzero, lambda xs: [__import__('math').prod(xs[:i] + xs[i + 1:]) for i in range(len(xs))], lambda r: ([r.choice([-3, -2, -1, 1, 2, 3]) for _ in range(r.randint(0, 7))],))",
+  "notes": "For `+`, the line for `out[i]` was true of every number. For `*`, it's true only because the contract rules out 0. Take that promise away and the line is false, which is where section 3 starts.",
+  "source": "dsa/arrays/09-prefix-suffix",
+  "tags": [
+   "dsa",
+   "arrays",
+   "prefix-suffix",
+   "atom::undo-total",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "from math import prod\n\ndef others_product_nonzero(xs):\n    total = prod(xs)\n    return [total // x for x in xs]"
+ },
+ {
+  "front": "Write `others_product(xs)`: a new list in which item `i` is the product of every item except `xs[i]`. Any item may be 0: `[1, 2, 3, 4]` gives `[24, 12, 8, 6]`, and `[0, 2, 3]` gives `[6, 0, 0]`. No division.\n\nFirst, one line each for the two side lists and for `out[i]`: what a slot holds and where it starts. Use whichever convention you like.",
+  "setup": "",
+  "solution": "# before[i] = product of xs[:i]          so before[0] = 1\n# after[i]  = product of xs[i + 1:]      so after[n - 1] = 1\n# out[i]    = before[i] * after[i]\ndef others_product(xs):\n    n = len(xs)\n    before = [1] * n\n    for i in range(1, n):\n        before[i] = before[i - 1] * xs[i - 1]\n    after = [1] * n\n    for i in range(n - 2, -1, -1):\n        after[i] = after[i + 1] * xs[i + 1]\n    out = [1] * n\n    for i in range(n):\n        out[i] = before[i] * after[i]\n    return out",
+  "tests": "assert others_product([1, 2, 3, 4]) == [24, 12, 8, 6]\n\nassert others_product([0, 2, 3]) == [6, 0, 0]\n\nassert others_product([0, 0, 5]) == [0, 0, 0]\n\nassert others_product([-2, 3]) == [3, -2]\n\nassert others_product([7]) == [1]\n\nassert others_product([]) == []\n\nassert unchanged(others_product, [1, 2, 3]) == [6, 3, 2]\n\nagainst(others_product, lambda xs: [__import__('math').prod(xs[:i] + xs[i + 1:]) for i in range(len(xs))], lambda r: ([r.randint(-3, 3) for _ in range(r.randint(0, 7))],))",
+  "notes": "A one-item list gives `[1]`: both stretches are empty, each side list holds a single 1, and that works without a special case.",
+  "source": "dsa/arrays/09-prefix-suffix",
+  "tags": [
+   "dsa",
+   "arrays",
+   "prefix-suffix",
+   "atom::except-self",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `others_max(xs)` for a list of at least two items: a new list in which item `i` is the largest of the other items. `[3, 9, 2]` gives `[9, 3, 9]`. `max(a, b)` on two numbers is fine; `max()` on a list or slice isn't. Use two side lists. First, one line each for the two side lists and for `out[i]`: what a slot holds and what stands for an empty side. One of them has to say why the contract asks for two items.",
+  "setup": "",
+  "solution": "# before[i] = largest of xs[:i]; -inf when that's empty\n# after[i]  = largest of xs[i + 1:]; -inf when that's empty\n# out[i]    = max(before[i], after[i]); with two or more items the two sides are never both empty\ndef others_max(xs):\n    n = len(xs)\n    before = [float(\"-inf\")] * n\n    for i in range(1, n):\n        before[i] = max(before[i - 1], xs[i - 1])\n    after = [float(\"-inf\")] * n\n    for i in range(n - 2, -1, -1):\n        after[i] = max(after[i + 1], xs[i + 1])\n    out = [0] * n\n    for i in range(n):\n        out[i] = max(before[i], after[i])\n    return out",
+  "tests": "assert others_max([3, 9, 2]) == [9, 3, 9]\n\nassert others_max([5, 5]) == [5, 5]\n\nassert others_max([1, 2]) == [2, 1]\n\nassert others_max([-3, -1, -2]) == [-1, -2, -1]\n\nassert others_max([4, 1, 4, 0]) == [4, 4, 4, 4]\n\nassert unchanged(others_max, [3, 9, 2]) == [9, 3, 9]\n\nagainst(others_max, lambda xs: [max(xs[:i] + xs[i + 1:]) for i in range(len(xs))], lambda r: ([r.randint(-9, 9) for _ in range(r.randint(2, 9))],))",
+  "notes": "`[5, 5]` is the case to keep in mind: the other item can equal the one left out.",
+  "source": "dsa/arrays/09-prefix-suffix",
+  "tags": [
+   "dsa",
+   "arrays",
+   "prefix-suffix",
+   "atom::except-self",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `product_except_self(xs)`: a new list in which item `i` is the product of every item except `xs[i]`. Any item may be 0: `[0, 2, 3]` gives `[6, 0, 0]`. One output list, one carried value, no side lists and no division. First, one line for what `out[i]` holds between the two loops and one for the carried value.",
+  "setup": "",
+  "solution": "# after the first loop: out[i] = product of xs[:i]       so out[0] = 1\n# right = product of xs[i + 1:]                          so it starts at 1\n# after the second loop: out[i] = product of xs[:i] * product of xs[i + 1:]\ndef product_except_self(xs):\n    n = len(xs)\n    out = [1] * n\n    for i in range(1, n):\n        out[i] = out[i - 1] * xs[i - 1]\n    right = 1\n    for i in range(n - 1, -1, -1):\n        out[i] *= right\n        right *= xs[i]\n    return out",
+  "tests": "assert product_except_self([1, 2, 3, 4]) == [24, 12, 8, 6]\n\nassert product_except_self([0, 2, 3]) == [6, 0, 0]\n\nassert product_except_self([0, 0, 5]) == [0, 0, 0]\n\nassert product_except_self([-2, 3]) == [3, -2]\n\nassert product_except_self([7]) == [1]\n\nassert product_except_self([]) == []\n\nassert unchanged(product_except_self, [1, 2, 3]) == [6, 3, 2]\n\nagainst(product_except_self, lambda xs: [__import__('math').prod(xs[:i] + xs[i + 1:]) for i in range(len(xs))], lambda r: ([r.randint(-3, 3) for _ in range(r.randint(0, 7))],))",
+  "notes": "**Watch out!** The first loop reads `xs[i - 1]`, not `xs[i]`. Slot `i` holds the product of `xs[:i]`, and `xs[i]` isn't in that stretch.",
+  "source": "dsa/arrays/09-prefix-suffix",
+  "tags": [
+   "dsa",
+   "arrays",
+   "prefix-suffix",
+   "atom::two-pass-fill",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `others_max_lean(xs)` for a list of at least two items: a new list in which item `i` is the largest of the other items. `[3, 9, 2]` gives `[9, 3, 9]`. One output list and one carried value, no side lists. `max(a, b)` on two numbers is fine. First, one line for what `out[i]` holds between the two loops and one for the carried value, each saying what stands for an empty side.",
+  "setup": "",
+  "solution": "# after the first loop: out[i] = largest of xs[:i]; -inf for i = 0\n# right = largest of xs[i + 1:]; -inf while that's empty\n# after the second loop: out[i] = max of the two; with two or more items, never -inf\ndef others_max_lean(xs):\n    n = len(xs)\n    out = [float(\"-inf\")] * n\n    for i in range(1, n):\n        out[i] = max(out[i - 1], xs[i - 1])\n    right = float(\"-inf\")\n    for i in range(n - 1, -1, -1):\n        out[i] = max(out[i], right)\n        right = max(right, xs[i])\n    return out",
+  "tests": "assert others_max_lean([3, 9, 2]) == [9, 3, 9]\n\nassert others_max_lean([5, 5]) == [5, 5]\n\nassert others_max_lean([1, 2]) == [2, 1]\n\nassert others_max_lean([-3, -1, -2]) == [-1, -2, -1]\n\nassert others_max_lean([4, 1, 4, 0]) == [4, 4, 4, 4]\n\nassert unchanged(others_max_lean, [3, 9, 2]) == [9, 3, 9]\n\nagainst(others_max_lean, lambda xs: [max(xs[:i] + xs[i + 1:]) for i in range(len(xs))], lambda r: ([r.randint(-9, 9) for _ in range(r.randint(2, 9))],))",
+  "notes": "The shape is `product_except_self` with `max` for `*` and `-inf` for 1. The two loops lean on two things about `*`: a value that changes nothing, and that a product can be built one item at a time from either end. Any operation with both fits the same two loops.",
+  "source": "dsa/arrays/09-prefix-suffix",
+  "tags": [
+   "dsa",
+   "arrays",
+   "prefix-suffix",
+   "atom::two-pass-fill",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `left_minus_right(xs)`: a new list in which item `i` is the sum of the items before `xs[i]` minus the sum of the items after it. `[10, 4, 8, 3]` gives `[-15, -1, 11, 22]`. One output list, one carried value. First, one line for what `out[i]` holds between the two loops and one for the carried value.",
+  "setup": "",
+  "solution": "# after the first loop: out[i] = sum of xs[:i]           so out[0] = 0\n# right = sum of xs[i + 1:]                              so it starts at 0\n# after the second loop: out[i] = (sum of xs[:i]) - (sum of xs[i + 1:])\ndef left_minus_right(xs):\n    n = len(xs)\n    out = [0] * n\n    for i in range(1, n):\n        out[i] = out[i - 1] + xs[i - 1]\n    right = 0\n    for i in range(n - 1, -1, -1):\n        out[i] -= right\n        right += xs[i]\n    return out",
+  "tests": "assert left_minus_right([10, 4, 8, 3]) == [-15, -1, 11, 22]\n\nassert left_minus_right([1, 1]) == [-1, 1]\n\nassert left_minus_right([5]) == [0]\n\nassert left_minus_right([]) == []\n\nassert left_minus_right([0, 0, 0]) == [0, 0, 0]\n\nassert unchanged(left_minus_right, [1, 2, 3]) == [-5, -2, 3]\n\nagainst(left_minus_right, lambda xs: [sum(xs[:i]) - sum(xs[i + 1:]) for i in range(len(xs))], lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
+  "notes": "Each side is still built by adding; only the combining step is a subtraction. Keeping those two operations apart in your head is the point of this rep.",
+  "source": "dsa/arrays/09-prefix-suffix",
+  "tags": [
+   "dsa",
+   "arrays",
+   "prefix-suffix",
+   "atom::two-pass-fill",
+   "src::notebook-exercise"
+  ]
+ }
+]

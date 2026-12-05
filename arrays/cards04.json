@@ -1,0 +1,210 @@
+[
+ {
+  "front": "Write `longest_climb(xs)`: the length of the longest stretch of neighbors where each item is bigger than the one before it. A single item is a climb of 1; an empty list is 0. Use `range(1, len(xs))` and `xs[i - 1]`. Range line first.",
+  "setup": "",
+  "solution": "# range line: i runs over [1, n), so every i has a left neighbor, i - 1\ndef longest_climb(xs):\n    if not xs:\n        return 0\n    best = run = 1\n    for i in range(1, len(xs)):\n        if xs[i] > xs[i - 1]:\n            run += 1\n        else:\n            run = 1\n        best = max(best, run)\n    return best",
+  "tests": "assert longest_climb([1, 2, 0, 3, 4, 5]) == 4\n\nassert longest_climb([5, 4, 3]) == 1\n\nassert longest_climb([2, 2]) == 1\n\nassert longest_climb([7]) == 1\n\nassert longest_climb([]) == 0",
+  "notes": "The empty list is the one case the range can't cover: [1, 0) is empty, so the loop never runs, and best would wrongly start at 1.",
+  "source": "dsa/arrays/04-index-arithmetic",
+  "tags": [
+   "dsa",
+   "arrays",
+   "index-arithmetic",
+   "atom::neighbors-by-index"
+  ],
+  "variants": [
+   {
+    "front": "A stock's closing prices are in `prices`. Write `longest_climb(prices)`: the most days in a row, counting the first, where each close beat the day before. Range line first.",
+    "setup": "prices = [10, 11, 12, 9, 10]",
+    "tests": "assert longest_climb(prices) == 3\n\nassert longest_climb([4, 3, 2]) == 1\n\nassert longest_climb([]) == 0"
+   },
+   {
+    "front": "Write `longest_climb(xs)` so that some slice `xs[a:b]` with `b - a == longest_climb(xs)` is strictly increasing, and no longer slice is.",
+    "setup": "",
+    "tests": "assert longest_climb([3, 1, 2, 3]) == 3\n\nassert longest_climb([1, 1, 1]) == 1\n\nassert longest_climb([0, 1]) == 2"
+   }
+  ]
+ },
+ {
+  "front": "Write `fill_dips(xs)`: in place, raise every item that's smaller than the one before it to match it, so the list never goes down. `[3, 1, 4, 2]` becomes `[3, 3, 4, 4]`. It returns nothing. Range line first.",
+  "setup": "",
+  "solution": "# range line: i runs over [1, n); xs[i - 1] is already filled when i reads it\ndef fill_dips(xs):\n    for i in range(1, len(xs)):\n        if xs[i] < xs[i - 1]:\n            xs[i] = xs[i - 1]",
+  "tests": "xs = [3, 1, 4, 2]\nassert fill_dips(xs) is None\nassert xs == [3, 3, 4, 4]\n\nxs = [5, 1, 1, 2]\nfill_dips(xs)\nassert xs == [5, 5, 5, 5]\n\nxs = []\nfill_dips(xs)\nassert xs == []",
+  "notes": "Left to right is what makes [5, 1, 1] fill all the way: each item compares with the value already written before it, not the original.",
+  "source": "dsa/arrays/04-index-arithmetic",
+  "tags": [
+   "dsa",
+   "arrays",
+   "index-arithmetic",
+   "atom::neighbors-by-index"
+  ],
+  "variants": [
+   {
+    "front": "A tank's water level can't drop. `levels` holds the readings, with sensor glitches that dip. Write `fill_dips(levels)`: in place, replace each dip with the level before it. Range line first.",
+    "setup": "levels = [2, 4, 3, 3, 5]",
+    "tests": "fill_dips(levels)\nassert levels == [2, 4, 4, 4, 5]\n\nxs = [1]\nfill_dips(xs)\nassert xs == [1]"
+   },
+   {
+    "front": "Write `fill_dips(xs)`: in place, make each `xs[i]` the largest value in `xs[:i + 1]`. Use only `xs[i]` and `xs[i - 1]` in the loop.",
+    "setup": "",
+    "tests": "xs = [1, 5, 2, 7, 0]\nfill_dips(xs)\nassert xs == [1, 5, 5, 7, 7]\n\nxs = [9, 8]\nfill_dips(xs)\nassert xs == [9, 9]"
+   }
+  ]
+ },
+ {
+  "front": "Write `first_mismatch(xs)`: the left index of the outermost mirrored pair that differs, or `-1` if `xs` is a palindrome. Range line first.",
+  "setup": "",
+  "solution": "# range line: i runs over [0, n // 2), the left half; each i pairs with n - 1 - i\ndef first_mismatch(xs):\n    n = len(xs)\n    for i in range(n // 2):\n        if xs[i] != xs[n - 1 - i]:\n            return i\n    return -1",
+  "tests": "assert first_mismatch([1, 2, 3, 1]) == 1\n\nassert first_mismatch([4, 2, 3, 1]) == 0\n\nassert first_mismatch([1, 9, 1]) == -1\n\nassert first_mismatch([]) == -1",
+  "notes": "Outermost means smallest i, so the first hit going inward is the answer. The middle of an odd list is never checked; it can't mismatch itself.",
+  "source": "dsa/arrays/04-index-arithmetic",
+  "tags": [
+   "dsa",
+   "arrays",
+   "index-arithmetic",
+   "atom::mirror-index"
+  ],
+  "variants": [
+   {
+    "front": "A word is in `letters` as a list of characters. Write `first_mismatch(letters)`: the index of the first letter from the left whose mirror letter differs, or `-1`. Range line first.",
+    "setup": "letters = list('racecar')",
+    "tests": "assert first_mismatch(letters) == -1\n\nassert first_mismatch(list('rocket')) == 0\n\nassert first_mismatch(list('abxa')) == 1"
+   },
+   {
+    "front": "Write `first_mismatch(xs)`: the smallest `i` with `xs[i] != xs[-1 - i]`, or `-1` if there isn't one. Use `n - 1 - i`, not a negative index.",
+    "setup": "",
+    "tests": "assert first_mismatch([1, 2, 2, 1]) == -1\n\nassert first_mismatch([1, 2, 5, 3, 1]) == 1\n\nassert first_mismatch([6]) == -1"
+   }
+  ]
+ },
+ {
+  "front": "Write `mirror_left(xs)`: in place, copy the left half over the right half so the list reads the same both ways. `[1, 2, 3, 4]` becomes `[1, 2, 2, 1]`. It returns nothing. Range line first.",
+  "setup": "",
+  "solution": "# range line: i runs over [0, n // 2), the left half; each i pairs with n - 1 - i\ndef mirror_left(xs):\n    n = len(xs)\n    for i in range(n // 2):\n        xs[n - 1 - i] = xs[i]",
+  "tests": "xs = [1, 2, 3, 4]\nassert mirror_left(xs) is None\nassert xs == [1, 2, 2, 1]\n\nxs = [1, 2, 3, 4, 5]\nmirror_left(xs)\nassert xs == [1, 2, 3, 2, 1]\n\nxs = [7]\nmirror_left(xs)\nassert xs == [7]\n\nxs = []\nmirror_left(xs)\nassert xs == []",
+  "notes": "Only the left half is read and only the right half is written, so no write ever lands on something still to be read. The middle of an odd list stays.",
+  "source": "dsa/arrays/04-index-arithmetic",
+  "tags": [
+   "dsa",
+   "arrays",
+   "index-arithmetic",
+   "atom::mirror-index"
+  ],
+  "variants": [
+   {
+    "front": "A pattern for a symmetric border is in `tiles`; only its left half is right. Write `mirror_left(tiles)`: in place, make the right half match it. Range line first.",
+    "setup": "tiles = ['red', 'blue', 'gold', 'x', 'y']",
+    "tests": "mirror_left(tiles)\nassert tiles == ['red', 'blue', 'gold', 'blue', 'red']"
+   },
+   {
+    "front": "Write `mirror_left(xs)`: in place, set `xs[j]` to `xs[n - 1 - j]` for every `j` in the right half (the half that doesn't contain the middle).",
+    "setup": "",
+    "tests": "xs = [9, 8, 0, 0]\nmirror_left(xs)\nassert xs == [9, 8, 8, 9]\n\nxs = [1, 2]\nmirror_left(xs)\nassert xs == [1, 1]"
+   }
+  ]
+ },
+ {
+  "front": "Write `median(xs)` for a sorted, non-empty list: the middle item, or the average of the two middles when the count is even. Get the left middle from the closed range of indices and the right middle from the half-open one, with the same `(lo + hi) // 2`.",
+  "setup": "",
+  "solution": "def median(xs):\n    n = len(xs)\n    left = (0 + (n - 1)) // 2   # closed [0, n - 1]: picks the left middle\n    right = (0 + n) // 2        # half-open [0, n): picks the right middle\n    return (xs[left] + xs[right]) / 2",
+  "tests": "assert median([1, 2, 3]) == 2\n\nassert median([1, 2, 3, 4]) == 2.5\n\nassert median([5]) == 5\n\nassert median([1, 9]) == 5",
+  "notes": "With an odd count, both ranges name the same middle, so averaging it with itself gives it back: one formula, no if.",
+  "source": "dsa/arrays/04-index-arithmetic",
+  "tags": [
+   "dsa",
+   "arrays",
+   "index-arithmetic",
+   "atom::midpoint"
+  ],
+  "variants": [
+   {
+    "front": "Race finish times, sorted, are in `times`. Write `median(times)`: the median time. Say which kind of range each middle comes from.",
+    "setup": "times = [61, 64, 70, 75]",
+    "tests": "assert median(times) == 67\n\nassert median([50]) == 50\n\nassert median([1, 2, 10]) == 2"
+   },
+   {
+    "front": "Write `median(xs)` for a sorted, non-empty `xs` without an `if`: average `xs[(n - 1) // 2]` and the item the half-open midpoint names.",
+    "setup": "",
+    "tests": "assert median([0, 4]) == 2\n\nassert median([3, 3, 3]) == 3\n\nassert median([1, 2, 3, 4, 5, 6]) == 3.5"
+   }
+  ]
+ },
+ {
+  "front": "Guests sit around a round table, listed in `xs` by seat. Write `best_pair(xs)`: the seat `i` where `xs[i]` plus the next seat's value is largest (the first such seat on a tie). The last seat's next is seat 0. `xs` has at least one item. Range line first.",
+  "setup": "",
+  "solution": "# range line: i runs over [0, n); every seat has a next, (i + 1) % n, including the last\ndef best_pair(xs):\n    n = len(xs)\n    best = 0\n    for i in range(1, n):\n        if xs[i] + xs[(i + 1) % n] > xs[best] + xs[(best + 1) % n]:\n            best = i\n    return best",
+  "tests": "assert best_pair([5, 1, 1, 6]) == 3\n\nassert best_pair([1, 9, 9, 1]) == 1\n\nassert best_pair([4, 4]) == 0\n\nassert best_pair([7]) == 0",
+  "notes": "Starting best at 0 and looping from 1 is the carried-state pattern; every pair is still checked, because seat 0's pair is the starting value. On a circle there are n pairs, not n - 1.",
+  "source": "dsa/arrays/04-index-arithmetic",
+  "tags": [
+   "dsa",
+   "arrays",
+   "index-arithmetic",
+   "atom::wraparound"
+  ],
+  "variants": [
+   {
+    "front": "A ring of `n` lamps has brightness values in `lamps`. Write `best_pair(lamps)`: the index `i` where lamp `i` and the lamp after it (wrapping) are brightest together. Range line first.",
+    "setup": "lamps = [3, 0, 2, 4]",
+    "tests": "assert best_pair(lamps) == 3\n\nassert best_pair([0, 5, 5]) == 1"
+   },
+   {
+    "front": "Write `best_pair(xs)`: the smallest `i` maximizing `xs[i] + xs[(i + 1) % len(xs)]`, for a non-empty list.",
+    "setup": "",
+    "tests": "assert best_pair([2, 2, 2]) == 0\n\nassert best_pair([1, 2, 3]) == 1\n\nassert best_pair([0, 0, 5, 0]) == 1"
+   }
+  ]
+ },
+ {
+  "front": "Days of the week are numbered 1 (Monday) to 7 (Sunday). Write `weekday(d, k)`: the day `k` days after day `d`. `k` can be negative or bigger than 7. No loop.",
+  "setup": "",
+  "solution": "def weekday(d, k):\n    return (d - 1 + k) % 7 + 1  # shift to 0..6, wrap, shift back",
+  "tests": "assert weekday(1, 2) == 3\n\nassert weekday(6, 1) == 7\n\nassert weekday(7, 1) == 1\n\nassert weekday(1, -1) == 7\n\nassert weekday(3, 14) == 3",
+  "notes": "(d + k) % 7 gets everything right except Sunday, which comes out as 0. The 1-based numbering is the problem, so shift it to 0-based for the %.",
+  "source": "dsa/arrays/04-index-arithmetic",
+  "tags": [
+   "dsa",
+   "arrays",
+   "index-arithmetic",
+   "atom::wraparound"
+  ],
+  "variants": [
+   {
+    "front": "A meeting repeats every `k` days. Days are numbered 1 (Monday) to 7 (Sunday). Write `weekday(d, k)`: the day of the next meeting after one on day `d`. `k` may be more than a week. No loop.",
+    "setup": "",
+    "tests": "assert weekday(5, 3) == 1\n\nassert weekday(7, 7) == 7\n\nassert weekday(2, 12) == 7"
+   },
+   {
+    "front": "Write `weekday(d, k)` for days numbered 1 to 7: the result must always be in 1..7, and `weekday(d, 7) == d` for every `d`.",
+    "setup": "",
+    "tests": "assert all(weekday(d, 7) == d for d in range(1, 8))\n\nassert weekday(7, 0) == 7\n\nassert weekday(2, -10) == 6"
+   }
+  ]
+ },
+ {
+  "front": "Write `max_to_end(xs)`: in place, swap the largest item (its first occurrence) with the last item. An empty list stays empty. It returns nothing. Find the index before you write the swap line.",
+  "setup": "",
+  "solution": "def max_to_end(xs):\n    if not xs:\n        return\n    best = 0\n    for i in range(1, len(xs)):\n        if xs[i] > xs[best]:\n            best = i\n    last = len(xs) - 1\n    xs[best], xs[last] = xs[last], xs[best]",
+  "tests": "xs = [3, 9, 2, 9]\nassert max_to_end(xs) is None\nassert xs == [3, 9, 2, 9]\n\nxs = [9, 1, 2]\nmax_to_end(xs)\nassert xs == [2, 1, 9]\n\nxs = [5]\nmax_to_end(xs)\nassert xs == [5]\n\nxs = []\nmax_to_end(xs)\nassert xs == []",
+  "notes": "Both indices are plain names before the swap line, so nothing on its left side is computed after the list starts changing. When the max is already last, best == last and the swap is a no-op.",
+  "source": "dsa/arrays/04-index-arithmetic",
+  "tags": [
+   "dsa",
+   "arrays",
+   "index-arithmetic",
+   "atom::swap"
+  ],
+  "variants": [
+   {
+    "front": "Scores are in `scores`. Write `max_to_end(scores)`: in place, trade the top score (first if tied) with whatever is in the last slot.",
+    "setup": "scores = [70, 95, 80, 60]",
+    "tests": "max_to_end(scores)\nassert scores == [70, 60, 80, 95]"
+   },
+   {
+    "front": "Write `max_to_end(xs)`: in place, one swap that leaves `xs[-1] == max(xs)` and changes at most two positions. Empty lists are left alone.",
+    "setup": "",
+    "tests": "xs = [1, 4, 4, 2]\nmax_to_end(xs)\nassert xs == [1, 2, 4, 4]\n\nxs = [8, 7]\nmax_to_end(xs)\nassert xs == [7, 8]"
+   }
+  ]
+ }
+]

@@ -1,0 +1,134 @@
+[
+ {
+  "front": "Write `rotate_part_one(xs, lo, hi)`: in place, rotate only the half-open stretch `xs[lo:hi]` right by one. Every item of the stretch moves one slot to the right, the stretch's last item goes to slot `lo`, and the rest of `xs` is left alone. `[1, 2, 3, 4, 5]` with `lo = 1`, `hi = 4` becomes `[1, 4, 2, 3, 5]`. It returns nothing, and the stretch may be empty. First, one line for the held item and one for what the loop does to slot `i`, saying which slots.",
+  "setup": "",
+  "solution": "# last = the item that was in slot hi - 1, the stretch's last slot, held while the others move\n# slot i takes the item from slot i - 1, for i from hi - 1 down to lo + 1\ndef rotate_part_one(xs, lo, hi):\n    if lo == hi:\n        return\n    last = xs[hi - 1]\n    for i in range(hi - 1, lo, -1):\n        xs[i] = xs[i - 1]\n    xs[lo] = last",
+  "tests": "xs = [1, 2, 3, 4, 5]\nrotate_part_one(xs, 1, 4)\nassert xs == [1, 4, 2, 3, 5]\n\nxs = [1, 2, 3]\nrotate_part_one(xs, 0, 3)\nassert xs == [3, 1, 2]\n\nxs = [1, 2, 3]\nrotate_part_one(xs, 1, 3)\nassert xs == [1, 3, 2]\n\nxs = [1, 2, 3]\nrotate_part_one(xs, 2, 3)\nassert xs == [1, 2, 3]\n\nxs = [1, 2, 3]\nrotate_part_one(xs, 1, 1)\nassert xs == [1, 2, 3]\n\nxs = [1, 2, 3]\nrotate_part_one(xs, 3, 3)\nassert xs == [1, 2, 3]\n\nxs = []\nrotate_part_one(xs, 0, 0)\nassert xs == []\n\nassert rotate_part_one([1, 2, 3], 0, 2) is None\n\nagainst(lambda xs, lo, hi: (rotate_part_one(xs, lo, hi), xs), lambda xs, lo, hi: (None, xs[:lo] + xs[lo:hi][-1:] + xs[lo:hi][:-1] + xs[hi:]), lambda r: (lambda xs: (lambda lo: (xs, lo, r.randint(lo, len(xs))))(r.randint(0, len(xs))))([r.randint(0, 9) for _ in range(r.randint(0, 8))]))",
+  "notes": "The stretch's last slot is `hi - 1` and the loop stops before `lo`, because slot `lo` has no left neighbor inside the stretch. An empty stretch has no last item to hold, so it is checked first, as the empty list was in `rotate_one`.",
+  "source": "dsa/arrays/10-triple-reversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "triple-reversal",
+   "atom::rotate-by-one"
+  ],
+  "variants": [
+   {
+    "front": "`queue` holds the people in a line, front first. The people at positions `lo` up to but not including `hi` are one group. The last person of the group steps to the group's front, and the others in the group each step back one place. Everyone outside the group stays put. Write `rotate_part_one(queue, lo, hi)`: make that change in place and return nothing.",
+    "setup": "queue = [\"Ann\", \"Bo\", \"Cy\", \"Di\", \"Ed\", \"Flo\"]",
+    "tests": "rotate_part_one(queue, 2, 5)\nassert queue == [\"Ann\", \"Bo\", \"Ed\", \"Cy\", \"Di\", \"Flo\"]\n\nrotate_part_one(queue, 0, 2)\nassert queue == [\"Bo\", \"Ann\", \"Cy\", \"Di\", \"Ed\", \"Flo\"]\n\nrotate_part_one(queue, 4, 4)\nassert queue == [\"Ann\", \"Bo\", \"Cy\", \"Di\", \"Ed\", \"Flo\"]\n\nrotate_part_one(queue, 5, 6)\nassert queue == [\"Ann\", \"Bo\", \"Cy\", \"Di\", \"Ed\", \"Flo\"]"
+   },
+   {
+    "front": "Write `rotate_part_one(xs, lo, hi)` for `0 <= lo <= hi <= len(xs)`: in place, with `m = hi - lo`, the item at index `lo + i` moves to index `lo + (i + 1) % m` for every `0 <= i < m`, and no other slot changes. One held item, one loop, no slicing, no second list.",
+    "setup": "",
+    "tests": "xs = [5, 6, 7, 8]\nrotate_part_one(xs, 0, 4)\nassert xs == [8, 5, 6, 7]\n\nxs = [5, 6, 7, 8]\nrotate_part_one(xs, 2, 4)\nassert xs == [5, 6, 8, 7]\n\nxs = [5, 6, 7, 8]\nrotate_part_one(xs, 0, 0)\nassert xs == [5, 6, 7, 8]\n\nxs = [9]\nrotate_part_one(xs, 0, 1)\nassert xs == [9]"
+   }
+  ]
+ },
+ {
+  "front": "`reverse_part(xs, lo, hi)` is given: it reverses the half-open stretch `xs[lo:hi]` in place and leaves the rest alone. Write `reverse_chunks(xs, k)` for `k >= 1`: in place, reverse the first `k` items, then the next `k`, and so on. The last chunk may be short, and it is reversed too. `[1, 2, 3, 4, 5]` with `k = 2` becomes `[2, 1, 4, 3, 5]`. It returns nothing. First, one line for the index you carry, and one naming the half-open stretch of the chunk that starts there.",
+  "setup": "def reverse_part(xs, lo, hi):\n    i, j = lo, hi - 1\n    while i < j:\n        xs[i], xs[j] = xs[j], xs[i]\n        i += 1\n        j -= 1",
+  "solution": "# lo = index where the current chunk starts: 0, k, 2k, ...\n# the chunk is xs[lo:min(lo + k, n)]: k items, or the ones that are left when fewer than k remain\ndef reverse_chunks(xs, k):\n    n = len(xs)\n    lo = 0\n    while lo < n:\n        reverse_part(xs, lo, min(lo + k, n))\n        lo += k",
+  "tests": "xs = [1, 2, 3, 4, 5]\nreverse_chunks(xs, 2)\nassert xs == [2, 1, 4, 3, 5]\n\nxs = [1, 2, 3, 4, 5, 6]\nreverse_chunks(xs, 3)\nassert xs == [3, 2, 1, 6, 5, 4]\n\nxs = [1, 2, 3, 4, 5]\nreverse_chunks(xs, 3)\nassert xs == [3, 2, 1, 5, 4]\n\nxs = [1, 2, 3]\nreverse_chunks(xs, 1)\nassert xs == [1, 2, 3]\n\nxs = [1, 2, 3]\nreverse_chunks(xs, 5)\nassert xs == [3, 2, 1]\n\nxs = []\nreverse_chunks(xs, 2)\nassert xs == []\n\nassert reverse_chunks([1, 2, 3], 2) is None\n\nagainst(lambda xs, k: (reverse_chunks(xs, k), xs), lambda xs, k: (None, [x for lo in range(0, len(xs), k) for x in xs[lo:lo + k][::-1]]), lambda r: ([r.randint(0, 9) for _ in range(r.randint(0, 9))], r.randint(1, 5)))",
+  "pythonic": "def reverse_chunks(xs, k):\n    for lo in range(0, len(xs), k):\n        reverse_part(xs, lo, min(lo + k, len(xs)))",
+  "notes": "With half-open stretches each chunk ends where the next one starts, so `lo + k` is both. The one place the list's end matters is the last chunk, and `min(lo + k, n)` says so once.",
+  "source": "dsa/arrays/10-triple-reversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "triple-reversal",
+   "atom::reverse-blocks"
+  ],
+  "variants": [
+   {
+    "front": "`reverse_part(xs, lo, hi)` is given: it reverses the half-open stretch `xs[lo:hi]` in place and leaves the rest alone. A deck of cards is dealt into piles of `k`, and each pile is turned over and put back where it came from. The last pile may have fewer than `k` cards. `deck` holds the cards in order. Write `reverse_chunks(deck, k)`: make that change in place and return nothing.",
+    "setup": "def reverse_part(xs, lo, hi):\n    i, j = lo, hi - 1\n    while i < j:\n        xs[i], xs[j] = xs[j], xs[i]\n        i += 1\n        j -= 1\n\ndeck = [\"A\", \"2\", \"3\", \"4\", \"5\", \"6\", \"7\"]",
+    "tests": "reverse_chunks(deck, 3)\nassert deck == [\"3\", \"2\", \"A\", \"6\", \"5\", \"4\", \"7\"]\n\nreverse_chunks(deck, 4)\nassert deck == [\"4\", \"3\", \"2\", \"A\", \"7\", \"6\", \"5\"]\n\nreverse_chunks(deck, 7)\nassert deck == [\"7\", \"6\", \"5\", \"4\", \"3\", \"2\", \"A\"]\n\nreverse_chunks(deck, 1)\nassert deck == [\"A\", \"2\", \"3\", \"4\", \"5\", \"6\", \"7\"]"
+   },
+   {
+    "front": "`reverse_part(xs, lo, hi)` is given: it reverses the half-open stretch `xs[lo:hi]` in place and leaves the rest alone. Write `reverse_chunks(xs, k)` for `k >= 1`: in place, for every `lo` in `0, k, 2k, ...` below `len(xs)`, reverse the stretch `xs[lo:lo + k]`, cut short at the end of the list. No slicing and no second list.",
+    "setup": "def reverse_part(xs, lo, hi):\n    i, j = lo, hi - 1\n    while i < j:\n        xs[i], xs[j] = xs[j], xs[i]\n        i += 1\n        j -= 1",
+    "tests": "xs = [0, 1, 2, 3]\nreverse_chunks(xs, 2)\nassert xs == [1, 0, 3, 2]\n\nxs = [0, 1, 2, 3]\nreverse_chunks(xs, 4)\nassert xs == [3, 2, 1, 0]\n\nxs = [0, 1, 2, 3, 4, 5, 6]\nreverse_chunks(xs, 5)\nassert xs == [4, 3, 2, 1, 0, 6, 5]\n\nxs = [7]\nreverse_chunks(xs, 3)\nassert xs == [7]"
+   }
+  ]
+ },
+ {
+  "front": "`reverse_part(xs, lo, hi)` is given: it reverses the half-open stretch `xs[lo:hi]` in place and leaves the rest alone. Write `rotate_part(xs, lo, hi, k)`: in place, rotate only the half-open stretch `xs[lo:hi]` right by `k`, with three reversals. The rest of `xs` is left alone. `[1, 2, 3, 4, 5, 6]` with `lo = 1`, `hi = 5`, `k = 1` becomes `[1, 5, 2, 3, 4, 6]`. `k` can be any integer, the stretch may be empty, and it returns nothing. First, one line for `k` after wrapping, saying what it wraps around, and one for what the two blocks hold after the first reversal.",
+  "setup": "def reverse_part(xs, lo, hi):\n    i, j = lo, hi - 1\n    while i < j:\n        xs[i], xs[j] = xs[j], xs[i]\n        i += 1\n        j -= 1",
+  "solution": "# m = hi - lo: how many items the stretch has\n# k = how many items move from the back of the stretch to its front, wrapped so 0 <= k < m\n# after reversing xs[lo:hi]: xs[lo:lo + k] = the stretch's old last k items, backwards\n#                            xs[lo + k:hi] = its old first m - k items, backwards\ndef rotate_part(xs, lo, hi, k):\n    m = hi - lo\n    if m == 0:\n        return\n    k %= m\n    reverse_part(xs, lo, hi)\n    reverse_part(xs, lo, lo + k)\n    reverse_part(xs, lo + k, hi)",
+  "tests": "xs = [1, 2, 3, 4, 5, 6]\nrotate_part(xs, 1, 5, 1)\nassert xs == [1, 5, 2, 3, 4, 6]\n\nxs = [1, 2, 3, 4, 5]\nrotate_part(xs, 0, 5, 2)\nassert xs == [4, 5, 1, 2, 3]\n\nxs = [1, 2, 3, 4, 5]\nrotate_part(xs, 2, 5, 2)\nassert xs == [1, 2, 4, 5, 3]\n\nxs = [1, 2, 3, 4, 5]\nrotate_part(xs, 1, 4, 0)\nassert xs == [1, 2, 3, 4, 5]\n\nxs = [1, 2, 3, 4, 5]\nrotate_part(xs, 1, 4, 3)\nassert xs == [1, 2, 3, 4, 5]\n\nxs = [1, 2, 3, 4, 5]\nrotate_part(xs, 1, 4, 7)\nassert xs == [1, 4, 2, 3, 5]\n\nxs = [1, 2, 3, 4, 5]\nrotate_part(xs, 1, 4, -1)\nassert xs == [1, 3, 4, 2, 5]\n\nxs = [1, 2, 3]\nrotate_part(xs, 2, 2, 5)\nassert xs == [1, 2, 3]\n\nxs = []\nrotate_part(xs, 0, 0, 1)\nassert xs == []\n\nassert rotate_part([1, 2, 3], 0, 3, 1) is None\n\nagainst(lambda xs, lo, hi, k: (rotate_part(xs, lo, hi, k), xs), lambda xs, lo, hi, k: (None, xs[:lo] + [xs[lo + (i - k) % (hi - lo)] for i in range(hi - lo)] + xs[hi:]), lambda r: (lambda xs: (lambda lo: (xs, lo, r.randint(lo, len(xs)), r.randint(-10, 20)))(r.randint(0, len(xs))))([r.randint(0, 9) for _ in range(r.randint(0, 8))]))",
+  "notes": "`k` wraps around the stretch's length, `hi - lo`, not the list's. The split between the two blocks is `lo + k`: `k` slots into the stretch, counted from where the stretch starts.",
+  "source": "dsa/arrays/10-triple-reversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "triple-reversal",
+   "atom::triple-reversal"
+  ],
+  "variants": [
+   {
+    "front": "`reverse_part(xs, lo, hi)` is given: it reverses the half-open stretch `xs[lo:hi]` in place and leaves the rest alone. `songs` is a playlist. The songs at positions `lo` up to but not including `hi` are one album, and the listener wants the album's last `k` songs moved to the album's start, with every song otherwise keeping its order. The songs outside the album stay where they are. Write `rotate_part(songs, lo, hi, k)`: make that change in place, with three reversals, and return nothing. `k` can be larger than the album.",
+    "setup": "def reverse_part(xs, lo, hi):\n    i, j = lo, hi - 1\n    while i < j:\n        xs[i], xs[j] = xs[j], xs[i]\n        i += 1\n        j -= 1\n\nsongs = [\"intro\", \"a1\", \"a2\", \"a3\", \"a4\", \"outro\"]",
+    "tests": "rotate_part(songs, 1, 5, 2)\nassert songs == [\"intro\", \"a3\", \"a4\", \"a1\", \"a2\", \"outro\"]\n\nrotate_part(songs, 1, 5, 4)\nassert songs == [\"intro\", \"a1\", \"a2\", \"a3\", \"a4\", \"outro\"]\n\nrotate_part(songs, 1, 5, 5)\nassert songs == [\"intro\", \"a4\", \"a1\", \"a2\", \"a3\", \"outro\"]\n\nrotate_part(songs, 0, 6, 1)\nassert songs == [\"outro\", \"intro\", \"a1\", \"a2\", \"a3\", \"a4\"]"
+   },
+   {
+    "front": "`reverse_part(xs, lo, hi)` is given: it reverses the half-open stretch `xs[lo:hi]` in place and leaves the rest alone. Write `rotate_part(xs, lo, hi, k)` for `0 <= lo <= hi <= len(xs)` and any integer `k`: in place, with `m = hi - lo`, the item at index `lo + i` moves to index `lo + (i + k) % m` for every `0 <= i < m`, and no other slot changes. Three calls to `reverse_part`, no loop of your own, no second list.",
+    "setup": "def reverse_part(xs, lo, hi):\n    i, j = lo, hi - 1\n    while i < j:\n        xs[i], xs[j] = xs[j], xs[i]\n        i += 1\n        j -= 1",
+    "tests": "xs = [0, 1, 2, 3, 4, 5]\nrotate_part(xs, 2, 6, 1)\nassert xs == [0, 1, 5, 2, 3, 4]\n\nxs = [0, 1, 2, 3, 4, 5]\nrotate_part(xs, 0, 3, -1)\nassert xs == [1, 2, 0, 3, 4, 5]\n\nxs = [0, 1, 2, 3, 4, 5]\nrotate_part(xs, 3, 3, 2)\nassert xs == [0, 1, 2, 3, 4, 5]\n\nxs = [0, 1, 2, 3, 4, 5]\nrotate_part(xs, 1, 3, 9)\nassert xs == [0, 2, 1, 3, 4, 5]"
+   }
+  ]
+ },
+ {
+  "front": "`reverse_part(xs, lo, hi)` is given: it reverses the half-open stretch `xs[lo:hi]` in place and leaves the rest alone. `chars` is a list of characters: fields separated by the character `sep`. A field holds no `sep`, and it may be empty, so two `sep`s can be side by side or at an end. Write `reverse_fields(chars, sep)`: in place, put the fields in the opposite order, each field still reading forwards. `list(\"a,bc,,d\")` with `sep = \",\"` becomes `list(\"d,,bc,a\")`. It returns nothing. First, one line for what the list holds after the whole reversal, and one each for `start` and `end`.",
+  "setup": "def reverse_part(xs, lo, hi):\n    i, j = lo, hi - 1\n    while i < j:\n        xs[i], xs[j] = xs[j], xs[i]\n        i += 1\n        j -= 1",
+  "solution": "# after the whole reversal: the fields are in the opposite order, each one backwards, with the same seps between them\n# start = index of the first character of the current field\n# end   = index just past its last character: a sep, or n (end == start when the field is empty)\ndef reverse_fields(chars, sep):\n    n = len(chars)\n    reverse_part(chars, 0, n)\n    start = 0\n    while start < n:\n        end = start\n        while end < n and chars[end] != sep:\n            end += 1\n        reverse_part(chars, start, end)\n        start = end + 1",
+  "tests": "xs = list(\"a,bc,,d\")\nreverse_fields(xs, \",\")\nassert xs == list(\"d,,bc,a\")\n\nxs = list(\"2026-11-26\")\nreverse_fields(xs, \"-\")\nassert xs == list(\"26-11-2026\")\n\nxs = list(\"abc\")\nreverse_fields(xs, \",\")\nassert xs == list(\"abc\")\n\nxs = list(\",ab\")\nreverse_fields(xs, \",\")\nassert xs == list(\"ab,\")\n\nxs = list(\"ab,\")\nreverse_fields(xs, \",\")\nassert xs == list(\",ab\")\n\nxs = list(\",,\")\nreverse_fields(xs, \",\")\nassert xs == list(\",,\")\n\nxs = []\nreverse_fields(xs, \",\")\nassert xs == []\n\nassert reverse_fields(list(\"a,b\"), \",\") is None\n\nagainst(lambda cs, sep: (reverse_fields(cs, sep), cs), lambda cs, sep: (None, list(sep.join(\"\".join(cs).split(sep)[::-1]))), lambda r: (list(','.join(''.join(r.choice('ab') for _ in range(r.randint(0, 3))) for _ in range(r.randint(1, 4)))), ','))",
+  "notes": "A `sep` is one character, so it is its own mirror image and the whole reversal leaves every `sep` a `sep`. An empty field is an empty stretch: `end == start`, the reversal does nothing, and `start = end + 1` steps over the `sep` as it does for any other field.",
+  "source": "dsa/arrays/10-triple-reversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "triple-reversal",
+   "atom::reverse-words"
+  ],
+  "variants": [
+   {
+    "front": "`reverse_part(xs, lo, hi)` is given: it reverses the half-open stretch `xs[lo:hi]` in place and leaves the rest alone. `path` is a list of characters holding a folder path, with `/` between the folder names and none at either end. Write `reverse_fields(path, sep)`: in place, put the folder names in the opposite order, each name still spelled forwards, with `sep` being the separator character. It returns nothing.",
+    "setup": "def reverse_part(xs, lo, hi):\n    i, j = lo, hi - 1\n    while i < j:\n        xs[i], xs[j] = xs[j], xs[i]\n        i += 1\n        j -= 1\n\npath = list(\"usr/local/bin\")",
+    "tests": "reverse_fields(path, \"/\")\nassert path == list(\"bin/local/usr\")\n\nreverse_fields(path, \"l\")\nassert path == list(\"/binlocalusr/\")\n\nreverse_fields(path, \"-\")\nassert path == list(\"usr/local/bin\")\n\nxs = list(\"home\")\nreverse_fields(xs, \"/\")\nassert xs == list(\"home\")"
+   },
+   {
+    "front": "`reverse_part(xs, lo, hi)` is given: it reverses the half-open stretch `xs[lo:hi]` in place and leaves the rest alone. Write `reverse_fields(chars, sep)`: in place, change `chars` so that `\"\".join(chars)` becomes `sep.join(fields[::-1])`, where `fields` is `\"\".join(chars).split(sep)` before the change. `sep` is a single character. No `join`, no `split`, no second list: one whole reversal, then one reversal per field.",
+    "setup": "def reverse_part(xs, lo, hi):\n    i, j = lo, hi - 1\n    while i < j:\n        xs[i], xs[j] = xs[j], xs[i]\n        i += 1\n        j -= 1",
+    "tests": "xs = list(\"x y  z\")\nreverse_fields(xs, \" \")\nassert xs == list(\"z  y x\")\n\nxs = list(\"a.b\")\nreverse_fields(xs, \".\")\nassert xs == list(\"b.a\")\n\nxs = list(\".\")\nreverse_fields(xs, \".\")\nassert xs == list(\".\")\n\nxs = list(\"ab.cd.\")\nreverse_fields(xs, \".\")\nassert xs == list(\".cd.ab\")"
+   }
+  ]
+ },
+ {
+  "front": "Write `rotations(s)`: a new list holding every rotation of the string `s`, one for each `k` from `0` to `n - 1`, where rotation `k` has the character at index `i` of `s` at index `(i + k) % n`. `rotations(\"abc\")` is `[\"abc\", \"cab\", \"bca\"]`, and `rotations(\"\")` is `[]`. First, one line for what `out` holds, and one for `cut`.",
+  "setup": "",
+  "solution": "# out = the rotations of s by 0, 1, ..., k - 1, in that order\n# cut = n - k: the index where the block that moves to the front starts (k = 0 gives cut = n, an empty block)\ndef rotations(s):\n    n = len(s)\n    out = []\n    for k in range(n):\n        cut = n - k\n        out.append(s[cut:] + s[:cut])\n    return out",
+  "tests": "assert rotations(\"abc\") == [\"abc\", \"cab\", \"bca\"]\n\nassert rotations(\"ab\") == [\"ab\", \"ba\"]\n\nassert rotations(\"x\") == [\"x\"]\n\nassert rotations(\"\") == []\n\nassert rotations(\"aa\") == [\"aa\", \"aa\"]\n\nassert rotations(\"abcd\")[3] == \"bcda\"\n\nagainst(rotations, lambda s: [\"\".join(s[(i - k) % len(s)] for i in range(len(s))) for k in range(len(s))], lambda r: (''.join(r.choice('abc') for _ in range(r.randint(0, 6))),))",
+  "pythonic": "def rotations(s):\n    n = len(s)\n    return [s[n - k:] + s[:n - k] for k in range(n)]",
+  "notes": "Every rotation is a new string, so there is no second copy to save and the three reversals have nothing to offer. `k` runs over `range(n)`, so it is already below `n` and needs no wrapping, and an empty string gives no rotations without a special case.",
+  "source": "dsa/arrays/10-triple-reversal",
+  "tags": [
+   "dsa",
+   "arrays",
+   "triple-reversal",
+   "atom::rotate-new"
+  ],
+  "variants": [
+   {
+    "front": "A bracelet has one letter on each bead, and `beads` is what it reads starting from the clasp. Turning it one bead brings the last bead round to the front. Write `rotations(beads)`: a new list of what the bracelet reads after 0 turns, 1 turn, and so on, up to one turn short of being back where it started.",
+    "setup": "beads = \"LOVE\"",
+    "tests": "assert rotations(beads) == [\"LOVE\", \"ELOV\", \"VELO\", \"OVEL\"]\n\nassert rotations(\"HI\") == [\"HI\", \"IH\"]\n\nassert rotations(\"A\") == [\"A\"]\n\nassert rotations(\"\") == []"
+   },
+   {
+    "front": "Write `rotations(s)`: the list `out` of length `n = len(s)` in which `out[k][(i + k) % n] == s[i]` for every `0 <= k < n` and `0 <= i < n`. Each entry is built from two slices of `s`.",
+    "setup": "",
+    "tests": "assert rotations(\"xyz\") == [\"xyz\", \"zxy\", \"yzx\"]\n\nassert rotations(\"aab\") == [\"aab\", \"baa\", \"aba\"]\n\nassert rotations(\"q\") == [\"q\"]\n\nassert len(rotations(\"abcdef\")) == 6 and rotations(\"abcdef\")[2] == \"efabcd\""
+   }
+  ]
+ }
+]

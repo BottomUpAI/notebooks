@@ -1,0 +1,125 @@
+[
+ {
+  "front": "Write `is_subsequence(sub, xs)`: `True` if the items of `sub` appear in `xs` in the same order, not necessarily next to each other. First, one comment line for each pointer: what it holds, which items it covers, its starting value.",
+  "setup": "",
+  "solution": "# j = how much of xs has been read: xs[:j]; starts at 0\n# i = how much of sub has been found: sub[:i] appears in xs[:j], in order; starts at 0\ndef is_subsequence(sub, xs):\n    i = j = 0\n    while i < len(sub) and j < len(xs):\n        if xs[j] == sub[i]:\n            i += 1\n        j += 1\n    return i == len(sub)",
+  "tests": "assert is_subsequence([1, 3], [1, 2, 3]) is True\n\nassert is_subsequence([3, 1], [1, 2, 3]) is False\n\nassert is_subsequence([2, 2], [2, 1]) is False\n\nassert is_subsequence([], [1, 2]) is True\n\nassert is_subsequence([1], []) is False\n\nagainst(is_subsequence, lambda sub, xs: (lambda it: all(x in it for x in sub))(iter(xs)), lambda r: ([r.choice([1, 2, 3]) for _ in range(r.randint(0, 4))], [r.choice([1, 2, 3]) for _ in range(r.randint(0, 8))]))",
+  "notes": "The Pythonic form hides the fast pointer inside an iterator: each `x in it` consumes items up to and including the match, so the next search starts after it. Neat, but the loop is the atom.",
+  "source": "dsa/arrays/06-write-pointer",
+  "tags": [
+   "dsa",
+   "arrays",
+   "write-pointer",
+   "atom::fast-slow",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def is_subsequence(sub, xs):\n    it = iter(xs)\n    return all(x in it for x in sub)"
+ },
+ {
+  "front": "Write `matched(sub, xs)`: how many items from the start of `sub` can be found in `xs` in order. For `matched([1, 2, 3], [1, 3, 2])` that's 2. First, one comment line for each pointer: what it holds, which items it covers, its starting value. The return should follow from those lines, with no patching.",
+  "setup": "",
+  "solution": "# j = how much of xs has been read: xs[:j]; starts at 0\n# i = how much of sub has been found: sub[:i] appears in xs[:j], in order; starts at 0\ndef matched(sub, xs):\n    i = j = 0\n    while i < len(sub) and j < len(xs):\n        if xs[j] == sub[i]:\n            i += 1\n        j += 1\n    return i",
+  "tests": "assert matched([1, 2, 3], [1, 3, 2]) == 2\n\nassert matched([1, 2], [2, 1]) == 1\n\nassert matched([1, 2], [1, 2, 3]) == 2\n\nassert matched([], [1]) == 0\n\nassert matched([1], []) == 0\n\nagainst(matched, lambda sub, xs: next((k for k in range(len(sub), -1, -1) if (lambda it: all(x in it for x in sub[:k]))(iter(xs)))), lambda r: ([r.choice([1, 2, 3]) for _ in range(r.randint(0, 4))], [r.choice([1, 2, 3]) for _ in range(r.randint(0, 8))]))",
+  "notes": "Same loop as is_subsequence; only the return changed. The slow pointer's definition line already says what it counts, so the answer is i itself.",
+  "source": "dsa/arrays/06-write-pointer",
+  "tags": [
+   "dsa",
+   "arrays",
+   "write-pointer",
+   "atom::fast-slow",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "`xs` is sorted. Write `count_distinct(xs)`: how many different values it holds, with no set. Keep a slow index `s` on the last new value you've seen, and move it when the fast index finds a different one. First, one comment line for each pointer: what it holds, which items it covers, its starting value.",
+  "setup": "",
+  "solution": "# f = how much of xs has been read: xs[:f]; starts at 1 (an empty xs is handled first)\n# s = index of the newest distinct value in xs[:f]; starts at 0\n# count = how many distinct values are in xs[:f]; starts at 1\ndef count_distinct(xs):\n    if not xs:\n        return 0\n    s, count = 0, 1\n    for f in range(1, len(xs)):\n        if xs[f] != xs[s]:\n            s = f\n            count += 1\n    return count",
+  "tests": "assert count_distinct([1, 1, 2, 3, 3]) == 3\n\nassert count_distinct([4, 4, 4]) == 1\n\nassert count_distinct([1, 2, 3]) == 3\n\nassert count_distinct([7]) == 1\n\nassert count_distinct([]) == 0\n\nagainst(count_distinct, lambda xs: len(set(xs)), lambda r: (sorted(r.choice([1, 2, 3, 4]) for _ in range(r.randint(0, 10))),))",
+  "notes": "The slow pointer now marks a position, not a count. Because xs is sorted, comparing with the last new value is enough; the set version works sorted or not, and ignores the order you were given.",
+  "source": "dsa/arrays/06-write-pointer",
+  "tags": [
+   "dsa",
+   "arrays",
+   "write-pointer",
+   "atom::fast-slow",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def count_distinct(xs):\n    return len(set(xs))"
+ },
+ {
+  "front": "`xs` and `ys` are both sorted. Write `first_missing(xs, ys)`: the first value in `xs` that isn't anywhere in `ys`, or `None` if every one is. Walk both with their own index, moving whichever points at the smaller value. First, one comment line for each pointer: what it holds, which items it covers, its starting value.",
+  "setup": "",
+  "solution": "# i = how much of xs is known to be in ys: every value in xs[:i]; starts at 0\n# j = how much of ys is ruled out for xs[i]: every value in ys[:j] is smaller than xs[i]; starts at 0\ndef first_missing(xs, ys):\n    i = j = 0\n    while i < len(xs):\n        if j == len(ys) or ys[j] > xs[i]:\n            return xs[i]\n        if ys[j] == xs[i]:\n            i += 1\n        else:\n            j += 1\n    return None",
+  "tests": "assert first_missing([1, 3, 5], [1, 2, 3, 4]) == 5\n\nassert first_missing([2, 4], [1, 2, 3]) == 4\n\nassert first_missing([1, 2], [1, 2]) is None\n\nassert first_missing([1], []) == 1\n\nassert first_missing([], [1]) is None\n\nagainst(first_missing, lambda xs, ys: next((x for x in xs if x not in ys), None), lambda r: (sorted(r.randint(1, 6) for _ in range(r.randint(0, 6))), sorted(r.randint(1, 6) for _ in range(r.randint(0, 6)))))",
+  "notes": "Two lists, two pointers, both forward. When xs[i] equals ys[j], only i moves, so a repeated value in xs can match the same ys item again. The early return is the third case of the step.",
+  "source": "dsa/arrays/06-write-pointer",
+  "tags": [
+   "dsa",
+   "arrays",
+   "write-pointer",
+   "atom::fast-slow",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `keep_positive(xs)`: in place, move the items greater than 0 to the front, in their original order, and return how many there are. With `k = keep_positive(xs)`, `xs[:k]` is the kept items. No new list. First, one comment line for each pointer: what it holds, which items it covers, its starting value.",
+  "setup": "",
+  "solution": "# r = how much of xs has been read: xs[:r]; starts at 0\n# w = how many items are kept: xs[:w] holds the kept items of xs[:r], in order; starts at 0\ndef keep_positive(xs):\n    w = 0\n    for r in range(len(xs)):\n        if xs[r] > 0:\n            xs[w] = xs[r]\n            w += 1\n    return w",
+  "tests": "xs = [3, -1, 0, 4, -2, 5]\nk = keep_positive(xs)\nassert (k, xs[:k]) == (3, [3, 4, 5])\n\nxs = [-1, -2]\nk = keep_positive(xs)\nassert (k, xs[:k]) == (0, [])\n\nxs = [1, 2]\nk = keep_positive(xs)\nassert (k, xs[:k]) == (2, [1, 2])\n\nxs = []\nassert keep_positive(xs) == 0\n\nagainst(lambda xs, *rest: (lambda k: (k, xs[:k]))(keep_positive(xs, *rest)), lambda xs: (len(p := [x for x in xs if x > 0]), p), lambda r: ([r.randint(-3, 3) for _ in range(r.randint(0, 10))],))",
+  "notes": "The `for` loop moves the read pointer for you; only the write pointer is manual. The Pythonic form passes the checks but builds a whole new list and then copies it back, which is the extra space the write pointer exists to avoid.",
+  "source": "dsa/arrays/06-write-pointer",
+  "tags": [
+   "dsa",
+   "arrays",
+   "write-pointer",
+   "atom::write-pointer",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def keep_positive(xs):\n    xs[:] = [x for x in xs if x > 0]\n    return len(xs)"
+ },
+ {
+  "front": "Write `drop_value(xs, x)`: in place, remove every copy of `x`, keeping the rest in order at the front, and return how many are left. No new list. First, one comment line for each pointer: what it holds, which items it covers, its starting value.",
+  "setup": "",
+  "solution": "# r = how much of xs has been read: xs[:r]; starts at 0\n# w = how many items are kept: xs[:w] holds the items of xs[:r] that aren't x, in order; starts at 0\ndef drop_value(xs, x):\n    w = 0\n    for r in range(len(xs)):\n        if xs[r] != x:\n            xs[w] = xs[r]\n            w += 1\n    return w",
+  "tests": "xs = [3, 2, 2, 3]\nk = drop_value(xs, 3)\nassert (k, xs[:k]) == (2, [2, 2])\n\nxs = [1, 2, 3]\nk = drop_value(xs, 9)\nassert (k, xs[:k]) == (3, [1, 2, 3])\n\nxs = [4, 4]\nassert drop_value(xs, 4) == 0\n\nassert drop_value([], 1) == 0\n\nagainst(lambda xs, *rest: (lambda k: (k, xs[:k]))(drop_value(xs, *rest)), lambda xs, x: (len(p := [v for v in xs if v != x]), p), lambda r: ([r.choice([1, 2, 3]) for _ in range(r.randint(0, 10))], r.choice([1, 2, 3])))",
+  "notes": "Only the keep test changed, and now it depends on an argument. Phrase it as what you keep (`!= x`), not what you skip, and the definition line stays the same shape.",
+  "source": "dsa/arrays/06-write-pointer",
+  "tags": [
+   "dsa",
+   "arrays",
+   "write-pointer",
+   "atom::write-pointer",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "Write `zeros_to_end(xs)`: in place, move every 0 to the end, keeping the other items in their order. The whole list is the result, so it returns nothing. Compact first, then deal with the tail. First, one comment line for each pointer of the compaction: what it holds, which items it covers, its starting value.",
+  "setup": "",
+  "solution": "# r = how much of xs has been read: xs[:r]; starts at 0\n# w = how many items are kept: xs[:w] holds the nonzero items of xs[:r], in order; starts at 0\n# after the loop the zeros belong in xs[w:]\ndef zeros_to_end(xs):\n    w = 0\n    for r in range(len(xs)):\n        if xs[r] != 0:\n            xs[w] = xs[r]\n            w += 1\n    for i in range(w, len(xs)):\n        xs[i] = 0",
+  "tests": "xs = [0, 1, 0, 3, 12]\nassert zeros_to_end(xs) is None\nassert xs == [1, 3, 12, 0, 0]\n\nxs = [0, 0]\nzeros_to_end(xs)\nassert xs == [0, 0]\n\nxs = [1, 2]\nzeros_to_end(xs)\nassert xs == [1, 2]\n\nxs = []\nzeros_to_end(xs)\nassert xs == []\n\nagainst(lambda xs: (zeros_to_end(xs), xs)[1], lambda xs: [x for x in xs if x != 0] + [0] * xs.count(0), lambda r: ([r.choice([0, 0, 1, 2, 3]) for _ in range(r.randint(0, 10))],))",
+  "notes": "The compaction is unchanged; what changed is that xs[w:] now matters. What `w` holds says exactly which slots to fill: the half-open range [w, len(xs)).",
+  "source": "dsa/arrays/06-write-pointer",
+  "tags": [
+   "dsa",
+   "arrays",
+   "write-pointer",
+   "atom::write-pointer",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "`xs` is sorted. Write `dedupe(xs)`: in place, keep one copy of each value at the front, in order, and return how many there are. The keep test looks at what you've already written: an item is kept if it differs from the last kept one. First, one comment line for each pointer: what it holds, which items it covers, its starting value.",
+  "setup": "",
+  "solution": "# r = how much of xs has been read: xs[:r]; starts at 0\n# w = how many items are kept: xs[:w] holds one copy of each value in xs[:r], in order; starts at 0\ndef dedupe(xs):\n    w = 0\n    for r in range(len(xs)):\n        if w == 0 or xs[r] != xs[w - 1]:\n            xs[w] = xs[r]\n            w += 1\n    return w",
+  "tests": "xs = [1, 1, 2, 3, 3, 3]\nk = dedupe(xs)\nassert (k, xs[:k]) == (3, [1, 2, 3])\n\nxs = [5, 5]\nk = dedupe(xs)\nassert (k, xs[:k]) == (1, [5])\n\nxs = [7]\nassert dedupe(xs) == 1\n\nassert dedupe([]) == 0\n\nagainst(lambda xs, *rest: (lambda k: (k, xs[:k]))(dedupe(xs, *rest)), lambda xs: (len(d := sorted(set(xs))), d), lambda r: (sorted(r.choice([1, 2, 3, 4]) for _ in range(r.randint(0, 10))),))",
+  "notes": "This is count_distinct from section 1 with writing added. The keep test reads xs[w - 1], the last kept item, which the definition line guarantees is the newest value. `w == 0` is the empty-kept case, not a patch: with nothing kept yet, anything is new. No clean Pythonic form keeps it in place.",
+  "source": "dsa/arrays/06-write-pointer",
+  "tags": [
+   "dsa",
+   "arrays",
+   "write-pointer",
+   "atom::write-pointer",
+   "src::notebook-exercise"
+  ]
+ }
+]
