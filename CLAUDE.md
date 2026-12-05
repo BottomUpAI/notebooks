@@ -20,7 +20,7 @@ This repository is **public**. It holds Nathan's lesson notebooks, the cards dra
 ## Cards and the drill
 
 - Every card is checked by running the answer: one-line code cards, Lean cards and multi-line cell cards. No basic, cloze, prose or design cards.
-- **Every card has a notebook.** Cards come only from finished notebook exercises. Claude drafts them as `cardsNN*.json` beside the notebook (or under `cards/<set>/`), Nathan approves, rewords or splits them, and only then are they added with the adder tools (`tools/add_cell_cards.py`, `tools/add_lean_cards.py`; dry-run first). Nothing is written straight to Anki. The standard and the card formats are in [`docs/decks.md`](docs/decks.md).
+- **Every card has a notebook.** Cards come only from finished notebook exercises. Claude drafts them as `cardsNN*.json` beside the notebook (or under `cards/<set>/`), Nathan approves, rewords or splits them, and only then are they added with the adder tools (`tools/add_code_cards.py` for one-line code cards, `tools/add_cell_cards.py`, `tools/add_lean_cards.py`; dry-run first). Nothing is written straight to Anki. The standard and the card formats are in [`docs/decks.md`](docs/decks.md).
 - There is one daily drill, `tools/drill.ipynb`, and one engine, `tools/drill_core.py`, which holds the rules of every kind of card. A new kind of card is a plug-in to that engine, never a new drill loop or a new drill notebook. `uv run tools/exec_cards.py` runs the code and Lean kinds in a terminal on the same engine.
 - Give non-trivial cards a few variants (rewordings with their own setup and tests), so a review can't be answered from one memorized string.
 

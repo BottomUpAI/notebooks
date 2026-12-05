@@ -594,6 +594,24 @@ def test_asides_in_a_cell_are_never_graded(code, sent, capsys):
     assert cell_cards.SESSION.misses == 0 and cell_cards.SESSION.pending is None and sent == []
 
 
+def test_a_code_card_variant_shown_in_a_cell_is_the_one_checked(code, sent, capsys, monkeypatch):
+    v = {"front": "The largest of `ys`.", "setup": "import numpy as np\nys = np.array([3, 9, 5])", "answer": "ys.max()"}
+    stored = ccard(7)
+    stored.variants = [v]
+    s = cell_cards.Session([(exec_cards.CodeKind(), stored)])
+    s.rng = _Last()
+    monkeypatch.setattr(cell_cards, "SESSION", s)
+    cell_cards.next_card()
+    assert "The largest of ys." in capsys.readouterr().out
+    cell_cards.submit_cell("xs.sum()")                        # the stored card's answer: its inputs aren't here
+    assert "NameError" in capsys.readouterr().out and sent == []
+    cell_cards.submit_cell("i")
+    assert "ys" in capsys.readouterr().out
+    cell_cards.submit_cell("max(ys)")
+    out = capsys.readouterr().out
+    assert sent == [(7, 2)] and "Card's version: ys.max()" in out and "The total." in out
+
+
 def test_giving_up_a_code_card_holds_it_until_it_is_typed(code, sent, capsys):
     cell_cards.start(kinds=["code"])
     cell_cards.give_up()

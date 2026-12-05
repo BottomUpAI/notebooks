@@ -13,6 +13,9 @@ runs two kinds, in this order (INPUT_KINDS):
           same namespace, and compares the values (not the text). On a miss it shows
           the shape at each step of what you typed (tools/tensor_view.py), and in
           Jupyter draws those steps beside the target. "i" shows the card's inputs.
+          A card may hold variants (rewordings with their own inputs and answer, in
+          its Variants field): each review shows the card or one of them, and the
+          stored card is the one graded. tools/add_code_cards.py adds these cards.
   lean    Natural Number Game steps and proofs (exec-lean-v1), checked by running your
           answer through lean (tools/lean_check.py). A step shows a goal and the goal
           to reach; type one tactic, and any tactic that gets there counts. A proof is
@@ -52,10 +55,11 @@ import json
 import re
 import sys
 import urllib.request
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 
 import random
 
+import card_markup
 import card_times
 import card_ticks
 import explainer
@@ -104,6 +108,10 @@ class Card:
     notes: str
     front_html: str = ""     # Front and Notes as Anki stores them, for the notebook to render
     notes_html: str = ""     # (written in the Markdown of tools/card_markup.py)
+    # Rewordings, each {front, setup, answer} plus optional alts and compare; one review shows the
+    # card or one of them (CodeKind.present). Hidden from repr: Jupyter displays return values.
+    variants: list = field(default_factory=list, repr=False)
+    alts: list = field(default_factory=list, repr=False)   # other right answers; only a variant carries them here
 
 
 def due_cards(new: int = 0) -> list[Card]:
@@ -117,9 +125,36 @@ def due_cards(new: int = 0) -> list[Card]:
         f = {k: decode(v["value"]) for k, v in c["fields"].items()}
         out.append(Card(c["cardId"], unmath(f["Front"]), f["Setup"], f["Answer"],
                         f["Compare"].lower(), unmath(f["Notes"]),
-                        c["fields"]["Front"]["value"], c["fields"]["Notes"]["value"]))
+                        c["fields"]["Front"]["value"], c["fields"]["Notes"]["value"],
+                        _variants(c["cardId"], f.get("Variants", ""))))
     return out
 
+
+def _variants(card_id: int, raw: str) -> list:
+    """Parse a Variants field (a JSON list of {front, setup, answer}, with optional alts and
+    compare). A bad one is ignored with one warning line, never fatal."""
+    if not raw:
+        return []
+    try:
+        vs = json.loads(raw)
+    except ValueError:
+        print(f"Card {card_id}: its Variants field isn't valid JSON; drilling it without variants.")
+        return []
+    if not isinstance(vs, list) or not all(
+            isinstance(v, dict) and all(isinstance(v.get(k), str) for k in ("front", "setup", "answer"))
+            for v in vs):
+        print(f"Card {card_id}: its Variants field isn't a list of {{front, setup, answer}}; "
+              "drilling it without variants.")
+        return []
+    return vs
+
+
+def as_variant(card: Card, v: dict) -> Card:
+    """The card as one of its variants: the variant's question, inputs, answer and compare mode,
+    with the stored card's id (the one Anki grades) and notes."""
+    front_html = card_markup.to_html(v["front"])
+    return replace(card, front=unmath(decode(front_html)), front_html=front_html, setup=v["setup"],
+                   answer=v["answer"], alts=list(v.get("alts") or []), compare=str(v.get("compare") or "").lower())
 
 
 def released(new_ids: list, kind: str) -> list:
@@ -311,11 +346,13 @@ class CodeKind(Kind):
             super().show_notes(card, before)
 
     def present(self, card, rng):
+        """The card or one of its variants, with the value its answer gives."""
+        v = rng.choice([None, *card.variants]) if card.variants else None
+        shown = replace(card) if v is None else as_variant(card, v)
         try:
-            target = evaluate(card.answer, namespace(card))
+            target = evaluate(shown.answer, namespace(shown))
         except Exception as e:
             raise BrokenCard(f"This card's Setup or Answer doesn't run ({e!r})") from e
-        shown = replace(card)
         shown.target = target
         return shown
 

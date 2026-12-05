@@ -470,3 +470,124 @@ def test_in_the_notebook_the_question_and_note_are_rendered(monkeypatch, capsys)
 
 def test_math_reads_plain_where_nothing_renders_it():
     assert ec.unmath("from \\([-k, k]\\). Write k, not \\(k^2\\).") == "from [-k, k]. Write k, not k^2."
+
+
+# ---------- variants: a review shows the card or one of its rewordings ----------
+
+VARIANT = {"front": "`k = 5`. Write **three** times k.", "setup": "k = 5", "answer": "k * 3",
+           "alts": ["3 * k"], "compare": ""}
+
+
+def vcard(**kw):
+    f = dict(front="k. Write twice k.", setup="k = 2", answer="k * 2", notes="Scale it.", variants=[VARIANT])
+    f.update(kw)
+    return card(**f)
+
+
+@pytest.fixture
+def last_choice(monkeypatch):
+    """The session rng picks the last of its choices: the last variant, when a card has any."""
+    import random
+    monkeypatch.setattr(random, "choice", lambda xs: xs[-1])
+
+
+def anki_with_fields(monkeypatch, fields, card_id=7):
+    def fake(action, **params):
+        if action == "findCards":
+            return [card_id]
+        return [{"cardId": card_id, "fields": {k: {"value": v} for k, v in fields.items()}}]
+    monkeypatch.setattr(ec, "anki", fake)
+
+
+FIELDS = {"Front": "<code>k</code>. Write twice k.", "Setup": "k = 2", "Answer": "k * 2", "Compare": "",
+          "Notes": "Scale it.", "Source": ""}
+
+
+def test_due_cards_read_variants_and_a_note_without_the_field_loads_as_before(monkeypatch, capsys):
+    import json
+    from code_checks import encode
+    anki_with_fields(monkeypatch, FIELDS)                          # the note type before the field existed
+    (plain,) = ec.due_cards()
+    assert plain.variants == [] and plain.alts == []
+    assert (plain.front, plain.setup, plain.answer, plain.compare, plain.notes) == (
+        "k. Write twice k.", "k = 2", "k * 2", "", "Scale it.")
+    anki_with_fields(monkeypatch, {**FIELDS, "Variants": ""})
+    assert ec.due_cards() == [plain]
+    anki_with_fields(monkeypatch, {**FIELDS, "Variants": encode(json.dumps([VARIANT]))})
+    (c,) = ec.due_cards()
+    assert c.variants == [VARIANT]
+    assert replace_variants(c) == plain and capsys.readouterr().out == ""
+    assert "k * 3" not in repr(c)                                  # Jupyter displays return values
+
+
+def replace_variants(c):
+    from dataclasses import replace
+    return replace(c, variants=[])
+
+
+def test_a_malformed_variants_field_warns_once_and_the_card_is_drilled_without(monkeypatch, capsys):
+    import json
+    anki_with_fields(monkeypatch, {**FIELDS, "Variants": "[{not json"})
+    (c,) = ec.due_cards()
+    out = capsys.readouterr().out
+    assert c.variants == [] and c.answer == "k * 2"
+    assert out.count("\n") == 1 and "Card 7" in out and "Variants" in out
+    for bad in ([{"front": "only a front"}], {"front": "x"}, "text", [VARIANT, 3]):
+        anki_with_fields(monkeypatch, {**FIELDS, "Variants": json.dumps(bad)})
+        (c,) = ec.due_cards()
+        out = capsys.readouterr().out
+        assert c.variants == [] and out.count("\n") == 1 and "Card 7" in out, bad
+
+
+def test_a_variant_replaces_the_question_and_the_stored_card_is_graded(monkeypatch, capsys, last_choice):
+    sent = run_drill(monkeypatch, ["k * 2", "3 * k"], vcard())      # the stored answer is a miss here
+    assert sent == [{"cardId": 42, "ease": ec.HARD}]
+    out = capsys.readouterr().out
+    assert "[1/1] k = 5. Write three times k." in out and "Write twice" not in out
+    assert "Card's version: k * 3" in out and "(Scale it.)" in out   # the note stays the stored card's
+
+
+def test_the_stored_card_is_one_of_the_choices(monkeypatch, capsys):
+    import random
+    monkeypatch.setattr(random, "choice", lambda xs: xs[0])
+    assert run_drill(monkeypatch, ["k * 2"], vcard()) == [{"cardId": 42, "ease": ec.GOOD}]
+    assert "Write twice k." in capsys.readouterr().out
+
+
+def test_a_card_without_variants_never_asks_the_rng(monkeypatch):
+    import random
+    monkeypatch.setattr(random, "choice", lambda xs: 1 / 0)
+    assert run_drill(monkeypatch, ["k * 2"], vcard(variants=[])) == [{"cardId": 42, "ease": ec.GOOD}]
+
+
+def test_a_variant_takes_its_own_compare_mode(monkeypatch, last_choice):
+    v = {"front": "A third.", "setup": "", "answer": "1 / 3", "compare": "Allclose"}
+    assert run_drill(monkeypatch, ["0.3333333333"], vcard(variants=[v])) == [{"cardId": 42, "ease": ec.GOOD}]
+    shown = ec.CodeKind().present(vcard(), __import__("random"))
+    assert shown.alts == ["3 * k"] and shown.compare == "" and shown.card_id == 42
+
+
+def test_inputs_scratch_and_the_reference_use_the_variant_shown(monkeypatch, capsys, last_choice):
+    v = {"front": "`ys: (4,)`. Its total.", "setup": "import numpy as np\nys = np.arange(4)", "answer": "ys.sum()"}
+    c = vcard(setup="import numpy as np\nxs = np.arange(3)", answer="xs.sum()", variants=[v])
+    sent = run_drill(monkeypatch, ["i", "= ys * 2", "ys.max()", "?", "ys.sum()"], c)
+    assert sent == [{"cardId": 42, "ease": ec.AGAIN}]
+    out = capsys.readouterr().out
+    assert "    ys  (4,) int64" in out and "xs" not in out          # i: the variant's inputs
+    assert "    ys * 2  (4,) int64" in out                          # = expr ran on them
+    assert "Not quite" in out and "Answer: ys.sum()" in out         # the miss and the reference are the variant's
+
+
+def test_a_variant_that_does_not_run_is_a_broken_card(monkeypatch, capsys, last_choice):
+    for v in ({**VARIANT, "setup": "k = nope"}, {**VARIANT, "answer": "undefined_name"}):
+        assert run_drill(monkeypatch, [], vcard(variants=[v])) == []
+        assert "doesn't run" in capsys.readouterr().out
+
+
+def test_in_the_notebook_the_variants_question_is_rendered(monkeypatch, last_choice):
+    shown = []
+    monkeypatch.setattr(ec, "in_jupyter", lambda: True)
+    monkeypatch.setattr(ec, "show_html", shown.append)
+    c = vcard(front_html="<code>k</code>. Write <b>twice</b> k.", notes_html="<i>Scale</i> it.")
+    assert run_drill(monkeypatch, ["k * 3"], c) == [{"cardId": 42, "ease": ec.GOOD}]
+    assert shown == ["<b>[1/1]</b> <code>k = 5</code>. Write <b>three</b> times k.", "<i>Scale</i> it."]
