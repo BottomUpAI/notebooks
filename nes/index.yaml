@@ -1,0 +1,16 @@
+title: NES and Interpretability
+notebooks:
+  00-meet-mario:
+    status: complete
+    started: 2026-11-05
+    completed: 2026-11-06
+    by: nathan-and-claude
+    description: Introduction to NES emulation and how data is represented
+  01-one-neuron:
+    status: in-progress
+    started: 2026-11-12
+    by: nathan-and-claude
+  02-the-scroll-question:
+    status: in-progress
+    started: 2026-11-12
+    by: nathan-and-claude

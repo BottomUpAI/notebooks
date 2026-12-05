@@ -1,0 +1,10 @@
+title: Shaders
+notebooks:
+  00-one-pixel-at-a-time:
+    status: in-progress
+    started: 2026-12-05
+    by: nathan-and-claude
+  01-the-same-shaders-in-wgsl:
+    status: in-progress
+    started: 2026-12-05
+    by: nathan-and-claude

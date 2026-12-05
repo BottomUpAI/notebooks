@@ -1,0 +1,71 @@
+# notebooks
+
+Jupyter notebooks, published at [notebooks.bottomuplabs.ai](https://notebooks.bottomuplabs.ai).
+A push to `main` publishes.
+
+## Layout
+
+One top-level folder per **subject**. A folder is a subject if it has an
+`index.yaml`; any other folder (tools, data, tests) is ignored by the site.
+
+```
+nes/
+  index.yaml
+  00-meet-mario.ipynb          ->  /nes/00-meet-mario/
+  mario.py  checks00.py        helper modules sit beside the notebooks
+arena-preparation/
+  index.yaml
+  einops-basics/
+    einops-basics.ipynb        ->  /arena-preparation/einops-basics/
+    EINOPS-TUTORIAL-LICENSE    a notebook with companions gets a folder of its own name
+```
+
+Folder and notebook names become URLs, so they are lowercase letters, digits
+and hyphens. A notebook is `<subject>/<name>.ipynb` or
+`<subject>/<name>/<name>.ipynb`, no deeper.
+
+## index.yaml
+
+```yaml
+title: NES and Interpretability     # required
+description: …                      # optional
+notebooks:                          # in the order they appear on the site
+  00-meet-mario:
+    status: complete                # draft | in-progress | complete
+    started: 2026-11-05             # optional; defaults to the first commit
+    completed: 2026-11-06           # required when complete
+    by: nathan-and-claude           # nathan | nathan-and-claude | claude | third-party
+    title: …                        # optional; defaults to the notebook's own heading
+    description: …                  # optional; defaults to its first paragraph
+  some-tutorial:
+    status: in-progress
+    by: third-party
+    source: https://…               # required for third-party: where it came from
+    licence: SOME-LICENSE           # optional: a file beside the notebook, shown on its page
+```
+
+**Listed means published.** A notebook that is `in-progress` or `complete` has
+a page. A `draft`, or a notebook not listed at all, has none. With no `by`, a
+notebook is `nathan-and-claude`.
+
+A notebook is shown as saved, outputs included, so run it before committing.
+Images it shows must be files beside it (the site loads nothing from other
+hosts); an image elsewhere becomes a note saying so.
+
+## Publishing
+
+`.github/workflows/publish.yaml` checks out this repo and the site's code
+([BottomUpAI/site](https://github.com/BottomUpAI/site), `sites/notebooks`),
+builds, and deploys. The build fails only for what can't be published at all:
+an `index.yaml` that doesn't parse or names a notebook that isn't there, or a
+listed file that isn't a notebook. Everything else in a notebook that can't be
+shown becomes a note on the page and a warning in the build log.
+
+To see what a push would publish, with the site repo checked out beside this one:
+
+```sh
+node ../site/sites/notebooks/scripts/check-content.mjs .
+```
+
+A change to the site's code reaches this site at the next push here, or when
+the Publish workflow is run by hand.

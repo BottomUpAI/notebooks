@@ -1,0 +1,146 @@
+name: Publish
+# Builds notebooks.bottomuplabs.ai from this repo and deploys it. A push to
+# main publishes. The site's code lives in BottomUpAI/site (sites/notebooks);
+# this repo holds only the notebooks and says which of them are published
+# (each subject folder's index.yaml).
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      dryrun:
+        description: "Build, and list what would be uploaded; change nothing."
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # A pull request only builds. A manual run is a dry run unless told otherwise.
+  DRYRUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dryrun == true }}
+
+jobs:
+  # Installs the site's dependencies and builds, with no way to get AWS
+  # credentials: no package code ever runs where the deploy role could be assumed.
+  build:
+    name: "Build"
+    runs-on: ubuntu-latest
+    steps:
+      # Full history: a notebook's started and updated dates come from its commits.
+      - name: Checkout notebooks
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: content
+          fetch-depth: 0
+
+      - name: Checkout the site's code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: BottomUpAI/site
+          ref: main
+          path: site
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: site/.nvmrc
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - run: npm ci
+        working-directory: site
+
+      # Fails only for what the site can't publish at all: a broken index.yaml,
+      # a listed notebook that is missing or isn't a notebook, a private file.
+      - name: Check the notebooks
+        run: node sites/notebooks/scripts/check-content.mjs "$GITHUB_WORKSPACE/content"
+        working-directory: site
+
+      # Prints what it published, what it left out (drafts, unlisted) and a
+      # warning for everything in a notebook it couldn't show as written.
+      - name: Build
+        run: npm run build -w @bottomuplabs/notebooks
+        working-directory: site
+        env:
+          NOTEBOOKS_DIR: ${{ github.workspace }}/content
+
+      # Notebooks are not held to the site's own page standards: these report, never fail.
+      - name: HTML and size report
+        run: npm run verify -w @bottomuplabs/notebooks || echo "::warning::The built pages have HTML or size findings (see the log above); publishing anyway."
+        working-directory: site
+
+      - name: Upload build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: site/sites/notebooks/dist/
+          retention-days: 1
+
+  # Uploads the built files with this repo's deploy role: the notebooks bucket
+  # and distribution only, from main only. Runs only the site's deploy scripts
+  # and the AWS CLI. No `environment:` here: the role trusts this repo's main
+  # branch by its exact OIDC subject, which an environment would change.
+  deploy:
+    name: "Deploy"
+    needs: [build]
+    if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    defaults:
+      run:
+        working-directory: site/sites/notebooks
+    env:
+      SITE_URL: https://notebooks.bottomuplabs.ai
+      SITE_BUCKET: ${{ vars.NOTEBOOKS_BUCKET }}
+      SITE_DISTRIBUTION_ID: ${{ vars.NOTEBOOKS_DISTRIBUTION_ID }}
+      VERIFY_PAGES: "/ /all/"
+      VERIFY_STYLED_PAGE: /all/
+      VERIFY_WWW: "false"
+    steps:
+      - name: Checkout the site's deploy scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: BottomUpAI/site
+          ref: main
+          path: site
+          sparse-checkout: |
+            packages/site-tools
+            .nvmrc
+
+      # Node only, for verify-deploy.sh to read the security headers; no npm install.
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: site/.nvmrc
+
+      - name: Download build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: site/sites/notebooks/dist/
+
+      - name: Assume IAM Role
+        uses: bitterbridge/github-actions/assume-iam-role@2bc099a9d4ee7502ad998b3e42f810141422707d # v0.0.55
+        with:
+          role-to-assume: ${{ vars.NOTEBOOKS_DEPLOY_ROLE }}
+
+      - name: Dry run
+        if: ${{ env.DRYRUN == 'true' }}
+        run: ../../packages/site-tools/deploy.sh --dryrun
+
+      - name: Deploy
+        if: ${{ env.DRYRUN != 'true' }}
+        run: ../../packages/site-tools/deploy.sh
+
+      - name: Verify the live site
+        if: ${{ env.DRYRUN != 'true' }}
+        run: ../../packages/site-tools/verify-deploy.sh
