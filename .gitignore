@@ -8,3 +8,7 @@ data/
 !/data/
 /data/*
 !/data/mnist-12k.npz
+
+# Never commit secrets or logs (the drill keeps its own in the private folder).
+.env
+*.jsonl
