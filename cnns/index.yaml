@@ -1,6 +1,7 @@
 title: CNNs
 notebooks:
   01-modules-to-mlp:
+    title: "CNNs 1: modules to a trained MLP"
     status: complete
     by: nathan-and-claude
     started: 2026-11-24
