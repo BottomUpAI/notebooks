@@ -1,6 +1,8 @@
 # Tensors
 
-**Draft for Nathan's review (Dec 5, 2026).** The outline of the `tensors` notebook family: what it teaches, in what order, under which names, and which existing cards each notebook gives a home to. Notebook 01 is built; 02 to 13 are planned here and not built. Notebook and exercise names become URLs and card tags and never change once used, so the names below are the thing to read most carefully.
+**Draft for Nathan's review (Dec 5, 2026).** The outline of the `tensors` notebook family: what it teaches, in what order, under which names, and which existing cards each notebook gives a home to. Notebook 01 is built; 02 to 14 are planned here and not built. Notebook and exercise names become URLs and card tags and never change once used, so the names below are the thing to read most carefully.
+
+**Pace:** notebooks 02 onward are built one at a time, each after Nathan finishes the one before, so what he trips on shapes the next.
 
 The family exists because about 230 one-line code cards were added to Anki with no notebook behind them, and the rule since Dec 5 is that every card has a notebook ([`decks.md`](decks.md)). It follows the ML atom format ([`ml.md`](ml.md)): numbered sections that change one thing, a worked instance before each general statement, `# Exercise N` cells with a `check` cell and a collapsed solution, a closing *Vary it*. It reports through `tools/lesson.py` and is listed under `ML` in `tracker.SUBJECTS`.
 
@@ -72,8 +74,9 @@ Later cards will be "this concept, given in form A: write it in form B", with th
 | where the largest is | `out[i] = the j whose m[i, j] is largest` | `for i: for j: if m[i, j] > m[i, out[i]]: out[i] = j` | `m.argmax(axis=1)` | `m.argmax(dim=1)` | | | |
 | sum out an axis, keep it at length 1 | `out[i, 0] = sum over j of m[i, j]` | `for i: for j: out[i, 0] += m[i, j]` | `m.sum(axis=1, keepdims=True)` | `m.sum(dim=1, keepdim=True)` | | `reduce(m, "i j -> i 1", "sum")` | |
 | running sum | `out[i] = sum over k <= i of x[k]` | `for i: out[i] = out[i - 1] + x[i]` | `np.cumsum(x)` | `x.cumsum(0)` | | | |
+| sum out an axis in log space | `out[i] = log(sum over j of exp(m[i, j]))` | `for i: for j: total[i] += exp(m[i, j] - top[i])`, then `out[i] = top[i] + log(total[i])` | `np.logaddexp.reduce(m, axis=1)` | `m.logsumexp(dim=1)` | | | |
 
-### Notebook 05: index arrays
+### Notebook 05: lists and masks
 
 | Concept | Index sentence | Loop | NumPy | PyTorch | einsum | einops | Notation |
 |---|---|---|---|---|---|---|---|
@@ -112,7 +115,17 @@ Later cards will be "this concept, given in form A: write it in form B", with th
 | take an axis apart | `parts[k][i] = x[i, k]` | `for k: for i: parts[k][i] = x[i, k]` | `tuple(np.moveaxis(x, 1, 0))` | `x.unbind(1)` | | | |
 | cut an axis into pieces of s | `parts[p][i, j] = x[p * s + i, j]` | `for p: for i: for j: parts[p][i, j] = x[p * s + i, j]` | `np.split(x, range(s, len(x), s))` | `x.split(s)` | | | |
 
-### Notebook 10: einsum and the products
+### Notebook 10: einsum patterns
+
+The patterns already in the einsum column above (transpose, the sums of notebook 04, a vector against every row or column) come back here, read as patterns. These rows are new:
+
+| Concept | Index sentence | Loop | NumPy | PyTorch | einsum | einops | Notation |
+|---|---|---|---|---|---|---|---|
+| entry by entry, two tensors | `out[i] = x[i] * y[i]` | `for i: out[i] = x[i] * y[i]` | `x * y` | `x * y` | `"i, i -> i"` | | $\mathbf{x}\odot\mathbf{y}$ |
+| every product, one total | `out = sum over i, j of x[i] * y[j]` | `for i: for j: out += x[i] * y[j]` | `x.sum() * y.sum()` | `x.sum() * y.sum()` | `"i, j ->"` | | |
+| a shared letter, kept | `out[i, j, k] = a[i, j] * b[j, k]` | `for i: for j: for k: out[i, j, k] = a[i, j] * b[j, k]` | `a[:, :, None] * b` | `a[:, :, None] * b` | `"i j, j k -> i j k"` | | |
+
+### Notebook 11: the products
 
 | Concept | Index sentence | Loop | NumPy | PyTorch | einsum | einops | Notation |
 |---|---|---|---|---|---|---|---|
@@ -125,7 +138,7 @@ Later cards will be "this concept, given in form A: write it in form B", with th
 | trace | `out = sum over i of A[i, i]` | `for i: out += A[i, i]` | `np.trace(A)` | `torch.trace(A)` | `"i i ->"` | | $\mathrm{tr}\,A$ |
 | diagonal | `out[i] = A[i, i]` | `for i: out[i] = A[i, i]` | `np.diagonal(A)` | `torch.diagonal(A)` | `"i i -> i"` | | |
 
-### Notebook 11: rearrange axes
+### Notebook 12: rearrange axes
 
 | Concept | Index sentence | Loop | NumPy | PyTorch | einsum | einops | Notation |
 |---|---|---|---|---|---|---|---|
@@ -134,7 +147,7 @@ Later cards will be "this concept, given in form A: write it in form B", with th
 | split an axis | `out[d, h] = x[d * H + h]` | `for d: for h: out[d, h] = x[d * H + h]` | `x.reshape(-1, H)` | `x.reshape(-1, H)` | | `rearrange(x, "(d h) -> d h", h=H)` | |
 | reorder, then merge | `out[h, b * W + w] = x[b, h, w]` | `for b: for h: for w: out[h, b * W + w] = x[b, h, w]` | `x.transpose(1, 0, 2).reshape(H, B * W)` | `x.permute(1, 0, 2).reshape(H, B * W)` | | `rearrange(x, "b h w -> h (b w)")` | |
 
-### Notebook 12: repeat and reduce
+### Notebook 13: repeat and reduce
 
 | Concept | Index sentence | Loop | NumPy | PyTorch | einsum | einops | Notation |
 |---|---|---|---|---|---|---|---|
@@ -143,7 +156,7 @@ Later cards will be "this concept, given in form A: write it in form B", with th
 | copies along a new axis | `out[p, n, d] = x[p, d]` | `for p: for n: for d: out[p, n, d] = x[p, d]` | `np.repeat(x[:, None], N, axis=1)` | `x[:, None].expand(-1, N, -1)` | | `repeat(x, "p d -> p n d", n=N)` | |
 | reduce in blocks (pooling) | `out[h, w] = max over a, b of x[2 * h + a, 2 * w + b]` | `for h: for w: for a: for b: out[h, w] = max(out[h, w], x[2 * h + a, 2 * w + b])` | `x.reshape(H // 2, 2, W // 2, 2).max(axis=(1, 3))` | `x.reshape(H // 2, 2, W // 2, 2).amax((1, 3))` | | `reduce(x, "(h 2) (w 2) -> h w", "max")` | |
 
-### Notebook 13: a batch axis
+### Notebook 14: batches
 
 | Concept | Index sentence | Loop | NumPy | PyTorch | einsum | einops | Notation |
 |---|---|---|---|---|---|---|---|
@@ -156,7 +169,7 @@ Later cards will be "this concept, given in form A: write it in form B", with th
 
 ## The notebooks
 
-Thirteen notebooks, `tensors/NN-name.ipynb`. Thirteen because the table has thirteen groups of rows that share one sentence pattern, and a group is about as much as fits in one or two 45-minute sittings: 10 to 14 small exercises each, 168 in all. Gather is split in two (the idea, then its uses) because its cards were the ones missed most and the uses each lean on something else (`argmax`, `argsort`, `topk`). Each notebook needs only earlier ones.
+Fourteen notebooks, `tensors/NN-name.ipynb`. A notebook is a group of the table's rows that share one sentence pattern, and a group is about as much as fits in one or two 45-minute sittings: 10 to 14 small exercises each, 178 in all. Gather is split in two (the idea, then its uses) because its cards were the ones missed most and the uses each lean on something else (`argmax`, `argsort`, `topk`). Einsum is split in two (reading and writing patterns, then the named products) because one notebook would have carried 29 cards. Each notebook needs only earlier ones.
 
 Rungs, after each exercise name: **E** an expression, **C** a combination of two or three, **F** a function, **K** a class, **A** an assembly that puts the notebook's pieces together. Only notebook 01 has a class (a tensor as storage, shape and strides); in the others the ladder runs loop function, expression, combination, assembly, because the things being learned are expressions.
 
@@ -227,7 +240,7 @@ Rows: hold an index still; hold the last index still; keep a range; every s-th; 
 
 A letter that is on the right and not on the left is summed away, and `dim` names that letter's slot.
 
-Rows: sum everything; sum out an axis; largest along an axis; where the largest is; keep the axis; running sum.
+Rows: sum everything; sum out an axis; largest along an axis; where the largest is; keep the axis; running sum; sum out an axis in log space.
 
 1. `sum-all-loop` F: every entry, two loops, one total.
 2. `row-sums-loop` F: `out[i] = sum over j of m[i, j]` as loops.
@@ -242,8 +255,9 @@ Rows: sum everything; sum out an axis; largest along an axis; where the largest 
 11. `argmin-flat` E: the position of the smallest value of a vector.
 12. `running-sum` F: `out[i] = sum over k <= i of x[k]`, then `cumsum`.
 13. `best-row` A: the row with the largest total.
+14. `log-sum-exp` C: sum an axis out in log space: subtract the max, sum the exps, add the max back. The likely wrong move is `exp` overflowing to `inf`.
 
-### `05-index-arrays`
+### `05-lists-and-masks`
 
 An index can be a list of positions; two lists pair up, a list beside a slice crosses.
 
@@ -303,7 +317,7 @@ Rows: pick within each row; pick within each column.
 11. `one-per-column` C: one pick per column.
 12. `diagonal-gather` A: the diagonal, with `gather`.
 
-### `08-gather-in-use`
+### `08-argmax-topk-scatter`
 
 Where the index tensor comes from: `argmax`, `argsort`, `topk`, lengths, arithmetic.
 
@@ -341,28 +355,44 @@ Rows: stack along a new axis; join along an axis that exists; take an axis apart
 13. `chunk-by-count` E: two halves.
 14. `split-keeps-the-axis` E: `split(1)` against `unbind`.
 
-### `10-einsum`
+### `10-einsum-patterns`
 
-An einsum pattern is an index sentence with the multiplication and the sum left unsaid; the named products are patterns. Stands on `linear-algebra/01-names-as-one-query`, which builds the same names as a database query.
+An einsum pattern is an index sentence with the multiplication and the sum left unsaid: reading a pattern as its sentence, and writing a sentence as its pattern.
 
-Rows: dot; outer; matrix times vector; vector times matrix; matrix product; rows against rows; trace; diagonal; a vector against every row (again, as a pattern).
+Rows: entry by entry, two tensors; every product, one total; a shared letter, kept; and, again as patterns, transpose, sum out an axis, sum everything, a vector against every row.
 
-1. `pattern-to-cell` E: one cell of `"i, j -> i j"`, written without einsum.
-2. `missing-letter` E: a letter left out of the output is summed.
-3. `no-shared-letter` E: `"i, j ->"` as two sums multiplied.
-4. `keep-the-letter` E: `"i j, j -> i j"` is broadcasting, with no sum.
-5. `dot` E: the pattern, and `@` on two vectors.
-6. `outer` E: the pattern, and with three letters.
-7. `matrix-times-vector` E: the pattern, and `@`.
-8. `vector-times-matrix` E: the vector on the left.
-9. `matrix-product-cell` E: one cell, from a row of `a` and a column of `b`.
-10. `matrix-product` E: the pattern, `@`, and the shape rule.
-11. `rows-against-rows` E: `a @ b.T`: which letters are shared when both tensors store vectors as rows.
-12. `trace-and-diagonal` E: a letter used twice in one tensor.
-13. `torch-einsum-string` E: the same pattern as `torch.einsum` spells it.
-14. `linear-layer` A: `X @ W.T + b`, with `W` laid out as `nn.Linear` stores it.
+1. `letters-name-axes` E: `out[j, i] = m[i, j]` as a pattern: one letter per axis, the arrow, then the result's letters.
+2. `missing-letter-loop` F: `"i j -> i"` as loops: one `for` per letter, and `+=` because `j` is not after the arrow.
+3. `missing-letter` E: a letter left out of the output is summed.
+4. `two-tensors-loop` F: `"i, j -> i j"` as loops: two tensors are multiplied.
+5. `pattern-to-cell` E: one cell of `"i, j -> i j"`, written without einsum.
+6. `no-shared-letter` E: `"i, j ->"` as two sums multiplied.
+7. `shared-letter` E: `"i, i -> i"`: a letter both tensors use walks them together.
+8. `keep-the-letter` E: `"i j, j -> i j"` is broadcasting, with no sum.
+9. `sentence-to-pattern` E: `out[i, j, k] = a[i, j] * b[j, k]` written as a pattern.
+10. `pattern-shape` F: the shape a pattern gives, from the shapes that go in, without running it.
+11. `torch-einsum-string` E: the same pattern as `torch.einsum` spells it.
 
-### `11-rearrange-axes`
+### `11-einsum-products`
+
+The named products are patterns: dot, outer, matrix times vector, the matrix product, trace and diagonal, and each of them once for every n. Stands on `linear-algebra/01-names-as-one-query`, which builds the same names as a database query.
+
+Rows: dot; outer; matrix times vector; vector times matrix; matrix product; rows against rows; trace; diagonal.
+
+1. `dot-loop` F: `out = sum over i of u[i] * v[i]` as a loop.
+2. `dot` E: the pattern, and `@` on two vectors.
+3. `outer` E: the pattern, and with three letters.
+4. `matrix-times-vector` E: the pattern, and `@`.
+5. `vector-times-matrix` E: the vector on the left.
+6. `matrix-product-cell` E: one cell, from a row of `a` and a column of `b`.
+7. `matrix-product-loop` F: three loops, one per letter, with `j` summed.
+8. `matrix-product` E: the pattern, `@`, and the shape rule.
+9. `rows-against-rows` E: `a @ b.T`: which letters are shared when both tensors store vectors as rows.
+10. `trace-and-diagonal` E: a letter used twice in one tensor.
+11. `one-for-every-n` E: the batched forms, as patterns only: a leading letter both tensors share and the output keeps, `"n i, n i -> n"` and `"n i j, n j k -> n i k"`. Notebook 14 builds them as loops and with `@`.
+12. `linear-layer` A: `X @ W.T + b`, with `W` laid out as `nn.Linear` stores it.
+
+### `12-rearrange-axes`
 
 Reordering axes, merging two into one and splitting one into two, with `permute`, `reshape` and `rearrange`; the order inside a merged group is notebook 01's storage order.
 
@@ -383,7 +413,7 @@ Rows: reorder axes; merge two axes; split an axis; reorder, then merge.
 13. `list-as-an-axis` E: a list of arrays is an axis: `np.stack` and `np.concatenate` as patterns.
 14. `patches` A: an image cut into 2 by 2 patches, in row order.
 
-### `12-repeat-and-reduce`
+### `13-repeat-and-reduce`
 
 einops `repeat` and `reduce`: a new letter on the right is copied, a letter missing on the right is reduced, and a group does either in blocks.
 
@@ -402,9 +432,9 @@ Rows: tile; stretch; copies along a new axis; reduce in blocks; sum out an axis 
 11. `center-groups` A: subtract each week's mean from its days.
 12. `center-channels` A: subtract each channel's mean from that channel.
 
-### `13-a-batch-axis`
+### `14-batches`
 
-A leading letter that every tensor shares and the result keeps: the same operation, once for every n.
+A leading letter that every tensor shares and the result keeps: the same operation, once for every n. Notebook 11 ends with two of these as patterns; here each is built as a loop first, and with `*`, `sum` and `@`.
 
 Rows: a dot product for every n; an outer product for every n; a matrix product for every n; one matrix applied to every row; the transpose of each; every row with every row.
 
@@ -427,10 +457,10 @@ The notebooks cover the same ground in their own words with their own exercises;
 
 | Notebooks | Source |
 |---|---|
-| 01, 05 to 08, 10 to 13 | ARENA 0.0, Prerequisites: [learn.arena.education](https://learn.arena.education/), [ARENA_materials](https://github.com/ARENA-education/ARENA_materials) |
+| 01, 04 to 08, 10 to 14 | ARENA 0.0, Prerequisites: [learn.arena.education](https://learn.arena.education/), [ARENA_materials](https://github.com/ARENA-education/ARENA_materials) |
 | 01 to 04, 06, 09 | Daniel Bourke, *PyTorch Fundamentals*: [00_pytorch_fundamentals.ipynb](https://github.com/mrdbourke/pytorch-deep-learning/blob/main/00_pytorch_fundamentals.ipynb) |
-| 11, 12 | The einops tutorial, part 1: [einops/docs](https://github.com/arogozhnikov/einops/tree/main/docs) |
-| 02, 09, 13 | ARENA 0.1, Ray Tracing (the constructors, `unbind` and the batched products its exercises lean on): same links as 0.0 |
+| 12, 13 | The einops tutorial, part 1: [einops/docs](https://github.com/arogozhnikov/einops/tree/main/docs) |
+| 02, 09, 14 | ARENA 0.1, Ray Tracing (the constructors, `unbind` and the batched products its exercises lean on): same links as 0.0 |
 | 07, 08 | The PyTorch documentation for [`torch.gather`](https://pytorch.org/docs/stable/generated/torch.gather.html) |
 
 ## Coverage: every unlinked code card
@@ -442,25 +472,28 @@ Read from Anki on Dec 5, 2026: `note:exec-python-v1 -tag:nb::*` gives **230** no
 | `01-index-sentences` | 4 |  |  | 4 |  |  |  |
 | `02-making-tensors` | 15 |  | 9 | 5 |  |  | 1 |
 | `03-slices` | 23 |  |  | 23 |  |  |  |
-| `04-sum-out-an-axis` | 9 | 4 |  | 5 |  |  |  |
-| `05-index-arrays` | 11 | 5 | 2 | 4 |  |  |  |
+| `04-sum-out-an-axis` | 10 | 5 |  | 5 |  |  |  |
+| `05-lists-and-masks` | 11 | 5 | 2 | 4 |  |  |  |
 | `06-broadcasting` | 22 | 13 | 6 | 3 |  |  |  |
 | `07-gather` | 7 | 7 |  |  |  |  |  |
-| `08-gather-in-use` | 10 | 10 |  |  |  |  |  |
+| `08-argmax-topk-scatter` | 10 | 10 |  |  |  |  |  |
 | `09-stack-and-split` | 23 |  | 17 | 5 |  | 1 |  |
-| `10-einsum` | 29 | 22 |  | 7 |  |  |  |
-| `11-rearrange-axes` | 17 | 9 |  | 3 | 5 |  |  |
-| `12-repeat-and-reduce` | 17 | 12 | 2 |  | 3 |  |  |
-| `13-a-batch-axis` | 12 | 6 | 6 |  |  |  |  |
+| `10-einsum-patterns` | 9 | 9 |  |  |  |  |  |
+| `11-einsum-products` | 20 | 13 |  | 7 |  |  |  |
+| `12-rearrange-axes` | 17 | 9 |  | 3 | 5 |  |  |
+| `13-repeat-and-reduce` | 17 | 12 | 2 |  | 3 |  |  |
+| `14-batches` | 12 | 6 | 6 |  |  |  |  |
 | linear-algebra | 15 |  | 2 |  |  | 13 |  |
 | cnns | 14 | 8 |  |  |  |  | 6 |
-| no home | 2 | 2 |  |  |  |  |  |
+| retired | 1 | 1 |  |  |  |  |  |
 | **Total** | **230** | 98 | 44 | 59 | 8 | 14 | 7 |
 
-- **199** have a home in this family.
-- **15** are plain linear algebra in torch (solve, determinant, inverse, norm, projection, cross product) and belong to the `linear-algebra` subject.
+- **200** have a home in this family.
+- **15** are plain linear algebra in torch (solve, determinant, inverse, norm, projection, cross product) and belong to the `linear-algebra` subject. They wait for a second `linear-algebra` notebook (geometry: dot, length, unit vector, cosine, projection, solve, determinant, inverse), to be built after this family's first notebooks.
 - **14** belong to `cnns`: 8 from the `torch.nn` walkthrough that carry the 0.0 tag (accuracy, cross-entropy, parameter counts, convolution shapes), which existing `cnns` exercises already introduce and which only need their `nb::cnns/NN` tag; and 6 of the 7 that [`decks.md`](decks.md) already lists as waiting for a rung there.
-- **2** have **no home and need a decision**: `len(dl)` for a `DataLoader` (no notebook uses one), and the stable log-sum-exp (the subtract-the-max trick is about overflow, and would sit best beside softmax in `cnns`).
+- **1** is retired: `len(dl)` for a `DataLoader`, retired Dec 5, 2026 (no notebook uses a DataLoader).
+
+No card is left without a home. The stable log-sum-exp card, which had none, has a rung of its own at the end of notebook 04 (`tensors/04#log-sum-exp`).
 
 The card files under `cards/` that these came from: `arena-0.0-tensors`, `einsum-meaning`, `torch-gather`, `einops-basics` (ARENA 0.0 and einops tags), `torch-construction`, `torch-unbind`, `batched-linear-algebra` (ARENA 0.1 tag), `bourke-00-pytorch-fundamentals` (Bourke tag), `linear-algebra-in-torch` (MathAcademy tag).
 
@@ -475,7 +508,7 @@ When `tensors/01` is finished, these four notes get the tag `nb::tensors/01` (no
 | 1794513469894 | x: (7,); z = x.view(1, 7); then z[:, 0] = 5. Did x[0] change too? | `shared-cell` |
 | 1794513469918 | x: (3, 4). Its values read column by column, as a 1-D tensor of 12. | `column-order` |
 
-New cards drafted from notebook 01 are in `tensors/cards01.json`, for approval: 12 cards with 2 variants each, every setup, answer and alternative run through the drill's own comparison (`exec_cards.same`). None is in Anki.
+New cards drafted from notebook 01 are in `tensors/cards01.json`, for approval: 12 cards with 2 variants each, every setup, answer and alternative run through the drill's own comparison (`exec_cards.same`). None is in Anki. Once approved they are added with `uv run tools/add_code_cards.py tensors/cards01.json` (`--dry-run` first), and the test suite runs the same validation on the file.
 
 ### The full list
 
@@ -485,21 +518,21 @@ New cards drafted from notebook 01 are in `tensors/cards01.json`, for approval: 
 
 | Note id | Front | Home | |
 |---|---|---|---|
-| 1793882457660 | arr: b c h w. Stack all the images vertically. | `tensors/11#merge-after-reorder` |  |
-| 1793882457661 | arr: b c h w, 6 images. Lay them out as a grid of 2 rows × 3 columns. | `tensors/11#image-grid` |  |
-| 1793882457662 | img: c h w. Transpose the image (swap height and width). | `tensors/11#rearrange-reorder` |  |
-| 1793882457663 | img: c h w. Show the three colour channels side by side as one greyscale image. | `tensors/11#merge-after-reorder` |  |
-| 1793882457667 | img: c h w. Max-pool 2×2. | `tensors/12#pool` |  |
-| 1793883958910 | img: c h w. Tile the image twice horizontally. | `tensors/12#tile` |  |
-| 1793883958911 | img: c h w. Stretch each pixel to twice its width. | `tensors/12#stretch` |  |
-| 1793883958912 | labels: (n,). Add a trailing axis of size 1. | `tensors/12#unit-axis` |  |
-| 1793883958913 | x: (n, 1). Remove the trailing axis. | `tensors/12#unit-axis` |  |
-| 1793883958917 | mat: (n, n). Its trace, with einops.einsum. | `tensors/10#trace-and-diagonal` |  |
-| 1793883958918 | vec1, vec2: (n,). Their inner product, with einops.einsum. | `tensors/10#dot` |  |
-| 1793883958919 | vec1: (m,), vec2: (n,). Their outer product, with einops.einsum. | `tensors/10#outer` |  |
-| 1793883958920 | mat: (m, n), vec: (n,). Matrix-vector product, with einops.einsum. | `tensors/10#matrix-times-vector` |  |
-| 1793883958921 | mat1: (m, n), mat2: (n, k). Matrix product, with einops.einsum. | `tensors/10#matrix-product` |  |
-| 1794061682988 | x: (4, 10) logits. Log-softmax over the classes, by hand (no F). | cnns | log-softmax: cnns/01 has `softmax` and `cross-entropy`, no log-softmax rung yet |
+| 1793882457660 | arr: b c h w. Stack all the images vertically. | `tensors/12#merge-after-reorder` |  |
+| 1793882457661 | arr: b c h w, 6 images. Lay them out as a grid of 2 rows × 3 columns. | `tensors/12#image-grid` |  |
+| 1793882457662 | img: c h w. Transpose the image (swap height and width). | `tensors/12#rearrange-reorder` |  |
+| 1793882457663 | img: c h w. Show the three colour channels side by side as one greyscale image. | `tensors/12#merge-after-reorder` |  |
+| 1793882457667 | img: c h w. Max-pool 2×2. | `tensors/13#pool` |  |
+| 1793883958910 | img: c h w. Tile the image twice horizontally. | `tensors/13#tile` |  |
+| 1793883958911 | img: c h w. Stretch each pixel to twice its width. | `tensors/13#stretch` |  |
+| 1793883958912 | labels: (n,). Add a trailing axis of size 1. | `tensors/13#unit-axis` |  |
+| 1793883958913 | x: (n, 1). Remove the trailing axis. | `tensors/13#unit-axis` |  |
+| 1793883958917 | mat: (n, n). Its trace, with einops.einsum. | `tensors/11#trace-and-diagonal` |  |
+| 1793883958918 | vec1, vec2: (n,). Their inner product, with einops.einsum. | `tensors/11#dot` |  |
+| 1793883958919 | vec1: (m,), vec2: (n,). Their outer product, with einops.einsum. | `tensors/11#outer` |  |
+| 1793883958920 | mat: (m, n), vec: (n,). Matrix-vector product, with einops.einsum. | `tensors/11#matrix-times-vector` |  |
+| 1793883958921 | mat1: (m, n), mat2: (n, k). Matrix product, with einops.einsum. | `tensors/11#matrix-product` |  |
+| 1794061682988 | x: (4, 10) logits. Log-softmax over the classes, by hand (no F). | cnns | log-softmax: cnns/01 has `softmax` and `cross-entropy`, no log-softmax rung yet; its stability argument (subtract the max) is introduced in `tensors/04#log-sum-exp` |
 | 1794061682990 | logp: (4, 10) log-probs, y: (4,) labels. Negative log-likelihood, by hand. | `tensors/05#picked-log-probs` |  |
 | 1794061682991 | out: (4, 10) scores, y: (4,) labels. Accuracy. | cnns | cnns/01#accuracy |
 | 1794061682992 | x: (4, 10) logits, y: (4,) labels. Cross-entropy, built from F.log_softmax and F.nll_loss. | cnns | cnns/01#cross-entropy |
@@ -509,15 +542,15 @@ New cards drafted from notebook 01 are in `tensors/cards01.json`, for approval: 
 | 1794061682996 | x: (64, 1, 28, 28). The output shape after nn.Conv2d(1, 16, kernel_size=3, stride=2, padding=1). | cnns | cnns/02#out-size |
 | 1794061682997 | x: (64, 10, 4, 4). Global average pool down to (64, 10). | `tensors/04#two-axes` |  |
 | 1794061682998 | n = 50000 examples, bs = 64. Batches per epoch, by hand. | cnns | cnns/01#batches |
-| 1794061682999 | dl = DataLoader(ds, batch_size=32) over 100 examples. How many batches? | **no home: needs a decision** | `DataLoader` is in no notebook; cnns/01#batches counts batches by hand |
-| 1794364109189 | m: (4, 3). Divide each row by its L2 norm. | `tensors/13#unit-rows` |  |
-| 1794364109191 | m: (4, 3). Divide each column by its L2 norm. | `tensors/13#unit-rows` |  |
+| 1794061682999 | dl = DataLoader(ds, batch_size=32) over 100 examples. How many batches? | retired Dec 5, 2026 (no notebook uses a DataLoader) | cnns/01#batches counts batches by hand |
+| 1794364109189 | m: (4, 3). Divide each row by its L2 norm. | `tensors/14#unit-rows` |  |
+| 1794364109191 | m: (4, 3). Divide each column by its L2 norm. | `tensors/14#unit-rows` |  |
 | 1794364109192 | m: (4, 3). Subtract each row's mean from that row. | `tensors/06#center-rows` |  |
-| 1794364109193 | a: (4, 3). The (4, 4) matrix of dot products between every pair of rows. | `tensors/10#rows-against-rows` |  |
-| 1794364109194 | a: (4, 3). The (3, 3) matrix of dot products between every pair of columns. | `tensors/10#rows-against-rows` |  |
-| 1794364109195 | x: (5, 3), y: (4, 3). The (5, 4) matrix of dot products of each row of x with each row of y. | `tensors/10#rows-against-rows` |  |
+| 1794364109193 | a: (4, 3). The (4, 4) matrix of dot products between every pair of rows. | `tensors/11#rows-against-rows` |  |
+| 1794364109194 | a: (4, 3). The (3, 3) matrix of dot products between every pair of columns. | `tensors/11#rows-against-rows` |  |
+| 1794364109195 | x: (5, 3), y: (4, 3). The (5, 4) matrix of dot products of each row of x with each row of y. | `tensors/11#rows-against-rows` |  |
 | 1794364109196 | x: (5,), y: (3,). The (5, 3) table out[i, j] = x[i] + y[j], no loops. | `tensors/06#table` |  |
-| 1794364109197 | temps: (21,), three weeks of days. Subtract each week's mean from each day in it. | `tensors/12#center-groups` |  |
+| 1794364109197 | temps: (21,), three weeks of days. Subtract each week's mean from each day in it. | `tensors/13#center-groups` |  |
 | 1794364109198 | probs: (4,) sums to 1; u: (6,) uniform in [0, 1). For each u, the index of the event it picks, no loops. | `tensors/06#table` | also needs 04#running-sum (`cumsum`) |
 | 1794364109199 | s: (3, 5). The index of the largest value in each column. | `tensors/04#argmax-along` |  |
 | 1794364109200 | v: (6,) bools. The fraction that are True. | `tensors/04#mean-needs-float` |  |
@@ -526,33 +559,33 @@ New cards drafted from notebook 01 are in `tensors/cards01.json`, for approval: 
 | 1794364109203 | m: (3, 4, 5), c: (3,) an int tensor holding one coordinate. The single value at that coordinate. | `tensors/05#one-coordinate` |  |
 | 1794364109204 | m: (3, 4), idx: (2, 4) ints in [0, 3). out[i][j] = m[idx[i][j]][j]. | `tensors/07#gather-dim-0` |  |
 | 1794364109205 | m: (3, 4), values near 1000. Each row's max, shape (3, 1). | `tensors/04#keepdim` |  |
-| 1794364109206 | x: (4,), values near 1000. log(sum(exp(x))) without getting inf, and without t.logsumexp. | **no home: needs a decision** | the subtract-the-max trick is about overflow, not indexing; it belongs beside softmax in `cnns` |
+| 1794364109206 | x: (4,), values near 1000. log(sum(exp(x))) without getting inf, and without t.logsumexp. | `tensors/04#log-sum-exp` |  |
 | 1794364109207 | m: (3, 4), positive. Divide each row by its sum, so each row sums to 1. | `tensors/06#normalize-rows` |  |
-| 1794364109208 | a: (3, 3). Its diagonal as (3,), with einsum. | `tensors/10#trace-and-diagonal` |  |
+| 1794364109208 | a: (3, 3). Its diagonal as (3,), with einsum. | `tensors/11#trace-and-diagonal` |  |
 | 1794364109209 | a: (3, 4). Each column's sum, with einsum. | `tensors/10#missing-letter` |  |
-| 1794364109210 | a: (2, 3, 4), b: (2, 4, 5). Batched matmul, (2, 3, 5), with einsum. | `tensors/13#batched-matrix-product` |  |
+| 1794364109210 | a: (2, 3, 4), b: (2, 4, 5). Batched matmul, (2, 3, 5), with einsum. | `tensors/14#batched-matrix-product` |  |
 | 1794364109211 | a: (5, 1), b: (3,). Write the shape of a + b as a tuple, without computing it. | `tensors/06#broadcast-shape` |  |
 | 1794364109212 | a: (2, 1, 4), b: (3, 1). Write the shape of a * b as a tuple, without computing it. | `tensors/06#broadcast-shape` |  |
 | 1794364109213 | x: (5,). Make it a column, (5, 1). | `tensors/06#as-column` |  |
 | 1794364109214 | x: (5,). Make it a row, (1, 5). | `tensors/06#as-row` |  |
 | 1794364109215 | a: (3, 4). The sum of every element, with einsum. | `tensors/10#missing-letter` |  |
-| 1794364109216 | x, y: (5,). Their elementwise product, (5,), with einsum. | `tensors/10#keep-the-letter` |  |
-| 1794364109217 | a: (2, 3), v: (4,). out[i, j, k] = a[i, j] * v[k], with einsum. | `tensors/10#outer` |  |
-| 1794364109218 | v: (3,), a: (3, 4). vᵀa, shape (4,), with einsum. | `tensors/10#vector-times-matrix` |  |
+| 1794364109216 | x, y: (5,). Their elementwise product, (5,), with einsum. | `tensors/10#shared-letter` |  |
+| 1794364109217 | a: (2, 3), v: (4,). out[i, j, k] = a[i, j] * v[k], with einsum. | `tensors/11#outer` |  |
+| 1794364109218 | v: (3,), a: (3, 4). vᵀa, shape (4,), with einsum. | `tensors/11#vector-times-matrix` |  |
 | 1794364109219 | a: (3, 4). Each column's sum, with torch.einsum (not einops). | `tensors/10#torch-einsum-string` |  |
-| 1794364861581 | m: (3, 4). Each row's standard deviation, (3,), with einops reduce. | `tensors/12#reduce-with-a-function` |  |
-| 1794364861582 | m: (3, 4). Each column's max, kept as shape (1, 4), with einops. | `tensors/12#reduce-keep` |  |
-| 1794364861583 | x: (24,), 4 days of 6 readings each, day by day. The index (0–5) of each day's highest reading. | `tensors/11#split-an-axis` |  |
-| 1794364861584 | w: (3,), one value per week. Give each of 21 days its week's value: [a a a a a a a b b ...]. | `tensors/12#tile-or-stretch` |  |
-| 1794364861585 | w: (3,). Tile it 4 times: [a b c a b c ...], (12,). | `tensors/12#tile-or-stretch` |  |
+| 1794364861581 | m: (3, 4). Each row's standard deviation, (3,), with einops reduce. | `tensors/13#reduce-with-a-function` |  |
+| 1794364861582 | m: (3, 4). Each column's max, kept as shape (1, 4), with einops. | `tensors/13#reduce-keep` |  |
+| 1794364861583 | x: (24,), 4 days of 6 readings each, day by day. The index (0–5) of each day's highest reading. | `tensors/12#split-an-axis` |  |
+| 1794364861584 | w: (3,), one value per week. Give each of 21 days its week's value: [a a a a a a a b b ...]. | `tensors/13#tile-or-stretch` |  |
+| 1794364861585 | w: (3,). Tile it 4 times: [a b c a b c ...], (12,). | `tensors/13#tile-or-stretch` |  |
 | 1794364861586 | m: (3, 4). Rescale each row to run from 0 to 1 (min → 0, max → 1). | `tensors/06#normalize-rows` | `amin`/`amax` with keepdim from 04#keepdim |
-| 1794364861587 | ims: (b, c, h, w). The mean of each channel over the whole batch, shape (c,). | `tensors/12#reduce-an-axis` |  |
-| 1794364861588 | ims: (b, c, h, w). Subtract each channel's mean (over batch, height, width) from that channel. | `tensors/12#center-channels` |  |
-| 1794364861589 | x: (b, c, h, w). Flatten each example for a linear layer: (b, c·h·w). | `tensors/11#merge-axes` |  |
-| 1794364861590 | img: (c, 4, 6). Cut it into 2×2 patches: (number of patches, c·2·2), patches in row order. | `tensors/11#patches` |  |
-| 1794364861591 | x: (b, s, 12). Split the last axis into 3 heads of 4 and move heads before s: (b, 3, s, 4). | `tensors/11#split-then-reorder` |  |
-| 1794364861592 | y: (b, h, s, d). Merge the heads back: (b, s, h·d). | `tensors/11#merge-back` |  |
-| 1794364861593 | q, k: (b, h, s, d). Attention scores (b, h, s, s): every query dotted with every key, per head, with einsum. | `tensors/13#attention-scores` |  |
+| 1794364861587 | ims: (b, c, h, w). The mean of each channel over the whole batch, shape (c,). | `tensors/13#reduce-an-axis` |  |
+| 1794364861588 | ims: (b, c, h, w). Subtract each channel's mean (over batch, height, width) from that channel. | `tensors/13#center-channels` |  |
+| 1794364861589 | x: (b, c, h, w). Flatten each example for a linear layer: (b, c·h·w). | `tensors/12#merge-axes` |  |
+| 1794364861590 | img: (c, 4, 6). Cut it into 2×2 patches: (number of patches, c·2·2), patches in row order. | `tensors/12#patches` |  |
+| 1794364861591 | x: (b, s, 12). Split the last axis into 3 heads of 4 and move heads before s: (b, 3, s, 4). | `tensors/12#split-then-reorder` |  |
+| 1794364861592 | y: (b, h, s, d). Merge the heads back: (b, s, h·d). | `tensors/12#merge-back` |  |
+| 1794364861593 | q, k: (b, h, s, d). Attention scores (b, h, s, s): every query dotted with every key, per head, with einsum. | `tensors/14#attention-scores` |  |
 | 1794679503546 | x: (5,), idx: (3,) ints in [0, 5). x[idx], written with gather. | `tensors/07#gather-1d` |  |
 | 1794679503548 | m: (3, 4), idx: (3, 2) ints in [0, 4). out[i][j] = m[i][idx[i][j]]. | `tensors/07#gather-dim-1` |  |
 | 1794679503549 | m: (3, 5), idx: (3, 2). Write the shape of m.gather(1, idx) as a tuple, without computing it. | `tensors/07#gather-shape` |  |
@@ -572,17 +605,17 @@ New cards drafted from notebook 01 are in `tensors/cards01.json`, for approval: 
 | 1794679503563 | y: (4,) ints in [0, 3). One-hot rows, (4, 3), made by writing 1s into zeros with scatter. | `tensors/08#scatter-one-hot` |  |
 | 1794796290121 | x: (5,), y: (3,). out = einsum(x, y, "i, j -> i j"). Write out[2, 1] using x and y. | `tensors/10#pattern-to-cell` |  |
 | 1794796290125 | x: (5,), y: (3,). The same value as einsum(x, y, "i, j ->"), without einsum. | `tensors/10#no-shared-letter` |  |
-| 1794796290126 | a: (3, 4), b: (4, 5). out = einsum(a, b, "i j, j k -> i k"). Write out[0, 2] using a row of a and a column of b. | `tensors/10#matrix-product-cell` |  |
-| 1794796290127 | x: (5,), y: (3,). The same value as t.log(einsum(t.exp(x), t.exp(y), "i, j -> i j")), without einsum, exp or log. | `tensors/10#outer` | the answer is 06#table; the question is reading the pattern |
+| 1794796290126 | a: (3, 4), b: (4, 5). out = einsum(a, b, "i j, j k -> i k"). Write out[0, 2] using a row of a and a column of b. | `tensors/11#matrix-product-cell` |  |
+| 1794796290127 | x: (5,), y: (3,). The same value as t.log(einsum(t.exp(x), t.exp(y), "i, j -> i j")), without einsum, exp or log. | `tensors/10#pattern-to-cell` | the answer is 06#table; the question is reading the pattern |
 | 1794796290128 | a: (3, 4), v: (4,). The same value as einsum(a, v, "i j, j -> i j"), without einsum. | `tensors/10#keep-the-letter` |  |
 | 1794796290130 | a: (3, 4), v: (3,). The same value as einsum(a, v, "i j, i -> i j"), without einsum. | `tensors/10#keep-the-letter` |  |
-| 1794796290132 | a: (3, 4), b: (3, 4). The same value as einsum(a, b, "i j, i j ->"), without einsum. | `tensors/10#dot` |  |
+| 1794796290132 | a: (3, 4), b: (3, 4). The same value as einsum(a, b, "i j, i j ->"), without einsum. | `tensors/11#dot` |  |
 | 1794796290134 | x: (5,), y: (3,). The (5, 3) table out[i, j] = x[i] · y[j], without einsum. | `tensors/06#table` |  |
 | 1794796290136 | x: (5,), y: (3,). The (5, 3) table out[i, j] = x[i] − y[j]. | `tensors/06#table` |  |
 | 1794796290137 | x: (5,), y: (3,). The (5, 3) table of bools, out[i, j] = True where x[i] > y[j]. | `tensors/06#table` |  |
 | 1794796290138 | x: (5,), y: (3,). The (3, 5) table out[j, i] = x[i] + y[j]. | `tensors/06#table-swapped` |  |
-| 1794796290139 | p: (5, 2), q: (3, 2), each row a point. out[i, j] = p[i] − q[j], shape (5, 3, 2). | `tensors/13#every-pair-difference` |  |
-| 1794796290140 | p: (5, 2), q: (3, 2), each row a point. The (5, 3) table of squared distances from each p to each q. | `tensors/13#pairwise-distances` |  |
+| 1794796290139 | p: (5, 2), q: (3, 2), each row a point. out[i, j] = p[i] − q[j], shape (5, 3, 2). | `tensors/14#every-pair-difference` |  |
+| 1794796290140 | p: (5, 2), q: (3, 2), each row a point. The (5, 3) table of squared distances from each p to each q. | `tensors/14#pairwise-distances` |  |
 
 ### ARENA 0.1 (`src::arena::0.1`): 44 cards
 
@@ -620,18 +653,18 @@ New cards drafted from notebook 01 are in `tensors/cards01.json`, for approval: 
 | 1794700384957 | x: (3, 4). The shape of one piece from x.split(1), then the shape of one piece from x.unbind(), as a pair of tuples, without computing it. | `tensors/09#split-keeps-the-axis` |  |
 | 1794700384958 | v: (3,). Fill in the right side so a, b and c are plain Python numbers, not tensors: a, b, c = ___ | `tensors/02#plain-numbers` |  |
 | 1794700384959 | loss: a 0-dim tensor (one number). Its value as a plain Python float. | `tensors/02#plain-numbers` |  |
-| 1794711687126 | tri: (3, 2), three points. Fill in the right side so a, b and c are each (5, 2), each point copied 5 times: a, b, c = ___ | `tensors/12#repeat-new-axis` | unpacking is 09#unbind-rows |
-| 1794711687128 | tri: (3, 2). out = repeat(tri, "p d -> n p d", n=5). How many pieces does unpacking out give, and what shape is each? Answer as (count, shape), without computing it. | `tensors/12#repeat-new-axis` | unpacking is 09#unbind-rows |
-| 1794711687129 | u: (5, 3), v: (5, 3), each row a vector. The dot product of each row of u with the same row of v, shape (5,). | `tensors/13#per-row-dot` |  |
+| 1794711687126 | tri: (3, 2), three points. Fill in the right side so a, b and c are each (5, 2), each point copied 5 times: a, b, c = ___ | `tensors/13#repeat-new-axis` | unpacking is 09#unbind-rows |
+| 1794711687128 | tri: (3, 2). out = repeat(tri, "p d -> n p d", n=5). How many pieces does unpacking out give, and what shape is each? Answer as (count, shape), without computing it. | `tensors/13#repeat-new-axis` | unpacking is 09#unbind-rows |
+| 1794711687129 | u: (5, 3), v: (5, 3), each row a vector. The dot product of each row of u with the same row of v, shape (5,). | `tensors/14#per-row-dot` |  |
 | 1794711687130 | u: (5, 3), v: (5, 3), each row a 3D vector. The cross product of each row of u with the same row of v, shape (5, 3). | linear-algebra | linear-algebra/01#cross, with a batch axis |
 | 1794711687131 | u, v, w: (5, 3), each row a vector. The (5, 3, 3) batch of matrices where matrix n has u[n], v[n] and w[n] as its columns. | `tensors/09#stack-slot` |  |
 | 1794711687132 | u, v, w: (5, 3), each row a vector. The (5, 3, 3) batch of matrices where matrix n has u[n], v[n] and w[n] as its rows. | `tensors/09#stack-slot` |  |
-| 1794711687133 | A: (5, 3, 3), a batch of matrices. The transpose of each one, shape (5, 3, 3). | `tensors/13#transpose-each` |  |
+| 1794711687133 | A: (5, 3, 3), a batch of matrices. The transpose of each one, shape (5, 3, 3). | `tensors/14#transpose-each` |  |
 | 1794711687134 | A: (5, 3, 3), b: (5, 3). For each n, the x that satisfies A[n] x = b[n], shape (5, 3). | linear-algebra | solve |
-| 1794711687135 | A: (5, 3, 4), x: (5, 4). For each n, the product A[n] x[n], shape (5, 3), with einsum. | `tensors/13#per-row-matrix-times-vector` |  |
-| 1794711687136 | A: (3, 4), one matrix; x: (5, 4), each row a vector. A applied to each row of x, shape (5, 3). | `tensors/13#one-matrix-every-row` |  |
-| 1794711687137 | u: (5, 3), v: (5, 4). For each n, the outer product of u[n] and v[n], shape (5, 3, 4). | `tensors/13#per-row-outer` |  |
-| 1794711687138 | o: (5, 3), d: (5, 3), s: (5,). For each n, the point o[n] + s[n]·d[n], shape (5, 3). | `tensors/13#per-row-scale` |  |
+| 1794711687135 | A: (5, 3, 4), x: (5, 4). For each n, the product A[n] x[n], shape (5, 3), with einsum. | `tensors/14#per-row-matrix-times-vector` |  |
+| 1794711687136 | A: (3, 4), one matrix; x: (5, 4), each row a vector. A applied to each row of x, shape (5, 3). | `tensors/14#one-matrix-every-row` |  |
+| 1794711687137 | u: (5, 3), v: (5, 4). For each n, the outer product of u[n] and v[n], shape (5, 3, 4). | `tensors/14#per-row-outer` |  |
+| 1794711687138 | o: (5, 3), d: (5, 3), s: (5,). For each n, the point o[n] + s[n]·d[n], shape (5, 3). | `tensors/14#per-row-scale` |  |
 
 ### Bourke 00 (`src::bourke::00`): 59 cards
 
@@ -656,16 +689,16 @@ New cards drafted from notebook 01 are in `tensors/cards01.json`, for approval: 
 | 1794513469884 | x: (3, 4) of ints. A tensor of zeros with x's shape. | `tensors/02#like` |  |
 | 1794513469885 | The tensor [0, 10, 20, ..., 90]. | `tensors/02#arange-step` |  |
 | 1794513469887 | x: (6,), dtype int64. Its mean. (x.mean() raises: mean needs a float dtype.) | `tensors/04#mean-needs-float` |  |
-| 1794513469888 | a: (3, 2), b: (3, 2). a @ b raises a shape error. The matrix product that comes out (3, 3). | `tensors/10#rows-against-rows` |  |
-| 1794513469889 | a: (3, 2), b: (3, 2). The matrix product that comes out (2, 2). | `tensors/10#rows-against-rows` |  |
-| 1794513469890 | a: (4, 3), b: (3, 5). Write the shape of a @ b as a tuple, without computing it. | `tensors/10#matrix-product` |  |
-| 1794513469891 | v: (4,). Its dot product with itself, a single number. | `tensors/10#dot` |  |
+| 1794513469888 | a: (3, 2), b: (3, 2). a @ b raises a shape error. The matrix product that comes out (3, 3). | `tensors/11#rows-against-rows` |  |
+| 1794513469889 | a: (3, 2), b: (3, 2). The matrix product that comes out (2, 2). | `tensors/11#rows-against-rows` |  |
+| 1794513469890 | a: (4, 3), b: (3, 5). Write the shape of a @ b as a tuple, without computing it. | `tensors/11#matrix-product` |  |
+| 1794513469891 | v: (4,). Its dot product with itself, a single number. | `tensors/11#dot` |  |
 | 1794513469892 | x: (9,). The position of its smallest value. | `tensors/04#argmin-flat` |  |
 | 1794513469893 | x: (8,). The same values as 2 rows of 4. | `tensors/01#reshape-rows` |  |
 | 1794513469894 | x: (7,); z = x.view(1, 7); then z[:, 0] = 5. Did x[0] change too? Answer True or False. | `tensors/01#shared-cell` |  |
 | 1794513469895 | x: (1, 7). Drop the size-1 dim. Shape (7,). | `tensors/06#squeeze-one` |  |
 | 1794513469896 | x: (2, 3). Add a size-1 dim in the middle. Shape (2, 1, 3). | `tensors/06#unsqueeze-middle` |  |
-| 1794513469897 | img: (height 4, width 5, channels 3). Channels first. Shape (3, 4, 5). | `tensors/11#permute` |  |
+| 1794513469897 | img: (height 4, width 5, channels 3). Channels first. Shape (3, 4, 5). | `tensors/12#permute` |  |
 | 1794513469898 | x: (4,). Three copies of x as rows. Shape (3, 4). | `tensors/09#stack-rows` |  |
 | 1794513469899 | x: (4,). Three copies of x as columns. Shape (4, 3). | `tensors/09#stack-columns` |  |
 | 1794513469900 | x is a tensor that may be on the GPU. As a NumPy array, wherever it is. | `tensors/02#to-numpy` |  |
@@ -684,31 +717,31 @@ New cards drafted from notebook 01 are in `tensors/cards01.json`, for approval: 
 | 1794513469913 | scores: (students 4, tests 3). Each student's best score. Shape (4,). | `tensors/04#max-values` |  |
 | 1794513469914 | scores: (students 4, tests 3). Which test (0, 1 or 2) was each student's best. Shape (4,). | `tensors/04#argmax-along` |  |
 | 1794513469915 | scores: (students 4, tests 3). The row of scores for the student with the highest total. Shape (3,). | `tensors/04#best-row` |  |
-| 1794513469916 | x: (2, 3, 4). Flatten everything except dim 0. Shape (2, 12). | `tensors/11#merge-axes` |  |
+| 1794513469916 | x: (2, 3, 4). Flatten everything except dim 0. Shape (2, 12). | `tensors/12#merge-axes` |  |
 | 1794513469917 | x: (12,). As 3 columns, with the number of rows worked out for you. Shape (4, 3). | `tensors/01#reshape-rows` | the `-1` is the Note in that section |
 | 1794513469918 | x: (3, 4). Its values read column by column, as a 1-D tensor of 12. (x.T.view(-1) raises.) | `tensors/01#column-order` |  |
 | 1794513469919 | x: (1, 3, 1, 4). Drop only the first size-1 dim. Shape (3, 1, 4). | `tensors/06#squeeze-one` |  |
 | 1794513469920 | a: (2, 3), b: (2, 3). b's rows placed under a's rows. Shape (4, 3). | `tensors/09#cat-rows` |  |
 | 1794513469921 | a: (2, 3), b: (2, 3). b's columns placed to the right of a's. Shape (2, 6). | `tensors/09#cat-columns` |  |
 | 1794513469922 | a: (2, 3), b: (2, 3). Pair them up along a new last dim, so out[i, j] = [a[i, j], b[i, j]]. Shape (2, 3, 2). | `tensors/09#stack-slot` |  |
-| 1794513469923 | imgs: (batch 2, height 3, width 4, channels 3). Channels moved to just after batch. Shape (2, 3, 3, 4). | `tensors/11#permute-with-batch` |  |
-| 1794513469924 | X: (samples 5, features 3), w: (3,), b: a number. The linear model's prediction for every sample. Shape (5,). | `tensors/10#matrix-times-vector` |  |
-| 1794513469925 | X: (samples 5, in 3), W: (out 2, in 3) (the layout nn.Linear stores), b: (2,). The layer's output. Shape (5, 2). | `tensors/10#linear-layer` |  |
-| 1794513469926 | a: (2, 3). Write the shape of (a @ a.T) @ a as a tuple, without computing it. | `tensors/10#matrix-product` |  |
+| 1794513469923 | imgs: (batch 2, height 3, width 4, channels 3). Channels moved to just after batch. Shape (2, 3, 3, 4). | `tensors/12#permute-with-batch` |  |
+| 1794513469924 | X: (samples 5, features 3), w: (3,), b: a number. The linear model's prediction for every sample. Shape (5,). | `tensors/11#matrix-times-vector` |  |
+| 1794513469925 | X: (samples 5, in 3), W: (out 2, in 3) (the layout nn.Linear stores), b: (2,). The layer's output. Shape (5, 2). | `tensors/11#linear-layer` |  |
+| 1794513469926 | a: (2, 3). Write the shape of (a @ a.T) @ a as a tuple, without computing it. | `tensors/11#matrix-product` |  |
 | 1794513469927 | x: float32 values [1.9, 2.5, -0.5]. As int64. | `tensors/02#cast` |  |
 
 ### einops basics (`src::einops::basics`): 8 cards
 
 | Note id | Front | Home | |
 |---|---|---|---|
-| 1793882457659 | ims: b h w c. Put all the images side by side in one row. | `tensors/11#merge-order` |  |
-| 1793882457666 | img: h w c. Add a new axis of 5 copies between h and w, without passing a keyword. | `tensors/12#repeat-new-axis` |  |
-| 1793882457668 | ims: b h w c. Get the mean image over the batch. | `tensors/12#reduce-an-axis` |  |
-| 1793883958909 | ims: b h w c. Interleave the images' columns pixel by pixel. | `tensors/11#merge-order` |  |
-| 1793883958914 | x is a list of h w c arrays. What's the einops equivalent of np.stack(x, axis=3)? | `tensors/11#list-as-an-axis` |  |
-| 1793883958915 | x is a list of h w c arrays. What's the einops equivalent of np.concatenate(x, axis=1)? | `tensors/11#list-as-an-axis` |  |
-| 1793883969443 | ims: b h w c. Flatten everything into one axis. | `tensors/11#merge-everything` |  |
-| 1793883969445 | ims: b h w c. Take each image's per-channel max, kept in a shape that broadcasts against ims. | `tensors/12#reduce-keep` |  |
+| 1793882457659 | ims: b h w c. Put all the images side by side in one row. | `tensors/12#merge-order` |  |
+| 1793882457666 | img: h w c. Add a new axis of 5 copies between h and w, without passing a keyword. | `tensors/13#repeat-new-axis` |  |
+| 1793882457668 | ims: b h w c. Get the mean image over the batch. | `tensors/13#reduce-an-axis` |  |
+| 1793883958909 | ims: b h w c. Interleave the images' columns pixel by pixel. | `tensors/12#merge-order` |  |
+| 1793883958914 | x is a list of h w c arrays. What's the einops equivalent of np.stack(x, axis=3)? | `tensors/12#list-as-an-axis` |  |
+| 1793883958915 | x is a list of h w c arrays. What's the einops equivalent of np.concatenate(x, axis=1)? | `tensors/12#list-as-an-axis` |  |
+| 1793883969443 | ims: b h w c. Flatten everything into one axis. | `tensors/12#merge-everything` |  |
+| 1793883969445 | ims: b h w c. Take each image's per-channel max, kept in a shape that broadcasts against ims. | `tensors/13#reduce-keep` |  |
 
 ### MathAcademy (`src::mathacademy`): 14 cards
 
@@ -741,10 +774,17 @@ New cards drafted from notebook 01 are in `tensors/cards01.json`, for approval: 
 | 1795012527499 | p: (3,) the true distribution, q: (3,) the model's. KL(p ‖ q), in nats. | cnns | KL; waits for a rung |
 | 1795012527529 | model = nn.Sequential(nn.Linear(4, 3), nn.ReLU(), nn.Linear(3, 2)). The device its parameters live on. | cnns | a model's device; waits for a rung |
 
+## Decided (Dec 5, 2026)
+
+- **Renames:** notebook 05 is `05-lists-and-masks`, notebook 08 is `08-argmax-topk-scatter`, and the last notebook is `14-batches`.
+- **Two einsum notebooks:** `10-einsum-patterns` (9 cards, 11 exercises) and `11-einsum-products` (20 cards, 12 exercises). The notebooks after them moved up one number, which makes fourteen.
+- **The stable log-sum-exp card** has its own exercise, `tensors/04#log-sum-exp`.
+- **The `len(dl)` card** is retired.
+- **The 15 linear-algebra cards** wait for a second `linear-algebra` notebook, built after this family's first notebooks.
+- **Variants on code cards:** a `Variants` field on `exec-python-v1`, holding a JSON list of `{front, setup, answer, alts, compare}`, as the cell cards do it. The `code` kind shows the card or one of its variants at each review, and `tools/add_code_cards.py` adds a draft file with its variants ([`decks.md`](decks.md)).
+- **Pace:** one notebook at a time from 02 onward, each built after the one before is finished.
+
 ## Open decisions
 
-1. **The names.** Thirteen notebook slugs and 168 exercise names are proposed above. Only notebook 01's fourteen are in use (recorded in `tests/test_lesson_files.py`); the rest can still change until their notebook is built.
-2. **One einsum notebook or two.** `10-einsum` gives a home to 29 cards with 14 exercises. It could split into reading patterns (exercises 1 to 4, 12, 13) and the named products (5 to 11, 14).
-3. **Code cards have no variants field.** `exec-python-v1` has `Front`, `Setup`, `Answer`, `Compare`, `Notes`, `Source`. The drafts in `tensors/cards01.json` carry a `variants` list in the shape the cell cards use; adding them needs either a `Variants` field on the note type and a few lines in the `code` kind, or each variant added as its own note.
-4. **The two cards with no home,** and whether the eight `torch.nn` cards under the 0.0 tag should simply be tagged `nb::cnns/01` to `nb::cnns/03`.
-5. **The 15 linear-algebra cards** need a second `linear-algebra` notebook (lengths, angles, projection, solve, determinant, inverse); `linear-algebra/01` says the geometry is "not here".
+1. **The names.** Fourteen notebook slugs and 178 exercise names are proposed above. Only notebook 01's fourteen are in use (recorded in `tests/test_lesson_files.py`); the rest can still change until their notebook is built.
+2. **The eight `torch.nn` cards under the 0.0 tag:** whether they should simply be tagged `nb::cnns/01` to `nb::cnns/03`.
