@@ -1,0 +1,32 @@
+title: ARENA Preparation
+notebooks:
+  einops-basics:
+    status: complete
+    started: 2026-11-04
+    completed: 2026-11-07
+    by: third-party
+    source: https://github.com/arogozhnikov/einops/tree/main/docs
+    licence: EINOPS-TUTORIAL-LICENSE
+    description: Working through the Einops Basics tutorial as part of ARENA 0.0
+  torch-nn-really:
+    status: complete
+    started: 2026-11-05
+    completed: 2026-11-07
+    by: third-party
+    source: https://pytorch.org/tutorials/beginner/nn_tutorial.html
+    licence: PYTORCH-TUTORIALS-LICENSE
+    description: An exploration of several modules and classes in PyTorch, like torch.nn, torch.optim, DataSet, and DataLoader
+  pytorch-fundamentals:
+    status: complete
+    started: 2026-11-12
+    completed: 2026-11-12
+    by: third-party
+    source: https://github.com/mrdbourke/pytorch-deep-learning/blob/main/00_pytorch_fundamentals.ipynb
+    licence: LEARN-PYTORCH-LICENSE
+    description: "Daniel Bourke's PyTorch Fundamentals, worked through: tensors, their operations, and running them on a GPU"
+  # Not started: no cell has been run. A draft is not published.
+  tensor-puzzles:
+    status: draft
+    by: third-party
+    source: https://github.com/srush/Tensor-Puzzles
+    licence: TENSOR-PUZZLES-LICENSE
