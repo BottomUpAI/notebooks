@@ -1,0 +1,77 @@
+"""A new card waits for its notebook.
+
+The rule (Dec 5, 2026): a notebook introduces an idea and takes the first test; cards build
+it afterward. So a card that has never been shown is offered only once the notebook that
+introduces it is finished. A card names its notebook with the tag the tracker already uses,
+`nb::<subject folder>/<NN>` (for example `nb::cnns/01`). A new card with no
+such tag has no notebook yet, and waits until it gets one.
+
+Cards already in review are never held: this is about first sight only.
+"""
+
+from __future__ import annotations
+
+from collections import Counter
+from pathlib import Path
+
+import paths
+
+PREFIX = "nb::"
+NO_NOTEBOOK = "no notebook"
+
+
+def notebook_of(tags) -> str:
+    """The notebook key a card's tags name ("cnns/01"), or "" when they name none."""
+    return next((t[len(PREFIX):] for t in sorted(tags) if t.startswith(PREFIX)), "")
+
+
+def finished(key: str, roots=paths.notebook_roots()) -> bool:
+    """Whether the notebook `key` names exists and every one of its exercises has passed."""
+    import tracker
+
+    folder, _, nn = key.rpartition("/")
+    for root in roots:
+        for path in sorted((Path(root) / folder).glob(f"{nn}-*.ipynb")):
+            try:
+                done, total, _ = tracker.progress(path)
+            except (OSError, ValueError, KeyError, TypeError, AttributeError, SyntaxError):
+                return False
+            return total > 0 and done == total
+    return False
+
+
+def waiting_on(tags, is_finished=finished) -> str:
+    """"" when a new card with these tags may be shown; otherwise what it waits on (a notebook
+    key, or NO_NOTEBOOK)."""
+    key = notebook_of(tags)
+    if not key:
+        return NO_NOTEBOOK
+    return "" if is_finished(key) else key
+
+
+def split(cards: list, tags_of, is_finished=finished) -> tuple[list, Counter]:
+    """(the cards that may be shown, how many wait on each thing). `tags_of(card)` gives a card's tags."""
+    cache: dict = {}
+
+    def done(key):
+        if key not in cache:
+            cache[key] = is_finished(key)
+        return cache[key]
+
+    free, held = [], Counter()
+    for card in cards:
+        why = waiting_on(tags_of(card), done)
+        if why:
+            held[why] += 1
+        else:
+            free.append(card)
+    return free, held
+
+
+def held_line(kind: str, held: Counter) -> str:
+    """One line saying what is held back, or "" when nothing is."""
+    if not held:
+        return ""
+    parts = ", ".join(f"{n} on {why}" if why != NO_NOTEBOOK else f"{n} with no notebook yet"
+                      for why, n in sorted(held.items()))
+    return f"Held back: {sum(held.values())} new {kind} card(s) waiting for their notebooks ({parts})."

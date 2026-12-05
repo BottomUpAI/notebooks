@@ -1,0 +1,668 @@
+import json
+import urllib.error
+
+import pytest
+
+import cell_cards
+import exec_cards
+
+SETUP = "nums = [3, 1, 4]"
+TESTS = "assert total(nums) == 8\n\nassert total([]) == 0"
+SOLUTION = "def total(xs):\n    return sum(xs)"
+RIGHT = "def total(xs):\n    t = 0\n    for x in xs:\n        t += x\n    return t"
+WRONG = "def total(xs):\n    return 0"
+
+
+class Recorder:
+    def __init__(self):
+        self.queries, self.sent, self.added, self.decks = [], [], [], []
+
+    def __call__(self, action, **params):
+        if action == "findCards":
+            self.queries.append(params["query"])
+            return []
+        if action == "answerCards":
+            self.sent += [(a["cardId"], a["ease"]) for a in params["answers"]]
+            return [True]
+        if action == "addNotes":
+            self.added += params["notes"]
+            return [1] * len(params["notes"])
+        if action == "createDeck":
+            self.decks.append(params["deck"])
+            return 1
+        if action == "modelFieldNames":
+            return list(cell_cards.CELL_FIELDS)
+        raise AssertionError(f"unexpected {action}")
+
+
+@pytest.fixture
+def recorder(monkeypatch):
+    r = Recorder()
+    monkeypatch.setattr(exec_cards, "anki", r)
+    return r
+
+
+@pytest.fixture
+def sent(recorder):
+    return recorder.sent
+
+
+def card(card_id=42):
+    return cell_cards.CellCard(card_id, "Sum the list.", SETUP, SOLUTION, TESTS, "")
+
+
+@pytest.fixture
+def session(recorder):
+    s = cell_cards.Session([card()])
+    s.next_card()
+    return s
+
+
+@pytest.fixture
+def empty_session(recorder):
+    return cell_cards.Session([])
+
+
+def test_first_try_pass_is_good_and_sent_on_next(session, sent):
+    session.submit(RIGHT)
+    assert sent == []
+    session.next_card()
+    assert sent == [(42, 3)]
+
+
+def test_pass_after_miss_is_hard(session, sent):
+    session.submit(WRONG)
+    session.submit(RIGHT)
+    session.finish()
+    assert sent == [(42, 2)]
+
+
+def test_lower_drops_one_step_and_floors_at_again(session, sent):
+    session.submit(RIGHT)
+    session.lower(); session.lower(); session.lower()
+    session.finish()
+    assert sent == [(42, 1)]
+
+
+def test_give_up_is_again_and_resubmit_cannot_raise(session, sent, capsys):
+    session.give_up()
+    session.submit(RIGHT)
+    session.finish()
+    assert sent == [(42, 1)] and "grade stays Again" in capsys.readouterr().out
+
+
+def test_after_giving_up_the_card_stays_until_a_version_passes(session, sent, capsys):
+    session.give_up()
+    card = session.current
+    assert session.next_card() is card and sent == []         # not yet: nothing typed
+    session.submit("def total(xs) return 1")
+    assert session.next_card() is card and sent == []         # not yet: it doesn't pass
+    assert "Write a passing version" in capsys.readouterr().out
+    session.submit(RIGHT)
+    session.next_card()
+    assert sent == [(42, 1)] and session.current is not card  # Again, sent once, and on it goes
+
+
+def test_finish_ends_the_session_even_with_a_version_owed(session, sent):
+    session.give_up()
+    session.finish()
+    assert sent == [(42, 1)] and session.owed is False
+
+
+def test_moving_on_without_submitting_leaves_card_due(session, sent, capsys):
+    session.next_card()
+    assert sent == [] and "left due" in capsys.readouterr().out
+
+
+def test_out_of_order_calls_are_harmless(empty_session, sent, capsys):
+    assert empty_session.submit(RIGHT) is False
+    empty_session.lower()
+    empty_session.give_up()
+    out = capsys.readouterr().out
+    assert "No card" in out and "Nothing to lower" in out and sent == []
+
+
+def test_error_in_submission_is_a_miss(session, sent):
+    session.submit("def total(xs) return 1")
+    session.submit(RIGHT)
+    session.finish()
+    assert sent == [(42, 2)]
+
+
+def test_pass_shows_the_reference(session, capsys):
+    session.submit(RIGHT)
+    assert "return sum(xs)" in capsys.readouterr().out
+
+
+def test_start_without_anki_prints_one_line(monkeypatch, capsys):
+    def down(action, **params):
+        raise urllib.error.URLError("refused")
+    monkeypatch.setattr(exec_cards, "anki", down)
+    assert cell_cards.start() is None
+    assert cell_cards.SESSION.current is None
+    assert "Anki isn't reachable" in capsys.readouterr().out
+
+
+def test_due_query_is_cell_only_and_coding_deck_by_default(recorder):
+    cell_cards.due_cell_cards()
+    assert recorder.queries == ['"deck:Boot Camp::Interview::Coding" note:exec-cell-v1 tag:exec::cell is:due']
+
+
+def test_due_query_takes_a_deck(recorder):
+    cell_cards.due_cell_cards(new=2, deck=cell_cards.ML_DECK)
+    assert recorder.queries == [
+        '"deck:Boot Camp::ML" note:exec-cell-v1 tag:exec::cell is:due',
+        '"deck:Boot Camp::ML" note:exec-cell-v1 tag:exec::cell is:new',
+    ]
+
+
+def test_start_passes_its_deck_to_the_query(recorder):
+    cell_cards.start(deck=cell_cards.ML_DECK)
+    assert recorder.queries == ['"deck:Boot Camp::ML" note:exec-cell-v1 tag:exec::cell is:due']
+
+
+def _cards_file(tmp_path, cards):
+    p = tmp_path / "cards.json"
+    p.write_text(json.dumps(cards))
+    return str(p)
+
+
+def _draft(**kw):
+    d = dict(front="Sum the list.", setup=SETUP, solution=SOLUTION, tests=TESTS,
+             notes="", source="test", tags=["topic::arrays"])
+    d.update(kw)
+    return d
+
+
+def test_adder_refuses_file_with_broken_reference(tmp_path, recorder):
+    import add_cell_cards
+    path = _cards_file(tmp_path, [_draft(), _draft(solution=WRONG)])
+    assert add_cell_cards.main([path]) != 0
+    assert recorder.added == []
+
+
+def test_adder_encodes_fields(tmp_path, recorder):
+    import add_cell_cards
+    sol = "def total(xs):\n    return sum(x for x in xs if x < 10)"
+    assert add_cell_cards.main([_cards_file(tmp_path, [_draft(solution=sol)])]) == 0
+    (note,) = recorder.added
+    assert "&lt;" in note["fields"]["Solution"] and "<br>" in note["fields"]["Solution"]
+    assert note["modelName"] == "exec-cell-v1"
+    assert note["deckName"] == "Boot Camp::Interview::Coding"
+    assert set(note["tags"]) == {"exec::cell", "topic::arrays"}
+
+
+def test_nothing_displayed_reveals_the_answer(recorder):
+    c = card()
+    assert SOLUTION not in repr(c) and TESTS not in repr(c) and SETUP not in repr(c)
+    s = cell_cards.Session([card(), card(43)])
+    s.next_card()
+    assert SOLUTION not in repr(s)
+
+
+def test_module_level_calls_return_nothing_to_display(monkeypatch, recorder):
+    monkeypatch.setattr(cell_cards, "due_cell_cards", lambda new=0, deck=None: [card()])
+    assert cell_cards.start() is None
+    assert cell_cards.SESSION.current is not None
+    assert cell_cards.next_card() is None
+
+
+def test_anki_closing_mid_session_is_reported_not_fatal(session, monkeypatch, capsys):
+    session.submit(RIGHT)
+    def down(action, **params):
+        raise urllib.error.URLError("refused")
+    monkeypatch.setattr(exec_cards, "anki", down)
+    session.next_card()
+    assert "not recorded" in capsys.readouterr().out
+
+
+def test_adder_checks_and_shows_the_pythonic_form(tmp_path, recorder):
+    import add_cell_cards
+    broken = _draft(pythonic="def total(xs):\n    return 0")
+    assert add_cell_cards.main([_cards_file(tmp_path, [broken])]) != 0 and recorder.added == []
+    good = _draft(pythonic="def total(xs):\n    return sum(xs) + 0")
+    assert add_cell_cards.main([_cards_file(tmp_path, [good])]) == 0
+    sol = exec_cards.decode(recorder.added[0]["fields"]["Solution"])
+    assert sol.index("# Loop") < sol.index("return sum(xs)\n") < sol.index("# Pythonic") < sol.index("sum(xs) + 0")
+
+
+class _Last:
+    def choice(self, xs):
+        return xs[-1]
+
+
+VARIANT = {"front": "Total the readings.", "setup": "nums = [10, 20]", "tests": "assert total(nums) == 30"}
+
+
+def test_variant_decides_front_setup_and_tests(recorder, sent, capsys):
+    s = cell_cards.Session([cell_cards.CellCard(42, "Sum the list.", SETUP, SOLUTION, TESTS, "", [VARIANT])])
+    s.rng = _Last()
+    s.next_card()
+    assert "Total the readings." in capsys.readouterr().out
+    assert s.submit("def total(xs):\n    return 30") is True  # passes the variant's tests only
+    s.finish()
+    assert sent == [(42, 3)]
+
+
+def test_card_without_variants_still_works(session, sent):
+    session.submit(RIGHT)
+    session.finish()
+    assert sent == [(42, 3)]
+
+
+def test_due_cards_decode_variants(monkeypatch):
+    from code_checks import encode
+    fields = {"Front": "F", "Setup": "", "Solution": "S", "Tests": "T", "Notes": "",
+              "Variants": encode(json.dumps([VARIANT]))}
+    def fake(action, **params):
+        if action == "findCards":
+            return [7]
+        return [{"cardId": 7, "fields": {k: {"value": v} for k, v in fields.items()}}]
+    monkeypatch.setattr(exec_cards, "anki", fake)
+    (c,) = cell_cards.due_cell_cards()
+    assert c.variants == [VARIANT]
+    del fields["Variants"]                      # an old card from before the field existed
+    (c,) = cell_cards.due_cell_cards()
+    assert c.variants == []
+
+
+def test_adder_checks_solution_against_every_variant(tmp_path, recorder):
+    import add_cell_cards
+    bad = _draft(variants=[{"front": "x", "setup": "nums = [1]", "tests": "assert total(nums) == 2"}])
+    assert add_cell_cards.main([_cards_file(tmp_path, [bad])]) != 0 and recorder.added == []
+    good = _draft(variants=[VARIANT])
+    assert add_cell_cards.main([_cards_file(tmp_path, [good])]) == 0
+    stored = exec_cards.decode(recorder.added[0]["fields"]["Variants"])
+    assert json.loads(stored) == [VARIANT]
+
+
+def test_malformed_variants_are_ignored_with_a_warning(monkeypatch, capsys):
+    fields = {"Front": "F", "Setup": "", "Solution": "S", "Tests": "T", "Notes": "",
+              "Variants": "[{not json"}
+    def fake(action, **params):
+        if action == "findCards":
+            return [7]
+        return [{"cardId": 7, "fields": {k: {"value": v} for k, v in fields.items()}}]
+    monkeypatch.setattr(exec_cards, "anki", fake)
+    (c,) = cell_cards.due_cell_cards()
+    assert c.variants == []
+    assert "Variants" in capsys.readouterr().out
+    fields["Variants"] = json.dumps([{"front": "only a front"}])   # missing setup/tests
+    (c,) = cell_cards.due_cell_cards()
+    assert c.variants == []
+
+
+def test_adder_refuses_variants_when_the_field_is_missing(tmp_path, monkeypatch, capsys):
+    import add_cell_cards
+    added = []
+    def fake(action, **params):
+        if action == "modelFieldNames":
+            return ["Front", "Setup", "Solution", "Tests", "Notes", "Source"]
+        if action == "addNotes":
+            added.extend(params["notes"])
+            return [1]
+        raise AssertionError(action)
+    monkeypatch.setattr(exec_cards, "anki", fake)
+    assert add_cell_cards.main([_cards_file(tmp_path, [_draft(variants=[VARIANT])])]) != 0
+    assert added == [] and "make_cell_model.py" in capsys.readouterr().out
+
+
+def test_submit_marks_are_colored_emoji(capsys):
+    from code_checks import mark
+    assert mark(True, "Passed") == "\x1b[1;32m✅ Passed\x1b[0m"
+    assert mark(False) == "\x1b[1;31m❌\x1b[0m"
+
+
+def test_adder_creates_the_deck_first(tmp_path, recorder):
+    import add_cell_cards
+    assert add_cell_cards.main([_cards_file(tmp_path, [_draft()])]) == 0
+    assert recorder.decks == [cell_cards.CELL_DECK] and len(recorder.added) == 1
+
+
+def test_adder_takes_a_deck(tmp_path, recorder):
+    import add_cell_cards
+    assert add_cell_cards.main([_cards_file(tmp_path, [_draft()]), "--deck", "Boot Camp::ML"]) == 0
+    assert recorder.decks == ["Boot Camp::ML"]
+    assert recorder.added[0]["deckName"] == "Boot Camp::ML"
+
+
+def test_command_typed_in_a_submit_cell_runs_the_command(session, sent, monkeypatch, capsys):
+    monkeypatch.setattr(cell_cards, "SESSION", session)
+    cell_cards.submit_cell("give_up()\n")
+    session.finish()
+    out = capsys.readouterr().out
+    assert sent == [(42, 1)] and "NameError" not in out and "Reference:" in out
+
+
+def test_code_that_merely_calls_a_function_is_still_checked(session, monkeypatch, capsys):
+    monkeypatch.setattr(cell_cards, "SESSION", session)
+    cell_cards.submit_cell("solve()")
+    assert session.misses == 1
+
+
+def test_reference_takes_the_variant_parameter_names():
+    sol = "def running_min(xs):\n    # meaning: out[i] is min(xs[:i + 1])\n    return [min(xs[:i + 1]) for i in range(len(xs))]"
+    names = cell_cards.param_renames(sol, "`temps` holds lows. Write `running_min(temps)`.")
+    assert names == {"xs": "temps"}
+    renamed = cell_cards.rename(sol, names)
+    assert "running_min(temps)" in renamed and "min(temps[:i + 1])" in renamed and "xs" not in renamed
+
+
+def test_rename_skips_a_name_the_reference_already_uses():
+    sol = "def f(xs, t):\n    for x in xs:\n        pass"
+    assert cell_cards.param_renames(sol, "Write `f(x, t)`.") == {}
+
+
+def test_rename_ignores_calls_with_values():
+    assert cell_cards.param_renames("def weekday(d, k):\n    return d", "`weekday(d, 7) == d`") == {}
+
+
+def test_family_card_asks_a_generated_instance(recorder, sent, capsys, monkeypatch):
+    inst = {"front": "Generated front.", "setup": "nums = [10, 20]", "tests": "assert total(nums) == 30",
+            "solution": "def total(nums):\n    return sum(nums)", "notes": "generated"}
+    monkeypatch.setitem(cell_cards.FAMILIES, "fam", lambda rng: inst)
+    s = cell_cards.Session([cell_cards.CellCard(42, "Stored front.", SETUP, SOLUTION, TESTS, "", family="fam")])
+    s.next_card()
+    out = capsys.readouterr().out
+    assert "Generated front." in out and "Stored front." not in out
+    assert s.submit("def total(xs):\n    return 30") is True  # passes the generated tests only
+    assert "return sum(nums)" in capsys.readouterr().out      # and shows the generated reference
+    s.finish()
+    assert sent == [(42, 3)]
+
+
+def test_unknown_family_drills_the_stored_card(recorder, capsys):
+    s = cell_cards.Session([cell_cards.CellCard(42, "Stored front.", SETUP, SOLUTION, TESTS, "", family="nope")])
+    s.next_card()
+    out = capsys.readouterr().out
+    assert "Stored front." in out and "nope" in out
+    assert s.submit(RIGHT) is True
+
+
+def test_due_cards_decode_a_family(monkeypatch):
+    from code_checks import encode
+    fields = {"Front": "F", "Setup": "", "Solution": "S", "Tests": "T", "Notes": "",
+              "Variants": encode(json.dumps({"family": "by-value"}))}
+    def fake(action, **params):
+        if action == "findCards":
+            return [7]
+        return [{"cardId": 7, "fields": {k: {"value": v} for k, v in fields.items()}}]
+    monkeypatch.setattr(exec_cards, "anki", fake)
+    (c,) = cell_cards.due_cell_cards()
+    assert c.family == "by-value" and c.variants == []
+
+
+def test_adder_stores_a_family_and_refuses_unknown_or_mixed(tmp_path, recorder):
+    import add_cell_cards
+    assert add_cell_cards.main([_cards_file(tmp_path, [_draft(family="nope")])]) != 0
+    assert add_cell_cards.main([_cards_file(tmp_path, [_draft(family="by-value", variants=[VARIANT])])]) != 0
+    assert recorder.added == []
+    assert add_cell_cards.main([_cards_file(tmp_path, [_draft(family="by-value")])]) == 0
+    stored = exec_cards.decode(recorder.added[0]["fields"]["Variants"])
+    assert json.loads(stored) == {"family": "by-value"}
+
+
+def test_family_review_is_logged_with_its_axes(recorder, monkeypatch):
+    logged = []
+    monkeypatch.setattr(cell_cards.family_log, "record", lambda *a: logged.append(a))
+    inst = {"front": "G", "setup": "nums = [10, 20]", "tests": "assert total(nums) == 30",
+            "solution": SOLUTION, "notes": "", "axes": {"test": "even"}}
+    monkeypatch.setitem(cell_cards.FAMILIES, "fam", lambda rng: inst)
+    for dry in (True, False):
+        s = cell_cards.Session([cell_cards.CellCard(42, "S", SETUP, SOLUTION, TESTS, "", family="fam")], dry_run=dry)
+        s.next_card()
+        s.submit(WRONG)
+        s.submit("def total(xs):\n    return 30")
+        s.finish()
+    assert logged == [(42, "fam", {"test": "even"}, "hard", 1)]  # the dry run logs nothing
+
+
+def test_plain_card_review_is_not_logged(session, monkeypatch):
+    monkeypatch.setattr(cell_cards.family_log, "record", lambda *a: (_ for _ in ()).throw(AssertionError("logged")))
+    session.submit(RIGHT)
+    session.finish()
+
+
+# ---------- On the drill engine: skip, kinds, Lean cards in cells ----------
+
+import lean_cards
+import lean_check
+
+
+def test_skip_leaves_the_card_due_and_shows_the_next(recorder, sent, capsys):
+    s = cell_cards.Session([card(), cell_cards.CellCard(43, "Second card.", SETUP, SOLUTION, TESTS, "")])
+    s.next_card()
+    s.submit(WRONG)
+    s.skip()
+    assert sent == [] and "Second card." in capsys.readouterr().out
+    s.submit(RIGHT)
+    s.finish()
+    assert sent == [(43, 3)]
+
+
+def test_skip_is_refused_after_a_pass_or_a_give_up(session, sent, capsys):
+    session.submit(RIGHT)
+    session.skip()
+    assert "The grade stands; next_card() to go on." in capsys.readouterr().out
+    session.finish()
+    assert sent == [(42, 3)]
+
+
+def test_finish_after_next_sends_nothing_more(session, sent):
+    session.submit(RIGHT)
+    session.next_card()
+    session.finish()
+    session.finish()
+    assert sent == [(42, 3)]
+
+
+def test_ml_cards_are_explained_as_ml_cards(recorder, monkeypatch):
+    import explainer
+    kinds = []
+    monkeypatch.setattr(explainer, "explain", lambda kind, *a, **kw: kinds.append(kind) or "Plain words.")
+    monkeypatch.setattr(cell_cards, "due_cell_cards", lambda new=0, deck=None: [card()])
+    cell_cards.start(deck=cell_cards.ML_DECK)
+    cell_cards.eli5()
+    cell_cards.start()
+    cell_cards.eli5()
+    assert kinds == ["ml", "dsa"] and "ML component card" in explainer.KIND_RULES["ml"]
+
+
+def lcard(card_id=5):
+    return lean_cards.LeanCard(card_id, "One tactic.\n\na : MyNat\n⊢ succ (a + 0) = succ a\n\nReach:\nsucc a = succ a",
+                               "step", "(a : MyNat)", "succ (a + 0) = succ a", ["succ a = succ a"],
+                               "rw [add_zero]", "add_succ", "add_zero a : a + 0 = a.", [])
+
+
+@pytest.fixture
+def lean(monkeypatch, recorder):
+    """A scripted Lean: each check pops the next result; `asked` lists what reached it."""
+    results, asked = [], []
+
+    def fake(context, goal, targets, typed, after):
+        asked.append(typed)
+        return results.pop(0)
+    monkeypatch.setattr(lean_check, "check_step", fake)
+    monkeypatch.setattr(lean_check, "available", lambda: True)
+    monkeypatch.setattr(exec_cards, "due_lean_cards", lambda new=0: [lcard()])
+    return results, asked
+
+
+def test_a_lean_card_drills_in_cells(lean, sent, capsys):
+    results, asked = lean
+    results += [lean_check.Result(False, "Did not find the pattern"), lean_check.Result(True, "")]
+    cell_cards.start(kinds=["lean"])
+    assert "a : MyNat\n⊢ succ (a + 0) = succ a\n" in capsys.readouterr().out      # as Lean prints it, not as Markdown
+    cell_cards.submit_cell("rw [add_succ]\n")
+    cell_cards.submit_cell("rw [add_zero a]\n")
+    out = capsys.readouterr().out
+    assert "Did not find the pattern" in out and "→ Hard" in out and "rw [add_zero]" in out
+    cell_cards.next_card()
+    assert sent == [(5, 2)] and asked == ["rw [add_succ]", "rw [add_zero a]"]
+    assert json.loads(card_times_rows()[-1])["kind"] == "lean"
+
+
+def card_times_rows():
+    import card_times
+    return card_times.LOG.read_text().splitlines()
+
+
+def test_a_command_in_a_submit_cell_never_reaches_lean(lean, sent, capsys):
+    results, asked = lean
+    cell_cards.start(kinds=["lean"])
+    cell_cards.submit_cell("give_up()\n")
+    assert asked == [] and "→ Again" in capsys.readouterr().out
+
+
+def test_a_lean_timeout_in_a_cell_leaves_the_card_due(lean, sent, capsys):
+    results, asked = lean
+    results += [lean_check.Result(False, "Lean took too long.", timed_out=True)]
+    cell_cards.start(kinds=["lean"])
+    cell_cards.submit_cell("rw [add_zero]\n")
+    assert "Couldn't check it (Lean took too long); leaving this card due." in capsys.readouterr().out
+    cell_cards.next_card()
+    assert sent == []
+
+
+def test_anki_closing_mid_session_with_a_lean_card(lean, monkeypatch, capsys):
+    results, asked = lean
+    results += [lean_check.Result(True, "")]
+    monkeypatch.setattr(exec_cards, "due_lean_cards", lambda new=0: [lcard(), lcard(6)])
+    cell_cards.start(kinds=["lean"])
+    cell_cards.submit_cell("rw [add_zero]\n")
+
+    def down(action, **params):
+        raise urllib.error.URLError("refused")
+    monkeypatch.setattr(exec_cards, "anki", down)
+    capsys.readouterr()
+    cell_cards.next_card()
+    out = capsys.readouterr().out
+    assert "not recorded" in out and out.count("⊢ succ (a + 0) = succ a") == 1    # and the next card is shown
+
+
+def test_lean_cards_in_cells_are_skipped_when_lean_is_missing(lean, monkeypatch, capsys):
+    monkeypatch.setattr(lean_check, "available", lambda: False)
+    cell_cards.start(kinds=["lean"])
+    assert "Lean cards skipped: lean isn't installed (1 left due)." in capsys.readouterr().out
+    assert cell_cards.SESSION.current is None
+
+
+def test_start_refuses_an_unknown_kind(recorder, capsys):
+    cell_cards.start(kinds=["leen"])
+    out = capsys.readouterr().out.strip().splitlines()
+    assert "leen" in out[0] and len(out) == 1 and recorder.queries == []
+
+
+# ---------- code cards in cells, and every kind mixed ----------
+
+def ccard(card_id=7, answer="xs.sum()"):
+    return exec_cards.Card(card_id, "Add up `xs`.", "import numpy as np\nxs = np.array([1.0, 2.0, 4.0])",
+                           answer, "", "The total.")
+
+
+@pytest.fixture
+def code(monkeypatch, recorder):
+    pytest.importorskip("numpy")
+    monkeypatch.setattr(exec_cards, "due_cards", lambda new=0: [ccard(7), ccard(8, "xs.max()")])
+    return recorder
+
+
+def test_a_code_card_passes_in_a_cell_and_the_next_one_is_shown_at_once(code, sent, capsys):
+    cell_cards.start(kinds=["code"])
+    cell_cards.submit_cell("\nnp.sum(xs)\n")
+    out = capsys.readouterr().out
+    assert sent == [(7, 3)]                                   # sent without next_card()
+    assert "→ Good" in out and "The total." in out and "Card's version: xs.sum()" in out
+    assert cell_cards.SESSION.current.card_id == 8 and out.count("Add up `xs`.") == 2
+
+
+def test_a_code_card_missed_in_a_cell_is_hard_and_says_why(code, sent, capsys):
+    cell_cards.start(kinds=["code"])
+    cell_cards.submit_cell("xs.max()")
+    assert "Not quite" in capsys.readouterr().out and sent == []
+    cell_cards.submit_cell("xs.sum()")
+    assert sent == [(7, 2)]
+
+
+def test_asides_in_a_cell_are_never_graded(code, sent, capsys):
+    cell_cards.start(kinds=["code"])
+    capsys.readouterr()
+    cell_cards.submit_cell("i")
+    cell_cards.submit_cell("= xs * 2")
+    out = capsys.readouterr().out
+    assert "xs" in out and "(3,)" in out and "✅" not in out and "❌" not in out
+    assert cell_cards.SESSION.misses == 0 and cell_cards.SESSION.pending is None and sent == []
+
+
+def test_giving_up_a_code_card_holds_it_until_it_is_typed(code, sent, capsys):
+    cell_cards.start(kinds=["code"])
+    cell_cards.give_up()
+    assert "Answer: xs.sum()" in capsys.readouterr().out
+    cell_cards.next_card()
+    assert sent == [] and cell_cards.SESSION.current.card_id == 7      # still owed
+    cell_cards.submit_cell("xs.sum()")
+    assert sent == [(7, 1)] and cell_cards.SESSION.current.card_id == 8
+
+
+def test_mixed_start_holds_every_kind_and_shuffles(code, monkeypatch):
+    monkeypatch.setattr(cell_cards, "due_cell_cards", lambda new=0, deck=None: [card(40 + len(deck))])
+    order = []
+    monkeypatch.setattr(cell_cards.random, "shuffle", lambda q: (order.append(len(q)), q.reverse()))
+    cell_cards.start(kinds=cell_cards.ALL, mix=True, dry_run=True)
+    core = cell_cards.SESSION._core
+    kinds = [cell_cards.SESSION.review.kind.key] + [k.key for k, _ in core.queue]
+    assert order == [4] and kinds == ["ml", "dsa", "code", "code"]
+
+
+def test_new_counts_reach_each_kind(monkeypatch, recorder):
+    asked = {}
+    monkeypatch.setattr(exec_cards, "due_cards", lambda new=0: asked.update(code=new) or [])
+    monkeypatch.setattr(cell_cards, "due_cell_cards", lambda new=0, deck=None: asked.update({deck: new}) or [])
+    cell_cards.start(new={"code": 3, "dsa": 2}, kinds=cell_cards.ALL, mix=True)
+    assert asked == {"code": 3, cell_cards.CELL_DECK: 2, cell_cards.ML_DECK: 0}
+
+
+# ---------- from the final review ----------
+
+def test_a_refused_start_keeps_the_running_session_and_its_grade(session, sent, monkeypatch, capsys):
+    monkeypatch.setattr(cell_cards, "SESSION", session)
+    session.submit(RIGHT)
+    cell_cards.start(kinds=["leen"])
+    assert cell_cards.SESSION is session and session.pending == 3
+    cell_cards.next_card()
+    assert sent == [(42, 3)]
+
+
+def test_a_kind_named_twice_is_drilled_once(recorder, sent, monkeypatch):
+    monkeypatch.setattr(cell_cards, "due_cell_cards", lambda new=0, deck=None: [card()])
+    cell_cards.start(kinds=["dsa", "dsa"])
+    cell_cards.submit_cell(RIGHT)
+    cell_cards.next_card()
+    assert sent == [(42, 3)]
+
+
+def test_a_lean_card_can_be_left_after_giving_up_when_lean_times_out(lean, sent, capsys):
+    results, asked = lean
+    results += [lean_check.Result(False, "Lean took too long.", timed_out=True)]
+    cell_cards.start(kinds=["lean"])
+    cell_cards.give_up()
+    cell_cards.submit_cell("rw [add_zero]\n")
+    assert "Couldn't check it (Lean took too long). next_card() to go on." in capsys.readouterr().out
+    cell_cards.next_card()
+    assert sent == [(5, 1)]
+
+
+def test_skip_is_refused_after_a_give_up(session, sent, capsys):
+    session.give_up()
+    session.skip()
+    assert "The grade stands" in capsys.readouterr().out and session.current is not None
+
+
+def test_start_takes_one_kind_as_a_string_and_names_it_when_nothing_is_due(lean, monkeypatch, capsys):
+    monkeypatch.setattr(exec_cards, "due_lean_cards", lambda new=0: [])
+    cell_cards.start(kinds="lean")
+    assert capsys.readouterr().out.strip() == 'No lean cards due. start(new=5, kinds=["lean"]) pulls in new ones.'
+    monkeypatch.setattr(exec_cards, "due_lean_cards", lambda new=0: [lcard()])
+    monkeypatch.setattr(lean_check, "available", lambda: False)
+    cell_cards.start(kinds=["lean"])
+    assert "No lean cards due" not in capsys.readouterr().out       # they are due; lean is missing

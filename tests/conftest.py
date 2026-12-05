@@ -1,0 +1,29 @@
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT))   # so `arrays.ex01_traversal` imports
+
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def _card_times_to_tmp(tmp_path, monkeypatch):
+    """Drill tests grade cards; keep those lines out of the real drill/card-times.jsonl."""
+    import card_times
+    monkeypatch.setattr(card_times, "LOG", tmp_path / "card-times.jsonl")
+    import card_ticks
+    monkeypatch.setattr(card_ticks, "ROOT", tmp_path)     # and never tick a real day file
+    card_times._shown.clear()
+    card_times._misses.clear()
+
+
+@pytest.fixture(autouse=True)
+def _no_lean_cards_from_anki(monkeypatch):
+    """The terminal drill asks Anki for Lean cards; tests that want some patch this again."""
+    try:
+        import exec_cards
+    except ImportError:
+        return
+    monkeypatch.setattr(exec_cards, "due_lean_cards", lambda new=0: [], raising=False)

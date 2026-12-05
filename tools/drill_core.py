@@ -1,0 +1,272 @@
+"""The drill engine: the rules of a card review, shared by every kind and front end.
+
+Three layers (docs/superpowers/specs/2026-11-30-one-drill-engine-design.md):
+
+  Kind      what is specific to one sort of card: where its due cards come from, how
+            a card is shown, how an answer is checked, what the reference is.
+            Kinds live beside their cards (exec_cards, lean_cards, cell_cards)
+            and are looked up here by key.
+  Review    one card being reviewed. Every rule lives here: how a grade is decided,
+            what giving up and explaining do, what a miss is, when a card is left
+            due, what is logged. It never reads input or prints a prompt.
+  Session   the queue of cards and the tally.
+
+A front end (the input box in exec_cards.drill, the %%submit cell in cell_cards)
+reads answers, hands them to the review and prints what comes back. To add a kind:
+subclass Kind, add its key to REGISTRY, and give it a rule in explainer.KIND_RULES.
+
+Every kind is checked: a machine says pass or fail, and he may try again. First pass
+is Good, a pass after a miss is Hard, giving up is Again and a passing answer is owed.
+"""
+
+from __future__ import annotations
+
+import importlib
+import random
+from dataclasses import dataclass
+
+import card_times
+
+GOOD, HARD, AGAIN = 3, 2, 1
+LABEL = {GOOD: "Good", HARD: "Hard", AGAIN: "Again"}
+
+KEYS = ("code", "lean", "dsa", "ml")
+REGISTRY = {  # key -> (module, a callable there that takes no arguments and returns the Kind)
+    "code": ("exec_cards", "CodeKind"),
+    "lean": ("lean_cards", "LeanKind"),
+    "dsa": ("cell_cards", "dsa_kind"),
+    "ml": ("cell_cards", "ml_kind"),
+}
+
+
+def undecided_line(reason: str) -> str:
+    """The one wording for a check that couldn't finish, on every kind and front end."""
+    return f"Couldn't check it ({reason}); leaving this card due."
+
+
+def indented(text: str, by: int = 2) -> str:
+    return "\n".join(" " * by + line for line in text.split("\n"))
+
+
+def block(label: str, text: str) -> str:
+    """"  Label: text" on one line, or the label and then the text indented under it."""
+    return f"  {label}: {text}" if "\n" not in text else f"  {label}:\n{indented(text, 4)}"
+
+
+class BrokenCard(Exception):
+    """The card itself can't be drilled (its setup or reference doesn't run)."""
+
+
+@dataclass
+class Verdict:
+    state: str               # "passed" | "failed" | "undecided"
+    message: str = ""        # failure text, or why it is undecided
+    detail: object = None    # the kind's own account of a miss (code cards: the steps that ran)
+    log: str | None = None   # what a miss is logged as; None means the message
+
+    @property
+    def passed(self) -> bool:
+        return self.state == "passed"
+
+
+class Kind:
+    key = ""            # what he types to choose it: code, lean, dsa, ml
+    log_name = ""       # the kind in drill/card-times.jsonl
+    rules = ""          # the entry of explainer.KIND_RULES that explains it
+    preformatted = False  # the front is shown as typed, not as Markdown
+
+    def due(self, new: int = 0) -> list:
+        raise NotImplementedError
+
+    def present(self, card, rng):
+        """The card as shown this time (a variant, a generated instance). May raise BrokenCard."""
+        return card
+
+    def front(self, card) -> str:
+        return card.front
+
+    def is_multiline(self, card) -> bool:
+        return False
+
+    def check(self, card, answer: str) -> Verdict:
+        raise NotImplementedError
+
+    def reference(self, card) -> str:
+        raise NotImplementedError
+
+    def unavailable(self) -> str:
+        """Why this kind can't run right now, or "" when it can."""
+        return ""
+
+    def answer_text(self, card) -> str:
+        return card.answer
+
+    def notes(self, card) -> str:
+        return getattr(card, "notes", "")
+
+    def explain_parts(self, card) -> tuple[str, str, str, str]:
+        """What the explainer is told: (front, answer, notes, setup)."""
+        return self.front(card), self.answer_text(card), self.notes(card), getattr(card, "setup", "")
+
+    # ----- How the input box presents this kind. Each has a default. -----
+
+    commands = "'?' shows the answer and has you type it, '??' explains it too (both Again), 's' skips, 'q' quits"
+    strip_answer = True    # False keeps leading indentation (a Lean proof)
+
+    def intro(self, n: int) -> str:
+        return f"{n} {self.key} card(s). {self.commands}."
+
+    def show(self, head: str, card) -> None:
+        """Print the question. `head` is the "[2/5]" counter."""
+        print(f"{head} {self.front(card)}")
+
+    def prompt(self, card) -> str:
+        return "  > "
+
+    def show_reference(self, card) -> None:
+        print(block("Answer", self.answer_text(card)))
+        self.show_notes(card)
+
+    def show_notes(self, card, before: str = "") -> None:
+        """Print the card's note: under the answer, or after `before` ("  Right.") on one line."""
+        notes = self.notes(card)
+        if before:
+            print(before + (f"  ({notes})" if notes else ""))
+        elif notes:
+            print(f"  {notes}")
+
+    def same_text(self, typed: str, card) -> bool:
+        """Whether his passing answer is the card's own, so there is no "Card's version" to show."""
+        return typed == self.answer_text(card)
+
+    def miss_line(self, v: Verdict) -> str:
+        return v.message
+
+    def on_miss(self, card, v: Verdict) -> None:
+        pass
+
+    def aside(self, card, typed: str) -> bool:
+        """A free command of this kind's own at a card's first prompt (code cards: 'i' shows the
+        inputs). True means it was one and has been handled: nothing is checked or graded."""
+        return False
+
+
+class Review:
+    """One card being reviewed. `card` is as stored (its id is graded); `shown` is what he sees."""
+
+    def __init__(self, kind: Kind, card, shown=None, *, dry_run: bool = False, tally: dict | None = None):
+        self.kind, self.card = kind, card
+        self.shown = card if shown is None else shown
+        self.dry_run = dry_run
+        self.tally = tally if tally is not None else {GOOD: 0, HARD: 0, AGAIN: 0}
+        self.misses = 0
+        self.pending: int | None = None
+        self.owed = False
+        self.sent = False
+        self.last = ""
+        card_times.shown(card.card_id)
+
+    def answer(self, text: str) -> Verdict:
+        self.last = text
+        v = self.kind.check(self.shown, text)
+        if v.state == "undecided":
+            if self.pending is not None:
+                self.owed = False     # the check can't finish, so he isn't held on this card for it
+            return v
+        if self.pending is not None:      # already graded: a retry can settle what is owed, never the grade
+            if v.passed:
+                self.owed = False
+            return v
+        if v.state == "failed":
+            self.misses += 1
+            card_times.miss(self.card.card_id, v.message if v.log is None else v.log)
+        else:
+            self.pending = GOOD if self.misses == 0 else HARD
+        return v
+
+    def give_up(self) -> None:
+        self.pending = AGAIN
+        self.owed = True
+
+    def explain(self) -> bool:
+        """True if this came before any grade, which makes the grade Again."""
+        before = self.pending is None
+        if before:
+            self.pending = AGAIN
+        return before
+
+    def lower(self) -> bool:
+        if self.pending is None:
+            return False
+        self.pending = max(AGAIN, self.pending - 1)
+        return True
+
+    def skip(self) -> bool:
+        """Leave the card due and log nothing. Refused once a grade is decided."""
+        if self.pending is not None:
+            return False
+        card_times.forget(self.card.card_id)
+        return True
+
+    def send(self) -> bool:
+        """Send the decided grade to Anki, once. False if there was nothing to send."""
+        if self.sent or self.pending is None:
+            return False
+        import exec_cards   # looked up at call time: tests and front ends patch its Anki functions
+        before = dict(self.tally)
+        try:
+            exec_cards._grade(self.card, self.pending, self.dry_run, self.tally, kind=self.kind.log_name)
+        except BaseException:     # interrupted mid-send (Stop pressed while Anki hangs): it can be sent again
+            self.tally.update(before)
+            raise
+        self.sent = True
+        return True
+
+
+class Session:
+    def __init__(self, queue: list, dry_run: bool = False, rng=None):
+        self.queue = list(queue)          # (kind, card) pairs
+        self.dry_run = dry_run
+        self.rng = rng if rng is not None else random.Random()
+        self.tally = {GOOD: 0, HARD: 0, AGAIN: 0}
+        self.current: Review | None = None
+
+    def next(self) -> Review | None:
+        """Send the current review's grade, if it has one, and start the next card's review.
+
+        BrokenCard from the kind passes through with that card already dropped; call again.
+        """
+        if self.current is not None:
+            self.current.send()
+            self.current = None
+        if not self.queue:
+            return None
+        kind, card = self.queue.pop(0)
+        shown = kind.present(card, self.rng)
+        self.current = Review(kind, card, shown, dry_run=self.dry_run, tally=self.tally)
+        return self.current
+
+    def left(self) -> int:
+        return len(self.queue)
+
+    def summary(self) -> str:
+        t = self.tally
+        return f"Done: {t[GOOD]} good, {t[HARD]} hard, {t[AGAIN]} again."
+
+
+def kind(key: str) -> Kind:
+    if key not in REGISTRY:
+        raise ValueError(f"No card kind named {key!r}. The kinds are: {', '.join(KEYS)}.")
+    module, name = REGISTRY[key]
+    return getattr(importlib.import_module(module), name)()
+
+
+def plan(kinds, new=0, make=kind) -> list:
+    """(Kind, how many new cards) for each key, in the order given, each kind once. `new` is a
+    number for every kind or a {key: number} mapping; a kind the mapping leaves out gets 0."""
+    keys = list(dict.fromkeys([kinds] if isinstance(kinds, str) else kinds))   # one name, or several; each once
+    wanted = dict(new) if isinstance(new, dict) else {k: new for k in keys}
+    for k in [*keys, *wanted]:
+        if k not in KEYS:
+            raise ValueError(f"No card kind named {k!r}. The kinds are: {', '.join(KEYS)}.")
+    return [(make(k), int(wanted.get(k, 0))) for k in keys]

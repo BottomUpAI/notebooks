@@ -1,0 +1,472 @@
+import pytest
+
+np = pytest.importorskip("numpy")
+pytest.importorskip("einops")
+
+import exec_cards as ec
+
+
+SETUP = (
+    "import numpy as np<br>from einops import rearrange, reduce, repeat, einsum<br>"
+    "rng = np.random.default_rng(0)<br>img = rng.random((3, 4, 5))  # c h w"
+)
+ANSWER = 'repeat(img, "c h w -&gt; c h (repeat w)", repeat=2)'
+
+
+def card(**kw):
+    f = dict(front="img: c h w. Tile twice.", setup=ec.decode(SETUP),
+             answer=ec.decode(ANSWER), compare="", notes="")
+    f.update(kw)
+    return ec.Card(card_id=42, **f)
+
+
+def test_decode_turns_anki_html_back_into_code():
+    assert ec.decode("a<br>b<div>c</div>&gt;&amp;&nbsp;x") == "a\nbc\n>& x"
+    assert ec.decode(ANSWER) == 'repeat(img, "c h w -> c h (repeat w)", repeat=2)'
+
+
+def test_values_not_text_decide():
+    ns = {"ims": np.arange(24).reshape(2, 1, 3, 4)}
+    a = ec.evaluate('__import__("einops").reduce(ims, "b h w c -> b () () c", "max")', ns)
+    b = ec.evaluate('__import__("einops").reduce(ims, "b h w c -> b 1 1 c", "max")', ns)
+    assert ec.same(a, b)
+
+
+def test_compare_modes():
+    assert ec.same(np.array([0.1 + 0.2]), np.array([0.3]), "allclose")
+    assert not ec.same(np.array([0.1 + 0.2]), np.array([0.3]), "")
+    assert ec.same(np.zeros((2, 3)), np.ones((2, 3)), "shape")
+    assert not ec.same(np.zeros((3, 2)), np.zeros((2, 3)), "")
+    assert ec.same(5, 5) and not ec.same(5, 6)
+
+
+def test_diagnose_names_the_kind_of_miss():
+    x = np.arange(6)
+    assert "same number of elements" in ec.diagnose(x.reshape(2, 3), x.reshape(3, 2))
+    assert "wrong places" in ec.diagnose(x[::-1], x)
+    assert "different values" in ec.diagnose(x + 1, x)
+
+
+def test_diagnose_copes_with_answers_that_are_not_arrays():
+    target = (3, (2, 4))                                   # the unbind card that crashed the drill, Nov 19
+    assert ec.diagnose((2, 4), target) == "right length, but item 0 and 1 is off (counting from 0)"
+    assert ec.diagnose((3, (2, 3)), target) == "right length, but item 1 is off (counting from 0)"
+    assert ec.diagnose((3, 2, 4), target) == "3 items, want 2"
+    assert ec.diagnose(3, target) == "a int, want a tuple"
+    assert ec.diagnose({"a": 1}, {"a": 2}) == "a different value"
+    assert not ec.same((2, 4), target) and ec.same((3, (2, 4)), target)
+
+
+def test_typed_answer_cannot_clobber_setup():
+    ns = ec.namespace(card())
+    ec.evaluate("globals().update(img=0)", ns)
+    assert np.shape(ns["img"]) == (3, 4, 5)
+
+
+def test_torch_answers_to_both_names():
+    pytest.importorskip("torch")
+    short = ec.namespace(card(setup="import torch as t\na = t.arange(6).reshape(2, 3)"))
+    assert ec.same(ec.evaluate("torch.einsum('ij->j', a)", short), ec.evaluate("t.einsum('ij->j', a)", short))
+    full = ec.namespace(card(setup="import torch\na = torch.arange(3)"))
+    assert ec.same(ec.evaluate("t.flip(a, dims=(0,))", full), [2, 1, 0])
+
+
+def test_a_setup_name_called_t_is_left_alone():
+    ns = ec.namespace(card(setup="t = 5"))
+    assert ns["t"] == 5 and "torch" not in ns
+
+
+def run_drill(monkeypatch, typed, c=None, **kw):
+    sent = []
+
+    def fake_anki(action, **params):
+        if action == "answerCards":
+            sent.extend(params["answers"])
+            return [True]
+        raise AssertionError(action)
+
+    monkeypatch.setattr(ec, "anki", fake_anki)
+    monkeypatch.setattr(ec, "due_cards", lambda new=0: [c or card()])
+    inputs = iter(typed)
+    monkeypatch.setattr("builtins.input", lambda _="": next(inputs))
+    ec.drill(**kw)
+    return sent
+
+
+def test_right_first_try_is_good(monkeypatch):
+    sent = run_drill(monkeypatch, ['repeat(img, "c h w -> c h (repeat w)", repeat=2)'])
+    assert sent == [{"cardId": 42, "ease": ec.GOOD}]
+
+
+def test_right_after_a_miss_is_hard(monkeypatch, capsys):
+    sent = run_drill(monkeypatch, [
+        'repeat(img, "c h w -> c h (w repeat)", repeat=2)',   # stretch, not tile
+        'repeat(img, "c h w -> c h (repeat w)", repeat=2)',
+    ])
+    assert sent == [{"cardId": 42, "ease": ec.HARD}]
+    assert "wrong places" in capsys.readouterr().out
+
+
+def test_errors_count_as_a_miss_and_giving_up_is_again(monkeypatch, capsys):
+    sent = run_drill(monkeypatch, ["nope(img)", "?", 'repeat(img, "c h w -> c h (repeat w)", repeat=2)'])
+    assert sent == [{"cardId": 42, "ease": ec.AGAIN}]
+    out = capsys.readouterr().out
+    assert "NameError" in out and "Answer: repeat(" in out
+
+
+def test_after_the_answer_is_shown_he_types_it_before_the_grade(monkeypatch, capsys):
+    sent = run_drill(monkeypatch, ["?", "", 'repeat(img, "c h w -> c h (w repeat)", repeat=2)', 'repeat(img, "c h w -> c h (repeat w)", repeat=2)'])
+    assert sent == [{"cardId": 42, "ease": ec.AGAIN}]      # still Again, once
+    out = capsys.readouterr().out
+    assert out.index("Now type it.") < out.index("Not yet:") < out.index("→ Again")
+
+
+def test_quitting_while_typing_it_out_still_records_again(monkeypatch):
+    assert run_drill(monkeypatch, ["?", "q"]) == [{"cardId": 42, "ease": ec.AGAIN}]
+
+
+def test_skip_and_dry_run_send_nothing(monkeypatch):
+    assert run_drill(monkeypatch, ["s"]) == []
+    assert run_drill(monkeypatch, ['repeat(img, "c h w -> c h (repeat w)", repeat=2)'], dry_run=True) == []
+
+
+def test_broken_card_is_skipped_not_fatal(monkeypatch, capsys):
+    sent = run_drill(monkeypatch, [], c=card(answer="undefined_name"))
+    assert sent == []
+    assert "doesn't run" in capsys.readouterr().out
+
+
+GOOD_TYPED = ['repeat(img, "c h w -> c h (repeat w)", repeat=2)']
+
+
+def drill_with_anki(monkeypatch, fake_anki, typed=GOOD_TYPED):
+    monkeypatch.setattr(ec, "anki", fake_anki)
+    monkeypatch.setattr(ec, "due_cards", lambda new=0: [card()])
+    inputs = iter(typed)
+    monkeypatch.setattr("builtins.input", lambda _="": next(inputs))
+    ec.drill()
+
+
+def test_open_review_screen_is_closed_and_the_answer_retried(monkeypatch):
+    # Anki refuses answers while its own reviewer holds the queue (Nov 7).
+    calls = []
+
+    def fake_anki(action, **params):
+        calls.append(action)
+        if action == "answerCards" and "guiDeckBrowser" not in calls:
+            raise RuntimeError("AnkiConnect answerCards: not at top of queue")
+        return [True] if action == "answerCards" else True
+
+    drill_with_anki(monkeypatch, fake_anki)
+    assert calls == ["answerCards", "guiDeckBrowser", "answerCards"]
+
+
+def test_an_answer_anki_wont_take_is_reported_not_fatal(monkeypatch, capsys):
+    def fake_anki(action, **params):
+        if action == "answerCards":
+            raise RuntimeError("AnkiConnect answerCards: not at top of queue")
+        return True
+
+    drill_with_anki(monkeypatch, fake_anki)
+    out = capsys.readouterr().out
+    assert "not recorded in Anki" in out
+
+
+def test_torch_values_compare_like_arrays():
+    torch = pytest.importorskip("torch")
+    lin = torch.nn.Linear(4, 3)
+    assert ec.same(lin.weight * 1, lin.weight * 1)          # requires_grad tensors
+    assert not ec.same(lin.weight, lin.weight + 1)
+    assert ec.same(lin.weight.shape, (3, 4))                # torch.Size vs typed tuple
+    assert ec.same(torch.tensor(0.5), 0.5)
+    assert ec.same(torch.tensor([1.0, 2.0]), torch.tensor([1.0, 2.0000001]), "allclose")
+    assert "want (4, 3)" in ec.diagnose(lin.weight, lin.weight.T)
+
+
+def test_dtype_mode_needs_the_same_values_and_the_same_dtype():
+    torch = pytest.importorskip("torch")
+    arr = np.arange(1.0, 8.0)
+    want = torch.from_numpy(arr).float()
+    assert ec.same(torch.tensor(arr, dtype=torch.float32), want, "dtype")
+    assert not ec.same(torch.from_numpy(arr), want, "dtype")       # float64: same values, wrong dtype
+    assert ec.same(torch.from_numpy(arr), want, "")                # the other modes still ignore dtype
+    assert not ec.same(want + 1, want, "dtype")
+    assert "float64, want float32" in ec.diagnose(torch.from_numpy(arr), want)
+
+
+# ---------- Lean cards in the drill ----------
+
+
+def test_lean_cards_are_skipped_when_lean_is_missing(monkeypatch, capsys):
+    import lean_check
+    monkeypatch.setattr(lean_check, "available", lambda: False)
+    monkeypatch.setattr(ec, "due_lean_cards", lambda new=0: ["a lean card", "another"])
+    sent = run_drill(monkeypatch, GOOD_TYPED)
+    out = capsys.readouterr().out
+    assert "Lean cards skipped: lean isn't installed (2 left due)." in out
+    assert [a["ease"] for a in sent] == [ec.GOOD]
+
+
+def test_only_lean_cards_due_and_no_lean_does_not_say_nothing_due(monkeypatch, capsys):
+    import lean_check
+    monkeypatch.setattr(lean_check, "available", lambda: False)
+    monkeypatch.setattr(ec, "due_cards", lambda new=0: [])
+    monkeypatch.setattr(ec, "due_lean_cards", lambda new=0: ["a lean card"])
+    ec.drill()
+    out = capsys.readouterr().out
+    assert "Lean cards skipped" in out and "Nothing due" not in out
+
+
+def test_lean_false_never_fetches_lean_cards(monkeypatch):
+    def boom(new=0):
+        raise AssertionError("lean cards fetched")
+    monkeypatch.setattr(ec, "due_cards", lambda new=0: [])
+    monkeypatch.setattr(ec, "due_lean_cards", boom)
+    ec.drill(lean=False)
+
+
+def test_lean_round_runs_after_code_cards(monkeypatch):
+    import lean_check
+    order = []
+    monkeypatch.setattr(lean_check, "available", lambda: True)
+    monkeypatch.setattr(ec, "due_lean_cards", lambda new=0: ["L"])
+    real = ec.input_round
+
+    def spy(kind, cards, *a, **kw):
+        if kind.key == "lean":
+            return order.append(("lean", cards)) or False
+        return real(kind, cards, *a, **kw)
+    monkeypatch.setattr(ec, "input_round", spy)
+    monkeypatch.setattr(ec, "anki", lambda action, **p: [True])
+    monkeypatch.setattr(ec, "due_cards", lambda new=0: [card()])
+    inputs = iter(GOOD_TYPED)
+    monkeypatch.setattr("builtins.input", lambda _="": order.append(("code",)) or next(inputs))
+    ec.drill()
+    assert order == [("code",), ("lean", ["L"])]
+
+
+# ---------- The shared input round ----------
+
+import drill_core
+
+
+class FakeKind(drill_core.Kind):
+    key = log_name = rules = "code"
+
+    def intro(self, n):
+        return f"{n} fake card(s)."
+
+    def check(self, c, answer):
+        return drill_core.Verdict("passed") if answer == "right" else drill_core.Verdict("failed", "no\nnot that")
+
+    def answer_text(self, c):
+        return "right"
+
+
+def run_input_round(monkeypatch, typed, kind=None):
+    sent = []
+    monkeypatch.setattr(ec, "_send_answer", lambda c, ease: sent.append((c.card_id, ease)))
+    it = iter(typed)
+    tally = {ec.GOOD: 0, ec.HARD: 0, ec.AGAIN: 0}
+    quit_ = ec.input_round(kind or FakeKind(), [card()], False, tally, read=lambda prompt="": next(it))
+    return sent, quit_
+
+
+def test_the_input_round_drills_any_kind(monkeypatch, capsys):
+    sent, quit_ = run_input_round(monkeypatch, ["wrong", "right"])
+    assert sent == [(42, ec.HARD)] and quit_ is False
+    out = capsys.readouterr().out
+    assert "1 fake card(s)." in out and "  no\n  not that" in out and "Right." in out
+
+
+def test_the_input_round_skips_and_quits(monkeypatch):
+    assert run_input_round(monkeypatch, ["wrong", "s"]) == ([], False)
+    assert run_input_round(monkeypatch, ["q"]) == ([], True)
+
+
+def test_a_colon_command_is_never_checked_as_an_answer(monkeypatch, capsys):
+    sent, _ = run_input_round(monkeypatch, [":skip", "right"])
+    assert sent == [(42, ec.GOOD)]              # not a miss
+    assert "Commands:" in capsys.readouterr().out
+
+
+def test_read_answer_takes_lines_until_a_dot_for_a_multiline_kind():
+    class Long(FakeKind):
+        def is_multiline(self, c):
+            return True
+    it = iter(["first", "", "  third", "."])
+    assert ec.read_answer(Long(), card(), lambda prompt="": next(it)) == "first\n\n  third"
+    for command in ("?", "??", "s", ":skip"):
+        assert ec.read_answer(Long(), card(), lambda prompt="": command) == command
+    assert ec.read_answer(Long(), card(), lambda prompt="": "q") is None
+
+
+# ---------- Choosing kinds and new cards ----------
+
+@pytest.fixture
+def asked_for(monkeypatch):
+    """Record what drill() asks Anki for, with nothing due anywhere."""
+    seen = {}
+    for key, name in [("code", "due_cards"), ("lean", "due_lean_cards")]:
+        monkeypatch.setattr(ec, name, lambda new=0, key=key: seen.__setitem__(key, new) or [])
+    return seen
+
+
+def test_kinds_chooses_what_runs(asked_for):
+    ec.drill(kinds=["lean"])
+    assert asked_for == {"lean": 0}
+
+
+def test_new_takes_a_number_or_a_mapping(asked_for):
+    ec.drill(new=3, kinds=["code", "lean"])
+    assert asked_for == {"code": 3, "lean": 3}
+    asked_for.clear()
+    ec.drill(new={"code": 5, "lean": 2})
+    assert asked_for == {"code": 5, "lean": 2}
+
+
+def test_the_old_lean_switch_still_works(asked_for):
+    ec.drill(lean=False)
+    assert set(asked_for) == {"code"}
+
+
+def test_kinds_run_in_the_usual_order_whatever_order_is_given(monkeypatch, asked_for):
+    order = []
+    import lean_check
+    monkeypatch.setattr(lean_check, "available", lambda: True)
+    monkeypatch.setattr(ec, "due_cards", lambda new=0: [card()])
+    monkeypatch.setattr(ec, "due_lean_cards", lambda new=0: ["L"])
+    monkeypatch.setattr(ec, "input_round", lambda kind, cards, *a, **kw: order.append(kind.key) or False)
+    ec.drill(kinds=["lean", "code"])
+    assert order == ["code", "lean"]
+
+
+def test_an_unknown_kind_is_one_line(asked_for, capsys):
+    ec.drill(kinds=["leen"])
+    ec.drill(new={"leen": 2})
+    out = capsys.readouterr().out.strip().splitlines()
+    assert len(out) == 2 and all("leen" in line and "code, lean, dsa, ml" in line for line in out)
+    assert asked_for == {}
+
+
+def test_the_removed_kinds_are_unknown(monkeypatch, asked_for, capsys):
+    sent = []
+    monkeypatch.setattr(ec, "_send_answer", lambda c, ease: sent.append((c.card_id, ease)))
+    assert "prose" not in ec.INPUT_KINDS and "design" not in ec.INPUT_KINDS
+    ec.drill(kinds=["prose"])
+    out = capsys.readouterr().out.strip().splitlines()
+    assert len(out) == 1 and "prose" in out[0]
+    assert sent == [] and asked_for == {}
+
+
+def test_a_cell_kind_is_pointed_at_its_notebook(asked_for, capsys):
+    ec.drill(kinds=["dsa"])
+    ec.drill(kinds=["code", "ml"])
+    assert capsys.readouterr().out.splitlines() == ["dsa cards run in tools/drill.ipynb.", "ml cards run in tools/drill.ipynb."]
+    assert asked_for == {}
+
+
+def test_cli_parses_new_and_kinds():
+    assert ec.parse_new("3") == 3
+    assert ec.parse_new("lean=2,code=5") == {"lean": 2, "code": 5}
+    with pytest.raises(ValueError):
+        ec.parse_new("lean")
+    a = ec.parse_args(["--new", "lean=2", "--kinds", "code,lean", "--dry-run"])
+    assert a.new == {"lean": 2} and a.kinds == ["code", "lean"] and a.dry_run
+    assert ec.parse_args([]).kinds is None and ec.parse_args([]).new == 0
+
+
+# ---------- from the final review ----------
+
+def test_a_kind_named_twice_sends_each_grade_once(monkeypatch):
+    sent = run_drill(monkeypatch, GOOD_TYPED, kinds=["code", "code"])
+    assert sent == [{"cardId": 42, "ease": ec.GOOD}]
+
+
+def test_one_kind_can_be_given_as_a_string(asked_for):
+    ec.drill(kinds="lean")
+    assert asked_for == {"lean": 0}
+
+
+# ---------- Shapes at each step, and the inputs on demand ----------
+
+NLL_SETUP = "import numpy as np\nlogp = -(np.arange(40, dtype=float) ** 2).reshape(4, 10)   # not linear: crossing rows and labels must differ\ny = np.array([1, 0, 3, 2])"
+NLL = "-logp[range(y.shape[0]), y].mean()"
+
+
+def nll_card():
+    return card(front="logp: (4, 10) log-probs, y: (4,) labels. NLL.", setup=NLL_SETUP, answer=NLL)
+
+
+def test_a_miss_shows_the_shape_at_each_step(monkeypatch, capsys):
+    sent = run_drill(monkeypatch, ["-logp[:, y].mean()", NLL], nll_card())
+    assert sent == [{"cardId": 42, "ease": ec.HARD}]
+    out = capsys.readouterr().out
+    assert "Not quite: right shape (), different values" in out
+    assert "    logp[:, y]          (4, 4) float64" in out      # the step the mean hid
+    assert "range(" not in out.split("Right.")[0]                # his steps only: the answer isn't given away
+
+
+def test_an_error_shows_the_steps_that_ran_first(monkeypatch, capsys):
+    run_drill(monkeypatch, ["logp[:, y] + np.ones(3)", NLL], nll_card())
+    out = capsys.readouterr().out
+    assert "ValueError" in out and "    logp[:, y]  (4, 4) float64" in out
+
+
+def test_a_typo_shows_no_steps(monkeypatch, capsys):
+    run_drill(monkeypatch, ["nope(logp)", NLL], nll_card())
+    out = capsys.readouterr().out
+    assert "NameError" in out and "float64" not in out
+
+
+def test_i_shows_the_inputs_and_costs_nothing(monkeypatch, capsys):
+    sent = run_drill(monkeypatch, ["i", NLL], nll_card())
+    assert sent == [{"cardId": 42, "ease": ec.GOOD}]             # not a miss
+    out = capsys.readouterr().out
+    assert "    logp  (4, 10) float64" in out and "        [1 0 3 2]" in out
+
+
+def test_i_is_an_answer_when_the_card_has_an_input_called_i(monkeypatch):
+    c = card(front="i: an index. Double it.", setup="i = 3", answer="i * 2")
+    assert run_drill(monkeypatch, ["i", "i * 2"], c) == [{"cardId": 42, "ease": ec.HARD}]
+
+
+def test_giving_up_shows_the_answers_steps(monkeypatch, capsys):
+    run_drill(monkeypatch, ["?", NLL], nll_card())
+    out = capsys.readouterr().out
+    assert out.index("Answer: -logp[range") < out.index("    logp[range(y.shape[0]), y]  ") < out.index("Now type it.")
+
+
+def test_other_kinds_have_no_aside(monkeypatch):
+    sent, _ = run_input_round(monkeypatch, ["i", "right"])
+    assert sent == [(42, ec.HARD)]                               # checked as an answer, as before
+
+
+def test_scratch_shows_steps_and_is_not_an_attempt(monkeypatch, capsys):
+    sent = run_drill(monkeypatch, ["= logp[:, y]", "=logp[", "= logp + np.ones(3)", "= " + NLL, NLL], nll_card())
+    assert sent == [{"cardId": 42, "ease": ec.GOOD}]             # four tries in scratch, then right first try
+    out = capsys.readouterr().out
+    assert "    logp[:, y]  (4, 4) float64" in out and "SyntaxError" in out and "ValueError" in out
+    assert "Not quite" not in out and out.count("Right.") == 1   # scratch never says whether it matches
+
+
+def test_i_says_so_when_a_card_has_no_inputs(monkeypatch, capsys):
+    c = card(front="k for nn.Linear(100, 10).", setup="import math", answer="1 / 100 ** 0.5", compare="allclose")
+    assert run_drill(monkeypatch, ["i", "0.1"], c) == [{"cardId": 42, "ease": ec.GOOD}]
+    assert "builds no inputs" in capsys.readouterr().out
+
+
+def test_in_the_notebook_the_question_and_note_are_rendered(monkeypatch, capsys):
+    shown = []
+    monkeypatch.setattr(ec, "in_jupyter", lambda: True)
+    monkeypatch.setattr(ec, "show_html", shown.append)
+    c = card(setup="k = 2", answer="k * 2", front="k. Write twice k.", notes="Double it.",
+             front_html="<code>k</code>. Write <b>twice</b> k.", notes_html="<i>Double</i> it.")
+    assert run_drill(monkeypatch, ["k * 2"], c) == [{"cardId": 42, "ease": ec.GOOD}]
+    assert shown == ["<b>[1/1]</b> <code>k</code>. Write <b>twice</b> k.", "<i>Double</i> it."]
+    out = capsys.readouterr().out
+    assert "Right." in out and "Write twice" not in out          # not printed a second time as plain text
+
+
+def test_math_reads_plain_where_nothing_renders_it():
+    assert ec.unmath("from \\([-k, k]\\). Write k, not \\(k^2\\).") == "from [-k, k]. Write k, not k^2."

@@ -1,0 +1,91 @@
+"""Time on each card: from when the drill showed it to when it was graded.
+
+Anki records no duration for answers the drills send, so the drills keep their own log,
+drill/card-times.jsonl, one line per graded card:
+
+    {"at": "2026-11-18T09:14:03", "card": 1794, "kind": "cell", "grade": "hard",
+     "seconds": 142.3, "misses": ["SyntaxError", "value"]}
+
+`seconds` is null when the drill never said it showed the card. `misses` lists each failed
+try before the grade: the exception's name when your code didn't run (SyntaxError,
+NameError, ...) and "value" when it ran and gave the wrong thing. tools/card_load.py reads
+the log. A log that can't be written never stops a drill.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import time
+from datetime import datetime
+from pathlib import Path
+
+import paths
+
+LOG = paths.drill_log()   # private: never inside a public repository (tools/paths.py)
+GRADES = {1: "again", 2: "hard", 3: "good"}
+SLIPS = {"SyntaxError", "IndentationError", "TabError", "NameError"}  # typed wrong, not recalled wrong
+_ERROR = re.compile(r"\b([A-Z]\w*(?:Error|Exception))\b")
+
+_shown: dict[int, float] = {}
+_misses: dict[int, list[str]] = {}
+
+
+def shown(card_id: int, clock=time.monotonic) -> None:
+    """The drill has just put this card in front of him."""
+    _shown[card_id] = clock()
+    _misses[card_id] = []
+
+
+def label(failure: str) -> str:
+    """A failed try as one word: the first exception named in the message, else "value"."""
+    m = _ERROR.search(failure or "")
+    return m.group(1) if m else "value"
+
+
+def miss(card_id: int, failure: str) -> None:
+    _misses.setdefault(card_id, []).append(label(failure))
+
+
+def forget(card_id: int) -> None:
+    """The card was skipped: drop its start time and its misses, so nothing carries into its next review."""
+    _shown.pop(card_id, None)
+    _misses.pop(card_id, None)
+
+
+def graded(card, ease: int, kind: str, clock=time.monotonic, path: Path | None = None) -> None:
+    """Write the line for a graded card. `kind` is the drill kind's log name (code, cell,
+    ml-cell, lean). Only the first grade after `shown` has a time."""
+    card_id = getattr(card, "card_id", None)
+    start = _shown.pop(card_id, None)
+    row = {"at": datetime.now().isoformat(timespec="seconds"), "card": card_id,
+           "kind": kind,
+           "grade": GRADES.get(ease, str(ease)),
+           "seconds": round(clock() - start, 1) if start is not None else None,
+           "misses": _misses.pop(card_id, [])}
+    try:
+        path = path or LOG
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a") as f:
+            f.write(json.dumps(row) + "\n")
+    except OSError as e:
+        print(f"  (time not logged: {e})")
+
+
+def read(path: Path | None = None) -> list[dict]:
+    path = path or LOG
+    if not path.exists():
+        return []
+    out = []
+    for raw in path.read_text().splitlines():
+        try:
+            out.append(json.loads(raw))
+        except ValueError:
+            continue
+    return out
+
+
+def only_slips(row: dict) -> bool:
+    """Missed at least once, and every miss was a typing slip (code that didn't parse, or a wrong name)."""
+    misses = row.get("misses") or []
+    return bool(misses) and all(m in SLIPS for m in misses)

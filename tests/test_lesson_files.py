@@ -1,0 +1,117 @@
+"""Every checks file in every notebook family declares its exercises by name (see tools/lesson.py)."""
+import contextlib
+import importlib
+import inspect
+import io
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+
+import lesson  # noqa: E402
+
+import tracker  # noqa: E402
+
+ML = [ROOT / subject for subject in tracker.SUBJECTS["ML"]]   # the ML subject folders
+NES = ROOT / "nes"
+
+
+def table(text):
+    return [(int(n), name) for n, name in re.findall(r"(\d+) ([a-z0-9-]+)", text)]
+
+
+# A name never changes once chosen: these tables are the record. Add to them; don't edit them.
+NAMES = {
+    ROOT / "cnns" / "checks01.py": table("1 relu, 2 affine-one-output, 3 linear-forward, 4 shift-module, 5 uniform-init, 6 linear-module, 7 count-parameters, 8 flatten, 9 mlp, 10 softmax, 11 cross-entropy, 12 accuracy, 13 bias-gradient, 14 sgd-step, 15 zero-grads, 16 train-step, 17 batches, 18 evaluate, 19 fit"),
+    ROOT / "cnns" / "checks02.py": table("1 window, 2 window-dot, 3 slide, 4 edge-kernel, 5 slide-fast, 6 pad, 7 out-size, 8 conv-one, 9 conv-many, 10 conv-batch, 11 conv2d, 12 conv2d-module, 13 maxpool2d, 14 convnet"),
+    ROOT / "cnns" / "checks03.py": table("1 channel-mean, 2 channel-var, 3 normalize, 4 normalize-eps, 5 scale-shift, 6 count-buffer, 7 running-update, 8 pick-stats, 9 batchnorm2d, 10 residual, 11 residual-block, 12 residual-block-shortcut, 13 global-avg-pool, 14 small-resnet"),
+    ROOT / "optimization" / "checks01.py": table("1 plain-step, 2 descend, 3 decayed-grad, 4 momentum-update, 5 sgd-update, 6 sgd-step-in-place, 7 sgd-init, 8 sgd-step"),
+    ROOT / "optimization" / "checks02.py": table("1 second-moment, 2 scaled, 3 rmsprop-update, 4 rmsprop, 5 first-moment, 6 corrected, 7 adam-update, 8 adam-init, 9 adam-step, 10 adamw, 11 opt-fn"),
+    ROOT / "optimization" / "checks03.py": table("1 with-defaults, 2 group-sgd, 3 decay-groups, 4 update-args, 5 run, 6 log-uniform, 7 sample-config"),
+    ROOT / "linear-algebra" / "checks01.py": table("1 cost, 2 one-entry, 3 product, 4 apply, 5 dot, 6 nothing-shared, 7 outer, 8 flip, 9 trace, 10 cross"),
+    ROOT / "shaders" / "checks00.py": table("1 one-blue-pixel, 2 green-down, 3 u-of-column, 4 v-of-row, 5 u-v-at-pixel, 6 blue-is-v, 7 red-at-pixel, 8 red-green-at-pixel, 9 white-band-count, 10 distances, 11 disc-size, 12 circle-count, 13 mix-quarter, 14 moved-circle-count, 15 three-circles-count, 16 small-grid-circle-count, 18 ring-count, 19 row-of-circles-count"),
+    ROOT / "shaders" / "checks01.py": table("1 teal, 2 repaired, 3 green-down, 4 blue-is-v, 5 white-band, 6 distance-gray, 7 circle, 8 navy-circle, 9 moved-circle, 10 three-circles, 11 two-circles-vectors, 12 small-grid-circle-count, 13 pulsing-circle, 14 ring, 15 row-of-circles"),
+    NES / "checks00.py": table("1 read-byte, 3 left-wall, 4 walk-speed-row, 5 turnaround-row, 6 run-speed-row, 7 first-scroll, 9 air-frames, 10 jump-heights, 11 landing-position, 12 backward-scroll-total"),
+    NES / "checks01.py": table("1 neuron, 2 best-cut, 3 cut-per-session, 4 false-air-count, 5 neuron2, 6 line-by-hand"),
+    NES / "checks02.py": table("1 spots-and-ceiling, 2 neuron-any-inputs, 3 totals, 4 chosen-line, 5 line-as-rule, 6 line-and-hidden-cost"),
+}
+ML_FILES = sorted(p for folder in ML for p in folder.glob("checks[0-9][0-9].py"))
+
+
+def test_the_tables_cover_every_checks_file_here():
+    assert ML_FILES == sorted(p for p in NAMES if p.parent in ML)
+    assert sum(len(v) for p, v in NAMES.items() if p.parent in ML) == 83
+
+
+@pytest.mark.parametrize("path", NAMES, ids=lambda p: f"{p.parent.name}/{p.name}")
+def test_every_check_is_declared(path):
+    if not path.exists():
+        pytest.skip(f"{path} isn't on this machine")
+    assert lesson.exercises(path) == NAMES[path]
+
+
+def test_no_checks_file_defines_its_own_reporter():
+    for path in ML_FILES:
+        assert "def _check" not in path.read_text(), path
+
+
+@pytest.mark.parametrize("path", ML_FILES, ids=lambda p: f"{p.parent.name}/{p.name}")
+def test_ml_checks_import_from_their_own_folder(path):
+    """As a notebook does: from the section folder, with tools/ not on the path."""
+    pytest.importorskip("torch")
+    env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+    code = (f"import sys; assert not any(p.rstrip('/').endswith('tools') for p in sys.path), sys.path; "
+            f"import {path.stem} as check; assert check.ex1.exercise[0] == 1")
+    done = subprocess.run([sys.executable, "-c", code], cwd=path.parent, env=env, capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr[-600:]
+
+
+@pytest.mark.parametrize("path", ML_FILES, ids=lambda p: f"{p.parent.name}/{p.name}")
+def test_ml_blank_and_raising_lines(path, monkeypatch):
+    pytest.importorskip("torch")
+    for name in [m for m in sys.modules if re.fullmatch(r"checks\d\d|figs\d\d|digits|loop", m)]:
+        monkeypatch.delitem(sys.modules, name)
+    monkeypatch.chdir(path.parent)
+    monkeypatch.syspath_prepend(str(path.parent))
+    check = importlib.import_module(path.stem)
+
+    def boom(*a, **k):
+        raise RuntimeError("boom")
+    for n, _ in NAMES[path]:
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            assert getattr(check, f"ex{n}")() is None
+            assert getattr(check, f"ex{n}")(...) is None
+        blank = f"Exercise {n}: put your answer in place of the ...\n"
+        assert out.getvalue() == blank * 2
+        k = len(inspect.signature(inspect.unwrap(getattr(check, f"ex{n}"))).parameters)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            assert getattr(check, f"ex{n}")(*[boom] * k) is None
+        assert out.getvalue().startswith(f"Exercise {n}: not yet. ") and out.getvalue().count("\n") == 1
+    for name in [m for m in sys.modules if re.fullmatch(r"checks\d\d|figs\d\d|digits|loop", m)]:
+        monkeypatch.delitem(sys.modules, name)
+
+
+@pytest.mark.parametrize("section", ["cnns", "optimization"])
+def test_sections_keep_their_wording_for_a_parameter_changed_in_place(section, monkeypatch, capsys):
+    pytest.importorskip("torch")
+    for name in [m for m in sys.modules if re.fullmatch(r"checks\d\d|figs\d\d|digits|loop", m)]:
+        monkeypatch.delitem(sys.modules, name)
+    monkeypatch.chdir(ROOT / section)
+    monkeypatch.syspath_prepend(str(ROOT / section))
+    check = importlib.import_module("checks01")
+
+    def leaf(*a, **k):
+        raise RuntimeError("a leaf Variable that requires grad is being used in an in-place operation.")
+    check.ex1(leaf)
+    assert capsys.readouterr().out == ("Exercise 1: not yet. It changed a parameter in place while torch was recording. "
+                                       "Do the update under torch.no_grad().\n")
+    for name in [m for m in sys.modules if re.fullmatch(r"checks\d\d|figs\d\d|digits|loop", m)]:
+        monkeypatch.delitem(sys.modules, name)

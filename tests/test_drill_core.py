@@ -1,0 +1,214 @@
+"""The rules of a review, with a fake kind: no Anki, no input, no printing of prompts."""
+import json
+import random
+
+import pytest
+
+import card_times
+import drill_core as dc
+import exec_cards as ec
+from drill_core import AGAIN, GOOD, HARD, Review, Session, Verdict
+
+
+class Card:
+    def __init__(self, card_id=7, front="Q"):
+        self.card_id, self.front = card_id, front
+
+
+class Checked(dc.Kind):
+    key, log_name, rules = "code", "code", "code"
+
+    def due(self, new=0):
+        return [Card(1), Card(2)][: 1 + new]
+
+    def check(self, card, answer):
+        if answer == "right":
+            return Verdict("passed")
+        if answer == "hang":
+            return Verdict("undecided", "it took too long")
+        return Verdict("failed", "raised NameError: nope")
+
+    def reference(self, card):
+        return "right"
+
+
+@pytest.fixture
+def sent(monkeypatch):
+    out = []
+    monkeypatch.setattr(ec, "_send_answer", lambda card, ease: out.append((card.card_id, ease)))
+    return out
+
+
+def rows():
+    return [json.loads(line) for line in card_times.LOG.read_text().splitlines()] if card_times.LOG.exists() else []
+
+
+def test_first_pass_is_good(sent):
+    r = Review(Checked(), Card())
+    assert r.answer("right").state == "passed" and r.pending == GOOD
+
+
+def test_pass_after_a_miss_is_hard(sent):
+    r = Review(Checked(), Card())
+    assert r.answer("wrong").state == "failed"
+    assert r.answer("right").passed and r.pending == HARD and r.misses == 1
+    r.send()
+    assert rows()[0]["misses"] == ["NameError"]
+
+
+def test_give_up_is_again_and_owes_a_pass(sent):
+    r = Review(Checked(), Card())
+    r.give_up()
+    assert r.pending == AGAIN and r.owed
+    r.answer("wrong")
+    assert r.owed and r.misses == 0          # a miss after the grade isn't logged as one
+    r.answer("right")
+    assert not r.owed and r.pending == AGAIN
+
+
+def test_undecided_sets_no_grade(sent):
+    r = Review(Checked(), Card())
+    assert r.answer("hang").state == "undecided"
+    assert r.pending is None and r.misses == 0
+    assert r.send() is False and sent == []
+
+
+def test_the_undecided_line_has_one_wording():
+    assert dc.undecided_line("Lean took too long") == "Couldn't check it (Lean took too long); leaving this card due."
+
+
+def test_explain_before_a_grade_is_again(sent):
+    r = Review(Checked(), Card())
+    assert r.explain() is True and r.pending == AGAIN
+    p = Review(Checked(), Card())
+    p.answer("right")
+    assert p.explain() is False and p.pending == GOOD
+
+
+def test_lower_steps_down_and_floors(sent):
+    r = Review(Checked(), Card())
+    assert r.lower() is False
+    r.answer("right")
+    assert r.lower() and r.pending == HARD
+    assert r.lower() and r.pending == AGAIN
+    assert r.lower() and r.pending == AGAIN
+
+
+def test_skip_is_refused_once_graded(sent):
+    assert Review(Checked(), Card()).skip() is True
+    passed = Review(Checked(), Card())
+    passed.answer("right")
+    assert passed.skip() is False
+    gave_up = Review(Checked(), Card())
+    gave_up.give_up()
+    assert gave_up.skip() is False
+
+
+def test_skip_after_misses_logs_nothing_and_forgets_them(sent):
+    r = Review(Checked(), Card())
+    r.answer("wrong")
+    r.answer("wrong")
+    assert r.skip() and r.send() is False
+    assert rows() == [] and sent == []
+    again = Review(Checked(), Card())
+    again.answer("right")
+    again.send()
+    assert rows()[0]["misses"] == []
+
+
+def test_send_is_once(sent):
+    r = Review(Checked(), Card())
+    r.answer("right")
+    assert r.send() is True and r.send() is False
+    assert sent == [(7, GOOD)] and r.tally[GOOD] == 1
+
+
+def test_dry_run_sends_nothing(sent, capsys):
+    r = Review(Checked(), Card(), dry_run=True)
+    r.answer("right")
+    r.send()
+    assert sent == [] and "(dry run, not sent)" in capsys.readouterr().out
+
+
+def test_log_row_uses_the_kinds_log_name(sent):
+    class Cell(Checked):
+        key, log_name = "dsa", "cell"
+    r = Review(Cell(), Card())
+    r.answer("right")
+    r.send()
+    assert rows()[0]["kind"] == "cell"
+
+
+def test_session_walks_the_queue_and_tallies(sent):
+    class Variants(Checked):
+        def present(self, card, rng):
+            return Card(card.card_id, front=f"variant {rng.choice([1])}")
+    k = Variants()
+    s = Session([(k, Card(1)), (k, Card(2))], rng=random.Random(0))
+    first = s.next()
+    assert first.shown.front == "variant 1" and first.card.card_id == 1 and s.left() == 1
+    first.answer("right")
+    second = s.next()                     # sends the first card's grade
+    assert sent == [(1, GOOD)]
+    second.answer("wrong")
+    second.answer("right")
+    assert s.next() is None and sent == [(1, GOOD), (2, HARD)]
+    assert s.next() is None and len(sent) == 2
+    assert s.summary() == "Done: 1 good, 1 hard, 0 again."
+
+
+def test_a_broken_card_is_dropped_and_the_session_goes_on(sent):
+    class Fussy(Checked):
+        def present(self, card, rng):
+            if card.card_id == 1:
+                raise dc.BrokenCard("its setup doesn't run")
+            return card
+    s = Session([(Fussy(), Card(1)), (Fussy(), Card(2))])
+    with pytest.raises(dc.BrokenCard):
+        s.next()
+    assert s.next().card.card_id == 2
+
+
+def test_plan_takes_a_number_or_a_mapping():
+    made = lambda key: key
+    assert dc.plan(["code", "lean"], 2, make=made) == [("code", 2), ("lean", 2)]
+    assert dc.plan(["code", "lean"], {"lean": 2}, make=made) == [("code", 0), ("lean", 2)]
+
+
+def test_plan_refuses_an_unknown_key():
+    with pytest.raises(ValueError, match="code, lean, dsa, ml"):
+        dc.plan(["leen"], 0, make=lambda k: k)
+    with pytest.raises(ValueError, match="leen"):
+        dc.plan(["lean"], {"leen": 2}, make=lambda k: k)
+
+
+# ---------- from the final review ----------
+
+def test_an_interrupted_send_can_be_sent_again(monkeypatch):
+    calls = []
+
+    def flaky(card, ease):
+        calls.append(ease)
+        if len(calls) == 1:
+            raise KeyboardInterrupt        # Stop pressed while AnkiConnect hangs
+    monkeypatch.setattr(ec, "_send_answer", flaky)
+    r = Review(Checked(), Card())
+    r.answer("right")
+    with pytest.raises(KeyboardInterrupt):
+        r.send()
+    assert r.sent is False and r.tally[GOOD] == 0
+    assert r.send() is True and calls == [GOOD, GOOD] and r.tally[GOOD] == 1
+    assert r.send() is False
+
+
+def test_plan_drops_a_kind_named_twice_and_takes_one_name_as_a_string():
+    made = lambda key: key
+    assert dc.plan(["code", "lean", "code"], 1, make=made) == [("code", 1), ("lean", 1)]
+    assert dc.plan("lean", 0, make=made) == [("lean", 0)]
+
+
+def test_a_check_that_cannot_finish_settles_what_is_owed(sent):
+    r = Review(Checked(), Card())
+    r.give_up()
+    assert r.answer("hang").state == "undecided"
+    assert r.owed is False and r.pending == AGAIN

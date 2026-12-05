@@ -1,0 +1,540 @@
+"""Cell cards: the %%submit front end of the drill, graded into Anki.
+
+The rules of a review (how a grade is decided, what giving up and explaining do,
+what is logged) are in tools/drill_core.py and are the same ones the input box
+uses (tools/exec_cards.py). This module prints, takes %%submit cells, and holds the
+grade until next_card().
+
+It runs every kind (CELL_KINDS), one at a time or all mixed together (tools/drill.ipynb):
+    code   one-line expressions (tools/exec_cards.py). A pass sends its grade and shows
+           the next card at once; a cell holding `i` shows the inputs, and `= expr` tries
+           an expression without answering.
+    dsa    multi-line code cards on the `exec-cell-v1` note type (tag `exec::cell`):
+           a prompt, plus hidden Setup, a reference Solution and Tests
+           (blank-line-separated cases; see tools/code_checks.py).
+    ml     the same note type in the deck Boot Camp::ML.
+    lean   Natural Number Game steps and proofs (tools/lean_cards.py).
+
+In a notebook:
+    %run bootstrap.py
+    start()                        # DSA cards; start(new=5) pulls in new ones
+    start(deck=ML_DECK)            # ML cards (the same as kinds=["ml"])
+    start(kinds=["lean"])          # Lean cards
+    start(new={"dsa": 5, "lean": 2}, kinds=["dsa", "lean"])
+    start(new={"code": 3, "lean": 2, "dsa": 3}, kinds=ALL, mix=True)   # every kind, shuffled together
+
+    %%submit
+    def solve(...):      # your answer; checked against the hidden tests, or by lean
+        ...
+
+    give_up()            # Again, and shows the reference
+    eli5()               # give_up() plus an ELI5 explanation; after a pass, explains and keeps the grade
+    lower()              # after a pass: one step down (e.g. it wasn't idiomatic)
+    skip()               # leave this card due and show the next; refused once it has a grade
+    next_card()          # sends the grade to Anki and shows the next card
+
+Grades: pass on the first submit -> Good, after a failed submit -> Hard,
+gave up -> Again. You can lower a grade, never raise it. Nothing reaches Anki
+until you move on, so you can still lower it after seeing the reference.
+"""
+
+from __future__ import annotations
+
+import json
+import random
+import re
+from dataclasses import dataclass, field, replace
+
+import drill_core
+import exec_cards
+import family_log
+from card_families import FAMILIES
+from code_checks import check, mark
+from drill_core import Kind, Verdict, undecided_line
+from exec_cards import AGAIN, GOOD, HARD, decode
+
+CELL_MODEL = "exec-cell-v1"
+CELL_TAG = "exec::cell"
+CELL_FIELDS = ["Front", "Setup", "Solution", "Tests", "Notes", "Source", "Variants"]
+CELL_DECK = "Boot Camp::Interview::Coding"
+ML_DECK = "Boot Camp::ML"
+LABEL = {GOOD: "Good", HARD: "Hard", AGAIN: "Again"}
+
+
+@dataclass
+class CellCard:
+    card_id: int
+    front: str
+    # Hidden from repr: Jupyter displays return values, and these are the answer.
+    setup: str = field(repr=False)
+    solution: str = field(repr=False)
+    tests: str = field(repr=False)
+    notes: str = field(repr=False)
+    # Rewordings, each {front, setup, tests}; one is picked per review so a card
+    # can't be answered by recalling one solution string.
+    variants: list = field(default_factory=list, repr=False)
+    # Or a generated family (tools/card_families.py): each review asks a fresh instance.
+    family: str = ""
+    axes: dict = field(default_factory=dict, repr=False)  # what this instance varied
+
+
+def due_cell_cards(new: int = 0, deck: str = CELL_DECK) -> list[CellCard]:
+    # The deck term is quoted whole: deck names hold spaces and colons.
+    base = f'"deck:{deck}" note:{CELL_MODEL} tag:{CELL_TAG}'
+    ids = exec_cards.anki("findCards", query=f"{base} is:due")
+    if new:
+        ids += exec_cards.anki("findCards", query=f"{base} is:new")[:new]
+    if not ids:
+        return []
+    out = []
+    for c in exec_cards.anki("cardsInfo", cards=ids):
+        f = {k: decode(v["value"]) for k, v in c["fields"].items()}
+        raw = f.get("Variants", "")
+        family = _family(raw)
+        out.append(CellCard(c["cardId"], f["Front"], f["Setup"], f["Solution"], f["Tests"], f["Notes"],
+                            [] if family else _variants(c["cardId"], raw), family))
+    return out
+
+
+def _family(raw: str) -> str:
+    """A Variants field holding {"family": name} names a generated family instead of rewordings."""
+    try:
+        spec = json.loads(raw) if raw else None
+    except ValueError:
+        return ""
+    return str(spec.get("family", "")) if isinstance(spec, dict) else ""
+
+
+def _variants(card_id: int, raw: str) -> list:
+    """Parse a Variants field; a bad one is ignored with a warning, never fatal."""
+    if not raw:
+        return []
+    try:
+        vs = json.loads(raw)
+    except ValueError:
+        print(f"Card {card_id}: its Variants field isn't valid JSON; drilling it without variants.")
+        return []
+    good = [v for v in vs if isinstance(v, dict) and {"front", "setup", "tests"} <= v.keys()] if isinstance(vs, list) else []
+    if len(good) != (len(vs) if isinstance(vs, list) else 1):
+        print(f"Card {card_id}: skipping variants without front, setup and tests.")
+    return good
+
+
+def _show_front(text: str) -> None:
+    if exec_cards.in_jupyter():
+        from IPython.display import Markdown, display
+        display(Markdown(text))
+    else:
+        print(text)
+
+
+SIGNATURE = re.compile(r"`(\w+)\(([^)`]*)\)")
+DEF = re.compile(r"def (\w+)\(([^)]*)\)")
+
+
+def param_renames(solution: str, front: str) -> dict[str, str]:
+    """A variant may name the inputs for its story (`running_min(temps)`); map the
+    reference's parameter names onto those, so the reference reads like the prompt."""
+    defs = {name: [a.split("=")[0].strip() for a in args.split(",") if a.strip()]
+            for name, args in DEF.findall(solution)}
+    names: dict[str, str] = {}
+    for name, args in SIGNATURE.findall(front):
+        wanted = [a.strip() for a in args.split(",") if a.strip()]
+        if name not in defs or len(wanted) != len(defs[name]):
+            continue
+        for old, new in zip(defs[name], wanted):
+            if old != new and new.isidentifier():
+                names[old] = new
+    # Skip a rename whose new name the reference already uses for something else.
+    return {old: new for old, new in names.items()
+            if new in names or not re.search(rf"\b{re.escape(new)}\b", solution)}
+
+
+def rename(text: str, names: dict[str, str]) -> str:
+    if not names or not text:
+        return text
+    pattern = re.compile(r"\b(" + "|".join(map(re.escape, names)) + r")\b")
+    return pattern.sub(lambda m: names[m.group(1)], text)
+
+
+def _hideable(text: str) -> None:
+    """In Jupyter, show text with a button that hides it, so the answer is written from memory."""
+    if exec_cards.in_jupyter():
+        try:
+            import ipywidgets as w
+            from IPython.display import display
+        except ImportError:
+            pass
+        else:
+            out = w.Output()
+            with out:
+                print(text)
+            button = w.Button(description="Hide it and answer from memory", layout=w.Layout(width="auto"))
+
+            def hide(_):
+                out.clear_output()
+                button.close()
+                with out:
+                    print("(Hidden. Write it from memory in a %%submit cell.)")
+
+            button.on_click(hide)
+            display(w.VBox([out, button]))
+            return
+    print(text)
+
+
+class CellKind(Kind):
+    """Multi-line code cards (exec-cell-v1): one note type in two decks, DSA and ML."""
+    log_name = "cell"
+
+    def __init__(self, key: str, rules: str, deck: str):
+        self.key, self.rules, self.deck = key, rules, deck
+        if key == "ml":
+            self.log_name = "ml-cell"     # the log tells the two decks apart (tools/card_load.py, card_ticks.py)
+
+    def due(self, new: int = 0) -> list:
+        return due_cell_cards(new, deck=self.deck)
+
+    def present(self, card, rng):
+        """A generated family instance, or the card or one of its variants."""
+        if card.family in FAMILIES:
+            return replace(card, **FAMILIES[card.family](rng))
+        if card.family:
+            print(f"Card {card.card_id}: no family named {card.family!r}; drilling it as stored.")
+            return card
+        v = rng.choice([None, *card.variants])
+        if v is None:
+            return card
+        names = param_renames(card.solution, v["front"])
+        return replace(card, front=v["front"], setup=v["setup"], tests=v["tests"],
+                       solution=rename(card.solution, names), notes=rename(card.notes, names))
+
+    def check(self, card, answer: str) -> Verdict:
+        fail = check(card.setup, answer, card.tests)
+        return Verdict("failed", fail) if fail else Verdict("passed")
+
+    def answer_text(self, card) -> str:
+        return card.solution
+
+
+def dsa_kind() -> CellKind:
+    return CellKind("dsa", "dsa", CELL_DECK)
+
+
+def ml_kind() -> CellKind:
+    return CellKind("ml", "ml", ML_DECK)
+
+
+CELL_KINDS = ALL = ("code", "lean", "dsa", "ml")   # the kinds the cell drill runs: all of them
+ADVANCE = ("code",)   # one-line kinds: a pass sends the grade and shows the next card at once
+
+
+def _show(kind: Kind, shown) -> None:
+    """A card's question: rendered from its stored markup where it has some, else as Markdown or as typed."""
+    if exec_cards.in_jupyter() and getattr(shown, "front_html", ""):
+        exec_cards.show_html(shown.front_html)
+    elif kind.preformatted:
+        print(kind.front(shown))
+    else:
+        _show_front(kind.front(shown))
+
+
+class Session:
+    """The cell front end: it prints and takes %%submit cells. The rules are the review's
+    (tools/drill_core.py); the grade is held until next_card(), so it can still be lowered."""
+
+    def __init__(self, cards: list, dry_run: bool = False, kind: Kind | None = None):
+        kind = kind or dsa_kind()
+        queue = [c if isinstance(c, tuple) else (kind, c) for c in cards]   # cards of one kind, or (kind, card) pairs
+        self._core = drill_core.Session(queue, dry_run)
+        self._kinds = {k.log_name for k, _ in queue}      # ticked in the day file if the queue runs out
+        self.review: drill_core.Review | None = None
+        self.relearning = False
+        self.said = ""
+        self.followups: list = []
+
+    # What the notebook and the tests read; all of it lives in the engine.
+    dry_run = property(lambda self: self._core.dry_run)
+    tally = property(lambda self: self._core.tally)
+    current = property(lambda self: self.review.shown if self.review else None)
+    pending = property(lambda self: self.review.pending if self.review else None)
+    owed = property(lambda self: bool(self.review and self.review.owed))
+    misses = property(lambda self: self.review.misses if self.review else 0)
+    last_code = property(lambda self: self.review.last if self.review else "")
+
+    @property
+    def rng(self):
+        return self._core.rng
+
+    @rng.setter
+    def rng(self, value) -> None:
+        self._core.rng = value
+
+    def _no_card(self) -> bool:
+        if self.review is None:
+            print("No card — run start() or next_card().")
+        return self.review is None
+
+    def _send_pending(self) -> None:
+        r = self.review
+        if r is None:
+            return
+        if r.send():
+            axes = getattr(r.shown, "axes", None)
+            if axes and not self.dry_run:
+                family_log.record(r.card.card_id, r.shown.family, axes, LABEL[r.pending].lower(), r.misses)
+        elif r.pending is None:
+            print("  (left due)")
+
+    def _reference(self) -> None:
+        kind, shown = self.review.kind, self.review.shown
+        if kind.key in ADVANCE:           # the kind's own: the answer, its note, and its steps drawn
+            kind.show_reference(shown)
+            return
+        print("\nReference:\n" + kind.answer_text(shown))
+        if kind.notes(shown):
+            print(f"\n# {kind.notes(shown)}")
+
+    def _show_next(self):
+        self.relearning, self.said, self.followups = False, "", []
+        try:
+            self.review = self._core.next()
+        except drill_core.BrokenCard as e:
+            print(f"{e}; skipping it.")
+            return self._show_next()
+        if self.review is None:
+            self.finish()
+            return None
+        kind, shown = self.review.kind, self.review.shown
+        _show(kind, shown)
+        print(f"({self._core.left()} more after this. Write it in a %%submit cell.)")
+        return shown
+
+    def next_card(self):
+        if self.owed:
+            print("Write a passing version in a %%submit cell first. The grade stays Again; finish() ends the session.")
+            return self.current
+        self._send_pending()
+        return self._show_next()
+
+    def skip(self) -> None:
+        """Leave this card due and go on. Refused once it has a grade."""
+        if self._no_card():
+            return
+        if not self.review.skip():
+            print("The grade stands; next_card() to go on.")
+            return
+        print("  (skipped; left due)")
+        self._core.current = None
+        self._show_next()
+
+    def submit(self, code: str) -> bool:
+        if self._no_card():
+            return False
+        r = self.review
+        graded, owed = r.pending is not None, r.owed
+        advance = r.kind.key in ADVANCE
+        if r.kind.strip_answer:
+            code = code.strip()
+        v = r.answer(code)
+        if v.state == "undecided":
+            print(undecided_line(v.message) if not graded else
+                  f"Couldn't check it ({v.message})." + (" next_card() to go on." if owed else ""))
+            return False
+        fail = "" if v.passed else r.kind.miss_line(v)
+        if graded:
+            print(mark(True, "Passes.") if not fail else f"{mark(False)}\n{fail}")
+            print(f"grade stays {LABEL[r.pending]}")
+            if self.relearning:
+                self._relearn_step(code, fail)
+            elif not fail and advance:
+                self._go_on()
+            elif not fail and owed:
+                print("next_card() to go on.")
+            return not fail
+        if fail:
+            print(f"{mark(False)}\n{fail}\nFix and resubmit, or give_up() / eli5() (here or in its own cell).")
+            r.kind.on_miss(r.shown, v)
+            return False
+        if advance:
+            print(f"{mark(True, 'Passed')} → {LABEL[r.pending]}")
+            r.kind.show_notes(r.shown)
+            if not r.kind.same_text(code, r.shown):
+                print(drill_core.block("Card's version", r.kind.answer_text(r.shown)))
+            self._go_on()
+            return True
+        print(f"{mark(True, 'Passed')} → {LABEL[r.pending]} (lower() if it wasn't idiomatic; next_card() to go on)")
+        self._reference()
+        return True
+
+    def _go_on(self) -> None:
+        print()
+        self.next_card()
+
+    def aside(self, cell: str) -> bool:
+        """A kind's own free command in a %%submit cell (code cards: `i`, `= expr`). Never graded."""
+        return self.review is not None and self.review.kind.aside(self.review.shown, cell.strip())
+
+    def give_up(self) -> None:
+        if self._no_card():
+            return
+        self.review.give_up()
+        print("→ Again")
+        self._reference()
+        print("\nNow write it: fix your cell or type it out, and %%submit until it passes. Then next_card().")
+
+    def eli5(self) -> None:
+        """Explain the card and its reference.
+
+        Before a pass it's Again, and then he writes it from memory: each failed
+        resubmit gets a follow-up explanation until one passes. After a pass it
+        only explains, and the grade stands.
+        """
+        if self._no_card():
+            return
+        before = self.review.explain()
+        if before:
+            print("→ Again")
+        said = self._explain()
+        kind, shown = self.review.kind, self.review.shown
+        ref = "Reference:\n" + kind.answer_text(shown) + (f"\n\n# {kind.notes(shown)}" if kind.notes(shown) else "")
+        _hideable(ref + ("\n\n" + said if said else ""))
+        if before and said:
+            self.relearning, self.said, self.followups = True, said, []
+            print("Hide it, then write it from memory in a %%submit cell. Each miss gets a follow-up; next_card() moves on.")
+
+    def _explain(self, followups=()) -> str | None:
+        kind = self.review.kind
+        front, answer, notes, setup = kind.explain_parts(self.review.shown)
+        print("Explaining…", flush=True)
+        try:
+            return exec_cards.explainer.explain(kind.rules, front, answer, notes, self.review.last, setup,
+                                                tuple(followups))
+        except exec_cards.GraderError as e:
+            print(f"Couldn't explain ({e}).")
+            return None
+
+    def _relearn_step(self, code: str, fail: str) -> None:
+        if not fail:
+            print("Right. That one's back in your head. next_card() when you're ready.")
+            self.relearning = False
+            return
+        self.followups.append((self.said, code, fail))
+        said = self._explain(self.followups)
+        if said is None:
+            self.relearning = False
+            return
+        self.said = said
+        _hideable(said)
+
+    def lower(self) -> None:
+        if self.review is None or not self.review.lower():
+            print("Nothing to lower yet.")
+            return
+        print(f"→ {LABEL[self.review.pending]} (sent when you move on)")
+
+    def finish(self) -> None:
+        if self.review is not None:
+            self._send_pending()
+            self.review = self._core.current = None
+        if not self._core.queue and not self.dry_run:
+            exec_cards.card_ticks.update(exhausted=self._kinds)
+        print(self._core.summary())
+
+
+SESSION = Session([])
+
+
+# The notebook-facing functions return None: Jupyter would display a return value.
+
+
+def start(new=0, dry_run: bool = False, deck: str | None = None, kinds=None, mix: bool = False) -> None:
+    """Start a cell drill.
+
+    kinds   which kinds to run, from CELL_KINDS; the default is ["dsa"].
+    deck    the older way to choose: start(deck=ML_DECK) means kinds=["ml"].
+    new     how many new cards to pull in: a number, or a mapping such as {"dsa": 5, "lean": 2}.
+    mix     shuffle the kinds together, so the next card can be any of them.
+    """
+    global SESSION
+
+    def make(key: str) -> Kind:
+        if kinds is None and deck is not None:
+            return CellKind(key, key, deck)
+        return drill_core.kind(key)
+
+    keys = kinds if kinds is not None else (["ml"] if deck == ML_DECK else ["dsa"])
+    try:
+        wanted = drill_core.plan(keys, new, make=lambda key: key)
+    except ValueError as e:
+        print(e)
+        return
+    # A refused start has returned by now and left the running session, and any grade it holds, alone.
+    queue, skipped = [], False
+    try:
+        for key, n in wanted:
+            kind = make(key)
+            cards = kind.due(n)
+            why = kind.unavailable() if cards else ""
+            if why:
+                print(f"{key.capitalize()} cards skipped: {why} ({len(cards)} left due).")
+                skipped = True
+            else:
+                queue += [(kind, c) for c in cards]
+    except OSError:
+        print("Anki isn't reachable — is it open with AnkiConnect?")
+        SESSION = Session([], dry_run)
+        return
+    if mix:
+        random.shuffle(queue)
+    SESSION = Session(queue, dry_run)
+    if queue:
+        SESSION.next_card()
+    elif not skipped:
+        names = [key for key, _ in wanted]
+        how = "start(new=5)" if names == ["dsa"] else f"start(new=5, kinds={json.dumps(names)})"
+        print(f"No {' or '.join(names)} cards due. {how} pulls in new ones.")
+
+
+def next_card() -> None:
+    SESSION.next_card()
+
+
+def give_up() -> None:
+    SESSION.give_up()
+
+
+def eli5() -> None:
+    SESSION.eli5()
+
+
+def lower() -> None:
+    SESSION.lower()
+
+
+def skip() -> None:
+    SESSION.skip()
+
+
+def finish() -> None:
+    SESSION.finish()
+
+
+COMMANDS = {"give_up": give_up, "eli5": eli5, "next_card": next_card, "lower": lower, "skip": skip, "finish": finish}
+
+
+def submit_cell(cell: str) -> None:
+    """A %%submit cell that's just a command (`give_up()`, `eli5()`, ...) runs it; anything else is checked."""
+    name = cell.strip().removesuffix("()")
+    if cell.strip().endswith("()") and name in COMMANDS:
+        COMMANDS[name]()
+    elif not SESSION.aside(cell):
+        SESSION.submit(cell)
+
+
+def load_ipython_extension(ip) -> None:
+    def submit_magic(line: str, cell: str) -> None:
+        submit_cell(cell)
+
+    ip.register_magic_function(submit_magic, magic_kind="cell", magic_name="submit")
+    ip.push({"start": start, "ALL": ALL, **COMMANDS})

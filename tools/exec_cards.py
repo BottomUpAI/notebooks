@@ -1,0 +1,624 @@
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["numpy", "einops", "matplotlib", "torch", "anthropic"]
+# ///
+"""The input-box drill: type an answer, see it checked, and the grade goes to Anki.
+
+This is one of two front ends over the drill engine (tools/drill_core.py), which holds
+the rules of a review. The other is the %%submit cell (tools/cell_cards.py). This one
+runs two kinds, in this order (INPUT_KINDS):
+
+  code    One-line Python on the `exec-python-v1` note type (tag `exec::python`). It
+          runs the card's Setup, then your expression and the card's Answer in the
+          same namespace, and compares the values (not the text). On a miss it shows
+          the shape at each step of what you typed (tools/tensor_view.py), and in
+          Jupyter draws those steps beside the target. "i" shows the card's inputs.
+  lean    Natural Number Game steps and proofs (exec-lean-v1), checked by running your
+          answer through lean (tools/lean_check.py). A step shows a goal and the goal
+          to reach; type one tactic, and any tactic that gets there counts. A proof is
+          typed over several lines, ended by a line with just ".". Only the game's
+          tactics and the lemmas unlocked at that level are accepted. If lean isn't
+          installed the cards are left due.
+
+The same keys on both kinds:
+  ?        give up: Again. It shows the answer, and you then type it.
+  ??       "?" plus an explanation from Claude (Sonnet), in terms you already have; then the screen clears and
+           you answer from memory, with a follow-up explanation per miss, until you get
+           it right once (":skip" moves on; the grade is Again either way).
+  s        skip: the card stays due and nothing is logged.
+  i        code cards only: show the inputs the card's Setup built (shapes and values;
+           grids in Jupyter). Free: nothing is checked or graded.
+  = expr   code cards only: scratch. Runs the expression on the card's inputs and shows
+           its steps, without checking it against the answer. Free, like "i".
+These are commands at a card's first prompt. While you retype an answer ("Now type it", or
+from memory after "??") they are checked as answers; there, ":skip" moves on.
+  q        quit: the card in front of you stays due.
+Right first try -> Good, right after a miss -> Hard. A check that couldn't finish leaves
+the card due. The API key for "??" comes from the environment or the private folder's .env.
+
+Run in a terminal:   uv run tools/exec_cards.py [--kinds code,lean] [--new N | --new lean=2,code=5]
+                                                [--dry-run] [--no-lean]
+Run in Jupyter:      drill(new=5) or drill(new={"code": 3, "lean": 2}); adds the pictures and
+                     rendered questions. The daily drill is tools/drill.ipynb (%%submit cells).
+
+Card formats, and which kind runs where, are in docs/decks.md.
+"""
+
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import re
+import sys
+import urllib.request
+from dataclasses import dataclass, replace
+
+import random
+
+import card_times
+import card_ticks
+import explainer
+import drill_core
+import tensor_view
+from drill_core import BrokenCard, Kind, Review, Verdict as Outcome, block, indented, undecided_line
+from claude_client import GraderError
+
+ANKI = "http://localhost:8765"
+MODEL = "exec-python-v1"
+TAG = "exec::python"
+GOOD, HARD, AGAIN = 3, 2, 1
+
+
+# ---------- Anki ----------
+
+
+def anki(action: str, **params):
+    body = json.dumps({"action": action, "version": 6, "params": params}).encode()
+    with urllib.request.urlopen(ANKI, body) as r:
+        reply = json.load(r)
+    if reply["error"]:
+        raise RuntimeError(f"AnkiConnect {action}: {reply['error']}")
+    return reply["result"]
+
+
+def decode(field: str) -> str:
+    """Anki stores fields as HTML; turn one back into plain source code."""
+    s = re.sub(r"<br\s*/?>|</div>|</p>", "\n", field)
+    s = re.sub(r"<[^>]+>", "", s)
+    return html.unescape(s).replace("\xa0", " ").strip()
+
+
+def unmath(text: str) -> str:
+    """A question or note as plain text: \\(k\\) reads as k where nothing renders math."""
+    return re.sub(r"\\\((.+?)\\\)", r"\1", text)
+
+
+@dataclass
+class Card:
+    card_id: int
+    front: str
+    setup: str
+    answer: str
+    compare: str
+    notes: str
+    front_html: str = ""     # Front and Notes as Anki stores them, for the notebook to render
+    notes_html: str = ""     # (written in the Markdown of tools/card_markup.py)
+
+
+def due_cards(new: int = 0) -> list[Card]:
+    ids = anki("findCards", query=f'note:{MODEL} tag:{TAG} is:due')
+    if new:
+        ids += released(anki("findCards", query=f'note:{MODEL} tag:{TAG} is:new'), "code")[:new]
+    if not ids:
+        return []
+    out = []
+    for c in anki("cardsInfo", cards=ids):
+        f = {k: decode(v["value"]) for k, v in c["fields"].items()}
+        out.append(Card(c["cardId"], unmath(f["Front"]), f["Setup"], f["Answer"],
+                        f["Compare"].lower(), unmath(f["Notes"]),
+                        c["fields"]["Front"]["value"], c["fields"]["Notes"]["value"]))
+    return out
+
+
+
+def released(new_ids: list, kind: str) -> list:
+    """The new cards that may be shown: those whose notebook is finished (tools/card_hold.py).
+    Says in one line what is held back."""
+    if not new_ids:
+        return []
+    import card_hold
+
+    note_of = {c["cardId"]: c["note"] for c in anki("cardsInfo", cards=new_ids)}
+    tags = {n["noteId"]: n["tags"] for n in anki("notesInfo", notes=sorted(set(note_of.values())))}
+    free, held = card_hold.split(new_ids, lambda cid: tags[note_of[cid]])
+    if held:
+        print(card_hold.held_line(kind, held))
+    return free
+
+
+# ---------- Running and checking ----------
+
+
+def namespace(card: Card) -> dict:
+    """Run the card's setup. Torch answers to both `t` and `torch`, whichever the setup imported."""
+    ns: dict = {}
+    exec(card.setup, ns)
+    for have, want in (("t", "torch"), ("torch", "t")):
+        if getattr(ns.get(have), "__name__", None) == "torch":
+            ns.setdefault(want, ns[have])
+    return ns
+
+
+def evaluate(expr: str, ns: dict):
+    """Evaluate an expression in a copy of the setup namespace."""
+    return eval(expr, dict(ns))
+
+
+def plain(x):
+    """Torch tensors (even ones that need grad) as NumPy; everything else unchanged."""
+    if hasattr(x, "detach") and hasattr(x, "cpu"):
+        return x.detach().cpu().numpy()
+    return x
+
+
+def same(mine, target, mode: str = "") -> bool:
+    import numpy as np
+
+    mine, target = plain(mine), plain(target)
+    if mode == "shape":
+        return np.shape(mine) == np.shape(target)
+    try:
+        a, b = np.asarray(mine), np.asarray(target)
+    except Exception:
+        return mine == target
+    if a.shape != b.shape:
+        return False
+    if mode == "allclose":
+        return bool(np.allclose(a, b))
+    if mode == "dtype" and a.dtype != b.dtype:
+        return False
+    return bool(np.array_equal(a, b))
+
+
+def diagnose(mine, target) -> str:
+    """One line on how a wrong value differs from the target."""
+    import numpy as np
+
+    try:
+        a, b = np.asarray(plain(mine)), np.asarray(plain(target))
+        if a.dtype == object or b.dtype == object:
+            raise ValueError("not a plain array")
+    except Exception:   # ragged or mixed, like (3, (2, 4)): compare it as the Python value it is
+        return _diagnose_value(mine, target)
+    if a.shape != b.shape:
+        if a.size == b.size:
+            return f"shape {a.shape}, want {b.shape} (same number of elements, different layout)"
+        return f"shape {a.shape}, want {b.shape} ({a.size} elements, want {b.size})"
+    if a.dtype != b.dtype and np.array_equal(a, b):
+        return f"right values, but dtype {a.dtype}, want {b.dtype}"
+    if a.size and np.array_equal(np.sort(a, axis=None), np.sort(b, axis=None)):
+        return f"right shape {a.shape} and the same values, in the wrong places"
+    return f"right shape {a.shape}, different values"
+
+
+def _diagnose_value(mine, target) -> str:
+    """How a wrong answer differs when the target isn't an array: its type, its length, or which items."""
+    if type(mine) is not type(target):
+        return f"a {type(mine).__name__}, want a {type(target).__name__}"
+    if isinstance(target, (tuple, list)):
+        if len(mine) != len(target):
+            return f"{len(mine)} items, want {len(target)}"
+        wrong = [str(i) for i, (m, t) in enumerate(zip(mine, target)) if not same(m, t)]
+        return f"right length, but item {' and '.join(wrong)} is off (counting from 0)"
+    return "a different value"
+
+
+@dataclass
+class Miss:
+    """What a failed code answer leaves to show: the two values, and the steps that ran."""
+    mine: object = None
+    target: object = None
+    steps: list = None        # tensor_view steps: all of them, or the ones before it raised
+    wrong: bool = False       # it ran and gave the wrong value (not an error)
+
+
+def indented_lines(lines: list[str], by: int = 4) -> list[str]:
+    return [" " * by + line for line in lines]
+
+
+def np_ndim(x) -> int:
+    """Dimensions of a value, or 99 for what isn't a plain array (so nothing draws it as a grid)."""
+    import numpy as np
+
+    try:
+        a = np.asarray(plain(x))
+    except Exception:
+        return 99
+    return 99 if a.dtype == object else a.ndim
+
+
+def in_jupyter() -> bool:
+    return "ipykernel" in sys.modules
+
+
+def show_html(markup: str) -> None:
+    """Render a card's stored HTML (code, bold, italic, \\( math \\)) in the notebook."""
+    from IPython.display import HTML, display
+
+    display(HTML(f'<div style="font-size: 1.1em; line-height: 1.6">{markup}</div>'))
+
+
+def show_pair(mine, target) -> None:
+    """In Jupyter, draw yours beside the target as images or heatmaps."""
+    if not in_jupyter():
+        return
+    import numpy as np
+    import matplotlib.pyplot as plt
+
+    def as_image(x):
+        x = np.asarray(plain(x), dtype=float)
+        if x.ndim == 3 and x.shape[-1] in (3, 4):      # h w c
+            pass
+        elif x.ndim == 3 and x.shape[0] in (3, 4):     # c h w
+            x = np.moveaxis(x, 0, -1)
+        elif x.ndim == 1:
+            x = x[None, :]
+        elif x.ndim == 0 or x.ndim > 2:   # a scalar or a big tensor: nothing to draw
+            return None
+        lo, hi = np.nanmin(x), np.nanmax(x)
+        return (x - lo) / (hi - lo) if hi > lo else x * 0
+
+    try:
+        pair = [as_image(mine), as_image(target)]
+    except (TypeError, ValueError):   # not numeric, or ragged
+        return
+    if any(p is None or p.size == 0 for p in pair):
+        return
+    fig, axes = plt.subplots(1, 2, figsize=(9, 3))
+    for ax, img, title in zip(axes, pair, ["yours", "target"]):
+        ax.imshow(img, cmap=None if img.ndim == 3 else "viridis", interpolation="nearest")
+        ax.set_title(f"{title} {np.shape(img)}")
+        ax.set_xticks([]); ax.set_yticks([])
+    plt.show()
+
+
+class CodeKind(Kind):
+    """One-line Python expressions (einops, torch, numpy), compared by value."""
+    key = log_name = rules = "code"
+    commands = ("Type an expression; 'i' shows the inputs, '= expr' tries one without answering, "
+                "'?' shows the answer and has you type it, '??' explains it too (both Again), 's' skips, 'q' quits")
+
+    def due(self, new: int = 0) -> list:
+        return due_cards(new)
+
+    def intro(self, n: int) -> str:
+        return f"{n} code card(s). {self.commands}."
+
+    def show(self, head: str, card) -> None:
+        """In the notebook the question is rendered (bold, italic, code, math); elsewhere, plain."""
+        if in_jupyter() and card.front_html:
+            show_html(f"<b>{head}</b> {card.front_html}")
+        else:
+            super().show(head, card)
+
+    def show_notes(self, card, before: str = "") -> None:
+        if in_jupyter() and card.notes_html:
+            if before:
+                print(before)
+            show_html(card.notes_html)
+        else:
+            super().show_notes(card, before)
+
+    def present(self, card, rng):
+        try:
+            target = evaluate(card.answer, namespace(card))
+        except Exception as e:
+            raise BrokenCard(f"This card's Setup or Answer doesn't run ({e!r})") from e
+        shown = replace(card)
+        shown.target = target
+        return shown
+
+    def check(self, card, answer: str) -> Outcome:
+        try:
+            mine = evaluate(answer, namespace(card))  # fresh inputs each try
+        except Exception as e:
+            return Outcome("failed", f"{type(e).__name__}: {e}", detail=Miss(steps=self._steps(card, answer)),
+                           log=type(e).__name__)
+        if same(mine, card.target, card.compare):
+            return Outcome("passed")
+        return Outcome("failed", diagnose(mine, card.target),
+                       detail=Miss(mine, card.target, self._steps(card, answer), wrong=True), log="")
+
+    def _steps(self, card, expr: str) -> list:
+        """The shape at each step of an expression, on the card's inputs; if it raises, the steps
+        that ran first. Never raises itself: a trace that can't be made is no trace."""
+        try:
+            return tensor_view.trace(expr, namespace(card))[0]
+        except Exception:
+            return []
+
+    def miss_line(self, v: Outcome) -> str:
+        m = v.detail
+        line = f"Not quite: {v.message}" if m.wrong else v.message
+        if len(m.steps) < (2 if m.wrong else 1):       # one step is the result, which the line names
+            return line
+        return "\n".join([line] + indented_lines(tensor_view.lines(m.steps), 2))
+
+    def on_miss(self, card, v: Outcome) -> None:
+        if not in_jupyter():
+            return
+        m = v.detail
+        if not m.wrong:                                           # it raised: the steps that ran
+            tensor_view.draw(m.steps)
+        elif all(np_ndim(x) <= 2 for x in (m.mine, m.target)):    # his steps, then the target
+            tensor_view.draw(m.steps + [tensor_view.Step("target", m.target)])
+        else:                                                     # image-shaped: the pair as images
+            tensor_view.draw(m.steps[:-1])
+            show_pair(m.mine, m.target)
+
+    def aside(self, card, typed: str) -> bool:
+        """'i' shows the inputs, unless the card has an input called i. '= expr' is scratch: it
+        runs the expression and shows its steps, and never says whether it matches."""
+        if typed.startswith("="):
+            steps, error = tensor_view.trace(typed[1:], namespace(card))
+            print("\n".join(indented_lines(tensor_view.lines(steps, values=not in_jupyter()))
+                            + ([f"    {error}"] if error else [])))
+            if in_jupyter():
+                tensor_view.draw(steps)
+            return True
+        if typed != "i":
+            return False
+        ns = namespace(card)
+        if "i" in ns:
+            return False
+        steps = tensor_view.inputs(ns)
+        if not steps:
+            print("    This card's Setup builds no inputs: everything it gives you is in the question.")
+            return True
+        print("\n".join(indented_lines(tensor_view.lines(steps, values=not in_jupyter()))))
+        if in_jupyter():
+            tensor_view.draw(steps)
+        return True
+
+    def show_reference(self, card) -> None:
+        super().show_reference(card)
+        steps = self._steps(card, card.answer)
+        if len(steps) > 1:
+            print("\n".join(indented_lines(tensor_view.lines(steps))))
+            if in_jupyter():
+                tensor_view.draw(steps)
+
+
+# ---------- The input box ----------
+
+
+def read_answer(kind: Kind, card, read) -> str | None:
+    """One line, or for a multi-line card lines until one that is just ".". None means quit.
+    A first line of ?, ??, s or :command comes back as typed."""
+    prompt = kind.prompt(card)
+    first = read(prompt).rstrip()
+    word = first.strip()
+    if word == "q":
+        return None
+    if not kind.is_multiline(card) or word in ("?", "??", "s") or word.startswith(":"):
+        return word
+    lines = [first]
+    while lines[-1].strip() != ".":
+        lines.append(read(prompt).rstrip())
+    text = "\n".join(lines[:-1])
+    return text.strip() if kind.strip_answer else text
+
+
+def not_yet(message: str) -> str:
+    return block("Not yet", message)
+
+
+def _type_it_out(kind: Kind, review: Review, read) -> str:
+    """After '?' shows the answer, he types a right answer before the card moves on (his call, Nov 19:
+    typing it is more engagement than reading it). Any answer that passes counts. The grade is Again
+    whatever happens here, and tries here aren't logged as misses. Returns "done", or "quit" on 'q'."""
+    print("  Now type it.")
+    while True:
+        typed = read_answer(kind, review.shown, read)
+        if typed is None:
+            return "quit"
+        if not typed.strip():
+            continue
+        v = review.answer(typed)
+        if v.state != "failed":      # passed, or a check that couldn't finish
+            return "done"
+        print(not_yet(v.message))
+
+
+def _relearn(kind: Kind, review: Review, head: str, read) -> str:
+    front, answer, notes, setup = kind.explain_parts(review.shown)
+
+    def check(typed: str) -> tuple[bool, str]:
+        v = kind.check(review.shown, typed)
+        if v.state == "undecided":
+            raise GraderError(v.message)
+        return v.passed, v.message
+
+    return explainer.relearn(kind.rules, front, answer, notes, review.last, setup,
+                             read=lambda: read_answer(kind, review.shown, read), check=check,
+                             show_front=lambda: kind.show(head, review.shown))
+
+
+def input_round(kind: Kind, cards: list, dry_run: bool, tally: dict, *, read=None, rng=random) -> bool:
+    """Drill one kind's cards in the input box. Returns True if he quit.
+
+    The rules are the review's (tools/drill_core.py); this reads lines and prints. '?' gives up,
+    '??' explains, 's' skips, 'q' quits. A grade is sent as soon as it is decided.
+    """
+    read = read or (lambda prompt="": input(prompt))   # looked up now: tests replace builtins.input
+    print(kind.intro(len(cards)) + "\n")
+    for i, card in enumerate(cards, 1):
+        head = f"[{i}/{len(cards)}]"
+        try:
+            shown = kind.present(card, rng)
+        except BrokenCard as e:
+            kind.show(head, card)
+            print(f"  {e}; skipping it.\n")
+            continue
+        kind.show(head, shown)
+        review = Review(kind, card, shown, dry_run=dry_run, tally=tally)
+        while True:
+            typed = read_answer(kind, shown, read)
+            if typed is None:
+                return True
+            if typed == "s":
+                review.skip()
+                print()
+                break
+            if typed.startswith(":"):
+                print(f"  Commands: {kind.commands}")
+                continue
+            if kind.aside(shown, typed):
+                continue
+            if typed in ("?", "??"):
+                kind.show_reference(shown)
+                if typed == "??":
+                    review.explain()
+                else:
+                    review.give_up()
+                quit_ = typed == "?" and review.owed and _type_it_out(kind, review, read) == "quit"
+                review.send()
+                if quit_ or (typed == "??" and _relearn(kind, review, head, read) == "quit"):
+                    return True
+                break
+            if not typed.strip():
+                continue
+            v = review.answer(typed)
+            if v.state == "undecided":
+                print(f"  {undecided_line(v.message)}\n")
+                break
+            if v.passed:
+                kind.show_notes(shown, "  Right.")
+                if not kind.same_text(typed, shown):
+                    print(block("Card's version", kind.answer_text(shown)))
+                review.send()
+                break
+            print(indented(kind.miss_line(v)))
+            kind.on_miss(shown, v)
+    return False
+
+
+# ---------- The drill ----------
+
+
+def due_lean_cards(new: int = 0) -> list:
+    import lean_cards
+    return lean_cards.due_lean_cards(new)
+
+
+INPUT_KINDS = ("code", "lean")   # the kinds the input box runs, in the order it runs them
+CELL_NOTEBOOKS = {"dsa": "tools/drill.ipynb", "ml": "tools/drill.ipynb"}
+
+
+def drill(new=0, dry_run: bool = False, lean: bool = True, *, kinds=None) -> None:
+    """Drill the due cards in the input box.
+
+    kinds   which kinds to run, from INPUT_KINDS; None means all of them, minus Lean if
+            the older lean= switch turns it off.
+    new     how many new cards to pull in: a number (that many of each kind) or a mapping
+            such as {"code": 5, "lean": 2} (a kind left out gets none).
+    """
+    if kinds is None:
+        kinds = [k for k in INPUT_KINDS if lean or k != "lean"]
+    try:
+        wanted = drill_core.plan(kinds, new, make=lambda key: key)
+    except ValueError as e:
+        print(e)
+        return
+    elsewhere = [f"{key} cards run in {CELL_NOTEBOOKS[key]}." for key, _ in wanted if key in CELL_NOTEBOOKS]
+    if elsewhere:
+        print("\n".join(elsewhere))
+        return
+
+    def make(key: str) -> Kind:
+        if key == "code":
+            return CodeKind()
+        import lean_cards
+        return lean_cards.LeanKind()
+
+    rounds, skipped = [], False
+    for key, n in sorted(wanted, key=lambda pair: INPUT_KINDS.index(pair[0])):
+        kind = make(key)
+        cards = kind.due(n)
+        why = kind.unavailable() if cards else ""
+        if why:
+            print(f"{key.capitalize()} cards skipped: {why} ({len(cards)} left due).\n")
+            skipped = True
+        elif cards:
+            rounds.append((kind, cards))
+    if not rounds:
+        if not skipped:
+            print("Nothing due. Pass new=N to pull in new cards.")
+        return
+    tally = {GOOD: 0, HARD: 0, AGAIN: 0}
+    for kind, cards in rounds:
+        if input_round(kind, cards, dry_run, tally):
+            break
+    _finish(tally)
+
+
+def _grade(card, ease: int, dry_run: bool, tally: dict, kind: str = "code") -> None:
+    tally[ease] += 1
+    label = {GOOD: "Good", HARD: "Hard", AGAIN: "Again"}[ease]
+    if not dry_run:
+        try:
+            _send_answer(card, ease)
+        except (RuntimeError, OSError) as e:  # OSError: Anki closed (URLError)
+            print(f"  → {label}, but not recorded in Anki ({e}). Grade it there by hand.\n")
+            return
+        card_times.graded(card, ease, kind)
+        card_ticks.update()
+    print(f"  → {label}{' (dry run, not sent)' if dry_run else ''}\n")
+
+
+def _send_answer(card: Card, ease: int) -> None:
+    answer = [{"cardId": card.card_id, "ease": ease}]
+    try:
+        anki("answerCards", answers=answer)
+    except RuntimeError as e:
+        # While Anki's own review screen is open it holds the study queue and
+        # refuses answers for any card but its current one. Leave the reviewer
+        # for the deck list, then try once more.
+        if "not at top of queue" not in str(e):
+            raise
+        anki("guiDeckBrowser")
+        anki("answerCards", answers=answer)
+
+
+def _finish(tally: dict) -> None:
+    print(f"Done: {tally[GOOD]} good, {tally[HARD]} hard, {tally[AGAIN]} again.")
+
+
+def parse_new(text: str):
+    """--new 5 (that many of each kind) or --new lean=2,code=5 (per kind)."""
+    if text.strip().isdigit():
+        return int(text)
+    out = {}
+    for part in text.split(","):
+        key, sep, n = part.partition("=")
+        if not sep or not n.strip().isdigit():
+            raise ValueError(f"--new wants a number, or kind=number pairs like lean=2,code=5 (got {text!r})")
+        out[key.strip()] = int(n)
+    return out
+
+
+def parse_args(argv=None):
+    p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    p.add_argument("--new", type=parse_new, default=0, metavar="N",
+                   help="also pull in up to N new cards of each kind, or per kind: lean=2,code=5")
+    p.add_argument("--kinds", type=lambda text: [k.strip() for k in text.split(",") if k.strip()],
+                   help=f"which kinds to drill, comma-separated, from: {', '.join(INPUT_KINDS)} (default: all)")
+    p.add_argument("--dry-run", action="store_true", help="don't send grades to Anki")
+    p.add_argument("--no-lean", action="store_true", help="skip Lean cards")
+    return p.parse_args(argv)
+
+
+if __name__ == "__main__":
+    a = parse_args()
+    drill(a.new, a.dry_run, lean=not a.no_lean, kinds=a.kinds)
