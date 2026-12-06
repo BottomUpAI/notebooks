@@ -278,9 +278,9 @@ def test_the_cards_own_answer_is_not_echoed_back(monkeypatch, capsys):
     assert "Card's version" not in capsys.readouterr().out
 
 
-def test_right_after_a_miss_is_hard_and_shows_leans_message(monkeypatch, capsys):
+def test_right_after_a_miss_is_again_and_shows_leans_message(monkeypatch, capsys):
     _, tally, sent, _ = run_round(monkeypatch, [scard()], ["rw [add_succ]", "", "rw [add_zero]"], [MISS, OK])
-    assert tally[HARD] == 1 and sent == [(5, HARD)]
+    assert tally[AGAIN] == 1 and sent == [(5, AGAIN)]
     assert "    ?a + succ ?d" in capsys.readouterr().out
     assert card_times.read()[-1]["kind"] == "lean" and card_times.read()[-1]["misses"] == ["value"]
 

@@ -102,11 +102,11 @@ def test_eli5_straight_after_a_pass_explains_the_passed_card(two, sent, monkeypa
     assert sent == [(42, 3)]
 
 
-def test_pass_after_miss_is_hard(session, sent):
+def test_pass_after_a_real_miss_is_again(session, sent):
     session.submit(WRONG)
     session.submit(RIGHT)
     session.finish()
-    assert sent == [(42, 2)]
+    assert sent == [(42, 1)]
 
 
 def test_lower_after_a_pass_reaches_the_card_just_passed(two, sent, capsys):
@@ -455,7 +455,7 @@ def test_family_review_is_logged_with_its_axes(recorder, monkeypatch):
         s.submit(WRONG)
         s.submit("def total(xs):\n    return 30")
         s.finish()
-    assert logged == [(42, "fam", {"test": "even"}, "hard", 1)]  # the dry run logs nothing
+    assert logged == [(42, "fam", {"test": "even"}, "again", 1)]  # the dry run logs nothing
 
 
 def test_plain_card_review_is_not_logged(session, monkeypatch):
@@ -542,9 +542,9 @@ def test_a_lean_card_drills_in_cells(lean, sent, capsys):
     cell_cards.submit_cell("rw [add_succ]\n")
     cell_cards.submit_cell("rw [add_zero a]\n")
     out = capsys.readouterr().out
-    assert "Did not find the pattern" in out and "→ Hard" in out and "rw [add_zero]" in out
+    assert "Did not find the pattern" in out and "→ Again" in out and "rw [add_zero]" in out
     cell_cards.next_card()
-    assert sent == [(5, 2)] and asked == ["rw [add_succ]", "rw [add_zero a]"]
+    assert sent == [(5, 1)] and asked == ["rw [add_succ]", "rw [add_zero a]"]
     assert json.loads(card_times_rows()[-1])["kind"] == "lean"
 
 
@@ -623,13 +623,13 @@ def test_a_code_card_passes_in_a_cell_and_the_next_one_is_shown_at_once(code, se
     assert sent[0] == (7, 3)                                  # sent with the next submit
 
 
-def test_a_code_card_missed_in_a_cell_is_hard_and_says_why(code, sent, capsys):
+def test_a_code_card_missed_in_a_cell_is_again_and_says_why(code, sent, capsys):
     cell_cards.start(kinds=["code"])
     cell_cards.submit_cell("xs.max()")
     assert "Not quite" in capsys.readouterr().out and sent == []
     cell_cards.submit_cell("xs.sum()")
     cell_cards.submit_cell("xs.max()")
-    assert sent[0] == (7, 2)
+    assert sent[0] == (7, 1)
 
 
 def test_asides_in_a_cell_are_never_graded(code, sent, capsys):

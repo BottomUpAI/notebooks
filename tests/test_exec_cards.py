@@ -98,12 +98,12 @@ def test_right_first_try_is_good(monkeypatch):
     assert sent == [{"cardId": 42, "ease": ec.GOOD}]
 
 
-def test_right_after_a_miss_is_hard(monkeypatch, capsys):
+def test_right_after_a_real_miss_is_again(monkeypatch, capsys):
     sent = run_drill(monkeypatch, [
         'repeat(img, "c h w -> c h (w repeat)", repeat=2)',   # stretch, not tile
         'repeat(img, "c h w -> c h (repeat w)", repeat=2)',
     ])
-    assert sent == [{"cardId": 42, "ease": ec.HARD}]
+    assert sent == [{"cardId": 42, "ease": ec.AGAIN}]
     assert "wrong places" in capsys.readouterr().out
 
 
@@ -274,7 +274,7 @@ def run_input_round(monkeypatch, typed, kind=None):
 
 def test_the_input_round_drills_any_kind(monkeypatch, capsys):
     sent, quit_ = run_input_round(monkeypatch, ["wrong", "right"])
-    assert sent == [(42, ec.HARD)] and quit_ is False
+    assert sent == [(42, ec.AGAIN)] and quit_ is False
     out = capsys.readouterr().out
     assert "1 fake card(s)." in out and "  no\n  not that" in out and "Right." in out
 
@@ -400,7 +400,7 @@ def nll_card():
 
 def test_a_miss_shows_the_shape_at_each_step(monkeypatch, capsys):
     sent = run_drill(monkeypatch, ["-logp[:, y].mean()", NLL], nll_card())
-    assert sent == [{"cardId": 42, "ease": ec.HARD}]
+    assert sent == [{"cardId": 42, "ease": ec.AGAIN}]
     out = capsys.readouterr().out
     assert "Not quite: right shape (), different values" in out
     assert "    logp[:, y]          (4, 4) float64" in out      # the step the mean hid
@@ -428,7 +428,7 @@ def test_i_shows_the_inputs_and_costs_nothing(monkeypatch, capsys):
 
 def test_i_is_an_answer_when_the_card_has_an_input_called_i(monkeypatch):
     c = card(front="i: an index. Double it.", setup="i = 3", answer="i * 2")
-    assert run_drill(monkeypatch, ["i", "i * 2"], c) == [{"cardId": 42, "ease": ec.HARD}]
+    assert run_drill(monkeypatch, ["i", "i * 2"], c) == [{"cardId": 42, "ease": ec.AGAIN}]
 
 
 def test_giving_up_shows_the_answers_steps(monkeypatch, capsys):
@@ -439,7 +439,7 @@ def test_giving_up_shows_the_answers_steps(monkeypatch, capsys):
 
 def test_other_kinds_have_no_aside(monkeypatch):
     sent, _ = run_input_round(monkeypatch, ["i", "right"])
-    assert sent == [(42, ec.HARD)]                               # checked as an answer, as before
+    assert sent == [(42, ec.AGAIN)]                               # checked as an answer, as before
 
 
 def test_scratch_shows_steps_and_is_not_an_attempt(monkeypatch, capsys):
@@ -541,7 +541,7 @@ def test_a_malformed_variants_field_warns_once_and_the_card_is_drilled_without(m
 
 def test_a_variant_replaces_the_question_and_the_stored_card_is_graded(monkeypatch, capsys, last_choice):
     sent = run_drill(monkeypatch, ["k * 2", "3 * k"], vcard())      # the stored answer is a miss here
-    assert sent == [{"cardId": 42, "ease": ec.HARD}]
+    assert sent == [{"cardId": 42, "ease": ec.AGAIN}]
     out = capsys.readouterr().out
     assert "[1/1] k = 5. Write three times k." in out and "Write twice" not in out
     assert "Card's version: k * 3" in out and "(Scale it.)" in out   # the note stays the stored card's
@@ -591,3 +591,21 @@ def test_in_the_notebook_the_variants_question_is_rendered(monkeypatch, last_cho
     c = vcard(front_html="<code>k</code>. Write <b>twice</b> k.", notes_html="<i>Scale</i> it.")
     assert run_drill(monkeypatch, ["k * 3"], c) == [{"cardId": 42, "ease": ec.GOOD}]
     assert shown == ["<b>[1/1]</b> <code>k = 5</code>. Write <b>three</b> times k.", "<i>Scale</i> it."]
+
+
+def test_a_leading_return_is_read_as_the_expression(capsys):
+    kind = ec.CodeKind()
+    shown = kind.present(card(), __import__("random").Random(0))
+    v = kind.check(shown, 'return repeat(img, "c h w -> c h (repeat w)", repeat=2)')
+    assert v.passed
+    assert "return" in capsys.readouterr().out            # it says so, once, in a line
+    assert kind.check(shown, 'repeat(img, "c h w -> c h (repeat w)", repeat=2)').passed
+    assert capsys.readouterr().out == ""                    # and says nothing when there was none
+
+
+def test_return_is_only_dropped_as_a_whole_leading_word(capsys):
+    kind = ec.CodeKind()
+    shown = kind.present(card(setup="returns = 3", answer="returns + 1"), __import__("random").Random(0))
+    assert kind.check(shown, "returns + 1").passed and capsys.readouterr().out == ""
+    assert not kind.check(shown, "return").passed           # nothing after it: still a miss
+    assert not kind.check(shown, "return returns + 2").passed   # a wrong value is still wrong

@@ -33,8 +33,8 @@ In a notebook:
     skip()               # leave this card due and show the next; refused once it has a grade
     next_card()          # sends the grade to Anki and shows the next card
 
-Grades: pass on the first submit -> Good, after a failed submit -> Hard,
-gave up -> Again. You can lower a grade, never raise it. Nothing reaches Anki
+Grades: pass on the first submit -> Good, after a failed submit -> Again
+(Hard when every failed submit was a typing slip), gave up -> Again. You can lower a grade, never raise it. Nothing reaches Anki
 until you move on, so you can still lower it after seeing the reference.
 """
 

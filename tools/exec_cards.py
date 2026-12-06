@@ -36,7 +36,8 @@ The same keys on both kinds:
 These are commands at a card's first prompt. While you retype an answer ("Now type it", or
 from memory after "??") they are checked as answers; there, ":skip" moves on.
   q        quit: the card in front of you stays due.
-Right first try -> Good, right after a miss -> Hard. A check that couldn't finish leaves
+Right first try -> Good, right after a miss -> Again (Hard when every miss was a typing
+slip). `return <expression>` is read as the expression. A check that couldn't finish leaves
 the card due. The API key for "??" comes from the environment or the private folder's .env.
 
 Run in a terminal:   uv run tools/exec_cards.py [--kinds code,lean] [--new N | --new lean=2,code=5]
@@ -72,6 +73,7 @@ ANKI = "http://localhost:8765"
 MODEL = "exec-python-v1"
 TAG = "exec::python"
 GOOD, HARD, AGAIN = 3, 2, 1
+LEADING_RETURN = re.compile(r"^\s*return\s+(?=\S)")   # `return x @ W.T + b` on a one-line card
 
 
 # ---------- Anki ----------
@@ -357,6 +359,13 @@ class CodeKind(Kind):
         return shown
 
     def check(self, card, answer: str) -> Outcome:
+        # A cell card's last line is `return <expression>`, and in a mixed drill that habit
+        # carries over. It is the right answer in the wrong wrapper, so it is read as the
+        # expression, and a line says so (his call, Dec 6).
+        bare = LEADING_RETURN.sub("", answer, count=1)
+        if bare != answer:
+            print("(Read as the expression after `return`: these cards take the bare expression.)")
+            answer = bare
         try:
             mine = evaluate(answer, namespace(card))  # fresh inputs each try
         except Exception as e:

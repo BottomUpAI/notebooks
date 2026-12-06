@@ -160,6 +160,7 @@ class Review:
         self.dry_run = dry_run
         self.tally = tally if tally is not None else {GOOD: 0, HARD: 0, AGAIN: 0}
         self.misses = 0
+        self.real_miss = False    # any miss that wasn't a typing slip
         self.pending: int | None = None
         self.owed = False
         self.sent = False
@@ -179,9 +180,16 @@ class Review:
             return v
         if v.state == "failed":
             self.misses += 1
-            card_times.miss(self.card.card_id, v.message if v.log is None else v.log)
+            logged = v.message if v.log is None else v.log
+            self.real_miss = self.real_miss or card_times.label(logged) not in card_times.SLIPS
+            card_times.miss(self.card.card_id, logged)
+        elif self.misses == 0:
+            self.pending = GOOD
         else:
-            self.pending = GOOD if self.misses == 0 else HARD
+            # Right after a miss: Again when any miss was a real one, since he couldn't produce
+            # it first time and Hard would still lengthen the interval (his call, Dec 6).
+            # Hard is kept for a card missed only by typing slips (card_times.SLIPS).
+            self.pending = AGAIN if self.real_miss else HARD
         return v
 
     def give_up(self) -> None:

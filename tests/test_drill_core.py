@@ -26,6 +26,8 @@ class Checked(dc.Kind):
             return Verdict("passed")
         if answer == "hang":
             return Verdict("undecided", "it took too long")
+        if answer == "off":
+            return Verdict("failed", "got 3, wanted 4")
         return Verdict("failed", "raised NameError: nope")
 
     def reference(self, card):
@@ -48,10 +50,10 @@ def test_first_pass_is_good(sent):
     assert r.answer("right").state == "passed" and r.pending == GOOD
 
 
-def test_pass_after_a_miss_is_hard(sent):
+def test_pass_after_a_slip_is_hard(sent):
     r = Review(Checked(), Card())
     assert r.answer("wrong").state == "failed"
-    assert r.answer("right").passed and r.pending == HARD and r.misses == 1
+    assert r.answer("right").passed and r.pending == HARD and r.misses == 1      # the fake kind's miss is a NameError: a slip
     r.send()
     assert rows()[0]["misses"] == ["NameError"]
 
@@ -212,3 +214,23 @@ def test_a_check_that_cannot_finish_settles_what_is_owed(sent):
     r.give_up()
     assert r.answer("hang").state == "undecided"
     assert r.owed is False and r.pending == AGAIN
+
+
+def test_right_after_a_real_miss_is_again(sent):
+    r = Review(Checked(), Card())
+    assert not r.answer("off").passed
+    assert r.answer("right").passed and r.pending == AGAIN and r.owed is False
+
+
+def test_right_after_only_typing_slips_is_hard(sent):
+    r = Review(Checked(), Card())
+    r.answer("typo")                     # the fake kind fails these with a NameError
+    r.answer("tyop")
+    assert r.answer("right").passed and r.pending == HARD
+
+
+def test_one_real_miss_among_slips_is_again(sent):
+    r = Review(Checked(), Card())
+    r.answer("typo")
+    r.answer("off")
+    assert r.answer("right").passed and r.pending == AGAIN
