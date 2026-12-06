@@ -234,3 +234,23 @@ def test_one_real_miss_among_slips_is_again(sent):
     r.answer("typo")
     r.answer("off")
     assert r.answer("right").passed and r.pending == AGAIN
+
+
+class Counted(Checked):
+    def __init__(self, key, n):
+        self.key, self.n = key, n
+
+    def unseen(self):
+        if self.n == "down":
+            raise OSError("closed")
+        return self.n
+
+
+def test_unseen_line_names_each_kind_with_its_count():
+    line = dc.unseen_line([Counted("code", 12), Counted("lean", 0), Counted("dsa", 171)])
+    assert line == "Not yet seen: Tensors 12 · Lean 0 · DSA 171 (today's new cards included)."
+
+
+def test_unseen_line_leaves_out_a_kind_that_cannot_say():
+    assert dc.unseen_line([Counted("code", "down"), Counted("ml", 4)]) == "Not yet seen: ML 4 (today's new cards included)."
+    assert dc.unseen_line([Counted("code", "down"), Checked()]) == ""

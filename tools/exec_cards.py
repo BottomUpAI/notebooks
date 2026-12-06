@@ -329,6 +329,9 @@ class CodeKind(Kind):
     def due(self, new: int = 0) -> list:
         return due_cards(new)
 
+    def unseen(self) -> int:
+        return len(anki("findCards", query=f"note:{MODEL} tag:{TAG} is:new"))
+
     def intro(self, n: int) -> str:
         return f"{n} code card(s). {self.commands}."
 

@@ -78,6 +78,10 @@ class Kind:
     def due(self, new: int = 0) -> list:
         raise NotImplementedError
 
+    def unseen(self) -> int | None:
+        """How many of this kind's cards have never been shown; None if it can't say."""
+        return None
+
     def present(self, card, rng):
         """The card as shown this time (a variant, a generated instance). May raise BrokenCard."""
         return card
@@ -276,6 +280,23 @@ class Session:
     def summary(self) -> str:
         t = self.tally
         return f"Done: {t[GOOD]} good, {t[HARD]} hard, {t[AGAIN]} again."
+
+
+SHOWN_AS = {"code": "Tensors", "lean": "Lean", "dsa": "DSA", "ml": "ML"}   # the day file's names for the kinds
+
+
+def unseen_line(kinds) -> str:
+    """One line saying how many cards of each kind have never been shown, "" if none can say.
+    Asked before the session's new cards are answered, so those are still in the counts."""
+    parts = []
+    for k in kinds:
+        try:
+            n = k.unseen()
+        except Exception:      # a courtesy line: never a reason for the drill not to start
+            n = None
+        if n is not None:
+            parts.append(f"{SHOWN_AS.get(k.key, k.key)} {n}")
+    return f"Not yet seen: {' · '.join(parts)} (today's new cards included)." if parts else ""
 
 
 def kind(key: str) -> Kind:

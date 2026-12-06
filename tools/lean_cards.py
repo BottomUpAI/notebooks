@@ -161,6 +161,9 @@ class LeanKind(Kind):
     def due(self, new: int = 0) -> list:
         return ec.due_lean_cards(new)
 
+    def unseen(self) -> int:
+        return len(ec.anki("findCards", query=f"note:{LEAN_MODEL} is:new"))
+
     def unavailable(self) -> str:
         return "" if lean_check.available() else "lean isn't installed"
 

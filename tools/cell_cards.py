@@ -210,6 +210,9 @@ class CellKind(Kind):
     def due(self, new: int = 0) -> list:
         return due_cell_cards(new, deck=self.deck)
 
+    def unseen(self) -> int:
+        return len(exec_cards.anki("findCards", query=f'"deck:{self.deck}" note:{CELL_MODEL} tag:{CELL_TAG} is:new'))
+
     def present(self, card, rng):
         """A generated family instance, or the card or one of its variants."""
         if card.family in FAMILIES:
@@ -502,6 +505,12 @@ SESSION = Session([])
 # The notebook-facing functions return None: Jupyter would display a return value.
 
 
+def unseen(kinds=None) -> None:
+    """Print how many cards of each kind have never been shown. The default is every kind."""
+    line = drill_core.unseen_line([drill_core.kind(k) for k in (kinds if kinds is not None else drill_core.KEYS)])
+    print(line or "Anki isn't reachable — is it open with AnkiConnect?")
+
+
 def start(new=0, dry_run: bool = False, deck: str | None = None, kinds=None, mix: bool = False, ratings: bool = True) -> None:
     """Start a cell drill.
 
@@ -525,10 +534,11 @@ def start(new=0, dry_run: bool = False, deck: str | None = None, kinds=None, mix
         print(e)
         return
     # A refused start has returned by now and left the running session, and any grade it holds, alone.
-    queue, skipped = [], False
+    queue, skipped, made = [], False, []
     try:
         for key, n in wanted:
             kind = make(key)
+            made.append(kind)
             cards = kind.due(n)
             why = kind.unavailable() if cards else ""
             if why:
@@ -540,6 +550,9 @@ def start(new=0, dry_run: bool = False, deck: str | None = None, kinds=None, mix
         print("Anki isn't reachable — is it open with AnkiConnect?")
         SESSION = Session([], dry_run, ratings=ratings)
         return
+    line = drill_core.unseen_line(made)
+    if line:
+        print(line + "\n")
     if mix:
         random.shuffle(queue)
     SESSION = Session(queue, dry_run, ratings=ratings)

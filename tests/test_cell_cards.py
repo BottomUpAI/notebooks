@@ -199,7 +199,8 @@ def test_due_query_takes_a_deck(recorder):
 
 def test_start_passes_its_deck_to_the_query(recorder):
     cell_cards.start(deck=cell_cards.ML_DECK)
-    assert recorder.queries == ['"deck:Boot Camp::ML" note:exec-cell-v1 tag:exec::cell is:due']
+    assert recorder.queries == ['"deck:Boot Camp::ML" note:exec-cell-v1 tag:exec::cell is:due',
+                                '"deck:Boot Camp::ML" note:exec-cell-v1 tag:exec::cell is:new']       # the second is the not-yet-seen count
 
 
 def _cards_file(tmp_path, cards):
@@ -729,7 +730,7 @@ def test_skip_is_refused_after_a_give_up(session, sent, capsys):
 def test_start_takes_one_kind_as_a_string_and_names_it_when_nothing_is_due(lean, monkeypatch, capsys):
     monkeypatch.setattr(exec_cards, "due_lean_cards", lambda new=0: [])
     cell_cards.start(kinds="lean")
-    assert capsys.readouterr().out.strip() == 'No lean cards due. start(new=5, kinds=["lean"]) pulls in new ones.'
+    assert capsys.readouterr().out.strip().endswith('No lean cards due. start(new=5, kinds=["lean"]) pulls in new ones.')
     monkeypatch.setattr(exec_cards, "due_lean_cards", lambda new=0: [lcard()])
     monkeypatch.setattr(lean_check, "available", lambda: False)
     cell_cards.start(kinds=["lean"])
@@ -804,3 +805,19 @@ def test_the_drill_starts_even_if_the_ratings_cannot_be_read(monkeypatch):
     monkeypatch.setattr(exec_cards, "anki", anki)
     (c,) = cell_cards.due_cell_cards()
     assert c.rating is None and c.front == "Sum the list."
+
+
+def test_start_says_how_many_cards_are_not_yet_seen(monkeypatch, capsys):
+    def anki(action, **params):
+        if action == "findCards":
+            return list(range(5)) if "is:new" in params["query"] else []
+        return []
+    monkeypatch.setattr(exec_cards, "anki", anki)
+    cell_cards.start()
+    assert "Not yet seen: DSA 5 (today's new cards included)." in capsys.readouterr().out
+
+
+def test_unseen_prints_the_line_on_request(monkeypatch, capsys):
+    monkeypatch.setattr(exec_cards, "anki", lambda action, **params: [1, 2, 3] if action == "findCards" else [])
+    cell_cards.unseen(kinds=["dsa", "ml"])
+    assert capsys.readouterr().out.strip() == "Not yet seen: DSA 3 · ML 3 (today's new cards included)."
