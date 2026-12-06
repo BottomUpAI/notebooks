@@ -734,3 +734,60 @@ def test_start_takes_one_kind_as_a_string_and_names_it_when_nothing_is_due(lean,
     monkeypatch.setattr(lean_check, "available", lambda: False)
     cell_cards.start(kinds=["lean"])
     assert "No lean cards due" not in capsys.readouterr().out       # they are due; lean is missing
+
+
+def test_adder_tags_a_rated_card_and_only_a_rated_card(tmp_path, recorder):
+    import add_cell_cards
+    assert add_cell_cards.main([_cards_file(tmp_path, [_draft(rating=4), _draft(front="Sum it again.")])]) == 0
+    rated, plain = recorder.added
+    assert set(rated["tags"]) == {"exec::cell", "topic::arrays", "rating::4"}
+    assert set(plain["tags"]) == {"exec::cell", "topic::arrays"}
+
+
+def _due_with_tags(monkeypatch, tags):
+    def anki(action, **params):
+        if action == "findCards":
+            return [7] if "is:due" in params["query"] else []
+        if action == "cardsInfo":
+            f = {"Front": "Sum the list.", "Setup": SETUP, "Solution": SOLUTION, "Tests": TESTS, "Notes": "", "Variants": ""}
+            return [{"cardId": 7, "note": 70, "fields": {k: {"value": v} for k, v in f.items()}}]
+        if action == "notesInfo":
+            assert params["notes"] == [70]
+            return [{"noteId": 70, "tags": tags}]
+        raise AssertionError(f"unexpected {action}")
+    monkeypatch.setattr(exec_cards, "anki", anki)
+    (c,) = cell_cards.due_cell_cards()
+    return c
+
+
+def test_a_due_card_carries_the_rating_its_note_is_tagged_with(monkeypatch):
+    assert _due_with_tags(monkeypatch, ["dsa", "rating::5"]).rating == 5
+    assert _due_with_tags(monkeypatch, ["dsa"]).rating is None
+    assert _due_with_tags(monkeypatch, ["rating::x"]).rating is None
+
+
+def _rated(card_id=42, rating=5):
+    c = card(card_id)
+    c.rating = rating
+    return c
+
+
+def test_the_drill_shows_a_rating_before_the_question(recorder, capsys):
+    cell_cards.Session([_rated()]).next_card()
+    out = capsys.readouterr().out
+    assert out.index("Rating 5 · whole problem, atoms combined") < out.index("Sum the list.")
+
+
+def test_the_drill_can_hide_ratings_and_an_unrated_card_looks_as_before(recorder, capsys):
+    cell_cards.Session([card()]).next_card()
+    plain = capsys.readouterr().out
+    cell_cards.Session([_rated()], ratings=False).next_card()
+    assert capsys.readouterr().out == plain
+    assert "Rating" not in plain
+
+
+def test_start_takes_ratings(recorder):
+    cell_cards.start(ratings=False)
+    assert cell_cards.SESSION.ratings is False
+    cell_cards.start()
+    assert cell_cards.SESSION.ratings is True

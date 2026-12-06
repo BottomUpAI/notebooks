@@ -162,6 +162,7 @@ for f in sorted(glob.glob('arrays/ex*.py')):
           
            "tags":["dsa","arrays",topic,"atom::"+m.ATOMS[secs.index(e.section)],"src::notebook-exercise"]}
         if e.pythonic: c["pythonic"]=e.pythonic
+        if e.rating is not None: c["rating"]=e.rating   # the card inherits the exercise's rating
         c=card_rewrites.apply(c,f"{nn}-exercises#{len(out)}")   # definition-line wording for 02-08
         out.append(c)
     json.dump(out,open(f'arrays/cards{nn}-exercises.json','w'),indent=1,ensure_ascii=False)

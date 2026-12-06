@@ -48,6 +48,7 @@ from dataclasses import dataclass, field, replace
 import drill_core
 import exec_cards
 import family_log
+import scale
 from card_families import FAMILIES
 from code_checks import check, mark
 from drill_core import Kind, Verdict, undecided_line
@@ -76,6 +77,7 @@ class CellCard:
     # Or a generated family (tools/card_families.py): each review asks a fresh instance.
     family: str = ""
     axes: dict = field(default_factory=dict, repr=False)  # what this instance varied
+    rating: int | None = None   # difficulty, from the note's rating::N tag (tools/scale.py)
 
 
 def due_cell_cards(new: int = 0, deck: str = CELL_DECK) -> list[CellCard]:
@@ -87,13 +89,22 @@ def due_cell_cards(new: int = 0, deck: str = CELL_DECK) -> list[CellCard]:
     if not ids:
         return []
     out = []
-    for c in exec_cards.anki("cardsInfo", cards=ids):
+    infos = exec_cards.anki("cardsInfo", cards=ids)
+    ratings = _ratings([c["note"] for c in infos if "note" in c])
+    for c in infos:
         f = {k: decode(v["value"]) for k, v in c["fields"].items()}
         raw = f.get("Variants", "")
         family = _family(raw)
         out.append(CellCard(c["cardId"], f["Front"], f["Setup"], f["Solution"], f["Tests"], f["Notes"],
-                            [] if family else _variants(c["cardId"], raw), family))
+                            [] if family else _variants(c["cardId"], raw), family, rating=ratings.get(c.get("note"))))
     return out
+
+
+def _ratings(note_ids: list) -> dict:
+    """Each note's rating, from its tags. Cards carry no tags, so this asks for the notes."""
+    if not note_ids:
+        return {}
+    return {n["noteId"]: scale.from_tags(n.get("tags", [])) for n in exec_cards.anki("notesInfo", notes=note_ids) if n}
 
 
 def _family(raw: str) -> str:
@@ -245,8 +256,9 @@ class Session:
     passed card's grade is held until the next thing he does that isn't lower(), so it can
     still be lowered."""
 
-    def __init__(self, cards: list, dry_run: bool = False, kind: Kind | None = None):
+    def __init__(self, cards: list, dry_run: bool = False, kind: Kind | None = None, ratings: bool = True):
         kind = kind or dsa_kind()
+        self.ratings = ratings     # show a rated card's rating above its question
         queue = [c if isinstance(c, tuple) else (kind, c) for c in cards]   # cards of one kind, or (kind, card) pairs
         self._core = drill_core.Session(queue, dry_run)
         self._kinds = {k.log_name for k, _ in queue}      # ticked in the day file if the queue runs out
@@ -319,6 +331,8 @@ class Session:
             self.finish()
             return None
         kind, shown = self.review.kind, self.review.shown
+        if self.ratings and getattr(shown, "rating", None) is not None:
+            print(scale.line(shown.rating))
         _show(kind, shown)
         print(f"({self._core.left()} more after this. Write it in a %%submit cell.)")
         return shown
@@ -484,13 +498,14 @@ SESSION = Session([])
 # The notebook-facing functions return None: Jupyter would display a return value.
 
 
-def start(new=0, dry_run: bool = False, deck: str | None = None, kinds=None, mix: bool = False) -> None:
+def start(new=0, dry_run: bool = False, deck: str | None = None, kinds=None, mix: bool = False, ratings: bool = True) -> None:
     """Start a cell drill.
 
     kinds   which kinds to run, from CELL_KINDS; the default is ["dsa"].
     deck    the older way to choose: start(deck=ML_DECK) means kinds=["ml"].
     new     how many new cards to pull in: a number, or a mapping such as {"dsa": 5, "lean": 2}.
     mix     shuffle the kinds together, so the next card can be any of them.
+    ratings show each rated card's difficulty above its question; False hides it for this session.
     """
     global SESSION
 
@@ -519,11 +534,11 @@ def start(new=0, dry_run: bool = False, deck: str | None = None, kinds=None, mix
                 queue += [(kind, c) for c in cards]
     except OSError:
         print("Anki isn't reachable — is it open with AnkiConnect?")
-        SESSION = Session([], dry_run)
+        SESSION = Session([], dry_run, ratings=ratings)
         return
     if mix:
         random.shuffle(queue)
-    SESSION = Session(queue, dry_run)
+    SESSION = Session(queue, dry_run, ratings=ratings)
     if queue:
         SESSION.next_card()
     elif not skipped:

@@ -3,6 +3,7 @@
 Run: uv run tools/add_cell_cards.py arrays/cards01.json [--deck "Boot Camp::ML"] [--dry-run]
 
 The file is a list of {front, setup, solution, tests, notes, source, tags}, plus an
+optional `rating` (tools/scale.py; it becomes the tag rating::N), an
 optional `pythonic` form and optional `variants` ([{front, setup, tests}], rewordings
 shown in place of the card's own), or instead of variants a `family` name from
 tools/card_families.py, which generates a fresh instance at each review (the card's
@@ -18,6 +19,7 @@ import json
 import sys
 
 import exec_cards
+import scale
 from card_families import FAMILIES
 from cell_cards import CELL_DECK, CELL_MODEL, CELL_TAG
 from code_checks import check, encode
@@ -78,7 +80,7 @@ def main(argv: list[str]) -> int:
             "Notes": encode(d.get("notes", "")), "Source": encode(d.get("source", "")),
             "Variants": _variants_field(d),
         },
-        "tags": sorted({CELL_TAG, *d.get("tags", [])}),
+        "tags": sorted({CELL_TAG, *d.get("tags", []), *([scale.tag(d["rating"])] if d.get("rating") is not None else [])}),
     } for d in drafts]
     exec_cards.anki("createDeck", deck=a.deck)  # does nothing if it already exists
     ids = exec_cards.anki("addNotes", notes=notes)
