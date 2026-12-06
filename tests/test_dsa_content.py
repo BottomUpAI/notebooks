@@ -89,7 +89,8 @@ def test_each_try_cell_is_followed_by_a_closed_reference():
                 nxt = cells[i + 1]
                 body = "".join(nxt["source"])
                 assert nxt["cell_type"] == "markdown", (nb.name, src)
-                assert body == teach.reference_md(ex), (nb.name, src)
+                hidden = not getattr(mod, "SHOW_RATINGS", True)     # then the rating waits in the Reference
+                assert body == teach.reference_md(ex, show_rating=hidden), (nb.name, src)
 
 
 def _synced():
