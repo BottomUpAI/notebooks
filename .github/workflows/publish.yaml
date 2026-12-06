@@ -4,10 +4,11 @@ name: Publish
 # this repo holds only the notebooks and says which of them are published
 # (each subject folder's index.yaml).
 #
-# A change to the site's code publishes too: every half hour this looks at
-# which commit of BottomUpAI/site the live site was built from
-# (/site-version.txt) and rebuilds if that repo's main has moved on. It asks
-# nothing of the site repo, so neither repo holds a token for the other.
+# A change to the site's code publishes too, from the site repo's own deploy
+# workflow, which builds this repo's main. The schedule below is only a
+# backstop for that: it looks at which commit of BottomUpAI/site the live site
+# was built from (/site-version.txt) and rebuilds if that repo's main has moved
+# on. GitHub runs schedules hours late, so nothing should depend on it.
 on:
   schedule:
     - cron: "7,37 * * * *"
