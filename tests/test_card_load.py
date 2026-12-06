@@ -239,3 +239,23 @@ def test_waiting_by_notebook_counts_unseen_of_total_in_order():
     source = {1: "dsa/arrays/09-rotate", 2: "dsa/arrays/09-rotate", 3: "dsa/arrays/13-maxima-both-ends", 4: ""}
     assert cl.waiting_by_notebook(source, seen={1}) == "DSA cards not yet seen, by notebook: 09 1 of 2 · 13 1 of 1 · other 1 of 1"
     assert cl.waiting_by_notebook({1: "dsa/arrays/09-rotate"}, seen={1}) == ""
+
+
+def test_late_names_finished_notebooks_whose_cards_have_waited_past_the_limit():
+    source = {1: "dsa/arrays/09-rotate", 2: "dsa/arrays/09-rotate", 3: "dsa/arrays/13-maxima", 4: "dsa/arrays/14-new", 5: "dsa/arrays/03-old"}
+    done = {"arrays/09-rotate": date(2026, 11, 5), "arrays/13-maxima": date(2026, 11, 10),
+            "arrays/14-new": date(2026, 11, 12), "arrays/03-old": date(2026, 11, 1)}
+    line = cl.late(source, {2, 5}, done, TODAY)                     # TODAY is Nov 18; the limit is 7 days
+    assert line == ("LATE: cards still not shown more than 7 days after their notebook was finished: "
+                    "arrays 09 (13 days, 1 waiting) · arrays 13 (8 days, 1 waiting)")
+
+
+def test_late_is_silent_when_nothing_is_late_or_a_date_is_missing():
+    assert cl.late({1: "dsa/arrays/14-new", 2: "dsa/arrays/20-undated"}, set(), {"arrays/14-new": date(2026, 11, 12)}, TODAY) == ""
+
+
+def test_completed_dates_are_read_from_the_index_files(tmp_path):
+    (tmp_path / "arrays").mkdir()
+    (tmp_path / "arrays" / "index.yaml").write_text(
+        "notebooks:\n  09-rotate:\n    status: complete\n    completed: 2026-11-05\n  10-next:\n    status: in-progress\n    started: 2026-11-06\n")
+    assert cl.completed_dates(tmp_path) == {"arrays/09-rotate": date(2026, 11, 5)}

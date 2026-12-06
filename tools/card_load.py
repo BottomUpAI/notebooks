@@ -43,7 +43,8 @@ import sys
 import urllib.request
 from collections import defaultdict
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
+from pathlib import Path
 from statistics import median
 
 import card_times
@@ -382,6 +383,37 @@ def waiting_by_notebook(source: dict[int, str], seen) -> str:
     return "DSA cards not yet seen, by notebook: " + " · ".join(f"{nb} {waiting[nb]} of {total[nb]}" for nb in order)
 
 
+LAG_DAYS = 7     # a finished notebook's cards should all have been shown by now (the alarm he asked for, Dec 6)
+
+
+def completed_dates(root) -> dict[str, object]:
+    """{"arrays/09-prefix-suffix": the day it was finished}, from each subject's index.yaml."""
+    out = {}
+    for index in sorted(Path(root).glob("*/index.yaml")):
+        name = None
+        for line in index.read_text().splitlines():
+            m = re.match(r"  (\S+):\s*$", line)
+            if m:
+                name = m.group(1)
+            m = re.match(r"    completed:\s*(\d{4}-\d\d-\d\d)", line)
+            if m and name:
+                out[f"{index.parent.name}/{name}"] = date.fromisoformat(m.group(1))
+    return out
+
+
+def late(source: dict[int, str], seen, completed: dict, today, limit: int = LAG_DAYS) -> str:
+    """The alarm line: finished notebooks with cards still not shown `limit` days on. "" when none."""
+    waiting: dict[str, int] = {}
+    for card, src in source.items():
+        nb = (src or "").removeprefix("dsa/")
+        if card not in seen and nb in completed and (today - completed[nb]).days > limit:
+            waiting[nb] = waiting.get(nb, 0) + 1
+    if not waiting:
+        return ""
+    parts = [f"{nb.split('/')[0]} {nb.split('/')[1][:2]} ({(today - completed[nb]).days} days, {n} waiting)" for nb, n in sorted(waiting.items())]
+    return f"LATE: cards still not shown more than {limit} days after their notebook was finished: " + " · ".join(parts)
+
+
 # --- AnkiConnect ---
 
 def anki(action: str, **params):
@@ -448,11 +480,13 @@ def main(argv=None) -> int:
     try:
         made, first = fetch_made(), first_seen(reviews)
         extra = flow_lines(made, first, today)
-        by_nb = waiting_by_notebook(fetch_sources(list(made.get("DSA cells", {}))), set(first.get("DSA cells", {})))
+        sources, shown = fetch_sources(list(made.get("DSA cells", {}))), set(first.get("DSA cells", {}))
+        by_nb = waiting_by_notebook(sources, shown)
+        alarm = late(sources, shown, completed_dates(Path(__file__).resolve().parent.parent), today)
     except (OSError, RuntimeError, KeyError):      # the report above stands without this part
         return 0
     if extra:
-        print("\n" + "\n".join(extra + ([by_nb] if by_nb else [])))
+        print("\n" + "\n".join(extra + ([by_nb] if by_nb else []) + ([alarm] if alarm else [])))
     return 0
 
 
