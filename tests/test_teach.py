@@ -185,3 +185,13 @@ def test_marks_are_colored(fixture_mod, capsys):
     teach.try_cell("double", "def double(xs):\n    return xs")
     out = capsys.readouterr().out
     assert "\x1b[1;31m❌ double\x1b[0m" in out and "✗" not in out
+
+
+def test_an_exercise_has_no_rating_unless_given_one():
+    from teach import Exercise, reference_md
+    ex = Exercise(setup="", tests="", solution="x = 1")
+    assert ex.rating is None
+    assert reference_md(ex) == reference_md(ex, show_rating=True)      # nothing to show
+    rated = Exercise(setup="", tests="", solution="x = 1", rating=2)
+    assert "Rating" not in reference_md(rated)
+    assert "Rating 2 · atom" in reference_md(rated, show_rating=True)

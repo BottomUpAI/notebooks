@@ -228,3 +228,46 @@ def test_sweep_learner_cells_are_never_rewritten(sweep_nb):
 def test_sweeps_are_not_exercises():
     import teach
     assert not hasattr(teach.Sweep("p"), "tests")
+
+
+RATED = MODULE.replace('prompt="Write `a()`.",', 'prompt="Write `a()`.", rating=3,')
+
+
+def _prompts(nb_path):
+    return {c.metadata["dsa"]["id"]: c.source for c in _cells(nb_path) if _role(c) == "prompt"}
+
+
+def _refs(nb_path):
+    return {c.metadata["dsa"]["id"]: c.source for c in _cells(nb_path) if _role(c) == "ref"}
+
+
+def test_a_rated_exercise_shows_its_rating_above_the_prompt(tmp_nb):
+    (tmp_nb.parent / "ex01_fixture.py").write_text(RATED)
+    dsa_sync.sync(tmp_nb)
+    assert _prompts(tmp_nb)["a"] == "*Rating 3 · composition*\n\nWrite `a()`."
+    assert _prompts(tmp_nb)["b"] == "Write b()."                 # unrated: as before
+    assert "Rating" not in _refs(tmp_nb)["a"]
+
+
+def test_a_module_can_hide_ratings_until_the_reference(tmp_nb):
+    (tmp_nb.parent / "ex01_fixture.py").write_text(RATED + "SHOW_RATINGS = False\n")
+    dsa_sync.sync(tmp_nb)
+    assert _prompts(tmp_nb)["a"] == "Write `a()`."
+    assert _refs(tmp_nb)["a"].rstrip().endswith("Rating 3 · composition\n\n</details>")
+    assert "Rating" not in _refs(tmp_nb)["b"]
+
+
+def test_adding_ratings_later_leaves_his_cells_alone(tmp_nb):
+    dsa_sync.sync(tmp_nb)
+    nb = nbformat.read(tmp_nb, as_version=4)
+    i = next(k for k, c in enumerate(nb.cells) if _role(c) == "try")
+    nb.cells[i].source = "%%try a\ndef a():\n    return 1"
+    nb.cells[i].outputs = [nbformat.v4.new_output("stream", name="stdout", text="✓ a\n")]
+    nbformat.write(nb, tmp_nb)
+    (tmp_nb.parent / "ex01_fixture.py").write_text(RATED)
+    for name in [m for m in sys.modules if m.startswith(tmp_nb.parent.name)]:
+        del sys.modules[name]
+    assert dsa_sync.sync(tmp_nb) == ["updated prompt a"]
+    cells = _cells(tmp_nb)
+    j = next(k for k, c in enumerate(cells) if _role(c) == "try")
+    assert cells[j].source == "%%try a\ndef a():\n    return 1" and cells[j].outputs[0]["text"] == "✓ a\n"

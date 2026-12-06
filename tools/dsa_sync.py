@@ -36,6 +36,7 @@ from pathlib import Path
 
 import nbformat
 
+import scale
 from teach import _load, reference_md
 
 # Cells that hold Nathan's own work: created once, never rewritten.
@@ -74,16 +75,19 @@ def desired_cells(module: str) -> list:
     if getattr(m, "SETUP_CELL", ""):
         out.append(_cell("code", m.SETUP_CELL, "setup"))
     current = None
+    shown = getattr(m, "SHOW_RATINGS", True)     # False: the rating waits in the Reference
     for ex_id, ex in m.EXERCISES.items():
         if ex.section and ex.section != current:
             current = ex.section
             out.append(_cell("md", f"## {ex.section}\n\n{sections.get(ex.section, '')}".rstrip(), "section", ex.section))
         prompt = ex.prompt
+        if shown and ex.rating is not None:
+            prompt = f"*{scale.line(ex.rating)}*\n\n{prompt}"
         if ex.requires:
             prompt += "\n\n" + uses_line([m.EXERCISES[r] for r in ex.requires])
         out.append(_cell("md", prompt, "prompt", ex_id))
         out.append(_cell("code", f"%%try {ex_id}\n", "try", ex_id))
-        out.append(_cell("md", reference_md(ex), "ref", ex_id))
+        out.append(_cell("md", reference_md(ex, show_rating=not shown), "ref", ex_id))
     for sw_id, sw in getattr(m, "SWEEPS", {}).items():
         if sw.section and sw.section != current:
             current = sw.section

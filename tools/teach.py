@@ -25,6 +25,7 @@ import sys
 from pathlib import Path
 from dataclasses import dataclass
 
+import scale
 from code_checks import check, mark
 
 
@@ -40,6 +41,7 @@ class Exercise:
     requires: tuple[str, ...] = ()  # earlier exercises whose code this one builds on
     contract: str = ""   # "`f(x)`: what it returns", restated in the prompt of any exercise that uses it
     timeout: float = 2.0
+    rating: int | None = None   # difficulty, 0 up (tools/scale.py); None: not rated yet
 
 
 @dataclass
@@ -128,8 +130,9 @@ def reveal(ex_id: str) -> None:
         print(f"\n# {ex.notes}")
 
 
-def reference_md(ex: Exercise) -> str:
-    """The closed Reference disclosure that follows each %%try cell."""
+def reference_md(ex: Exercise, show_rating: bool = False) -> str:
+    """The closed Reference disclosure that follows each %%try cell. `show_rating` puts the
+    exercise's rating at its end, for a notebook that keeps ratings out of its prompts."""
     code = lambda src: f"```python\n{src}\n```\n"
     if ex.pythonic:
         body = f"**Loop**\n\n{code(ex.solution)}\n**Pythonic**\n\n{code(ex.pythonic)}"
@@ -137,6 +140,8 @@ def reference_md(ex: Exercise) -> str:
         body = code(ex.solution)
     if ex.notes:
         body += f"\n{ex.notes}\n"
+    if show_rating and ex.rating is not None:
+        body += f"\n{scale.line(ex.rating)}\n"
     return f"<details><summary>Reference</summary>\n\n{body}\n</details>"
 
 
