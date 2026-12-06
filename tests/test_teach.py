@@ -204,6 +204,7 @@ WRONG_DOUBLE = "def double(xs):\n    return xs"
 
 @pytest.fixture
 def attempts(tmp_path, monkeypatch):
+    (tmp_path / "private").mkdir()
     log = tmp_path / "private" / "drill" / "whole-problems.jsonl"
     monkeypatch.setattr(teach, "_attempts_log", lambda: log)
     return log
@@ -269,3 +270,28 @@ def test_the_magic_takes_the_word_after_the_id(whole_mod, attempts):
     teach.use(whole_mod)
     ip.run_cell_magic("try", "double  alone", RIGHT_DOUBLE)
     assert [l["how"] for l in _lines(attempts)] == ["alone"]
+
+
+def test_a_log_that_cannot_be_written_never_breaks_the_check(whole_mod, tmp_path, monkeypatch, capsys):
+    blocker = tmp_path / "private"
+    blocker.mkdir()
+    (blocker / "drill").write_text("a file where the folder should be")
+    monkeypatch.setattr(teach, "_attempts_log", lambda: blocker / "drill" / "whole-problems.jsonl")
+    teach.use(whole_mod)
+    assert teach.try_cell("double", RIGHT_DOUBLE, "alone") is True
+    assert "✅ double" in capsys.readouterr().out
+
+
+def test_no_private_folder_means_no_log_and_no_folder_made(whole_mod, tmp_path, monkeypatch):
+    monkeypatch.setattr(teach, "_attempts_log", lambda: tmp_path / "nobody" / "drill" / "whole-problems.jsonl")
+    teach.use(whole_mod)
+    assert teach.try_cell("double", RIGHT_DOUBLE, "alone") is True
+    assert not (tmp_path / "nobody").exists()
+
+
+def test_a_problem_already_in_the_log_is_not_logged_again_by_a_new_kernel(whole_mod, attempts):
+    teach.use(whole_mod)
+    teach.try_cell("double", RIGHT_DOUBLE, "alone")
+    teach.use(whole_mod)                                  # a restart, then Run All
+    teach.try_cell("double", RIGHT_DOUBLE, "alone")
+    assert len(_lines(attempts)) == 1

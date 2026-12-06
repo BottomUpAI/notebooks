@@ -49,7 +49,7 @@ def test_by_subject_pools_cards_of_one_rating():
 
 def test_a_card_far_from_its_mates_is_named_with_its_effective_rating():
     mates = [_card(i, 3, 8, 10) for i in range(2, 9)]            # 80% right
-    hard = _card(1, 3, 2, 6)                                     # 33%
+    hard = _card(1, 3, 4, 20)                                    # 20%, over enough reviews to mean it
     few = _card(9, 3, 0, 4)                                      # too few settled reviews to say
     (found,) = ratings.off_rating([hard, few, *mates])
     assert found[0] is hard and 4.5 <= found[1] <= 5.5
@@ -59,17 +59,21 @@ def test_a_card_far_from_its_mates_is_named_with_its_effective_rating():
 def test_loss_is_the_average_gap_and_none_without_enough_reviews():
     assert ratings.loss([_card(1, 3, 1, 4)]) is None
     assert ratings.loss([_card(i, 3, 8, 10) for i in range(4)]) == 0.0
-    assert ratings.loss([_card(1, 3, 2, 6), *[_card(i, 3, 8, 10) for i in range(2, 9)]]) > 0
+    assert ratings.loss([_card(1, 3, 4, 20), *[_card(i, 3, 8, 10) for i in range(2, 9)]]) > 0
+
+
+_names = iter(range(10**6))
 
 
 def _attempt(module, rating, how):
-    return {"module": module, "exercise": "x", "rating": rating, "how": how, "tries": 1}
+    return {"module": module, "exercise": f"x{next(_names)}", "rating": rating, "how": how, "tries": 1}
 
 
 def test_levels_count_alone_as_solved_and_group_by_subject():
     a = "arrays.ex15_whole_problems"
-    attempts = ([_attempt(a, 4, "alone")] * 6 + [_attempt(a, 4, "hint")] * 2
-                + [_attempt(a, 6, "alone")] * 2 + [_attempt(a, 6, "reference")] * 6
+    def some(n, rating, how):
+        return [_attempt(a, rating, how) for _ in range(n)]
+    attempts = (some(6, 4, "alone") + some(2, 4, "hint") + some(2, 6, "alone") + some(6, 6, "reference")
                 + [_attempt("hashing.ex06_whole", 4, "alone"), _attempt(a, None, "alone")])
     got = ratings.levels(attempts)
     assert 4.8 <= got["arrays"][0] <= 5.2 and got["arrays"][1] == 16
@@ -82,7 +86,7 @@ def test_an_empty_report_says_so():
 
 
 def test_the_report_names_subject_rating_and_off_rating_cards():
-    cards = [_card(1, 3, 2, 6), *[_card(i, 3, 8, 10) for i in range(2, 9)]]
+    cards = [_card(1, 3, 4, 20), *[_card(i, 3, 8, 10) for i in range(2, 9)]]
     out = ratings.render(cards, [], fronts={1: "Write `sheltered(heights, i)`.\nMore."})
     assert "arrays" in out and "plays harder" in out and "Write `sheltered(heights, i)`." in out and "More." not in out
     assert "Average gap" in out
@@ -101,3 +105,21 @@ def test_a_missing_or_damaged_attempts_log_reads_as_what_it_holds(tmp_path):
     p = tmp_path / "log.jsonl"
     p.write_text('{"module": "arrays.x", "rating": 4, "how": "alone"}\nnot json\n')
     assert len(ratings.read_attempts(p)) == 1
+
+
+def test_a_few_reviews_that_differ_by_chance_are_not_named():
+    perfect = [_card(1, 3, 5, 5), *[_card(i, 3, 17, 20) for i in range(2, 9)]]       # 5 of 5 against mates at 85%
+    one_miss = [_card(1, 3, 4, 5), *[_card(i, 3, 19, 20) for i in range(2, 9)]]      # 4 of 5 against mates at 95%
+    assert ratings.off_rating(perfect) == [] and ratings.off_rating(one_miss) == []
+    assert ratings.loss(perfect) < 0.5
+
+
+def test_a_rerun_notebook_does_not_count_a_problem_twice():
+    a = "arrays.ex15_whole_problems"
+    first = [dict(_attempt(a, 4, "alone"), exercise=f"p{i}") for i in range(5)]
+    again = [dict(x, how="reference") for x in first]
+    assert ratings.levels(first + again)["arrays"] == (None, 5)
+
+
+def test_lines_that_are_not_attempts_are_ignored():
+    assert ratings.levels([5, "x", {"how": "alone", "rating": 4}, {"module": None, "how": "alone", "rating": 4}]) == {}

@@ -101,10 +101,14 @@ def due_cell_cards(new: int = 0, deck: str = CELL_DECK) -> list[CellCard]:
 
 
 def _ratings(note_ids: list) -> dict:
-    """Each note's rating, from its tags. Cards carry no tags, so this asks for the notes."""
+    """Each note's rating, from its tags. Cards carry no tags, so this asks for the notes.
+    Any failure means no ratings this session, never no drill."""
     if not note_ids:
         return {}
-    return {n["noteId"]: scale.from_tags(n.get("tags", [])) for n in exec_cards.anki("notesInfo", notes=note_ids) if n}
+    try:
+        return {n["noteId"]: scale.from_tags(n.get("tags", [])) for n in exec_cards.anki("notesInfo", notes=note_ids) if n}
+    except Exception:      # a rating is a label: the drill starts without it
+        return {}
 
 
 def _family(raw: str) -> str:

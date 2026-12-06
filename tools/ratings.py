@@ -7,7 +7,8 @@ the problem is. This prints, and saves nothing:
                           try, the median seconds, and how many misses were typing slips.
   off their rating        cards that play at least a point harder or easier for him than
                           the other cards with the same rating, with the rating each
-                          plays at. Needs five settled reviews of the card.
+                          plays at. Needs five settled reviews of the card, and its rate
+                          is pulled toward its mates' so chance alone doesn't name it.
   average gap             between estimate and effective rating: how good the estimates are.
   level                   per subject, from unseen whole problems only (the private
                           drill/whole-problems.jsonl that %%try <id> alone|hint|reference
@@ -36,6 +37,7 @@ from card_load import AWAY_S, GOOD, REVIEW, SETTLED_DAYS
 
 MIN_SETTLED = 5      # settled reviews before a card's own rate says anything
 MIN_GAP = 1.0        # a card this many points off its estimate is named
+PRIOR = 8            # how many reviews at its mates' rate a card is assumed to start with
 SHOWN = 10           # at most this many off-rating cards
 ATOM = "atom::"
 CELL_NOTE = "exec-cell-v1"
@@ -122,7 +124,11 @@ def _effective(row: CardRow, rows: list[CardRow]) -> float:
     settled = sum(r.settled for r in mates)
     if not settled:
         return float(row.rating)
-    return scale.effective(row.rating, row.rate, sum(r.right for r in mates) / settled)
+    mates_rate = sum(r.right for r in mates) / settled
+    # A handful of reviews differs from its mates by chance alone, so the card's rate is
+    # pulled toward theirs as if it had PRIOR more reviews at their rate.
+    rate = (row.right + PRIOR * mates_rate) / (row.settled + PRIOR)
+    return scale.effective(row.rating, rate, mates_rate)
 
 
 def _judged(rows: list[CardRow], min_settled: int) -> list[tuple[CardRow, float]]:
@@ -144,9 +150,16 @@ def loss(rows: list[CardRow], min_settled: int = MIN_SETTLED) -> float | None:
 def levels(attempts: list[dict]) -> dict[str, tuple[float | None, int]]:
     """Per subject: (his level or None, how many unseen problems it rests on)."""
     by: dict[str, list] = {}
+    seen = set()
     for a in attempts:
-        if isinstance(a.get("rating"), int) and a.get("how") in ("alone", "hint", "reference"):
-            by.setdefault(str(a.get("module", "")).split(".")[0], []).append((a["rating"], a["how"] == "alone"))
+        if not (isinstance(a, dict) and isinstance(a.get("module"), str) and a["module"]
+                and isinstance(a.get("rating"), int) and a.get("how") in ("alone", "hint", "reference")):
+            continue
+        key = (a["module"], a.get("exercise"))
+        if key in seen:              # only the first pass of a problem was unseen
+            continue
+        seen.add(key)
+        by.setdefault(a["module"].split(".")[0], []).append((a["rating"], a["how"] == "alone"))
     return {s: (scale.level(xs), len(xs)) for s, xs in sorted(by.items())}
 
 

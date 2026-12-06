@@ -73,13 +73,29 @@ def _attempts_log() -> Path:
 
 
 def _log_attempt(ex_id: str, ex: Exercise, how: str) -> None:
+    """Append the first pass of an unseen problem to the private log. A problem already
+    there (an earlier kernel) is not logged again, a machine without the private folder
+    logs nothing, and a log that can't be written never gets in the way of the check."""
+    LOGGED.add(ex_id)
     log = _attempts_log()
-    log.parent.mkdir(parents=True, exist_ok=True)
+    if not log.parent.parent.exists():       # not Nathan's machine: this is a public repository
+        return
     line = {"at": datetime.now().isoformat(timespec="seconds"), "module": MODULE, "exercise": ex_id,
             "rating": ex.rating, "how": how, "tries": TRIES[ex_id]}
-    with log.open("a") as f:
-        f.write(json.dumps(line) + "\n")
-    LOGGED.add(ex_id)
+    try:
+        if log.exists():
+            for old in log.read_text().splitlines():
+                try:
+                    seen = json.loads(old)
+                except ValueError:
+                    continue
+                if isinstance(seen, dict) and (seen.get("module"), seen.get("exercise")) == (MODULE, ex_id):
+                    return
+        log.parent.mkdir(exist_ok=True)
+        with log.open("a") as f:
+            f.write(json.dumps(line) + "\n")
+    except OSError as e:
+        print(f"(Couldn't note how that went: {e})")
 
 
 def _load(module: str):

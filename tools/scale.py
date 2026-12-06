@@ -46,7 +46,7 @@ def tag(rating: int) -> str:
 
 def from_tags(tags: Iterable[str]) -> int | None:
     """The rating a note's tags give: the lowest well-formed one, or None."""
-    found = [int(t[len(PREFIX):]) for t in tags if t.startswith(PREFIX) and t[len(PREFIX):].isdigit()]
+    found = [int(t[len(PREFIX):]) for t in tags if t.startswith(PREFIX) and t[len(PREFIX):].isascii() and t[len(PREFIX):].isdecimal()]
     return min(found) if found else None
 
 

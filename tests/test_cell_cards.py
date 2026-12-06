@@ -791,3 +791,16 @@ def test_start_takes_ratings(recorder):
     assert cell_cards.SESSION.ratings is False
     cell_cards.start()
     assert cell_cards.SESSION.ratings is True
+
+
+def test_the_drill_starts_even_if_the_ratings_cannot_be_read(monkeypatch):
+    def anki(action, **params):
+        if action == "findCards":
+            return [7] if "is:due" in params["query"] else []
+        if action == "cardsInfo":
+            f = {"Front": "Sum the list.", "Setup": SETUP, "Solution": SOLUTION, "Tests": TESTS, "Notes": "", "Variants": ""}
+            return [{"cardId": 7, "note": 70, "fields": {k: {"value": v} for k, v in f.items()}}]
+        raise RuntimeError("notesInfo: no such action")
+    monkeypatch.setattr(exec_cards, "anki", anki)
+    (c,) = cell_cards.due_cell_cards()
+    assert c.rating is None and c.front == "Sum the list."

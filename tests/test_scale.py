@@ -38,3 +38,7 @@ def test_level():
     assert scale.level([(4, True)] * 4 + [(6, False)] * 3) is None   # fewer than 8
     got = scale.level([(4, True)] * 6 + [(4, False)] * 2 + [(6, True)] * 2 + [(6, False)] * 6)
     assert 4.8 <= got <= 5.2
+
+
+def test_a_tag_that_only_looks_like_a_number_is_ignored():
+    assert scale.from_tags(["rating::\u00b2", "rating::5.0", "rating::-1"]) is None
