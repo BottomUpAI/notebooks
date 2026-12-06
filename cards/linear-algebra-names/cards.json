@@ -8,7 +8,8 @@
    "t.matmul(amounts, prices)"
   ],
   "compare": "allclose",
-  "notes": "Join on the ingredient, multiply each amount by its own price, and sum the ingredient away. That is the matrix product."
+  "notes": "Join on the ingredient, multiply each amount by its own price, and sum the ingredient away. That is the matrix product.",
+  "nb": "linear-algebra/01"
  },
  {
   "front": "`amounts: (3, 4)`, dish × ingredient. `prices: (4, 2)`, ingredient × store. What each dish costs at store 1 alone, shape (3,).",
@@ -20,7 +21,8 @@
    "(amounts * prices[:, 1]).sum(1)"
   ],
   "compare": "allclose",
-  "notes": "A matrix times a vector: the same join on the ingredient, with no store left to keep."
+  "notes": "A matrix times a vector: the same join on the ingredient, with no store left to keep.",
+  "nb": "linear-algebra/01"
  },
  {
   "front": "`amounts: (3, 4)`, dish × ingredient. `by_store: (2, 4)`, store × ingredient. The (3, 2) table of what each dish costs at each store, with `@`.",
@@ -31,7 +33,8 @@
    "einsum(amounts, by_store, \"i j, k j -> i k\")"
   ],
   "compare": "allclose",
-  "notes": "`@` joins the last axis of the left to the first axis of the right, by position. The transpose puts the ingredients first."
+  "notes": "`@` joins the last axis of the left to the first axis of the right, by position. The transpose puts the ingredients first.",
+  "nb": "linear-algebra/01"
  },
  {
   "front": "`recipe: (4,)`, the amounts for one cake. `orders: (3,)`, a number of cakes in each order. The (3, 4) table of amounts for each order.",
@@ -42,7 +45,8 @@
    "einsum(orders, recipe, \"p, j -> p j\")"
   ],
   "compare": "allclose",
-  "notes": "The outer product. The two vectors are about different things, so there is nothing to join on: every pair is kept."
+  "notes": "The outer product. The two vectors are about different things, so there is nothing to join on: every pair is kept.",
+  "nb": "linear-algebra/01"
  },
  {
   "front": "`moved: (3, 3)`. `moved[i, j]` is the crates that went from kitchen i to kitchen j. The number of crates that stayed where they were.",
@@ -54,7 +58,8 @@
    "einsum(moved, \"i i ->\")"
   ],
   "compare": "allclose",
-  "notes": "The trace: the entries with row = column, summed. As a pattern, one letter for both axes."
+  "notes": "The trace: the entries with row = column, summed. As a pattern, one letter for both axes.",
+  "nb": "linear-algebra/01"
  },
  {
   "front": "`u: (4,)`, `v: (4,)`. Their inner product, with einsum.",
@@ -66,7 +71,8 @@
    "(u * v).sum()"
   ],
   "compare": "allclose",
-  "notes": "Inner product is another name for the dot product: share the letter, keep nothing."
+  "notes": "Inner product is another name for the dot product: share the letter, keep nothing.",
+  "nb": "linear-algebra/01"
  },
  {
   "front": "`a: (3, 4)`, each row a vector. `v: (4,)`. A (3,) tensor of bools: True where the row is orthogonal to `v`.",
@@ -77,7 +83,8 @@
    "(a * v).sum(1) == 0"
   ],
   "compare": "",
-  "notes": "Orthogonal means the dot product is 0. `a @ v` is each row's dot product with `v`."
+  "notes": "Orthogonal means the dot product is 0. `a @ v` is each row's dot product with `v`.",
+  "nb": "linear-algebra/01"
  },
  {
   "front": "`a: (3, 4)`, `b: (4, 2)`. The same value as `einsum(a, b, \"i j, l k -> i k\")`, without einsum.",
@@ -87,7 +94,8 @@
    "a.sum(1)[:, None] * b.sum(0)"
   ],
   "compare": "allclose",
-  "notes": "No letter is shared, so nothing is joined: every `j` meets every `l`, and the result is `a`'s row totals times `b`'s column totals. Not the matrix product."
+  "notes": "No letter is shared, so nothing is joined: every `j` meets every `l`, and the result is `a`'s row totals times `b`'s column totals. Not the matrix product.",
+  "nb": "linear-algebra/01"
  },
  {
   "front": "`a: (3, 4)`, `b: (4, 2)`. The same value as `einsum(a, b, \"i j, j k -> j\")`, without einsum.",
@@ -97,7 +105,8 @@
    "a.sum(0) * b.sum(-1)"
   ],
   "compare": "allclose",
-  "notes": "`j` is shared and kept. `i` and `k` are each in one table only, so each can be summed first, before the multiply."
+  "notes": "`j` is shared and kept. `i` and `k` are each in one table only, so each can be summed first, before the multiply.",
+  "nb": "linear-algebra/01"
  },
  {
   "front": "`a: (3, 4)`, each row a vector. The (3, 3) table whose `[i, k]` entry is the dot product of row i with row k.",
@@ -108,7 +117,8 @@
    "einsum(a, a, \"i j, k j -> i k\")"
   ],
   "compare": "allclose",
-  "notes": "A table joined to itself on its second axis. The diagonal holds each row dotted with itself."
+  "notes": "A table joined to itself on its second axis. The diagonal holds each row dotted with itself.",
+  "nb": "linear-algebra/01"
  },
  {
   "front": "`signs: (3, 3, 3)`, the table of +1 and −1 for the cross product. `u: (3,)`, `v: (3,)`. The cross product `u × v`, with einsum.",
@@ -119,6 +129,7 @@
    "t.cross(u, v, dim=0)"
   ],
   "compare": "allclose",
-  "notes": "The cross product is a join only with the table of signs in it: `u` on the table's second letter, `v` on its third."
+  "notes": "The cross product is a join only with the table of signs in it: `u` on the table's second letter, `v` on its third.",
+  "nb": "linear-algebra/01"
  }
 ]
