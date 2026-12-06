@@ -212,3 +212,30 @@ def test_lean_cards_have_a_row():
     a = {label: cl.Activity() for label, _, _ in cl.KINDS}
     a["Lean"] = act()
     assert "Lean" in cl.render(c, a, act(), 45)
+
+
+def test_first_seen_is_the_day_of_each_cards_first_answer():
+    rs = [rev(10, (9, 0, 0), 1), rev(12, (9, 0, 0), 1), rev(11, (3, 0, 0), 2, kind="Lean")]
+    assert cl.first_seen(rs) == {"Code": {1: date(2026, 11, 10)}, "Lean": {2: date(2026, 11, 10)}}
+
+
+def test_flow_counts_cards_in_and_out_by_week():
+    # TODAY is Wed Nov 18; weeks run Monday to Sunday, the last one unfinished.
+    made = {"Code": {1: date(2026, 11, 3), 2: date(2026, 11, 10), 3: date(2026, 11, 10), 4: date(2026, 11, 17)}}
+    first = {"Code": {1: date(2026, 11, 11), 2: date(2026, 11, 16)}}
+    rows = cl.flow(made, first, TODAY, weeks=3)
+    assert rows == {"Code": ([(1, 0), (2, 1), (1, 1)], 2)}           # (added, first shown) per week, then waiting now
+
+
+def test_flow_lines_show_each_kind_with_cards_and_skip_the_rest():
+    made = {"Code": {1: date(2026, 11, 10)}, "Lean": {}}
+    out = "\n".join(cl.flow_lines(made, {"Code": {}}, TODAY, weeks=2))
+    assert "Nov 9" in out and "Nov 16" in out
+    assert "+1 −0" in out and "Lean" not in out
+    assert cl.flow_lines({"Code": {}}, {}, TODAY) == []
+
+
+def test_waiting_by_notebook_counts_unseen_of_total_in_order():
+    source = {1: "dsa/arrays/09-rotate", 2: "dsa/arrays/09-rotate", 3: "dsa/arrays/13-maxima-both-ends", 4: ""}
+    assert cl.waiting_by_notebook(source, seen={1}) == "DSA cards not yet seen, by notebook: 09 1 of 2 · 13 1 of 1 · other 1 of 1"
+    assert cl.waiting_by_notebook({1: "dsa/arrays/09-rotate"}, seen={1}) == ""

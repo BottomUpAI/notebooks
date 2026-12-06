@@ -38,6 +38,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import urllib.request
 from collections import defaultdict
@@ -320,6 +321,67 @@ def render(counts: dict[str, Counts], acts: dict[str, Activity], total_act: Acti
     return "\n".join(lines)
 
 
+# --- Cards not yet seen: in and out ---
+
+def first_seen(reviews: list[Review]) -> dict[str, dict[int, object]]:
+    """For each kind, the day each card was first answered."""
+    out: dict[str, dict] = {}
+    for r in reviews:
+        days = out.setdefault(r.kind, {})
+        if r.card not in days or r.day < days[r.card]:
+            days[r.card] = r.day
+    return out
+
+
+def flow(made: dict[str, dict], first: dict[str, dict], today, weeks: int = 4) -> dict[str, tuple[list, int]]:
+    """For each kind: (cards added, cards first shown) for each of the last `weeks` weeks, Monday
+    to Sunday with this week last, then how many are waiting now. `made` and `first` map a card
+    to the day it was added and the day it was first answered."""
+    monday = today - timedelta(days=today.weekday())
+    starts = [monday - timedelta(weeks=w) for w in range(weeks - 1, -1, -1)]
+
+    def per_week(days):
+        return [sum(1 for d in days if s <= d < s + timedelta(days=7)) for s in starts]
+    out = {}
+    for kind, cards in made.items():
+        seen = first.get(kind, {})
+        out[kind] = (list(zip(per_week(cards.values()), per_week(seen.values()))), len(cards) - len(seen))
+    return out
+
+
+def flow_lines(made: dict[str, dict], first: dict[str, dict], today, weeks: int = 4) -> list[str]:
+    """The table of cards in and out by week, for kinds that have cards. A card comes in when it is
+    added to Anki and goes out the first time it is answered."""
+    rows = {k: v for k, v in flow(made, first, today, weeks).items() if made[k]}
+    if not rows:
+        return []
+    monday = today - timedelta(days=today.weekday())
+    heads = [f"{(monday - timedelta(weeks=w)):%b} {(monday - timedelta(weeks=w)).day}" for w in range(weeks - 1, -1, -1)]
+    lines = ["Cards not yet seen: added (+) and first shown (−), by week starting",
+             f"{'':10} " + " ".join(f"{h:>10}" for h in heads) + f" {'waiting':>9}"]
+    for kind, (per, waiting) in rows.items():
+        cells = " ".join(f"{f'+{a} −{s}':>10}" for a, s in per)
+        lines.append(f"{kind:10} {cells} {waiting:>9}")
+    return lines
+
+
+def waiting_by_notebook(source: dict[int, str], seen) -> str:
+    """One line: for each DSA notebook with cards not yet seen, how many of its cards are waiting.
+    `source` maps a card to its Source field (dsa/arrays/09-rotate); `seen` holds the cards answered."""
+    total: dict[str, int] = {}
+    waiting: dict[str, int] = {}
+    for card, src in source.items():
+        m = re.search(r"/(\d\d)-[^/]*$", src or "")
+        nb = m.group(1) if m else "other"
+        total[nb] = total.get(nb, 0) + 1
+        if card not in seen:
+            waiting[nb] = waiting.get(nb, 0) + 1
+    if not waiting:
+        return ""
+    order = sorted(waiting, key=lambda nb: (nb == "other", nb))
+    return "DSA cards not yet seen, by notebook: " + " · ".join(f"{nb} {waiting[nb]} of {total[nb]}" for nb in order)
+
+
 # --- AnkiConnect ---
 
 def anki(action: str, **params):
@@ -351,6 +413,20 @@ def fetch_reviews() -> list[Review]:
     return out
 
 
+def fetch_made() -> dict[str, dict]:
+    """For each kind, the day each of its cards was added (a card's id is the time it was made)."""
+    out = {}
+    for label, note_type, _ in KINDS:
+        ids = anki("findCards", query=f'deck:"{KIND_DECK.get(label, DECK)}" note:{note_type}')
+        out[label] = {c: (datetime.fromtimestamp(c / 1000) - timedelta(hours=ROLLOVER_H)).date() for c in ids}
+    return out
+
+
+def fetch_sources(cards: list) -> dict[int, str]:
+    return {c["cardId"]: re.sub(r"<[^>]+>", "", c["fields"].get("Source", {}).get("value", ""))
+            for c in (anki("cardsInfo", cards=cards) if cards else [])}
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--days", type=int, default=7, help="days of history to average over (default 7)")
@@ -369,6 +445,14 @@ def main(argv=None) -> int:
     budget = f"budget {args.budget:.0f} min a day" if args.budget else "no budget set"
     print(f"Card load, last {args.days} days before today ({budget})")
     print(render(counts, acts, activity(reviews, today, args.days, None, times), args.budget))
+    try:
+        made, first = fetch_made(), first_seen(reviews)
+        extra = flow_lines(made, first, today)
+        by_nb = waiting_by_notebook(fetch_sources(list(made.get("DSA cells", {}))), set(first.get("DSA cells", {})))
+    except (OSError, RuntimeError, KeyError):      # the report above stands without this part
+        return 0
+    if extra:
+        print("\n" + "\n".join(extra + ([by_nb] if by_nb else [])))
     return 0
 
 
