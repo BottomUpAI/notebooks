@@ -50,7 +50,7 @@ Each trick notebook states its invariant first and includes a case where the tri
 | Triple reversal | composition | in-place reversal, index arithmetic | `arrays/10-triple-reversal` | Rotate Array | drilled |
 | Dutch flag (three pointers); the two-color case is just the write pointer | composition | write pointer, swaps, invariants | `arrays/11-dutch-flag` | Sort Colors | drilled |
 | Two states in one cell | composition | neighbors by index, preallocate | `arrays/12-two-states` | Game of Life | drilled |
-| Running maxima from both ends | composition | running max/min, two pointers from the ends | `arrays/13-maxima-both-ends` | Trapping Rain Water | drafted |
+| Running maxima from both ends | composition | running max/min, two pointers from the ends | `arrays/13-maxima-both-ends` | Trapping Rain Water | done |
 | The index as a hash, in place | composition | swaps, index arithmetic, invariants | | First Missing Positive | planned |
 
 ## Later

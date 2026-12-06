@@ -1,0 +1,252 @@
+[
+ {
+  "front": "`heights` is a list of wall heights, none negative, and `i` is a position in it. Write `tallest_upto(heights, i)`: the tallest wall among positions 0 to `i`, with position `i` included. No `max()`. First, one line for `best`: which walls it covers and its starting value.",
+  "setup": "def _want_level(hs, i):\n    return min(max(hs[:i + 1]), max(hs[i:]))\n\ndef _want_trapped(hs):\n    return sum(_want_level(hs, i) - hs[i] for i in range(len(hs)))\n\ndef _want_near(hs, i, k):\n    return min(max(hs[max(i - k, 0):i + 1]), max(hs[i:i + k + 1]))\n",
+  "solution": "# best = the tallest of the walls read so far, among positions 0 to i; starts at 0\ndef tallest_upto(heights, i):\n    best = 0\n    for j in range(i + 1):\n        if heights[j] > best:\n            best = heights[j]\n    return best",
+  "tests": "assert tallest_upto([3, 0, 2], 1) == 3\nassert tallest_upto([3, 0, 2], 0) == 3\nassert tallest_upto([1, 4, 2, 5], 2) == 4\nassert tallest_upto([1, 4, 2, 5], 3) == 5\nassert tallest_upto([2, 7], 0) == 2\nassert tallest_upto([0, 0], 1) == 0\nassert tallest_upto([6], 0) == 6\n\nassert unchanged(tallest_upto, [1, 5, 2], 1) == 5\n\nagainst(tallest_upto, lambda hs, i: max(hs[:i + 1]), lambda r: (lambda hs: (hs, r.randrange(len(hs))))([r.randint(0, 6) for _ in range(r.randint(1, 9))]))",
+  "notes": "The Pythonic form fits because the stretch is one slice, and it is never empty: it always holds position `i`. `[2, 7]` at `i = 0` is the case that catches a loop that reads one wall too many.",
+  "source": "dsa/arrays/13-maxima-both-ends",
+  "tags": [
+   "dsa",
+   "arrays",
+   "maxima-both-ends",
+   "atom::tallest-each-side",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def tallest_upto(heights, i):\n    return max(heights[:i + 1])"
+ },
+ {
+  "front": "`heights` is a list of wall heights, none negative, and `i` is a position in it. Write `tallest_from(heights, i)`: the tallest wall among positions `i` to the end, with position `i` included. `tallest_from([3, 0, 2], 1)` is 2. No `max()`. First, one line for `best`: which walls it covers and its starting value.",
+  "setup": "def _want_level(hs, i):\n    return min(max(hs[:i + 1]), max(hs[i:]))\n\ndef _want_trapped(hs):\n    return sum(_want_level(hs, i) - hs[i] for i in range(len(hs)))\n\ndef _want_near(hs, i, k):\n    return min(max(hs[max(i - k, 0):i + 1]), max(hs[i:i + k + 1]))\n",
+  "solution": "# best = the tallest of the walls read so far, among positions i to n - 1; starts at 0\ndef tallest_from(heights, i):\n    best = 0\n    for j in range(i, len(heights)):\n        if heights[j] > best:\n            best = heights[j]\n    return best",
+  "tests": "assert tallest_from([3, 0, 2], 1) == 2\nassert tallest_from([3, 0, 2], 0) == 3\nassert tallest_from([3, 0, 2], 2) == 2\nassert tallest_from([1, 4, 2, 5], 1) == 5\nassert tallest_from([7, 2], 1) == 2\nassert tallest_from([0, 0], 0) == 0\nassert tallest_from([6], 0) == 6\n\nassert unchanged(tallest_from, [1, 5, 2], 1) == 5\n\nagainst(tallest_from, lambda hs, i: max(hs[i:]), lambda r: (lambda hs: (hs, r.randrange(len(hs))))([r.randint(0, 6) for _ in range(r.randint(1, 9))]))",
+  "notes": "The range starts at `i`, not `i + 1`, because the position counts on both sides. `[7, 2]` at `i = 1` is the case that catches a range that starts one position early.",
+  "source": "dsa/arrays/13-maxima-both-ends",
+  "tags": [
+   "dsa",
+   "arrays",
+   "maxima-both-ends",
+   "atom::tallest-each-side",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def tallest_from(heights, i):\n    return max(heights[i:])"
+ },
+ {
+  "front": "`tallest_from(heights, i)` is given: the tallest wall among positions `i` to the end, with `i` included. `tallest_upto(heights, i)` is given: the tallest wall among positions 0 to `i`, with `i` included. Write `level_at(heights, i)`: the height water rises to above position `i` of a row of walls, which is the lower of the tallest wall at or left of `i` and the tallest wall at or right of `i`. `level_at([3, 0, 2], 1)` is 2. No `min()`. First, one line each for the two values you compare.",
+  "setup": "def tallest_from(heights, i):\n    best = 0\n    for j in range(i, len(heights)):\n        if heights[j] > best:\n            best = heights[j]\n    return best\n\ndef tallest_upto(heights, i):\n    best = 0\n    for j in range(i + 1):\n        if heights[j] > best:\n            best = heights[j]\n    return best\n\ndef _want_level(hs, i):\n    return min(max(hs[:i + 1]), max(hs[i:]))\n\ndef _want_trapped(hs):\n    return sum(_want_level(hs, i) - hs[i] for i in range(len(hs)))\n\ndef _want_near(hs, i, k):\n    return min(max(hs[max(i - k, 0):i + 1]), max(hs[i:i + k + 1]))",
+  "solution": "# left  = the tallest wall at or left of i\n# right = the tallest wall at or right of i\ndef level_at(heights, i):\n    left = tallest_upto(heights, i)\n    right = tallest_from(heights, i)\n    if left < right:\n        return left\n    return right",
+  "tests": "assert level_at([3, 0, 2], 1) == 2\nassert level_at([3, 0, 2], 0) == 3\nassert level_at([3, 0, 2], 2) == 2\nassert level_at([2, 0, 3], 1) == 2\nassert level_at([1, 4, 2, 5], 2) == 4\nassert level_at([1, 2, 3], 1) == 2\nassert level_at([5], 0) == 5\n\nassert unchanged(level_at, [3, 0, 2], 1) == 2\n\nagainst(level_at, _want_level, lambda r: (lambda hs: (hs, r.randrange(len(hs))))([r.randint(0, 6) for _ in range(r.randint(1, 9))]))",
+  "notes": "The Pythonic form fits: the answer is the smaller of two values, which is what `min` is for. `[1, 2, 3]` is the case to keep: every level there is the wall's own height, because nothing to the left is taller.",
+  "source": "dsa/arrays/13-maxima-both-ends",
+  "tags": [
+   "dsa",
+   "arrays",
+   "maxima-both-ends",
+   "atom::tallest-each-side",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def level_at(heights, i):\n    return min(tallest_upto(heights, i), tallest_from(heights, i))"
+ },
+ {
+  "front": "`level_at(heights, i)` is given: the height water rises to above position `i`, the lower of the tallest wall at or left of `i` and the tallest at or right of `i`. Write `water_at(heights, i)`: how much water stands above position `i` of a row of walls, which is the level there minus the wall already standing there. `water_at([3, 0, 2], 1)` is 2, and `water_at([3, 0, 2], 0)` is 0. First, one line saying why the result is never negative.",
+  "setup": "def tallest_upto(heights, i):\n    best = 0\n    for j in range(i + 1):\n        if heights[j] > best:\n            best = heights[j]\n    return best\n\ndef tallest_from(heights, i):\n    best = 0\n    for j in range(i, len(heights)):\n        if heights[j] > best:\n            best = heights[j]\n    return best\n\ndef level_at(heights, i):\n    left = tallest_upto(heights, i)\n    right = tallest_from(heights, i)\n    if left < right:\n        return left\n    return right\n\ndef _want_level(hs, i):\n    return min(max(hs[:i + 1]), max(hs[i:]))\n\ndef _want_trapped(hs):\n    return sum(_want_level(hs, i) - hs[i] for i in range(len(hs)))\n\ndef _want_near(hs, i, k):\n    return min(max(hs[max(i - k, 0):i + 1]), max(hs[i:i + k + 1]))",
+  "solution": "# the level at i is at least heights[i], because both sides include position i, so the result is 0 or more\ndef water_at(heights, i):\n    return level_at(heights, i) - heights[i]",
+  "tests": "assert water_at([3, 0, 2], 1) == 2\nassert water_at([3, 0, 2], 0) == 0\nassert water_at([3, 0, 2], 2) == 0\nassert water_at([4, 1, 0, 3], 1) == 2\nassert water_at([4, 1, 0, 3], 2) == 3\nassert water_at([1, 2, 3], 1) == 0\nassert water_at([5], 0) == 0\n\nassert unchanged(water_at, [3, 0, 2], 1) == 2\n\nagainst(water_at, lambda hs, i: _want_level(hs, i) - hs[i], lambda r: (lambda hs: (hs, r.randrange(len(hs))))([r.randint(0, 6) for _ in range(r.randint(1, 9))]))",
+  "notes": "There is no shorter form: it is one subtraction. The water is 0 wherever the wall is the tallest on one of its sides, and that includes both ends of the row.",
+  "source": "dsa/arrays/13-maxima-both-ends",
+  "tags": [
+   "dsa",
+   "arrays",
+   "maxima-both-ends",
+   "atom::water-plain",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "`water_at(heights, i)` is given: how much water stands above position `i`. Write `trapped_plain(heights)`: the total water a row of walls holds, by adding up the water above every position. `trapped_plain([3, 0, 2])` is 2, and an empty row holds 0. First, one line for the carried total.",
+  "setup": "def tallest_upto(heights, i):\n    best = 0\n    for j in range(i + 1):\n        if heights[j] > best:\n            best = heights[j]\n    return best\n\ndef tallest_from(heights, i):\n    best = 0\n    for j in range(i, len(heights)):\n        if heights[j] > best:\n            best = heights[j]\n    return best\n\ndef level_at(heights, i):\n    left = tallest_upto(heights, i)\n    right = tallest_from(heights, i)\n    if left < right:\n        return left\n    return right\n\ndef water_at(heights, i):\n    return level_at(heights, i) - heights[i]\n\ndef _want_level(hs, i):\n    return min(max(hs[:i + 1]), max(hs[i:]))\n\ndef _want_trapped(hs):\n    return sum(_want_level(hs, i) - hs[i] for i in range(len(hs)))\n\ndef _want_near(hs, i, k):\n    return min(max(hs[max(i - k, 0):i + 1]), max(hs[i:i + k + 1]))",
+  "solution": "# total = the water above the positions read so far; starts at 0\ndef trapped_plain(heights):\n    total = 0\n    for i in range(len(heights)):\n        total += water_at(heights, i)\n    return total",
+  "tests": "assert trapped_plain([3, 0, 2]) == 2\nassert trapped_plain([4, 1, 0, 3]) == 5\nassert trapped_plain([2, 0, 2, 0, 2]) == 4\nassert trapped_plain([0, 1, 0, 2, 1, 0, 1, 3]) == 5\nassert trapped_plain([1, 2, 3]) == 0\nassert trapped_plain([3, 2, 1]) == 0\nassert trapped_plain([5, 5]) == 0\nassert trapped_plain([7]) == 0\nassert trapped_plain([]) == 0\n\nassert unchanged(trapped_plain, [3, 0, 2]) == 2\n\nagainst(trapped_plain, _want_trapped, lambda r: ([r.randint(0, 6) for _ in range(r.randint(0, 9))],))",
+  "notes": "The Pythonic form fits: the total is a sum of one value per position. Both forms read the row again for every position, and section 3 removes that.",
+  "source": "dsa/arrays/13-maxima-both-ends",
+  "tags": [
+   "dsa",
+   "arrays",
+   "maxima-both-ends",
+   "atom::water-plain",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def trapped_plain(heights):\n    return sum(water_at(heights, i) for i in range(len(heights)))"
+ },
+ {
+  "front": "`heights` is a list of wall heights, none negative. Write `left_tallest(heights)`: a new list the same length as `heights`, in which item `i` is the tallest wall among positions 0 to `i`. One pass, with a carried value. `left_tallest([1, 4, 2, 5])` is `[1, 4, 4, 5]`. `heights` is left as it was. First, one line for `out[i]` and one for the value you carry.",
+  "setup": "def _want_level(hs, i):\n    return min(max(hs[:i + 1]), max(hs[i:]))\n\ndef _want_trapped(hs):\n    return sum(_want_level(hs, i) - hs[i] for i in range(len(hs)))\n\ndef _want_near(hs, i, k):\n    return min(max(hs[max(i - k, 0):i + 1]), max(hs[i:i + k + 1]))\n",
+  "solution": "# out[i] = the tallest of heights[:i + 1]; slots [0, i) are filled; starts as n zeros\n# best   = the tallest of heights[:i]; 0 while there are none\ndef left_tallest(heights):\n    n = len(heights)\n    out = [0] * n\n    best = 0\n    for i in range(n):\n        if heights[i] > best:\n            best = heights[i]\n        out[i] = best\n    return out",
+  "tests": "assert left_tallest([3, 0, 2]) == [3, 3, 3]\nassert left_tallest([1, 4, 2, 5]) == [1, 4, 4, 5]\nassert left_tallest([5, 4, 3]) == [5, 5, 5]\nassert left_tallest([0, 0, 1]) == [0, 0, 1]\nassert left_tallest([6]) == [6]\nassert left_tallest([]) == []\n\nassert unchanged(left_tallest, [1, 5, 2]) == [1, 5, 5]\n\nhs = [2]\nassert left_tallest(hs) is not hs\n\nagainst(left_tallest, lambda hs: [max(hs[:i + 1]) for i in range(len(hs))], lambda r: ([r.randint(0, 6) for _ in range(r.randint(0, 9))],))",
+  "notes": "The Pythonic form fits because `accumulate` carries one value along the list and keeps every step, which is what the loop does. The compare comes before the write, so `out[i]` includes wall `i` itself.",
+  "source": "dsa/arrays/13-maxima-both-ends",
+  "tags": [
+   "dsa",
+   "arrays",
+   "maxima-both-ends",
+   "atom::tallest-lists",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "from itertools import accumulate\n\ndef left_tallest(heights):\n    return list(accumulate(heights, max))"
+ },
+ {
+  "front": "`heights` is a list of wall heights, none negative. Write `right_tallest(heights)`: a new list the same length as `heights`, in which item `i` is the tallest wall among positions `i` to the end. One pass, with a carried value. `right_tallest([1, 4, 2, 5])` is `[5, 5, 5, 5]`, and `right_tallest([3, 0, 2])` is `[3, 2, 2]`. First, one line for `out[i]` and one for the value you carry.",
+  "setup": "def _want_level(hs, i):\n    return min(max(hs[:i + 1]), max(hs[i:]))\n\ndef _want_trapped(hs):\n    return sum(_want_level(hs, i) - hs[i] for i in range(len(hs)))\n\ndef _want_near(hs, i, k):\n    return min(max(hs[max(i - k, 0):i + 1]), max(hs[i:i + k + 1]))\n",
+  "solution": "# out[i] = the tallest of heights[i:]; slots (i, n - 1] are filled; starts as n zeros\n# best   = the tallest of heights[i + 1:]; 0 while there are none\ndef right_tallest(heights):\n    n = len(heights)\n    out = [0] * n\n    best = 0\n    for i in range(n - 1, -1, -1):\n        if heights[i] > best:\n            best = heights[i]\n        out[i] = best\n    return out",
+  "tests": "assert right_tallest([3, 0, 2]) == [3, 2, 2]\nassert right_tallest([1, 4, 2, 5]) == [5, 5, 5, 5]\nassert right_tallest([5, 4, 3]) == [5, 4, 3]\nassert right_tallest([1, 0, 0]) == [1, 0, 0]\nassert right_tallest([6]) == [6]\nassert right_tallest([]) == []\n\nassert unchanged(right_tallest, [1, 5, 2]) == [5, 5, 2]\n\nhs = [2]\nassert right_tallest(hs) is not hs\n\nagainst(right_tallest, lambda hs: [max(hs[i:]) for i in range(len(hs))], lambda r: ([r.randint(0, 6) for _ in range(r.randint(0, 9))],))",
+  "notes": "The Pythonic form reverses twice: once to read from the right, and once to put the answers back in position order. `[5, 4, 3]` is the case that catches a pass that still runs from the left.",
+  "source": "dsa/arrays/13-maxima-both-ends",
+  "tags": [
+   "dsa",
+   "arrays",
+   "maxima-both-ends",
+   "atom::tallest-lists",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "from itertools import accumulate\n\ndef right_tallest(heights):\n    return list(accumulate(reversed(heights), max))[::-1]"
+ },
+ {
+  "front": "`right_tallest(heights)` is given: a list in which item `i` is the tallest wall among positions `i` to the end. `left_tallest(heights)` is given: a list in which item `i` is the tallest wall among positions 0 to `i`. Write `levels(heights)`: a new list in which item `i` is the level at position `i` of a row of walls, the smaller of the tallest wall at or left of `i` and the tallest wall at or right of `i`. Make it from the two given lists, with no rereading of the row. `levels([3, 0, 2])` is `[3, 2, 2]`, and `levels([4, 1, 0, 3])` is `[4, 3, 3, 3]`. First, one line for the new list.",
+  "setup": "def right_tallest(heights):\n    n = len(heights)\n    out = [0] * n\n    best = 0\n    for i in range(n - 1, -1, -1):\n        if heights[i] > best:\n            best = heights[i]\n        out[i] = best\n    return out\n\ndef left_tallest(heights):\n    n = len(heights)\n    out = [0] * n\n    best = 0\n    for i in range(n):\n        if heights[i] > best:\n            best = heights[i]\n        out[i] = best\n    return out\n\ndef _want_level(hs, i):\n    return min(max(hs[:i + 1]), max(hs[i:]))\n\ndef _want_trapped(hs):\n    return sum(_want_level(hs, i) - hs[i] for i in range(len(hs)))\n\ndef _want_near(hs, i, k):\n    return min(max(hs[max(i - k, 0):i + 1]), max(hs[i:i + k + 1]))",
+  "solution": "# left[i], right[i] = the tallest wall at or left of i, and at or right of i\n# out[i] = the smaller of left[i] and right[i]; slots [0, i) are filled; starts as n zeros\ndef levels(heights):\n    n = len(heights)\n    left = left_tallest(heights)\n    right = right_tallest(heights)\n    out = [0] * n\n    for i in range(n):\n        if left[i] < right[i]:\n            out[i] = left[i]\n        else:\n            out[i] = right[i]\n    return out",
+  "tests": "assert levels([3, 0, 2]) == [3, 2, 2]\nassert levels([4, 1, 0, 3]) == [4, 3, 3, 3]\nassert levels([2, 0, 2, 0, 2]) == [2, 2, 2, 2, 2]\nassert levels([1, 2, 3]) == [1, 2, 3]\nassert levels([3, 2, 1]) == [3, 2, 1]\nassert levels([6]) == [6]\nassert levels([]) == []\n\nassert unchanged(levels, [3, 0, 2]) == [3, 2, 2]\n\nagainst(levels, lambda hs: [_want_level(hs, i) for i in range(len(hs))], lambda r: ([r.randint(0, 6) for _ in range(r.randint(0, 9))],))",
+  "notes": "The Pythonic form fits: each slot depends on one item from each list, and `zip` reads them side by side. A row that only rises or only falls has every level equal to its own wall, so it holds no water.",
+  "source": "dsa/arrays/13-maxima-both-ends",
+  "tags": [
+   "dsa",
+   "arrays",
+   "maxima-both-ends",
+   "atom::tallest-lists",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def levels(heights):\n    return [min(a, b) for a, b in zip(left_tallest(heights), right_tallest(heights))]"
+ },
+ {
+  "front": "`levels(heights)` is given: a list in which item `i` is the level at position `i`. Write `trapped_lists(heights)`: the total water a row of walls holds, from the list of levels. `trapped_lists([4, 1, 0, 3])` is 5. First, one line for the carried total.",
+  "setup": "def left_tallest(heights):\n    n = len(heights)\n    out = [0] * n\n    best = 0\n    for i in range(n):\n        if heights[i] > best:\n            best = heights[i]\n        out[i] = best\n    return out\n\ndef right_tallest(heights):\n    n = len(heights)\n    out = [0] * n\n    best = 0\n    for i in range(n - 1, -1, -1):\n        if heights[i] > best:\n            best = heights[i]\n        out[i] = best\n    return out\n\ndef levels(heights):\n    n = len(heights)\n    left = left_tallest(heights)\n    right = right_tallest(heights)\n    out = [0] * n\n    for i in range(n):\n        if left[i] < right[i]:\n            out[i] = left[i]\n        else:\n            out[i] = right[i]\n    return out\n\ndef _want_level(hs, i):\n    return min(max(hs[:i + 1]), max(hs[i:]))\n\ndef _want_trapped(hs):\n    return sum(_want_level(hs, i) - hs[i] for i in range(len(hs)))\n\ndef _want_near(hs, i, k):\n    return min(max(hs[max(i - k, 0):i + 1]), max(hs[i:i + k + 1]))",
+  "solution": "# level = the level at every position\n# total = the water above the positions read so far; starts at 0\ndef trapped_lists(heights):\n    level = levels(heights)\n    total = 0\n    for i in range(len(heights)):\n        total += level[i] - heights[i]\n    return total",
+  "tests": "assert trapped_lists([3, 0, 2]) == 2\nassert trapped_lists([4, 1, 0, 3]) == 5\nassert trapped_lists([2, 0, 2, 0, 2]) == 4\nassert trapped_lists([0, 1, 0, 2, 1, 0, 1, 3]) == 5\nassert trapped_lists([1, 2, 3]) == 0\nassert trapped_lists([3, 2, 1]) == 0\nassert trapped_lists([7]) == 0\nassert trapped_lists([]) == 0\n\nassert unchanged(trapped_lists, [3, 0, 2]) == 2\n\nagainst(trapped_lists, _want_trapped, lambda r: ([r.randint(0, 6) for _ in range(r.randint(0, 9))],))",
+  "notes": "The Pythonic form fits: it is a sum over two lists read side by side. The reading is down from `n` passes to a few, and the cost has moved into room for the lists.",
+  "source": "dsa/arrays/13-maxima-both-ends",
+  "tags": [
+   "dsa",
+   "arrays",
+   "maxima-both-ends",
+   "atom::tallest-lists",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def trapped_lists(heights):\n    return sum(level - h for level, h in zip(levels(heights), heights))"
+ },
+ {
+  "front": "`heights` is a list of wall heights, none negative. Write `tallest_by_ends(heights)`: the tallest wall of the row, or 0 for an empty row, found by walking in from both ends. Each end carries its own running max, and the side with the smaller one moves. No `max()`. First, one line each for `lo`, `hi`, `left` and `right`.",
+  "setup": "def _want_level(hs, i):\n    return min(max(hs[:i + 1]), max(hs[i:]))\n\ndef _want_trapped(hs):\n    return sum(_want_level(hs, i) - hs[i] for i in range(len(hs)))\n\ndef _want_near(hs, i, k):\n    return min(max(hs[max(i - k, 0):i + 1]), max(hs[i:i + k + 1]))\n",
+  "solution": "# lo    = the next position from the left: heights[:lo] has been read; starts at 0\n# hi    = where the right group starts: heights[hi:] has been read; starts at n\n# left  = the tallest of heights[:lo]; 0 while there are none\n# right = the tallest of heights[hi:]; 0 while there are none\ndef tallest_by_ends(heights):\n    lo, hi = 0, len(heights)\n    left = right = 0\n    while lo < hi:\n        if left <= right:\n            if heights[lo] > left:\n                left = heights[lo]\n            lo += 1\n        else:\n            hi -= 1\n            if heights[hi] > right:\n                right = heights[hi]\n    if left > right:\n        return left\n    return right",
+  "tests": "assert tallest_by_ends([3, 0, 2]) == 3\nassert tallest_by_ends([1, 4, 2, 5]) == 5\nassert tallest_by_ends([5, 1, 1]) == 5\nassert tallest_by_ends([1, 1, 5]) == 5\nassert tallest_by_ends([2, 6, 2]) == 6\nassert tallest_by_ends([0, 0]) == 0\nassert tallest_by_ends([4]) == 4\nassert tallest_by_ends([]) == 0\n\nassert unchanged(tallest_by_ends, [1, 5, 2]) == 5\n\nagainst(tallest_by_ends, lambda hs: max(hs, default=0), lambda r: ([r.randint(0, 6) for _ in range(r.randint(0, 9))],))",
+  "notes": "No clean Pythonic form for the walk: which end moves depends on values carried between passes. `max(heights, default=0)` gives the same number, and the point here is the walk. The loop ends when `lo == hi`, so the two read groups cover the whole row and every wall is in `left` or `right`.",
+  "source": "dsa/arrays/13-maxima-both-ends",
+  "tags": [
+   "dsa",
+   "arrays",
+   "maxima-both-ends",
+   "atom::smaller-side-moves",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "`heights` is a list of wall heights, none negative. The level at position `i` is the lower of the tallest wall at or left of `i` and the tallest wall at or right of `i`. Write `levels_by_ends(heights)`: a new list of the level at every position, made by walking in from both ends with one carried max per end and no lists of maxima. Preallocate, and fill each slot at the moment its position is read. `levels_by_ends([4, 1, 0, 3])` is `[4, 3, 3, 3]`. First, one line each for `lo`, `hi`, `left` and `right`, and one for the new list.",
+  "setup": "def _want_level(hs, i):\n    return min(max(hs[:i + 1]), max(hs[i:]))\n\ndef _want_trapped(hs):\n    return sum(_want_level(hs, i) - hs[i] for i in range(len(hs)))\n\ndef _want_near(hs, i, k):\n    return min(max(hs[max(i - k, 0):i + 1]), max(hs[i:i + k + 1]))\n",
+  "solution": "# lo    = the next position from the left: heights[:lo] has been read; starts at 0\n# hi    = where the right group starts: heights[hi:] has been read; starts at n\n# left  = the tallest of heights[:lo]; 0 while there are none\n# right = the tallest of heights[hi:]; 0 while there are none\n# out[i] = the level at position i; slots [0, lo) and [hi, n) are filled; starts as n zeros\ndef levels_by_ends(heights):\n    n = len(heights)\n    out = [0] * n\n    lo, hi = 0, n\n    left = right = 0\n    while lo < hi:\n        if left <= right:\n            if heights[lo] > left:\n                left = heights[lo]\n            out[lo] = left\n            lo += 1\n        else:\n            hi -= 1\n            if heights[hi] > right:\n                right = heights[hi]\n            out[hi] = right\n    return out",
+  "tests": "assert levels_by_ends([3, 0, 2]) == [3, 2, 2]\nassert levels_by_ends([4, 1, 0, 3]) == [4, 3, 3, 3]\nassert levels_by_ends([2, 0, 3]) == [2, 2, 3]\nassert levels_by_ends([2, 0, 2, 0, 2]) == [2, 2, 2, 2, 2]\nassert levels_by_ends([1, 2, 3]) == [1, 2, 3]\nassert levels_by_ends([3, 2, 1]) == [3, 2, 1]\nassert levels_by_ends([1, 5, 1]) == [1, 5, 1]\nassert levels_by_ends([6]) == [6]\nassert levels_by_ends([]) == []\n\nassert unchanged(levels_by_ends, [3, 0, 2]) == [3, 2, 2]\n\nagainst(levels_by_ends, lambda hs: [_want_level(hs, i) for i in range(len(hs))], lambda r: ([r.randint(0, 6) for _ in range(r.randint(0, 9))],))",
+  "notes": "No clean Pythonic form: the order the slots are filled in depends on the carried values. The write uses the carried max *after* its update, because the level includes the position's own wall. `[2, 0, 3]` is the case that catches the rule turned around: with the larger side moving, the middle slot gets 3.",
+  "source": "dsa/arrays/13-maxima-both-ends",
+  "tags": [
+   "dsa",
+   "arrays",
+   "maxima-both-ends",
+   "atom::smaller-side-moves",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "`heights` is a row of walls, each one unit wide and none negative. Rain falls and runs off both ends. Write `trapped(heights)`: the total water the row holds, in one pass and with no lists. `trapped([4, 1, 0, 3])` is 5, and an empty row holds 0. First, one line each for `lo`, `hi`, `left`, `right` and `total`.",
+  "setup": "def _want_level(hs, i):\n    return min(max(hs[:i + 1]), max(hs[i:]))\n\ndef _want_trapped(hs):\n    return sum(_want_level(hs, i) - hs[i] for i in range(len(hs)))\n\ndef _want_near(hs, i, k):\n    return min(max(hs[max(i - k, 0):i + 1]), max(hs[i:i + k + 1]))\n",
+  "solution": "# lo    = the next position from the left: heights[:lo] is settled; starts at 0\n# hi    = where the settled right group starts: heights[hi:] is settled; starts at n\n# left  = the tallest of heights[:lo]; 0 while there are none\n# right = the tallest of heights[hi:]; 0 while there are none\n# total = the water above the settled positions; starts at 0\ndef trapped(heights):\n    lo, hi = 0, len(heights)\n    left = right = 0\n    total = 0\n    while lo < hi:\n        if left <= right:\n            if heights[lo] > left:\n                left = heights[lo]\n            total += left - heights[lo]\n            lo += 1\n        else:\n            hi -= 1\n            if heights[hi] > right:\n                right = heights[hi]\n            total += right - heights[hi]\n    return total",
+  "tests": "assert trapped([3, 0, 2]) == 2\nassert trapped([2, 0, 3]) == 2\nassert trapped([4, 1, 0, 3]) == 5\nassert trapped([2, 0, 2, 0, 2]) == 4\nassert trapped([0, 1, 0, 2, 1, 0, 1, 3]) == 5\nassert trapped([5, 0, 0, 1, 0, 5]) == 19\nassert trapped([1, 2, 3]) == 0\nassert trapped([3, 2, 1]) == 0\nassert trapped([1, 5, 1]) == 0\nassert trapped([5, 5]) == 0\nassert trapped([7]) == 0\nassert trapped([]) == 0\n\nassert unchanged(trapped, [3, 0, 2]) == 2\n\nagainst(trapped, _want_trapped, lambda r: ([r.randint(0, 6) for _ in range(r.randint(0, 9))],))",
+  "notes": "No clean Pythonic form: one pass, with four values carried between passes. `[2, 0, 3]` and `[3, 0, 2]` together catch a rule that moves the wrong side. `[1, 5, 1]` catches a subtraction taken before the update, which comes out negative there.",
+  "source": "dsa/arrays/13-maxima-both-ends",
+  "tags": [
+   "dsa",
+   "arrays",
+   "maxima-both-ends",
+   "atom::trapped-one-pass",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "`heights` is a row of walls, each one unit wide and none negative, and rain has filled it. Write `deepest(heights)`: the most water standing above any one position, or 0 when the row holds none. `deepest([4, 1, 0, 3])` is 3, the water above position 2. One pass and no lists. First, one line each for `lo`, `hi`, `left` and `right`, and one for the largest value you carry.",
+  "setup": "def _want_level(hs, i):\n    return min(max(hs[:i + 1]), max(hs[i:]))\n\ndef _want_trapped(hs):\n    return sum(_want_level(hs, i) - hs[i] for i in range(len(hs)))\n\ndef _want_near(hs, i, k):\n    return min(max(hs[max(i - k, 0):i + 1]), max(hs[i:i + k + 1]))\n",
+  "solution": "# lo    = the next position from the left: heights[:lo] is settled; starts at 0\n# hi    = where the settled right group starts: heights[hi:] is settled; starts at n\n# left  = the tallest of heights[:lo]; 0 while there are none\n# right = the tallest of heights[hi:]; 0 while there are none\n# best  = the most water above any settled position; starts at 0\ndef deepest(heights):\n    lo, hi = 0, len(heights)\n    left = right = 0\n    best = 0\n    while lo < hi:\n        if left <= right:\n            if heights[lo] > left:\n                left = heights[lo]\n            if left - heights[lo] > best:\n                best = left - heights[lo]\n            lo += 1\n        else:\n            hi -= 1\n            if heights[hi] > right:\n                right = heights[hi]\n            if right - heights[hi] > best:\n                best = right - heights[hi]\n    return best",
+  "tests": "assert deepest([4, 1, 0, 3]) == 3\nassert deepest([3, 0, 2]) == 2\nassert deepest([2, 0, 3]) == 2\nassert deepest([2, 0, 2, 1, 2]) == 2\nassert deepest([5, 0, 0, 1, 0, 5]) == 5\nassert deepest([1, 2, 3]) == 0\nassert deepest([1, 5, 1]) == 0\nassert deepest([7]) == 0\nassert deepest([]) == 0\n\nassert unchanged(deepest, [3, 0, 2]) == 2\n\nagainst(deepest, lambda hs: max([_want_level(hs, i) - hs[i] for i in range(len(hs))], default=0), lambda r: ([r.randint(0, 6) for _ in range(r.randint(0, 9))],))",
+  "notes": "No clean Pythonic form, for the same reason as `trapped`. Water is never negative, so 0 is a safe start for `best`, and it is also the right answer for a row that holds nothing.",
+  "source": "dsa/arrays/13-maxima-both-ends",
+  "tags": [
+   "dsa",
+   "arrays",
+   "maxima-both-ends",
+   "atom::trapped-one-pass",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "`heights` is a row of walls, each one unit wide and none negative, and rain has filled it. Write `wet_count(heights)`: how many positions have any water above them. `wet_count([4, 1, 0, 3])` is 2, and `wet_count([2, 0, 2, 0, 2])` is 2. One pass and no lists. First, one line each for `lo`, `hi`, `left` and `right`, and one for the count.",
+  "setup": "def _want_level(hs, i):\n    return min(max(hs[:i + 1]), max(hs[i:]))\n\ndef _want_trapped(hs):\n    return sum(_want_level(hs, i) - hs[i] for i in range(len(hs)))\n\ndef _want_near(hs, i, k):\n    return min(max(hs[max(i - k, 0):i + 1]), max(hs[i:i + k + 1]))\n",
+  "solution": "# lo    = the next position from the left: heights[:lo] is settled; starts at 0\n# hi    = where the settled right group starts: heights[hi:] is settled; starts at n\n# left  = the tallest of heights[:lo]; 0 while there are none\n# right = the tallest of heights[hi:]; 0 while there are none\n# count = how many settled positions have water above them; starts at 0\ndef wet_count(heights):\n    lo, hi = 0, len(heights)\n    left = right = 0\n    count = 0\n    while lo < hi:\n        if left <= right:\n            if heights[lo] > left:\n                left = heights[lo]\n            if left > heights[lo]:\n                count += 1\n            lo += 1\n        else:\n            hi -= 1\n            if heights[hi] > right:\n                right = heights[hi]\n            if right > heights[hi]:\n                count += 1\n    return count",
+  "tests": "assert wet_count([4, 1, 0, 3]) == 2\nassert wet_count([2, 0, 2, 0, 2]) == 2\nassert wet_count([3, 0, 2]) == 1\nassert wet_count([2, 0, 3]) == 1\nassert wet_count([5, 0, 0, 1, 0, 5]) == 4\nassert wet_count([1, 2, 3]) == 0\nassert wet_count([1, 5, 1]) == 0\nassert wet_count([7]) == 0\nassert wet_count([]) == 0\n\nassert unchanged(wet_count, [3, 0, 2]) == 1\n\nagainst(wet_count, lambda hs: sum(_want_level(hs, i) > hs[i] for i in range(len(hs))), lambda r: ([r.randint(0, 6) for _ in range(r.randint(0, 9))],))",
+  "notes": "No clean Pythonic form. A position is wet exactly when its level is above its own wall, so the test is a strict `>`. A wall that just became the tallest on its side is level with itself and counts for nothing.",
+  "source": "dsa/arrays/13-maxima-both-ends",
+  "tags": [
+   "dsa",
+   "arrays",
+   "maxima-both-ends",
+   "atom::trapped-one-pass",
+   "src::notebook-exercise"
+  ]
+ },
+ {
+  "front": "`heights` is a list of wall heights, none negative. Write `level_near(heights, i, k)`: the level at position `i` when only walls within `k` positions count. The left side is the tallest of positions `i - k` to `i`, the right side is the tallest of `i` to `i + k`, a position off the row is left out, and the level is the lower side. `k` is 0 or more. No `max()` or `min()`. First, one line for each side: which positions it covers.",
+  "setup": "def _want_level(hs, i):\n    return min(max(hs[:i + 1]), max(hs[i:]))\n\ndef _want_trapped(hs):\n    return sum(_want_level(hs, i) - hs[i] for i in range(len(hs)))\n\ndef _want_near(hs, i, k):\n    return min(max(hs[max(i - k, 0):i + 1]), max(hs[i:i + k + 1]))\n",
+  "solution": "# left  = the tallest of positions max(i - k, 0) to i; starts at 0\n# right = the tallest of positions i to min(i + k, n - 1); starts at 0\ndef level_near(heights, i, k):\n    n = len(heights)\n    left = 0\n    for j in range(max(i - k, 0), i + 1):\n        if heights[j] > left:\n            left = heights[j]\n    right = 0\n    for j in range(i, min(i + k + 1, n)):\n        if heights[j] > right:\n            right = heights[j]\n    if left < right:\n        return left\n    return right",
+  "tests": "assert level_near([5, 0, 0, 1, 0, 5], 2, 1) == 0\nassert level_near([5, 0, 0, 1, 0, 5], 2, 2) == 1\nassert level_near([5, 0, 0, 1, 0, 5], 2, 3) == 5\nassert level_near([5, 0, 0, 1, 0, 5], 4, 1) == 1\nassert level_near([3, 0, 2], 1, 1) == 2\nassert level_near([3, 0, 2], 1, 0) == 0\nassert level_near([3, 0, 2], 0, 5) == 3\nassert level_near([0, 3, 4], 0, 1) == 0\nassert level_near([6], 0, 2) == 6\n\nassert unchanged(level_near, [3, 0, 2], 1, 1) == 2\n\nagainst(level_near, _want_near, lambda r: (lambda hs: (hs, r.randrange(len(hs)), r.randint(0, 4)))([r.randint(0, 6) for _ in range(r.randint(1, 9))]))",
+  "notes": "The Pythonic form fits because each side is one slice. A slice forgives a stop past the end, but not a negative start, so the left one keeps its `max(i - k, 0)`. `[0, 3, 4]` at `i = 0` with `k = 1` is the case that catches a start below 0: it reads the 4 at the far end as a left wall.",
+  "source": "dsa/arrays/13-maxima-both-ends",
+  "tags": [
+   "dsa",
+   "arrays",
+   "maxima-both-ends",
+   "atom::max-cannot-forget",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def level_near(heights, i, k):\n    return min(max(heights[max(i - k, 0):i + 1]), max(heights[i:i + k + 1]))"
+ },
+ {
+  "front": "`level_near(heights, i, k)` is given: the level at position `i` when only walls within `k` positions of it count. Write `trapped_near(heights, k)`: the total water a row of walls holds when each position is held in only by walls within `k` positions of it, which is the sum over every position of its level minus its wall. `trapped_near([5, 0, 0, 1, 0, 5], 1)` is 1, and with `k = 5` it is 19. First, one line for the carried total.",
+  "setup": "def level_near(heights, i, k):\n    n = len(heights)\n    left = 0\n    for j in range(max(i - k, 0), i + 1):\n        if heights[j] > left:\n            left = heights[j]\n    right = 0\n    for j in range(i, min(i + k + 1, n)):\n        if heights[j] > right:\n            right = heights[j]\n    if left < right:\n        return left\n    return right\n\ndef _want_level(hs, i):\n    return min(max(hs[:i + 1]), max(hs[i:]))\n\ndef _want_trapped(hs):\n    return sum(_want_level(hs, i) - hs[i] for i in range(len(hs)))\n\ndef _want_near(hs, i, k):\n    return min(max(hs[max(i - k, 0):i + 1]), max(hs[i:i + k + 1]))",
+  "solution": "# total = the water above the positions read so far; starts at 0\ndef trapped_near(heights, k):\n    total = 0\n    for i in range(len(heights)):\n        total += level_near(heights, i, k) - heights[i]\n    return total",
+  "tests": "assert trapped_near([5, 0, 0, 1, 0, 5], 1) == 1\nassert trapped_near([5, 0, 0, 1, 0, 5], 2) == 3\nassert trapped_near([5, 0, 0, 1, 0, 5], 5) == 19\nassert trapped_near([3, 0, 2], 1) == 2\nassert trapped_near([3, 0, 2], 0) == 0\nassert trapped_near([1, 2, 3], 2) == 0\nassert trapped_near([7], 3) == 0\nassert trapped_near([], 2) == 0\n\nassert unchanged(trapped_near, [3, 0, 2], 1) == 2\n\nagainst(trapped_near, lambda hs, k: sum(_want_near(hs, i, k) - hs[i] for i in range(len(hs))), lambda r: ([r.randint(0, 6) for _ in range(r.randint(0, 9))], r.randint(0, 4)))",
+  "notes": "The Pythonic form fits: a sum of one value per position. Each position reads up to `2 * k + 1` walls, so the cost grows with `k`. Doing better needs something that can forget a wall, and that comes later, with the monotonic stack.",
+  "source": "dsa/arrays/13-maxima-both-ends",
+  "tags": [
+   "dsa",
+   "arrays",
+   "maxima-both-ends",
+   "atom::max-cannot-forget",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def trapped_near(heights, k):\n    return sum(level_near(heights, i, k) - heights[i] for i in range(len(heights)))"
+ }
+]

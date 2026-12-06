@@ -85,8 +85,32 @@ OVR={
  'life-changed': "`grid` is a grid of 0s and 1s with at least one cell. Write `life_step_changed(grid)`: in place and with no second grid, give every cell its next state under the Game of Life rule, all at once, and return how many cells changed state. A live cell with 2 or 3 live neighbors stays live, a dead cell with exactly 3 becomes live, and every other cell is dead. A grid that stays the same returns 0. First, one line saying what `grid[r][c] % 2` is during the marking pass, one for the cell being marked, and one saying which packed values mean a cell changed.",
  'plain-smooth': "`row` holds any whole numbers. Write `smoothed(row)`: a *new* list where each cell is itself plus its two neighbors in `row`, with a missing neighbor counting as 0. `smoothed([1, 2, 3])` is `[3, 6, 5]`, and `row` is left as it was. Preallocate and fill by index. First, one line for the new list.",
  'plain-carry': "`row` holds any whole numbers. Write `smooth_in_place(row)`: in place, with no second list, each cell becomes itself plus the numbers its two neighbors held *before* the change, with a missing neighbor counting as 0. It returns nothing. `[1, 2, 3]` becomes `[3, 6, 5]`. The numbers can be anything, so nothing can be packed into a cell. First, one line for the carried value: which cell's number it is, and its starting value.",
+ 'side-left': "`heights` is a list of wall heights, none negative, and `i` is a position in it. Write `tallest_upto(heights, i)`: the tallest wall among positions 0 to `i`, with position `i` included. No `max()`. First, one line for `best`: which walls it covers and its starting value.",
+ 'side-right': "`heights` is a list of wall heights, none negative, and `i` is a position in it. Write `tallest_from(heights, i)`: the tallest wall among positions `i` to the end, with position `i` included. `tallest_from([3, 0, 2], 1)` is 2. No `max()`. First, one line for `best`: which walls it covers and its starting value.",
+ 'side-level': "Write `level_at(heights, i)`: the height water rises to above position `i` of a row of walls, which is the lower of the tallest wall at or left of `i` and the tallest wall at or right of `i`. `level_at([3, 0, 2], 1)` is 2. No `min()`. First, one line each for the two values you compare.",
+ 'plain-at': "Write `water_at(heights, i)`: how much water stands above position `i` of a row of walls, which is the level there minus the wall already standing there. `water_at([3, 0, 2], 1)` is 2, and `water_at([3, 0, 2], 0)` is 0. First, one line saying why the result is never negative.",
+ 'plain-total': "Write `trapped_plain(heights)`: the total water a row of walls holds, by adding up the water above every position. `trapped_plain([3, 0, 2])` is 2, and an empty row holds 0. First, one line for the carried total.",
+ 'lists-left': "`heights` is a list of wall heights, none negative. Write `left_tallest(heights)`: a new list the same length as `heights`, in which item `i` is the tallest wall among positions 0 to `i`. One pass, with a carried value. `left_tallest([1, 4, 2, 5])` is `[1, 4, 4, 5]`. `heights` is left as it was. First, one line for `out[i]` and one for the value you carry.",
+ 'lists-right': "`heights` is a list of wall heights, none negative. Write `right_tallest(heights)`: a new list the same length as `heights`, in which item `i` is the tallest wall among positions `i` to the end. One pass, with a carried value. `right_tallest([1, 4, 2, 5])` is `[5, 5, 5, 5]`, and `right_tallest([3, 0, 2])` is `[3, 2, 2]`. First, one line for `out[i]` and one for the value you carry.",
+ 'lists-levels': "Write `levels(heights)`: a new list in which item `i` is the level at position `i` of a row of walls, the smaller of the tallest wall at or left of `i` and the tallest wall at or right of `i`. Make it from the two given lists, with no rereading of the row. `levels([3, 0, 2])` is `[3, 2, 2]`, and `levels([4, 1, 0, 3])` is `[4, 3, 3, 3]`. First, one line for the new list.",
+ 'lists-total': "Write `trapped_lists(heights)`: the total water a row of walls holds, from the list of levels. `trapped_lists([4, 1, 0, 3])` is 5. First, one line for the carried total.",
+ 'ends-walk': "`heights` is a list of wall heights, none negative. Write `tallest_by_ends(heights)`: the tallest wall of the row, or 0 for an empty row, found by walking in from both ends. Each end carries its own running max, and the side with the smaller one moves. No `max()`. First, one line each for `lo`, `hi`, `left` and `right`.",
+ 'ends-levels': "`heights` is a list of wall heights, none negative. The level at position `i` is the lower of the tallest wall at or left of `i` and the tallest wall at or right of `i`. Write `levels_by_ends(heights)`: a new list of the level at every position, made by walking in from both ends with one carried max per end and no lists of maxima. Preallocate, and fill each slot at the moment its position is read. `levels_by_ends([4, 1, 0, 3])` is `[4, 3, 3, 3]`. First, one line each for `lo`, `hi`, `left` and `right`, and one for the new list.",
+ 'pass-total': "`heights` is a row of walls, each one unit wide and none negative. Rain falls and runs off both ends. Write `trapped(heights)`: the total water the row holds, in one pass and with no lists. `trapped([4, 1, 0, 3])` is 5, and an empty row holds 0. First, one line each for `lo`, `hi`, `left`, `right` and `total`.",
+ 'pass-deepest': "`heights` is a row of walls, each one unit wide and none negative, and rain has filled it. Write `deepest(heights)`: the most water standing above any one position, or 0 when the row holds none. `deepest([4, 1, 0, 3])` is 3, the water above position 2. One pass and no lists. First, one line each for `lo`, `hi`, `left` and `right`, and one for the largest value you carry.",
+ 'pass-wet': "`heights` is a row of walls, each one unit wide and none negative, and rain has filled it. Write `wet_count(heights)`: how many positions have any water above them. `wet_count([4, 1, 0, 3])` is 2, and `wet_count([2, 0, 2, 0, 2])` is 2. One pass and no lists. First, one line each for `lo`, `hi`, `left` and `right`, and one for the count.",
+ 'near-level': "`heights` is a list of wall heights, none negative. Write `level_near(heights, i, k)`: the level at position `i` when only walls within `k` positions count. The left side is the tallest of positions `i - k` to `i`, the right side is the tallest of `i` to `i + k`, a position off the row is left out, and the level is the lower side. `k` is 0 or more. No `max()` or `min()`. First, one line for each side: which positions it covers.",
+ 'near-total': "Write `trapped_near(heights, k)`: the total water a row of walls holds when each position is held in only by walls within `k` positions of it, which is the sum over every position of its level minus its wall. `trapped_near([5, 0, 0, 1, 0, 5], 1)` is 1, and with `k = 5` it is 19. First, one line for the carried total.",
 }
-GIVEN={'run-end':"`run_end(xs, i)` is given: the first index at or after `i` where the value differs from `xs[i]`, or `len(xs)` if the run goes to the end.",
+GIVEN={ 'side-left':"`tallest_upto(heights, i)` is given: the tallest wall among positions 0 to `i`, with `i` included.",
+       'side-right':"`tallest_from(heights, i)` is given: the tallest wall among positions `i` to the end, with `i` included.",
+       'side-level':"`level_at(heights, i)` is given: the height water rises to above position `i`, the lower of the tallest wall at or left of `i` and the tallest at or right of `i`.",
+       'plain-at':"`water_at(heights, i)` is given: how much water stands above position `i`.",
+       'lists-left':"`left_tallest(heights)` is given: a list in which item `i` is the tallest wall among positions 0 to `i`.",
+       'lists-right':"`right_tallest(heights)` is given: a list in which item `i` is the tallest wall among positions `i` to the end.",
+       'lists-levels':"`levels(heights)` is given: a list in which item `i` is the level at position `i`.",
+       'near-level':"`level_near(heights, i, k)` is given: the level at position `i` when only walls within `k` positions of it count.",
+      'run-end':"`run_end(xs, i)` is given: the first index at or after `i` where the value differs from `xs[i]`, or `len(xs)` if the run goes to the end.",
        'pfx-build':"`prefix_sums(xs)` is given: it returns a list `p` of length `len(xs) + 1` in which `p[i]` is the sum of `xs[:i]`.",
        'one-right':"`rotate_one(xs)` is given: it moves every item of `xs` one slot to the right, in place, with the last item going to slot 0.",
        'blk-part':"`reverse_part(xs, lo, hi)` is given: it reverses the half-open stretch `xs[lo:hi]` in place and leaves the rest alone.",
@@ -101,6 +125,13 @@ def clean(p):
     p=re.sub(r", like the example above", "", p)
     return p
 def code_only(sol): return "\n".join(l for l in sol.split("\n") if not l.lstrip().startswith("#")).strip()
+def needed(exs,k,seen=None):
+    """The exercises k's reference leans on, directly or through another, each after the ones it calls."""
+    seen=[] if seen is None else seen
+    for r in exs[k].requires:
+        needed(exs,r,seen)
+        if r not in seen: seen.append(r)
+    return seen
 left=[]
 ATOMS_MD=open('docs/dsa-atoms.md').read().split('\n')
 def unfinished(nb):   # atoms.md still says drafted or planned: the notebook isn't finished, so no cards yet
@@ -123,6 +154,8 @@ for f in sorted(glob.glob('arrays/ex*.py')):
         setup=e.setup or ""
         for r in e.requires:
             front=GIVEN[r]+" "+front
+        deep=[r for r in needed(m.EXERCISES,k) if r not in e.requires]   # helpers the given ones call, first
+        for r in [*e.requires,*reversed(deep)]:
             setup=(code_only(m.EXERCISES[r].solution)+("\n\n"+setup if setup else "")).strip()
         if re.search(r"\babove\b(?! `)|this time|again\b|as in 0|One thing|Same ", front) and nn!='01': left.append((k,front))
         c={"front":front,"setup":setup,"solution":e.solution,"tests":e.tests,"notes":e.notes or "","source":"dsa/"+nb,   # the Source the cards already carry in Anki; card_rewrites matches on it
