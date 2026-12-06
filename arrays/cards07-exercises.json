@@ -13,7 +13,8 @@
    "atom::append",
    "src::notebook-exercise"
   ],
-  "pythonic": "def evens(xs):\n    return [x for x in xs if x % 2 == 0]"
+  "pythonic": "def evens(xs):\n    return [x for x in xs if x % 2 == 0]",
+  "rating": 2
  },
  {
   "front": "`pairs` holds `(value, count)` pairs. Write `expand(pairs)`: a new list with each value repeated `count` times, in order. `[('a', 2), ('b', 0), ('c', 1)]` gives `['a', 'a', 'c']`, so one item in can mean any number out. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
@@ -29,7 +30,8 @@
    "atom::append",
    "src::notebook-exercise"
   ],
-  "pythonic": "def expand(pairs):\n    return [x for x, n in pairs for _ in range(n)]"
+  "pythonic": "def expand(pairs):\n    return [x for x, n in pairs for _ in range(n)]",
+  "rating": 2
  },
  {
   "front": "Write `chunk(xs, k)`, `k >= 1`: `xs` split into lists of `k` items, in order, as a list of lists; the last may be short. `chunk([1, 2, 3, 4, 5], 2)` gives `[[1, 2], [3, 4], [5]]`. Build each chunk by append, with no slicing. Two lists are growing, so first write one comment line for each: what it holds, which items it covers, its starting value. Say what is still in hand when the loop ends.",
@@ -45,7 +47,8 @@
    "atom::append",
    "src::notebook-exercise"
   ],
-  "pythonic": "def chunk(xs, k):\n    return [xs[lo:lo + k] for lo in range(0, len(xs), k)]"
+  "pythonic": "def chunk(xs, k):\n    return [xs[lo:lo + k] for lo in range(0, len(xs), k)]",
+  "rating": 3
  },
  {
   "front": "`xs` and `ys` are sorted. Write `merge(xs, ys)`: a new sorted list holding every item of both. Walk each with its own index and append the smaller. First, one comment line for the pair of indices and one for the list you build: what each holds, which items it covers, its starting value. Say what's left when the loop ends.",
@@ -61,7 +64,8 @@
    "atom::append",
    "src::notebook-exercise"
   ],
-  "pythonic": "def merge(xs, ys):\n    return sorted(xs + ys)"
+  "pythonic": "def merge(xs, ys):\n    return sorted(xs + ys)",
+  "rating": 3
  },
  {
   "front": "Write `twice(xs)`: a new list holding `xs` followed by `xs` again: preallocate, then fill by index. No `+` or `*` on `xs` itself. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
@@ -77,7 +81,8 @@
    "atom::preallocate",
    "src::notebook-exercise"
   ],
-  "pythonic": "def twice(xs):\n    return xs + xs"
+  "pythonic": "def twice(xs):\n    return xs + xs",
+  "rating": 2
  },
  {
   "front": "Write `reversed_copy(xs)`: a new list with the items of `xs` in reverse order, preallocated and filled by index. `xs` is left alone. No slicing. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Say why no slot is missed.",
@@ -93,7 +98,8 @@
    "atom::preallocate",
    "src::notebook-exercise"
   ],
-  "pythonic": "def reversed_copy(xs):\n    return xs[::-1]"
+  "pythonic": "def reversed_copy(xs):\n    return xs[::-1]",
+  "rating": 2
  },
  {
   "front": "`xs` and `ys` have the same length. Write `interleave(xs, ys)`: a new list `[xs[0], ys[0], xs[1], ys[1], ...]`, preallocated and filled by index. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Say which slot each item gets.",
@@ -109,7 +115,8 @@
    "atom::preallocate",
    "src::notebook-exercise"
   ],
-  "pythonic": "def interleave(xs, ys):\n    return [v for pair in zip(xs, ys) for v in pair]"
+  "pythonic": "def interleave(xs, ys):\n    return [v for pair in zip(xs, ys) for v in pair]",
+  "rating": 2
  },
  {
   "front": "`where` holds each index from `0` to `len(xs) - 1` exactly once. Write `place(xs, where)`: a new list in which `xs[i]` sits at index `where[i]`. `place(['a', 'b', 'c'], [2, 0, 1])` gives `['b', 'c', 'a']`, so the slot comes from data, not arithmetic. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Why every slot gets filled needs the fact you were given about `where`.",
@@ -124,7 +131,8 @@
    "building-results",
    "atom::preallocate",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `identity(n)`: an `n` by `n` grid (a list of `n` rows, each a list of `n` numbers) that's all 0 except for a 1 at `[i][i]` in every row. Preallocate each row. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
@@ -140,7 +148,8 @@
    "atom::preallocate",
    "src::notebook-exercise"
   ],
-  "pythonic": "def identity(n):\n    return [[1 if i == j else 0 for j in range(n)] for i in range(n)]"
+  "pythonic": "def identity(n):\n    return [[1 if i == j else 0 for j in range(n)] for i in range(n)]",
+  "rating": 2
  },
  {
   "front": "`xs` is sorted and may hold negatives. Write `sorted_squares(xs)`: a new list of the squares, sorted. No `sort` or `sorted`: preallocate, read `xs` with a pointer at each end, and fill the result from the back. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Also say how the write index is tied to the two read pointers.",
@@ -156,7 +165,8 @@
    "atom::fill-both-ends",
    "src::notebook-exercise"
   ],
-  "pythonic": "def sorted_squares(xs):\n    return sorted(x * x for x in xs)"
+  "pythonic": "def sorted_squares(xs):\n    return sorted(x * x for x in xs)",
+  "rating": 3
  },
  {
   "front": "`xs` is sorted and may hold negatives. Write `squares_descending(xs)`: a new list of the squares from largest to smallest. No `sort` or `sorted`: read `xs` with a pointer at each end, and decide which end of the result you fill from. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
@@ -171,7 +181,8 @@
    "building-results",
    "atom::fill-both-ends",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "Write `split_parity(xs)`: a new list of the same length, with the even items at the front in their original order and the odd items at the back, the first odd one last. `[1, 2, 3, 4, 5]` gives `[2, 4, 5, 3, 1]`. The two pointers are on the *output*, one writing from each end, and the input is read front to back. First, one comment line for each write pointer: what it holds, which items it covers, its starting value. Say why no slot is left empty.",
@@ -186,7 +197,8 @@
    "building-results",
    "atom::fill-both-ends",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "`xs` holds `m` sorted items followed by `len(ys)` spare slots, and `ys` is sorted. Write `merge_into(xs, m, ys)`: in place, make `xs` the sorted merge of its first `m` items and `ys`. It returns nothing and makes no new list. Fill `xs` from the back, taking the larger of the two last unused items. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Also say why a write never lands on an item of `xs` you haven't read yet.",
@@ -201,6 +213,7 @@
    "building-results",
    "atom::fill-both-ends",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 3
  }
 ]

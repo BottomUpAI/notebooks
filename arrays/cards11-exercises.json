@@ -12,7 +12,8 @@
    "dutch-flag",
    "atom::partition-front",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `below_first(xs, t)`: in place, move the items below `t` in front of the others, swapping so that no item is lost, and return the boundary: the index where the others start. `[5, 1, 4, 2]` with `t = 3` can become `[1, 2, 4, 5]`, with a return of 2. The order inside a group isn't checked. First, one line for the write index and one for the read index.",
@@ -27,7 +28,8 @@
    "dutch-flag",
    "atom::partition-front",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `below_first_in(xs, lo, hi, t)`: in place, rearrange only the half-open stretch `xs[lo:hi]` so that its items below `t` come first, swapping so that no item is lost, and leave the rest of `xs` alone. Return the index where the stretch's other items start, an index into `xs` from `lo` to `hi`. First, one line for the write index and one for the read index; each needs its starting value.",
@@ -42,7 +44,8 @@
    "dutch-flag",
    "atom::partition-front",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `large_last(xs, t)`: in place, move the items above `t` behind the others, and return the index where they start. After `hi = large_last(xs, t)`, `xs[hi:]` holds every item above `t` and `xs[:hi]` holds the rest. The order inside a group isn't checked. First, one line for `r`, one for `hi` and one for the stretch between them.",
@@ -57,7 +60,8 @@
    "dutch-flag",
    "atom::partition-back",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "Write `zeros_last(xs)`: in place, move every 0 behind the other items with one loop of swaps, growing the group of zeros from the back, and return the index where the zeros start. The others don't have to keep their order. First, one line for the read index, one for the back group's index and one for the stretch between them.",
@@ -72,7 +76,8 @@
    "dutch-flag",
    "atom::partition-back",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "`xs` holds only 0s, 1s and 2s. Write `sort_colors_count(xs)`: in place, make it the 0s, then the 1s, then the 2s, by counting each color and then writing the list over. It returns nothing, and it doesn't call `sort` or `sorted`. First, one line for `counts` and one for the slot being written.",
@@ -88,7 +93,8 @@
    "atom::three-groups-plain",
    "src::notebook-exercise"
   ],
-  "pythonic": "def sort_colors_count(xs):\n    counts = [xs.count(c) for c in range(3)]\n    xs[:] = [c for c in range(3) for _ in range(counts[c])]"
+  "pythonic": "def sort_colors_count(xs):\n    counts = [xs.count(c) for c in range(3)]\n    xs[:] = [c for c in range(3) for _ in range(counts[c])]",
+  "rating": 2
  },
  {
   "front": "`below_first_in(xs, lo, hi, t)` is given: it rearranges only the stretch `xs[lo:hi]`, in place, so that its items below `t` come first, and returns the index where its other items start. `xs` holds only 0s, 1s and 2s. Write `sort_colors_twice(xs)`: in place, make it the 0s, then the 1s, then the 2s, by calling `below_first_in` twice. It returns nothing. First, one line saying what the first call leaves in `xs` and what it returns, and one naming the stretch the second call works on.",
@@ -103,7 +109,8 @@
    "dutch-flag",
    "atom::three-groups-plain",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "`xs` holds only 0s, 1s and 2s. Write `sort_colors(xs)`: in place, make it the 0s, then the 1s, then the 2s, in one pass with three indices. It returns nothing, and it uses no counting, no `sort` or `sorted`, and no second list. First, one line each for `lo`, `mid` and `hi`, and one for the unread stretch.",
@@ -118,7 +125,8 @@
    "dutch-flag",
    "atom::dutch-flag",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 4
  },
  {
   "front": "`xs` holds only 0s, 1s and 2s. Write `color_bounds(xs)`: sort it in place in one pass with three indices, and return `(lo, hi)` so that `xs[lo:hi]` is exactly the 1s. `[2, 0, 1, 2, 0]` becomes `[0, 0, 1, 2, 2]` and the return is `(2, 3)`. First, one line each for the three indices and one for the unread stretch; the return comes straight from them.",
@@ -133,7 +141,8 @@
    "dutch-flag",
    "atom::dutch-flag",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "Write `three_way(xs, t)`: in place and in one pass, put the items below `t` first, then the items equal to `t`, then the items above `t`. Return `(lo, hi)` so that `xs[lo:hi]` is exactly the items equal to `t`. The order inside the first and last groups isn't checked. First, one line each for the three indices and one for the unread stretch.",
@@ -148,7 +157,8 @@
    "dutch-flag",
    "atom::dutch-flag",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "`pairs` holds `(color, name)` pairs, and each color is 0, 1 or 2. Write `sort_pairs(pairs)`: in place and in one pass, put the pairs with color 0 first, then color 1, then color 2. Every pair must still be in the list, whole. It returns nothing. First, one line each for the three indices and one for the unread stretch.",
@@ -163,7 +173,8 @@
    "dutch-flag",
    "atom::dutch-flag",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "`pairs` holds `(color, name)` pairs, and each color is 0, 1 or 2. Write `grouped_in_order(pairs)`: a *new* list with the color-0 pairs first, then color 1, then color 2. Inside each color the pairs keep the order they had in `pairs`, and `pairs` itself is left as it was. First, one line saying what each list you build holds.",
@@ -179,7 +190,8 @@
    "atom::stable-groups",
    "src::notebook-exercise"
   ],
-  "pythonic": "def grouped_in_order(pairs):\n    return sorted(pairs, key=lambda p: p[0])"
+  "pythonic": "def grouped_in_order(pairs):\n    return sorted(pairs, key=lambda p: p[0])",
+  "rating": 3
  },
  {
   "front": "Write `stable_three_way(xs, t)`: a *new* list with the items below `t` first, then the items equal to `t`, then the items above `t`, each group in the order it had in `xs`. `stable_three_way([5, 1, 4, 2, 3], 3)` is `[1, 2, 3, 5, 4]`. `xs` itself is left as it was. First, one line saying what each list you build holds.",
@@ -195,6 +207,7 @@
    "atom::stable-groups",
    "src::notebook-exercise"
   ],
-  "pythonic": "def stable_three_way(xs, t):\n    return [x for x in xs if x < t] + [x for x in xs if x == t] + [x for x in xs if x > t]"
+  "pythonic": "def stable_three_way(xs, t):\n    return [x for x in xs if x < t] + [x for x in xs if x == t] + [x for x in xs if x > t]",
+  "rating": 3
  }
 ]

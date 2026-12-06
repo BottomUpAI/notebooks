@@ -23,7 +23,8 @@
     "setup": "",
     "tests": "xs = [5, 6, 7, 8]\nrotate_part_one(xs, 0, 4)\nassert xs == [8, 5, 6, 7]\n\nxs = [5, 6, 7, 8]\nrotate_part_one(xs, 2, 4)\nassert xs == [5, 6, 8, 7]\n\nxs = [5, 6, 7, 8]\nrotate_part_one(xs, 0, 0)\nassert xs == [5, 6, 7, 8]\n\nxs = [9]\nrotate_part_one(xs, 0, 1)\nassert xs == [9]"
    }
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "`reverse_part(xs, lo, hi)` is given: it reverses the half-open stretch `xs[lo:hi]` in place and leaves the rest alone. Write `reverse_chunks(xs, k)` for `k >= 1`: in place, reverse the first `k` items, then the next `k`, and so on. The last chunk may be short, and it is reversed too. `[1, 2, 3, 4, 5]` with `k = 2` becomes `[2, 1, 4, 3, 5]`. It returns nothing. First, one line for the index you carry, and one naming the half-open stretch of the chunk that starts there.",
@@ -50,7 +51,8 @@
     "setup": "def reverse_part(xs, lo, hi):\n    i, j = lo, hi - 1\n    while i < j:\n        xs[i], xs[j] = xs[j], xs[i]\n        i += 1\n        j -= 1",
     "tests": "xs = [0, 1, 2, 3]\nreverse_chunks(xs, 2)\nassert xs == [1, 0, 3, 2]\n\nxs = [0, 1, 2, 3]\nreverse_chunks(xs, 4)\nassert xs == [3, 2, 1, 0]\n\nxs = [0, 1, 2, 3, 4, 5, 6]\nreverse_chunks(xs, 5)\nassert xs == [4, 3, 2, 1, 0, 6, 5]\n\nxs = [7]\nreverse_chunks(xs, 3)\nassert xs == [7]"
    }
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "`reverse_part(xs, lo, hi)` is given: it reverses the half-open stretch `xs[lo:hi]` in place and leaves the rest alone. Write `rotate_part(xs, lo, hi, k)`: in place, rotate only the half-open stretch `xs[lo:hi]` right by `k`, with three reversals. The rest of `xs` is left alone. `[1, 2, 3, 4, 5, 6]` with `lo = 1`, `hi = 5`, `k = 1` becomes `[1, 5, 2, 3, 4, 6]`. `k` can be any integer, the stretch may be empty, and it returns nothing. First, one line for `k` after wrapping, saying what it wraps around, and one for what the two blocks hold after the first reversal.",
@@ -76,7 +78,8 @@
     "setup": "def reverse_part(xs, lo, hi):\n    i, j = lo, hi - 1\n    while i < j:\n        xs[i], xs[j] = xs[j], xs[i]\n        i += 1\n        j -= 1",
     "tests": "xs = [0, 1, 2, 3, 4, 5]\nrotate_part(xs, 2, 6, 1)\nassert xs == [0, 1, 5, 2, 3, 4]\n\nxs = [0, 1, 2, 3, 4, 5]\nrotate_part(xs, 0, 3, -1)\nassert xs == [1, 2, 0, 3, 4, 5]\n\nxs = [0, 1, 2, 3, 4, 5]\nrotate_part(xs, 3, 3, 2)\nassert xs == [0, 1, 2, 3, 4, 5]\n\nxs = [0, 1, 2, 3, 4, 5]\nrotate_part(xs, 1, 3, 9)\nassert xs == [0, 2, 1, 3, 4, 5]"
    }
-  ]
+  ],
+  "rating": 4
  },
  {
   "front": "`reverse_part(xs, lo, hi)` is given: it reverses the half-open stretch `xs[lo:hi]` in place and leaves the rest alone. `chars` is a list of characters: fields separated by the character `sep`. A field holds no `sep`, and it may be empty, so two `sep`s can be side by side or at an end. Write `reverse_fields(chars, sep)`: in place, put the fields in the opposite order, each field still reading forwards. `list(\"a,bc,,d\")` with `sep = \",\"` becomes `list(\"d,,bc,a\")`. It returns nothing. First, one line for what the list holds after the whole reversal, and one each for `start` and `end`.",
@@ -102,7 +105,8 @@
     "setup": "def reverse_part(xs, lo, hi):\n    i, j = lo, hi - 1\n    while i < j:\n        xs[i], xs[j] = xs[j], xs[i]\n        i += 1\n        j -= 1",
     "tests": "xs = list(\"x y  z\")\nreverse_fields(xs, \" \")\nassert xs == list(\"z  y x\")\n\nxs = list(\"a.b\")\nreverse_fields(xs, \".\")\nassert xs == list(\"b.a\")\n\nxs = list(\".\")\nreverse_fields(xs, \".\")\nassert xs == list(\".\")\n\nxs = list(\"ab.cd.\")\nreverse_fields(xs, \".\")\nassert xs == list(\".cd.ab\")"
    }
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "Write `rotations(s)`: a new list holding every rotation of the string `s`, one for each `k` from `0` to `n - 1`, where rotation `k` has the character at index `i` of `s` at index `(i + k) % n`. `rotations(\"abc\")` is `[\"abc\", \"cab\", \"bca\"]`, and `rotations(\"\")` is `[]`. First, one line for what `out` holds, and one for `cut`.",
@@ -129,6 +133,7 @@
     "setup": "",
     "tests": "assert rotations(\"xyz\") == [\"xyz\", \"zxy\", \"yzx\"]\n\nassert rotations(\"aab\") == [\"aab\", \"baa\", \"aba\"]\n\nassert rotations(\"q\") == [\"q\"]\n\nassert len(rotations(\"abcdef\")) == 6 and rotations(\"abcdef\")[2] == \"efabcd\""
    }
-  ]
+  ],
+  "rating": 2
  }
 ]

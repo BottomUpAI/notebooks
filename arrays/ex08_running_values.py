@@ -102,6 +102,7 @@ PREFIX_SETUP = "xs = [3, 1, 4, 1, 5]\nprefix = [0, 3, 4, 8, 9, 14]"
 EXERCISES = {
     # ---------- 1. Running sums ----------
     "sum-running": Exercise(
+        rating=2,
         section=S1,
         prompt="Write `running_sums(xs)`: a new list whose item `i` is the sum of `xs[0]` through `xs[i]`, with the loop above. `[1, 2, 3]` gives `[1, 3, 6]`, and `xs` is left alone. Meaning line and three answers first.",
         setup="",
@@ -134,6 +135,7 @@ def running_sums(xs):
         notes="`accumulate` is this loop: it carries the total and yields it after each item. Here the total includes the current item by the time it's appended.",
     ),
     "sum-reach": Exercise(
+        rating=2,
         section=S1,
         prompt="Write `first_reach(xs, goal)`: the smallest `k` such that the first `k` items sum to at least `goal`, or `None` if no prefix gets there. `first_reach([3, 1, 4], 4)` is `2`, and `first_reach([3, 1, 4], 0)` is `0`. The answer is a count, not an index. Meaning line and three answers first.",
         setup="",
@@ -174,6 +176,7 @@ def first_reach(xs, goal):
         notes="`k` counts items, so `t` is the sum of `xs[:k]` and the empty prefix is a real candidate: a goal of 0 or less is reached before reading anything. `accumulate(xs, initial=0)` yields that empty total first, which is section 3's layout.",
     ),
     "sum-balance": Exercise(
+        rating=3,
         section=S1,
         prompt="Write `balance_point(xs)`: the first index `i` where the items before `i` and the items after `i` have the same sum, or `None`. `balance_point([2, 1, 5, 3])` is `2`, with 2 + 1 on the left and 3 on the right. Either side can be empty, and an empty side sums to 0. One pass after a `sum(xs)`; meaning line and three answers first.",
         setup="",
@@ -210,6 +213,7 @@ def balance_point(xs):
     ),
     # ---------- 2. Running max and min ----------
     "max-arg": Exercise(
+        rating=2,
         section=S2,
         prompt="Write `argmax(xs)`: the index of the largest item of a non-empty `xs`, the first one on a tie, with the loop above. No `max()` and no `.index()`. Meaning line and three answers first.",
         setup="",
@@ -241,6 +245,7 @@ def argmax(xs):
         notes="`max` with a key returns the first of several equal winners, the same tie rule as the strict `>`.",
     ),
     "max-records": Exercise(
+        rating=2,
         section=S2,
         prompt="Write `records(xs)`: how many items are strictly larger than everything before them. The first item always counts, and an empty list has none: `records([3, 1, 4, 4, 5])` is `3`. One thing changes: the start, chosen so the first item needs no special case. Meaning line and three answers first.",
         setup="",
@@ -272,6 +277,7 @@ def records(xs):
         notes="With `-inf` as the start, the first item beats it like any other record, and an empty list falls out as 0. A start of 0 would miss every record in an all-negative list.",
     ),
     "max-smallest-or": Exercise(
+        rating=2,
         section=S2,
         prompt="Write `smallest_or(xs, default)`: the smallest item of `xs`, or `default` when `xs` is empty. One thing changes: the caller must never get the start value back, so decide how the code knows nothing was read. No `min()`. Meaning line and three answers first.",
         setup="",
@@ -305,6 +311,7 @@ def smallest_or(xs, default):
         notes="`None` says nothing was read, and no item can be mistaken for it. Starting from `default` would let it win against larger items, and testing for `inf` at the end breaks on a list that holds `inf`.",
     ),
     "max-rise": Exercise(
+        rating=3,
         section=S2,
         prompt="`prices` holds one price per day. Write `max_rise(prices)`: the largest `prices[j] - prices[i]` with `i < j` (buy, then sell later), or `0` if no pair rises. `max_rise([7, 1, 5, 3, 6])` is `5`. Two values are carried now, so write a meaning line for each, then the three answers.",
         setup="",
@@ -343,6 +350,7 @@ def max_rise(prices):
     ),
     # ---------- 3. Prefix sums ----------
     "pfx-build": Exercise(
+        rating=2,
         section=S3,
         prompt="Write `prefix_sums(xs)`: a list `prefix` of length `len(xs) + 1` in which `prefix[i]` is the sum of `xs[:i]`, with the loop above. `[3, 1, 4]` gives `[0, 3, 4, 8]`. Meaning line and three answers first.",
         setup="",
@@ -375,6 +383,7 @@ def prefix_sums(xs):
         contract="`prefix_sums(xs)` returns a list `p` of length `len(xs) + 1` in which `p[i]` is the sum of `xs[:i]`",
     ),
     "pfx-span": Exercise(
+        rating=1,
         section=S3,
         prompt="`prefix` is the prefix-sum list of some `xs`. Write `span_sum(prefix, lo, hi)`: the sum of `xs[lo:hi]`, for `0 <= lo <= hi <= len(xs)`, without seeing `xs`. No loop. Before the code, write one comment saying what `prefix[hi]` and `prefix[lo]` each hold.",
         setup=PREFIX_SETUP,
@@ -397,6 +406,7 @@ def span_sum(prefix, lo, hi):
         notes="No special case for `lo = 0` and none for an empty range: `prefix[0]` is 0, and `prefix[lo] - prefix[lo]` is 0.",
     ),
     "pfx-closed": Exercise(
+        rating=1,
         section=S3,
         prompt="Same `prefix`. Write `closed_span_sum(prefix, lo, hi)`: the sum of `xs[lo]` through `xs[hi]`, both included, for `0 <= lo <= hi < len(xs)`. One thing changes: the range is closed, as in 03. Convert it to boundaries in a comment first, then subtract.",
         setup=PREFIX_SETUP,
@@ -417,6 +427,7 @@ def closed_span_sum(prefix, lo, hi):
         notes="The `+ 1` belongs to the conversion from a closed range to boundaries, and it's written once, where the range comes in. The subtraction itself doesn't change.",
     ),
     "pfx-window": Exercise(
+        rating=3,
         section=S3,
         requires=("pfx-build",),
         prompt="Write `best_window(xs, k)`: the largest sum of `k` items in a row, for `1 <= k <= len(xs)`. `best_window([1, 5, 2, 6, 1], 2)` is `8`. Build the prefix sums once, and then each window is one subtraction; a window can start at any `lo` that leaves room for `k` items. Meaning line and three answers first, and say what the last `lo` is and why.",

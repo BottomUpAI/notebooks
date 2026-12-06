@@ -135,6 +135,7 @@ MAX_REF = "lambda xs: [max(xs[:i] + xs[i + 1:]) for i in range(len(xs))]"
 EXERCISES = {
     # ---------- 1. Values carried from the right ----------
     "sfx-build": Exercise(
+        rating=2,
         section=S1,
         prompt="Write `suffix_sums(xs)`: a list `suffix` of length `len(xs) + 1` in which `suffix[i]` is the sum of `xs[i:]`, with the loop above. `[3, 1, 4]` gives `[8, 5, 4, 0]`. First, one line saying what `suffix[i]` holds and what the last slot is.",
         setup="",
@@ -164,6 +165,7 @@ def suffix_sums(xs):
         contract="`suffix_sums(xs)` returns a list `s` of length `len(xs) + 1` in which `s[i]` is the sum of `xs[i:]`",
     ),
     "sfx-max": Exercise(
+        rating=2,
         section=S1,
         prompt="Write `suffix_max(xs)`: a new list the same length as `xs`, in which item `i` is the largest of `xs[i:]`. `[3, 9, 2, 5]` gives `[9, 9, 5, 5]`, and an empty list gives `[]`. Two things change: what's carried, and there is no extra slot, because the largest of no items isn't a number you'd want to hand back. First, one line for `out[i]` and one for the value you carry.",
         setup="",
@@ -200,6 +202,7 @@ def suffix_max(xs):
         notes="`-inf` is the honest start for a max over nothing, and it never reaches `out`, because every slot is written after its own item has been compared.",
     ),
     "sfx-leaders": Exercise(
+        rating=2,
         section=S1,
         prompt="An item is a leader if it's strictly larger than everything after it; the last item always is. Write `count_leaders(xs)`, how many leaders `xs` has: `count_leaders([5, 3, 4, 1])` is `3` (5, 4 and 1). One thing changes: no list is built, only the carried value and a count. First, one line for each of the two.",
         setup="",
@@ -232,6 +235,7 @@ def count_leaders(xs):
     ),
     # ---------- 2. Take it back out ----------
     "exc-sum": Exercise(
+        rating=2,
         section=S2,
         prompt="Write `others_sum(xs)`: a new list in which item `i` is the sum of every item of `xs` except `xs[i]`, with the loops above. `[1, 2, 3]` gives `[5, 4, 3]`. First, one line for `total` and one for `out[i]`.",
         setup="",
@@ -264,6 +268,7 @@ def others_sum(xs):
         notes="A one-item list gives `[0]`: the total is that item, and taking it back out leaves the sum of nothing.",
     ),
     "exc-product-nonzero": Exercise(
+        rating=2,
         section=S2,
         prompt="Write `others_product_nonzero(xs)`: a new list in which item `i` is the product of every item except `xs[i]`. The contract promises that no item of `xs` is 0. `[1, 2, 3, 4]` gives `[24, 12, 8, 6]`. Use `//`.\n\nOne thing changes from `others_sum`: the operation. First, one line for `total` and one for `out[i]`. The second one now needs something from the contract, and it should say why `//` is exact.",
         setup="",
@@ -299,6 +304,7 @@ def others_product_nonzero(xs):
     ),
     # ---------- 3. Never put it in ----------
     "exc-product": Exercise(
+        rating=3,
         section=S3,
         prompt="Write `others_product(xs)`: a new list in which item `i` is the product of every item except `xs[i]`. Any item may be 0: `[1, 2, 3, 4]` gives `[24, 12, 8, 6]`, and `[0, 2, 3]` gives `[6, 0, 0]`. No division.\n\nFirst, one line each for the two side lists and for `out[i]`: what a slot holds and where it starts. Use whichever convention you like.",
         setup="",
@@ -335,6 +341,7 @@ def others_product(xs):
         notes="A one-item list gives `[1]`: both stretches are empty, each side list holds a single 1, and that works without a special case.",
     ),
     "exc-max": Exercise(
+        rating=3,
         section=S3,
         prompt="Write `others_max(xs)` for a list of at least two items: a new list in which item `i` is the largest of the other items. `[3, 9, 2]` gives `[9, 3, 9]`. `max(a, b)` on two numbers is fine; `max()` on a list or slice isn't.\n\nOne thing changes from `others_product`: the operation, and with it what stands for an empty side. First, the same three lines. One of them has to say why the contract asks for two items.",
         setup="",
@@ -370,6 +377,7 @@ def others_max(xs):
     ),
     # ---------- 4. One output list, two passes ----------
     "two-product": Exercise(
+        rating=4,
         section=S4,
         prompt="Write `product_except_self(xs)`: the same result as `others_product`, with the two loops above: one output list, one carried value, no side lists and no division. First, one line for what `out[i]` holds between the two loops and one for the carried value.",
         setup="",
@@ -404,6 +412,7 @@ def product_except_self(xs):
         notes="**Watch out!** The first loop reads `xs[i - 1]`, not `xs[i]`. Slot `i` holds the product of `xs[:i]`, and `xs[i]` isn't in that stretch.",
     ),
     "two-max": Exercise(
+        rating=3,
         section=S4,
         prompt="Write `others_max_lean(xs)` for a list of at least two items: the same result as `others_max`, with one output list and one carried value. One thing changes from `product_except_self`: the operation, and with it what stands for an empty side. `max(a, b)` on two numbers is fine. First, one line for what `out[i]` holds between the two loops and one for the carried value.",
         setup="",
@@ -436,6 +445,7 @@ def others_max_lean(xs):
         notes="The shape is `product_except_self` with `max` for `*` and `-inf` for 1. The two loops lean on two things about `*`: a value that changes nothing, and that a product can be built one item at a time from either end. Any operation with both fits the same two loops.",
     ),
     "two-diff": Exercise(
+        rating=3,
         section=S4,
         prompt="Write `left_minus_right(xs)`: a new list in which item `i` is the sum of the items before `xs[i]` minus the sum of the items after it. `[10, 4, 8, 3]` gives `[-15, -1, 11, 22]`.\n\nOne thing changes: the two sides aren't combined with the operation that built them. One output list, one carried value. First, one line for what `out[i]` holds between the two loops and one for the carried value.",
         setup="",

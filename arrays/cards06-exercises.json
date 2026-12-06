@@ -13,7 +13,8 @@
    "atom::fast-slow",
    "src::notebook-exercise"
   ],
-  "pythonic": "def is_subsequence(sub, xs):\n    it = iter(xs)\n    return all(x in it for x in sub)"
+  "pythonic": "def is_subsequence(sub, xs):\n    it = iter(xs)\n    return all(x in it for x in sub)",
+  "rating": 3
  },
  {
   "front": "Write `matched(sub, xs)`: how many items from the start of `sub` can be found in `xs` in order. For `matched([1, 2, 3], [1, 3, 2])` that's 2. First, one comment line for each pointer: what it holds, which items it covers, its starting value. The return should follow from those lines, with no patching.",
@@ -28,7 +29,8 @@
    "write-pointer",
    "atom::fast-slow",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "`xs` is sorted. Write `count_distinct(xs)`: how many different values it holds, with no set. Keep a slow index `s` on the last new value you've seen, and move it when the fast index finds a different one. First, one comment line for each pointer: what it holds, which items it covers, its starting value.",
@@ -44,7 +46,8 @@
    "atom::fast-slow",
    "src::notebook-exercise"
   ],
-  "pythonic": "def count_distinct(xs):\n    return len(set(xs))"
+  "pythonic": "def count_distinct(xs):\n    return len(set(xs))",
+  "rating": 2
  },
  {
   "front": "`xs` and `ys` are both sorted. Write `first_missing(xs, ys)`: the first value in `xs` that isn't anywhere in `ys`, or `None` if every one is. Walk both with their own index, moving whichever points at the smaller value. First, one comment line for each pointer: what it holds, which items it covers, its starting value.",
@@ -59,7 +62,8 @@
    "write-pointer",
    "atom::fast-slow",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "Write `keep_positive(xs)`: in place, move the items greater than 0 to the front, in their original order, and return how many there are. With `k = keep_positive(xs)`, `xs[:k]` is the kept items. No new list. First, one comment line for each pointer: what it holds, which items it covers, its starting value.",
@@ -75,7 +79,8 @@
    "atom::write-pointer",
    "src::notebook-exercise"
   ],
-  "pythonic": "def keep_positive(xs):\n    xs[:] = [x for x in xs if x > 0]\n    return len(xs)"
+  "pythonic": "def keep_positive(xs):\n    xs[:] = [x for x in xs if x > 0]\n    return len(xs)",
+  "rating": 2
  },
  {
   "front": "Write `drop_value(xs, x)`: in place, remove every copy of `x`, keeping the rest in order at the front, and return how many are left. No new list. First, one comment line for each pointer: what it holds, which items it covers, its starting value.",
@@ -90,7 +95,8 @@
    "write-pointer",
    "atom::write-pointer",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `zeros_to_end(xs)`: in place, move every 0 to the end, keeping the other items in their order. The whole list is the result, so it returns nothing. Compact first, then deal with the tail. First, one comment line for each pointer of the compaction: what it holds, which items it covers, its starting value.",
@@ -105,7 +111,8 @@
    "write-pointer",
    "atom::write-pointer",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "`xs` is sorted. Write `dedupe(xs)`: in place, keep one copy of each value at the front, in order, and return how many there are. The keep test looks at what you've already written: an item is kept if it differs from the last kept one. First, one comment line for each pointer: what it holds, which items it covers, its starting value.",
@@ -120,6 +127,7 @@
    "write-pointer",
    "atom::write-pointer",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 3
  }
 ]

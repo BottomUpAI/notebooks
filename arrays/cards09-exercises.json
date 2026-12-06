@@ -13,7 +13,8 @@
    "atom::suffix-values",
    "src::notebook-exercise"
   ],
-  "pythonic": "from itertools import accumulate\n\ndef suffix_sums(xs):\n    return list(accumulate(reversed(xs), initial=0))[::-1]"
+  "pythonic": "from itertools import accumulate\n\ndef suffix_sums(xs):\n    return list(accumulate(reversed(xs), initial=0))[::-1]",
+  "rating": 2
  },
  {
   "front": "Write `suffix_max(xs)`: a new list the same length as `xs`, in which item `i` is the largest of `xs[i:]`. `[3, 9, 2, 5]` gives `[9, 9, 5, 5]`, and an empty list gives `[]`. There is no extra slot for the empty stretch. No `max()` on a list or slice. First, one line for `out[i]` and one for the value you carry.",
@@ -29,7 +30,8 @@
    "atom::suffix-values",
    "src::notebook-exercise"
   ],
-  "pythonic": "from itertools import accumulate\n\ndef suffix_max(xs):\n    return list(accumulate(reversed(xs), max))[::-1]"
+  "pythonic": "from itertools import accumulate\n\ndef suffix_max(xs):\n    return list(accumulate(reversed(xs), max))[::-1]",
+  "rating": 2
  },
  {
   "front": "An item is a leader if it's strictly larger than everything after it; the last item always is. Write `count_leaders(xs)`, how many leaders `xs` has: `count_leaders([5, 3, 4, 1])` is `3` (5, 4 and 1). Build no list: keep one carried value and a count. First, one line for each of the two.",
@@ -44,7 +46,8 @@
    "prefix-suffix",
    "atom::suffix-values",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `others_sum(xs)`: a new list in which item `i` is the sum of every item of `xs` except `xs[i]`. `[1, 2, 3]` gives `[5, 4, 3]`. One pass for the whole, one pass to take each item back out. First, one line for `total` and one for `out[i]`.",
@@ -60,7 +63,8 @@
    "atom::undo-total",
    "src::notebook-exercise"
   ],
-  "pythonic": "def others_sum(xs):\n    total = sum(xs)\n    return [total - x for x in xs]"
+  "pythonic": "def others_sum(xs):\n    total = sum(xs)\n    return [total - x for x in xs]",
+  "rating": 2
  },
  {
   "front": "Write `others_product_nonzero(xs)`: a new list in which item `i` is the product of every item except `xs[i]`. The contract promises that no item of `xs` is 0. `[1, 2, 3, 4]` gives `[24, 12, 8, 6]`. Use `//`. First, one line for `total` and one for `out[i]`; the second needs something from the contract, and it should say why `//` is exact.",
@@ -76,7 +80,8 @@
    "atom::undo-total",
    "src::notebook-exercise"
   ],
-  "pythonic": "from math import prod\n\ndef others_product_nonzero(xs):\n    total = prod(xs)\n    return [total // x for x in xs]"
+  "pythonic": "from math import prod\n\ndef others_product_nonzero(xs):\n    total = prod(xs)\n    return [total // x for x in xs]",
+  "rating": 2
  },
  {
   "front": "Write `others_product(xs)`: a new list in which item `i` is the product of every item except `xs[i]`. Any item may be 0: `[1, 2, 3, 4]` gives `[24, 12, 8, 6]`, and `[0, 2, 3]` gives `[6, 0, 0]`. No division.\n\nFirst, one line each for the two side lists and for `out[i]`: what a slot holds and where it starts. Use whichever convention you like.",
@@ -91,7 +96,8 @@
    "prefix-suffix",
    "atom::except-self",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "Write `others_max(xs)` for a list of at least two items: a new list in which item `i` is the largest of the other items. `[3, 9, 2]` gives `[9, 3, 9]`. `max(a, b)` on two numbers is fine; `max()` on a list or slice isn't. Use two side lists. First, one line each for the two side lists and for `out[i]`: what a slot holds and what stands for an empty side. One of them has to say why the contract asks for two items.",
@@ -106,7 +112,8 @@
    "prefix-suffix",
    "atom::except-self",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "Write `product_except_self(xs)`: a new list in which item `i` is the product of every item except `xs[i]`. Any item may be 0: `[0, 2, 3]` gives `[6, 0, 0]`. One output list, one carried value, no side lists and no division. First, one line for what `out[i]` holds between the two loops and one for the carried value.",
@@ -121,7 +128,8 @@
    "prefix-suffix",
    "atom::two-pass-fill",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 4
  },
  {
   "front": "Write `others_max_lean(xs)` for a list of at least two items: a new list in which item `i` is the largest of the other items. `[3, 9, 2]` gives `[9, 3, 9]`. One output list and one carried value, no side lists. `max(a, b)` on two numbers is fine. First, one line for what `out[i]` holds between the two loops and one for the carried value, each saying what stands for an empty side.",
@@ -136,7 +144,8 @@
    "prefix-suffix",
    "atom::two-pass-fill",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "Write `left_minus_right(xs)`: a new list in which item `i` is the sum of the items before `xs[i]` minus the sum of the items after it. `[10, 4, 8, 3]` gives `[-15, -1, 11, 22]`. One output list, one carried value. First, one line for what `out[i]` holds between the two loops and one for the carried value.",
@@ -151,6 +160,7 @@
    "prefix-suffix",
    "atom::two-pass-fill",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 3
  }
 ]

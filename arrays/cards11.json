@@ -23,7 +23,8 @@
     "setup": "",
     "tests": "xs = [7, 0, 8, 0]\nassert nonzeros_first(xs) == 2\nassert xs == [7, 8, 0, 0]\n\nxs = [0, 0, 0, 1]\nassert nonzeros_first(xs) == 1\nassert xs == [1, 0, 0, 0]\n\nxs = [-1, 0, -2]\nassert nonzeros_first(xs) == 2\nassert xs == [-1, -2, 0]\n\nxs = [6]\nassert nonzeros_first(xs) == 1\nassert xs == [6]"
    }
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `large_last_in(xs, lo, hi, t)`: in place, rearrange only the half-open stretch `xs[lo:hi]` so that its items above `t` come last, with a back group that grows from the stretch's end, and leave the rest of `xs` alone. Return the index where the stretch's items above `t` start, an index into `xs` from `lo` to `hi`. `[9, 5, 1, 6, 2, 0]` with `lo = 1`, `hi = 5`, `t = 4` can become `[9, 2, 1, 6, 5, 0]`, with a return of 3. The order inside a group isn't checked. `hi` is taken by the argument, so the back group's index needs a name of its own. First, one line for the read index, one for the back group's index and one for the stretch between them; the first two need their starting values.",
@@ -49,7 +50,8 @@
     "setup": "",
     "tests": "xs = [0, 7, 1, 8, 2, 9]\nb = large_last_in(xs, 2, 6, 5)\nassert b == 4\nassert xs[:2] == [0, 7]\nassert sorted(xs[2:b]) == [1, 2]\nassert sorted(xs[b:]) == [8, 9]\n\nxs = [4, 4, 4]\nassert large_last_in(xs, 0, 3, 4) == 3\nassert xs == [4, 4, 4]\n\nxs = [4, 4, 4]\nassert large_last_in(xs, 1, 3, 3) == 1\nassert xs == [4, 4, 4]\n\nxs = [6, 1, 9]\nassert large_last_in(xs, 0, 2, 3) == 1\nassert xs == [1, 6, 9]"
    }
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "`xs` holds only the integers from `0` to `k - 1`, and `k >= 1`. Write `sort_by_count(xs, k)`: in place, put `xs` in increasing order by counting how many there are of each value and then writing the list over. `[3, 0, 2, 3, 0]` with `k = 4` becomes `[0, 0, 2, 3, 3]`. It returns nothing, and it doesn't call `sort` or `sorted`. First, one line for `counts` and one for the slot being written.",
@@ -76,7 +78,8 @@
     "setup": "",
     "tests": "xs = [2, 2, 0, 1, 0]\nsort_by_count(xs, 3)\nassert xs == [0, 0, 1, 2, 2]\n\nxs = [7, 0, 7]\nsort_by_count(xs, 8)\nassert xs == [0, 7, 7]\n\nxs = [0]\nsort_by_count(xs, 1)\nassert xs == [0]\n\nxs = [5, 4, 5, 4]\nsort_by_count(xs, 6)\nassert xs == [4, 4, 5, 5]"
    }
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "Write `band_split(xs, a, b)` for `a <= b`: in place and in one pass with three indices, put the items below `a` first, then the items from `a` up to but not including `b`, then the items that are `b` or more. Return `(lo, hi)` so that `xs[lo:hi]` is exactly the middle group. `[7, 1, 4, 9, 3, 5]` with `a = 3`, `b = 6` can become `[1, 3, 4, 5, 9, 7]`, with a return of `(1, 4)`. The order inside a group isn't checked. First, one line each for the three indices and one for the unread stretch.",
@@ -102,7 +105,8 @@
     "setup": "",
     "tests": "xs = [2, 0, 1, 2, 0]\nassert band_split(xs, 1, 2) == (2, 3)\nassert xs == [0, 0, 1, 2, 2]\n\nxs = [5, 5, 5]\nassert band_split(xs, 5, 6) == (0, 3)\nassert xs == [5, 5, 5]\n\nxs = [5, 5, 5]\nassert band_split(xs, 4, 5) == (0, 0)\nassert xs == [5, 5, 5]\n\nxs = [3, 2, 1]\nlo, hi = band_split(xs, 2, 3)\nassert (lo, hi) == (1, 2)\nassert xs == [1, 2, 3]"
    }
-  ]
+  ],
+  "rating": 4
  },
  {
   "front": "`pairs` holds `(color, name)` pairs, and each color is 0, 1 or 2. Write `regroup_in_order(pairs)`: change the caller's list itself so that it holds the color-0 pairs first, then color 1, then color 2, and inside each color the pairs keep the order they had. `[(2, \"a\"), (1, \"b\"), (0, \"c\"), (1, \"d\")]` becomes `[(0, \"c\"), (1, \"b\"), (1, \"d\"), (2, \"a\")]`. It returns nothing. Side lists are allowed; swaps inside `pairs` are not, because they lose the order. First, one line saying what each list you build holds, and one for the slot being written.",
@@ -129,6 +133,7 @@
     "setup": "",
     "tests": "ps = [(1, \"b\"), (1, \"a\"), (0, \"b\"), (0, \"a\")]\nregroup_in_order(ps)\nassert ps == [(0, \"b\"), (0, \"a\"), (1, \"b\"), (1, \"a\")]\n\nps = [(2, \"q\"), (1, \"q\"), (2, \"p\")]\nregroup_in_order(ps)\nassert ps == [(1, \"q\"), (2, \"q\"), (2, \"p\")]\n\nps = [(0, \"only\")]\nregroup_in_order(ps)\nassert ps == [(0, \"only\")]\n\nps = [(2, \"a\"), (1, \"b\"), (0, \"c\")]\nsame = ps\nregroup_in_order(ps)\nassert same == [(0, \"c\"), (1, \"b\"), (2, \"a\")]"
    }
-  ]
+  ],
+  "rating": 3
  }
 ]

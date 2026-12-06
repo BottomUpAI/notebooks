@@ -284,6 +284,7 @@ assert xs == []
 EXERCISES = {
     # ---------- 1. The smallest missing positive, the plain way ----------
     "plain-first": Exercise(
+        rating=2,
         section=S1,
         prompt="`xs` is a list of integers. Write `first_missing_plain(xs)`: the smallest positive integer that is not in `xs`, with the loop above. `xs` is left as it was. First, one line for `v`: what is known about the values below it, and its starting value.",
         setup=_REFS,
@@ -314,6 +315,7 @@ def first_missing_plain(xs):
         contract="`first_missing_plain(xs)` returns the smallest positive integer that is not in `xs`",
     ),
     "plain-above": Exercise(
+        rating=2,
         section=S1,
         prompt="Write `first_missing_above(xs, k)`: the smallest integer above `k` that is not in `xs`. `first_missing_above([3, 4, -1, 1], 2)` is 5, and with `k = 0` it is 2. `xs` is left as it was.\n\nOne thing changes: where the candidates start. First, one line for the candidate.",
         setup=_REFS,
@@ -342,6 +344,7 @@ def first_missing_above(xs, k):
     ),
     # ---------- 2. A list of flags: the value picks the slot ----------
     "flags-home": Exercise(
+        rating=1,
         section=S2,
         prompt="Slot `i` of a list of `n` items stands for the value `i + 1`. Write `home(v, n)`: the slot where the value `v` belongs, or `None` when `v` has no slot in a list of `n` items, as above. `home(1, 4)` is 0, `home(4, 4)` is 3, and `home(5, 4)` is `None`. First, one line for `h`.",
         setup=_REFS,
@@ -368,6 +371,7 @@ def home(v, n):
         contract="`home(v, n)` returns the slot where the value `v` belongs in a list of `n` items, which is `v - 1`, or `None` when `v` is not one of 1 to `n`",
     ),
     "flags-seen": Exercise(
+        rating=2,
         section=S2,
         prompt="Write `seen_flags(xs)`: a new list of `n` booleans, where `n` is `len(xs)`, in which item `i` is `True` when the value `i + 1` is in `xs`. `seen_flags([3, 4, -1, 1])` is `[True, False, True, True]`. One pass over `xs`, and `xs` is left as it was.\n\nOne thing changes: each value's slot is used to write a flag. First, one line for the new list.",
         setup=_REFS,
@@ -399,6 +403,7 @@ def seen_flags(xs):
         contract="`seen_flags(xs)` returns a new list of `len(xs)` booleans in which item `i` is `True` when the value `i + 1` is in `xs`",
     ),
     "flags-first": Exercise(
+        rating=3,
         section=S2,
         prompt="Write `first_missing_flags(xs)`: the smallest positive integer that is not in `xs`, found by scanning the flags. It gives what `first_missing_plain` gives, in two passes. `xs` is left as it was.\n\nOne thing changes: the flags are read, and a slot is turned back into the value it stands for. First, one line for the slot being checked, and one saying what the answer is when every flag is `True`.",
         setup=_REFS,
@@ -431,6 +436,7 @@ def first_missing_flags(xs):
     ),
     # ---------- 3. One swap toward home ----------
     "swap-once": Exercise(
+        rating=2,
         section=S3,
         prompt="Write `send_home(xs, i)`: in place, swap the item in slot `i` into its home slot, with the code above. Nothing moves when the item has no home, or when its home slot already holds that value. It makes at most one swap and returns nothing. First, one line for `h`.",
         setup=_REFS,
@@ -476,6 +482,7 @@ def send_home(xs, i):
         contract="`send_home(xs, i)` swaps the item in slot `i` into its home slot, in place, unless it has no home or its home already holds that value",
     ),
     "swap-report": Exercise(
+        rating=2,
         section=S3,
         prompt="Write `sent_home(xs, i)`: do what `send_home` does, and return `True` when it swapped and `False` when nothing moved.\n\nOne thing changes: it reports what it did. First, one line for `h`.",
         setup=_REFS,
@@ -515,6 +522,7 @@ def sent_home(xs, i):
     ),
     # ---------- 4. Until the slot is settled ----------
     "settle-slot": Exercise(
+        rating=3,
         section=S4,
         prompt="Write `settle(xs, i)`: in place, keep swapping the item in slot `i` into its home slot, with the loop above, until the item in slot `i` has no home or its home already holds that value. `settle([3, 4, -1, 1], 1)` leaves `[1, -1, 3, 4]`. It returns nothing. First, one line for `h`, and one saying when slot `i` is settled.",
         setup=_REFS,
@@ -566,6 +574,7 @@ def settle(xs, i):
         contract="`settle(xs, i)` keeps swapping the item in slot `i` into its home slot, in place, until the item there has no home or its home already holds that value",
     ),
     "settle-count": Exercise(
+        rating=3,
         section=S4,
         prompt="Write `settle_count(xs, i)`: do what `settle` does, and return how many swaps it made. `settle_count([3, 4, -1, 1], 1)` is 3.\n\nOne thing changes: a count is carried along. First, the same two lines, and one for the count.",
         setup=_REFS,
@@ -607,6 +616,7 @@ def settle_count(xs, i):
     ),
     # ---------- 5. Every slot, then the scan ----------
     "all-settle": Exercise(
+        rating=3,
         section=S5,
         prompt="Write `settle_all(xs)`: in place, settle every slot from left to right, with the loops above. Afterward slot `v - 1` holds `v` for every `v` from 1 to `n` that was in `xs`, and no item is lost. It returns nothing. First, one line for `i` and one for `h`.",
         setup=_REFS,
@@ -625,6 +635,7 @@ def settle_all(xs):
         contract="`settle_all(xs)` rearranges `xs` in place so that slot `v - 1` holds `v` for every `v` from 1 to `len(xs)` that is in `xs`",
     ),
     "all-away": Exercise(
+        rating=2,
         section=S5,
         prompt="Write `first_away(xs)`: the first slot that is not at home, which is the first `i` where `xs[i]` is not `i + 1`, or `n` when every slot is at home. `first_away([1, 2, 5, 4])` is 2, and `first_away([1, 2, 3])` is 3. `xs` is left as it was.\n\nOne thing changes: the list is read, not rearranged. First, one line for the slot being checked.",
         setup=_REFS,
@@ -651,6 +662,7 @@ def first_away(xs):
         contract="`first_away(xs)` returns the first slot `i` where `xs[i]` is not `i + 1`, or `len(xs)` when there is none",
     ),
     "all-first": Exercise(
+        rating=4,
         section=S5,
         prompt="Write `first_missing(xs)`: the smallest positive integer that is not in `xs`, with no second list. Settle every slot, find the first one that is not at home, and return the value that slot stands for. `xs` may be rearranged.\n\nOne thing changes: the two pieces are put together. First, one line saying what is true of `xs` after `settle_all`, and one saying which value slot `i` stands for.",
         setup=_REFS,
@@ -679,6 +691,7 @@ def first_missing(xs):
     ),
     # ---------- 6. The same slots, other questions ----------
     "other-all": Exercise(
+        rating=3,
         section=S6,
         prompt="Write `all_missing(xs)`: a list of every value from 1 to `n` that is not in `xs`, in rising order, with the code above. `all_missing([2, 2, 5, 9])` is `[1, 3, 4]`. `xs` may be rearranged. First, one line for the list you build.",
         setup=_REFS,
@@ -706,6 +719,7 @@ def all_missing(xs):
         notes="The Pythonic form fits: a filter over the slots, keeping the value each one stands for. The values come out in rising order because the slots are read in order.",
     ),
     "other-zero": Exercise(
+        rating=4,
         section=S6,
         prompt="Write `first_missing_zero(xs)`: the smallest of 0, 1, 2 and so on that is not in `xs`. `first_missing_zero([0, 1, 3])` is 2, and `first_missing_zero([1, 2])` is 0. No second list, and `xs` may be rearranged.\n\nOne thing changes: what a slot stands for. First, one line saying which value slot `i` stands for now and which slot the value `v` belongs in. Write the code from that line, not from `first_missing`.",
         setup=_REFS,
@@ -739,6 +753,7 @@ def first_missing_zero(xs):
     ),
     # ---------- 7. When the trick doesn't apply ----------
     "none-repeat": Exercise(
+        rating=2,
         section=S7,
         prompt="`xs` holds any integers. Write `first_repeat(xs)`: reading from the left, the first item that equals an item before it, or `None` when no item repeats, with the loops above. `first_repeat([5, 1000000000, 5])` is 5, and `first_repeat([1, 2, 2, 1])` is 2.\n\n`xs` is left as it was. First, one line for `i` and one for `j`.",
         setup=_REFS,
@@ -768,6 +783,7 @@ def first_repeat(xs):
         notes="The Pythonic form does the same `n * n` work: `x in xs[:i]` is the inner loop. `[1, 2, 2, 1]` is the case that catches the loops the wrong way around, which finds the 1 first.",
     ),
     "none-small": Exercise(
+        rating=3,
         section=S7,
         prompt="Now every item of `xs` is one of the values 1 to `n`, where `n` is `len(xs)`. Write `first_repeat_small(xs)`: the same answer as `first_repeat`, in one pass, with a list of flags. `xs` is left as it was.\n\nOne thing changes: every value has a slot again. First, one line for the flags: what `seen[i]` says, and about which value.",
         setup=_REFS,

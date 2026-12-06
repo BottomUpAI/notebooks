@@ -171,6 +171,7 @@ PAIRS = "lambda r: ([(r.randint(0, 2), r.choice('abcd')) for _ in range(r.randin
 EXERCISES = {
     # ---------- 1. A group that grows at the front ----------
     "two-evens": Exercise(
+        rating=2,
         section=S1,
         prompt="Write `evens_first(xs)`: in place, move the even items in front of the odd ones, with the loop above, and return the boundary `w`. After `w = evens_first(xs)`, `xs[:w]` holds every even item and `xs[w:]` every odd one, and no item is lost. The order inside a group isn't checked. First, one line for `w` and one for `r`, each saying what its stretch holds.",
         setup="",
@@ -213,6 +214,7 @@ def evens_first(xs):
         notes="No clean Pythonic form does this in place in one pass. `xs.sort(key=lambda x: x % 2)` gives the same two groups and keeps both orders, and it does a full sort's work to get them.",
     ),
     "two-below": Exercise(
+        rating=2,
         section=S1,
         prompt="Write `below_first(xs, t)`: in place, move the items below `t` in front of the others, and return the boundary. `[5, 1, 4, 2]` with `t = 3` can become `[1, 2, 4, 5]`, with a return of 2. The order inside a group isn't checked.\n\nOne thing changes: the test comes from an argument. First, one line for the write index and one for the read index.",
         setup="",
@@ -252,6 +254,7 @@ def below_first(xs, t):
         notes="Only the test changed. An item equal to `t` is not below it, so it stays in the back group. The line for `w` says which group the test is for.",
     ),
     "two-below-in": Exercise(
+        rating=2,
         section=S1,
         prompt="Write `below_first_in(xs, lo, hi, t)`: do the same to the half-open stretch `xs[lo:hi]` only, and leave the rest of `xs` alone. Return the index where the stretch's other items start. That is an index into `xs`, somewhere from `lo` to `hi`.\n\nOne thing changes: the stretch doesn't have to start at 0 or end at `n`. First, one line for the write index and one for the read index; each needs its starting value.",
         setup="",
@@ -297,6 +300,7 @@ def below_first_in(xs, lo, hi, t):
     ),
     # ---------- 2. A group that grows at the back ----------
     "back-large": Exercise(
+        rating=3,
         section=S2,
         prompt="Write `large_last(xs, t)`: in place, move the items above `t` behind the others, with the loop above, and return the index where they start. After `hi = large_last(xs, t)`, `xs[hi:]` holds every item above `t` and `xs[:hi]` holds the rest. The order inside a group isn't checked. First, one line for `r`, one for `hi` and one for the stretch between them.",
         setup="",
@@ -343,6 +347,7 @@ def large_last(xs, t):
         notes="No clean Pythonic form: the read index has to stay put on some passes, and a `for` loop can't do that. When `r` is the last unread slot and its item is large, `hi` steps onto `r` and the swap is a slot with itself.",
     ),
     "back-zeros": Exercise(
+        rating=3,
         section=S2,
         prompt="Write `zeros_last(xs)`: in place, move every 0 behind the other items, and return the index where the zeros start. The others don't have to keep their order.\n\nOne thing changes: the test. First, one line for the read index, one for the back group's index and one for the stretch between them.",
         setup="",
@@ -391,6 +396,7 @@ def zeros_last(xs):
     ),
     # ---------- 3. Three groups, the plain ways ----------
     "three-count": Exercise(
+        rating=2,
         section=S3,
         prompt="`xs` holds only 0s, 1s and 2s. Write `sort_colors_count(xs)`: in place, make it the 0s, then the 1s, then the 2s, by counting and then writing, with the loops above. It returns nothing, and it doesn't call `sort` or `sorted`. First, one line for `counts` and one for the slot being written.",
         setup="",
@@ -434,6 +440,7 @@ def sort_colors_count(xs):
         notes="The color is used as an index into `counts`, which works because the colors are exactly 0, 1 and 2. The Pythonic form reads the list three times to count and builds a second list before copying it back.",
     ),
     "three-twice": Exercise(
+        rating=3,
         section=S3,
         prompt="`xs` holds only 0s, 1s and 2s. Write `sort_colors_twice(xs)`: the same result, by calling your `below_first_in` twice. It returns nothing.\n\nOne thing changes: the items are moved, not rewritten. First, one line saying what the first call leaves in `xs` and what it returns, and one naming the stretch the second call works on.",
         setup="",
@@ -475,6 +482,7 @@ def sort_colors_twice(xs):
     ),
     # ---------- 4. Three groups in one pass ----------
     "flag-colors": Exercise(
+        rating=4,
         section=S4,
         prompt="`xs` holds only 0s, 1s and 2s. Write `sort_colors(xs)`: in place, make it the 0s, then the 1s, then the 2s, in one pass with the loop above. It returns nothing, and it uses no counting, no `sort` or `sorted`, and no second list. First, one line each for `lo`, `mid` and `hi`, and one for the unread stretch.",
         setup="",
@@ -532,6 +540,7 @@ def sort_colors(xs):
         notes="No clean Pythonic form: `mid` has to stay put after a 2. `[1, 2, 0]` is the case that catches a `mid` that moves after the swap to the back: the 0 that comes back is never read.",
     ),
     "flag-bounds": Exercise(
+        rating=3,
         section=S4,
         prompt="`xs` holds only 0s, 1s and 2s. Write `color_bounds(xs)`: sort it in place in one pass, as `sort_colors` does, and return `(lo, hi)` so that `xs[lo:hi]` is exactly the 1s. `[2, 0, 1, 2, 0]` becomes `[0, 0, 1, 2, 2]` and the return is `(2, 3)`.\n\nOne thing changes: what it returns. First, the same four lines; the return comes straight from them.",
         setup="",
@@ -580,6 +589,7 @@ def color_bounds(xs):
         notes="At the end `mid == hi`, so `(lo, mid)` is the same pair. Nothing is adjusted on the way out: `lo` is where the 1s start and `hi` is where they stop, because that is what the lines say they are.",
     ),
     "flag-pivot": Exercise(
+        rating=3,
         section=S4,
         prompt="Write `three_way(xs, t)`: in place and in one pass, put the items below `t` first, then the items equal to `t`, then the items above `t`. Return `(lo, hi)` so that `xs[lo:hi]` is exactly the items equal to `t`. The order inside the first and last groups isn't checked.\n\nOne thing changes: the three groups come from comparing with `t`, not from the colors 0, 1 and 2. First, the four lines, reworded for these groups.",
         setup="",
@@ -631,6 +641,7 @@ def three_way(xs, t):
         notes="The same loop with three different tests. `t` doesn't have to be in the list: then the middle group is empty and `lo == hi`. This is the three-way split a quicksort uses when many items are equal.",
     ),
     "flag-pairs": Exercise(
+        rating=3,
         section=S4,
         prompt="`pairs` holds `(color, name)` pairs, and each color is 0, 1 or 2. Write `sort_pairs(pairs)`: in place and in one pass, put the pairs with color 0 first, then color 1, then color 2. Every pair must still be in the list, whole. It returns nothing.\n\nOne thing changes: an item is more than its color, so nothing can be rewritten from a count. First, the four lines.",
         setup="",
@@ -680,6 +691,7 @@ def sort_pairs(pairs):
     ),
     # ---------- 5. When the trick doesn't apply ----------
     "keep-order": Exercise(
+        rating=3,
         section=S5,
         prompt="`pairs` holds `(color, name)` pairs, and each color is 0, 1 or 2. Write `grouped_in_order(pairs)`: a *new* list with the color-0 pairs first, then color 1, then color 2, with the three lists above. Inside each color the pairs keep the order they had in `pairs`, and `pairs` itself is left as it was. First, one line saying what the three lists hold.",
         setup="",
@@ -715,6 +727,7 @@ def grouped_in_order(pairs):
         notes="The Pythonic form fits because Python's sort is stable: pairs with equal keys keep their order. It compares more than three appends need to, and it says the same thing in one line.",
     ),
     "keep-pivot": Exercise(
+        rating=3,
         section=S5,
         prompt="Write `stable_three_way(xs, t)`: a *new* list with the items below `t` first, then the items equal to `t`, then the items above `t`, each group in the order it had in `xs`. `stable_three_way([5, 1, 4, 2, 3], 3)` is `[1, 2, 3, 5, 4]`. `xs` itself is left as it was.\n\nOne thing changes: the groups come from comparing with `t`. First, one line saying what the three lists hold.",
         setup="",

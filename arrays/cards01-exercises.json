@@ -13,7 +13,8 @@
    "atom::by-value",
    "src::notebook-exercise"
   ],
-  "pythonic": "def count_above(temps, t):\n    return sum(x > t for x in temps)"
+  "pythonic": "def count_above(temps, t):\n    return sum(x > t for x in temps)",
+  "rating": 2
  },
  {
   "front": "Write `total_above(temps, t)`, the sum of the readings above `t`.",
@@ -29,7 +30,8 @@
    "atom::by-value",
    "src::notebook-exercise"
   ],
-  "pythonic": "def total_above(temps, t):\n    return sum(x for x in temps if x > t)"
+  "pythonic": "def total_above(temps, t):\n    return sum(x for x in temps if x > t)",
+  "rating": 2
  },
  {
   "front": "Write `clamp(temps, hi)`. It changes the list in place, replacing every reading above `hi` with `hi`, and returns nothing.",
@@ -44,7 +46,8 @@
    "traversal",
    "atom::by-index",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `raise_floor(temps, lo)`. In place, every reading below `lo` becomes `lo`. It returns nothing.",
@@ -59,7 +62,8 @@
    "traversal",
    "atom::by-index",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `shift(temps, d)`. In place, add `d` to every reading. It returns nothing.",
@@ -74,7 +78,8 @@
    "traversal",
    "atom::by-index",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `indices_above(temps, t)`, a list of the indices whose reading is above `t`.",
@@ -90,7 +95,8 @@
    "atom::enumerate",
    "src::notebook-exercise"
   ],
-  "pythonic": "def indices_above(temps, t):\n    return [i for i, x in enumerate(temps) if x > t]"
+  "pythonic": "def indices_above(temps, t):\n    return [i for i, x in enumerate(temps) if x > t]",
+  "rating": 2
  },
  {
   "front": "Write `indices_of(xs, v)`, a list of every index where `xs` holds `v`.",
@@ -106,7 +112,8 @@
    "atom::enumerate",
    "src::notebook-exercise"
   ],
-  "pythonic": "def indices_of(xs, v):\n    return [i for i, x in enumerate(xs) if x == v]"
+  "pythonic": "def indices_of(xs, v):\n    return [i for i, x in enumerate(xs) if x == v]",
+  "rating": 2
  },
  {
   "front": "Write `pairs_above(temps, t)`, a list of `(day, reading)` tuples for the readings above `t`.",
@@ -122,7 +129,8 @@
    "atom::enumerate",
    "src::notebook-exercise"
   ],
-  "pythonic": "def pairs_above(temps, t):\n    return [(i, x) for i, x in enumerate(temps) if x > t]"
+  "pythonic": "def pairs_above(temps, t):\n    return [(i, x) for i, x in enumerate(temps) if x > t]",
+  "rating": 2
  },
  {
   "front": "Write `newest_first_above(temps, t)`, the readings above `t`, newest first.",
@@ -138,7 +146,8 @@
    "atom::reverse-values",
    "src::notebook-exercise"
   ],
-  "pythonic": "def newest_first_above(temps, t):\n    return [x for x in reversed(temps) if x > t]"
+  "pythonic": "def newest_first_above(temps, t):\n    return [x for x in reversed(temps) if x > t]",
+  "rating": 2
  },
  {
   "front": "Write `newest_first(temps)`, a new list of every reading, newest first. Leave `temps` as it was.",
@@ -154,7 +163,8 @@
    "atom::reverse-values",
    "src::notebook-exercise"
   ],
-  "pythonic": "def newest_first(temps):\n    return temps[::-1]"
+  "pythonic": "def newest_first(temps):\n    return temps[::-1]",
+  "rating": 2
  },
  {
   "front": "Write `newest_first_capped(temps, hi)`: every reading, newest first, with any reading above `hi` given as `hi`.",
@@ -170,7 +180,8 @@
    "atom::reverse-values",
    "src::notebook-exercise"
   ],
-  "pythonic": "def newest_first_capped(temps, hi):\n    return [min(x, hi) for x in reversed(temps)]"
+  "pythonic": "def newest_first_capped(temps, hi):\n    return [min(x, hi) for x in reversed(temps)]",
+  "rating": 2
  },
  {
   "front": "Write `last_above(temps, t)`, the index of the last reading above `t`, or `-1`.",
@@ -185,7 +196,8 @@
    "traversal",
    "atom::reverse-index",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `last_index_of(xs, v)`, the index of the last `v` in `xs`, or `-1`.",
@@ -200,7 +212,8 @@
    "traversal",
    "atom::reverse-index",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `indices_newest_first_above(temps, t)`, the indices of the readings above `t`, last day first.",
@@ -216,7 +229,8 @@
    "atom::reverse-index",
    "src::notebook-exercise"
   ],
-  "pythonic": "def indices_newest_first_above(temps, t):\n    return [i for i in range(len(temps) - 1, -1, -1) if temps[i] > t]"
+  "pythonic": "def indices_newest_first_above(temps, t):\n    return [i for i in range(len(temps) - 1, -1, -1) if temps[i] > t]",
+  "rating": 2
  },
  {
   "front": "Write `rises(temps)`, the number of days warmer than the day before.",
@@ -232,7 +246,8 @@
    "atom::neighbors",
    "src::notebook-exercise"
   ],
-  "pythonic": "def rises(temps):\n    return sum(b > a for a, b in zip(temps, temps[1:]))"
+  "pythonic": "def rises(temps):\n    return sum(b > a for a, b in zip(temps, temps[1:]))",
+  "rating": 2
  },
  {
   "front": "Write `changes(temps)`, the list of day-to-day changes: each reading minus the one before it.",
@@ -248,7 +263,8 @@
    "atom::neighbors",
    "src::notebook-exercise"
   ],
-  "pythonic": "def changes(temps):\n    return [b - a for a, b in zip(temps, temps[1:])]"
+  "pythonic": "def changes(temps):\n    return [b - a for a, b in zip(temps, temps[1:])]",
+  "rating": 2
  },
  {
   "front": "Write `peaks(temps)`, the number of days warmer than both the day before and the day after. The first and last days don't count.",
@@ -264,7 +280,8 @@
    "atom::neighbors",
    "src::notebook-exercise"
   ],
-  "pythonic": "def peaks(temps):\n    return sum(a < b > c for a, b, c in zip(temps, temps[1:], temps[2:]))"
+  "pythonic": "def peaks(temps):\n    return sum(a < b > c for a, b, c in zip(temps, temps[1:], temps[2:]))",
+  "rating": 2
  },
  {
   "front": "Write `running(xs)`, the list of running sums. For `[1, 2, 3, 4]` that's `[1, 3, 6, 10]`.",
@@ -280,7 +297,8 @@
    "atom::carrying-state",
    "src::notebook-exercise"
   ],
-  "pythonic": "from itertools import accumulate\n\ndef running(xs):\n    return list(accumulate(xs))"
+  "pythonic": "from itertools import accumulate\n\ndef running(xs):\n    return list(accumulate(xs))",
+  "rating": 2
  },
  {
   "front": "Write `warmest(temps)`, the highest reading, without `max()`. `temps` is never empty.",
@@ -296,7 +314,8 @@
    "atom::carrying-state",
    "src::notebook-exercise"
   ],
-  "pythonic": "def warmest(temps):\n    return max(temps)"
+  "pythonic": "def warmest(temps):\n    return max(temps)",
+  "rating": 2
  },
  {
   "front": "Write `running_max(xs)`, the warmest reading so far at each step. For `[1, 3, 2, 5]` that's `[1, 3, 3, 5]`.",
@@ -312,7 +331,8 @@
    "atom::carrying-state",
    "src::notebook-exercise"
   ],
-  "pythonic": "from itertools import accumulate\n\ndef running_max(xs):\n    return list(accumulate(xs, max))"
+  "pythonic": "from itertools import accumulate\n\ndef running_max(xs):\n    return list(accumulate(xs, max))",
+  "rating": 2
  },
  {
   "front": "Write `first_above(temps, t)`, the index of the first reading above `t`, or `-1`.",
@@ -328,7 +348,8 @@
    "atom::stopping-early",
    "src::notebook-exercise"
   ],
-  "pythonic": "def first_above(temps, t):\n    return next((i for i, x in enumerate(temps) if x > t), -1)"
+  "pythonic": "def first_above(temps, t):\n    return next((i for i, x in enumerate(temps) if x > t), -1)",
+  "rating": 2
  },
  {
   "front": "Write `any_freezing(temps)`: `True` if any reading is 32 or below, else `False`. Stop looking once you know.",
@@ -344,7 +365,8 @@
    "atom::stopping-early",
    "src::notebook-exercise"
   ],
-  "pythonic": "def any_freezing(temps):\n    return any(x <= 32 for x in temps)"
+  "pythonic": "def any_freezing(temps):\n    return any(x <= 32 for x in temps)",
+  "rating": 2
  },
  {
   "front": "Write `all_above(temps, t)`: `True` if every reading is above `t`, else `False`. Stop looking once you know.",
@@ -360,7 +382,8 @@
    "atom::stopping-early",
    "src::notebook-exercise"
   ],
-  "pythonic": "def all_above(temps, t):\n    return all(x > t for x in temps)"
+  "pythonic": "def all_above(temps, t):\n    return all(x > t for x in temps)",
+  "rating": 2
  },
  {
   "front": "Write `every_other(xs, start)`, the readings at `start`, `start + 2`, and so on.",
@@ -375,7 +398,8 @@
    "traversal",
    "atom::steps",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 1
  },
  {
   "front": "Write `every_kth(xs, k)`, the items at index 0, `k`, `2k`, and so on.",
@@ -390,7 +414,8 @@
    "traversal",
    "atom::steps",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 1
  },
  {
   "front": "Write `backwards_every_other(xs)`: the last item, then every other one going back toward the start.",
@@ -405,6 +430,7 @@
    "traversal",
    "atom::steps",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 1
  }
 ]

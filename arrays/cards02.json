@@ -23,7 +23,8 @@
     "setup": "",
     "tests": "assert common_prefix_len('flower', 'flow') == 4\n\nassert common_prefix_len('flow', 'flower') == 4\n\nassert common_prefix_len('dog', 'cat') == 0\n\nassert common_prefix_len('', 'a') == 0"
    }
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `zeros_end(xs, i)`: from index `i`, the index just past the run of zeros starting there (`i` itself if `xs[i]` isn't 0).",
@@ -49,7 +50,8 @@
     "setup": "",
     "tests": "assert zeros_end([0, 0, 1, 0], 0) == 2\n\nassert zeros_end([0, 0, 1, 0], 3) == 4\n\nassert zeros_end([0, 0, 1, 0], 2) == 2"
    }
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `last_nonzero(xs)`: the index of the last value in `xs` that isn't 0, or `-1` if there isn't one. Use a `while` loop from the end.",
@@ -75,7 +77,8 @@
     "setup": "plays = [3, 0, 1, 0]",
     "tests": "assert last_nonzero(plays) == 2\n\nassert last_nonzero([1, 0, 0]) == 0\n\nassert last_nonzero([0, 0, 0]) == -1\n\nassert last_nonzero([]) == -1"
    }
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `zeros_start(xs)`: the index where the trailing zeros of `xs` begin (`len(xs)` if there are none). Peek at the item before `j`.",
@@ -101,7 +104,8 @@
     "setup": "bids = [10, 12, 15, 0, 0, 0]",
     "tests": "assert zeros_start(bids) == 3\n\nassert zeros_start([1, 2, 3]) == 3\n\nassert zeros_start([0, 0, 0]) == 0\n\nassert zeros_start([7, 0]) == 1"
    }
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `run_end(xs, i)` (the index just past the run starting at `i`), then `runs(xs)`: a list of `(start, end)` pairs, one per run of equal values, with `end` one past the run.",
@@ -127,6 +131,7 @@
     "setup": "",
     "tests": "assert runs('aabccc') == [(0, 2), (2, 3), (3, 6)]\n\nassert runs('x') == [(0, 1)]\n\nassert runs('') == []"
    }
-  ]
+  ],
+  "rating": 3
  }
 ]

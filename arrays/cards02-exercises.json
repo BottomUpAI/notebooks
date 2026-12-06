@@ -13,7 +13,8 @@
    "atom::while-loop",
    "src::notebook-exercise"
   ],
-  "pythonic": "def total(xs):\n    return sum(xs)"
+  "pythonic": "def total(xs):\n    return sum(xs)",
+  "rating": 2
  },
  {
   "front": "Write `sum_every_third(xs)`: the sum of `xs[0]`, `xs[3]`, `xs[6]`, and so on.",
@@ -29,7 +30,8 @@
    "atom::while-loop",
    "src::notebook-exercise"
   ],
-  "pythonic": "def sum_every_third(xs):\n    return sum(xs[::3])"
+  "pythonic": "def sum_every_third(xs):\n    return sum(xs[::3])",
+  "rating": 2
  },
  {
   "front": "Write `first_negative(xs)`: the index of the first negative number, or `-1` if there isn't one. Put the stopping test in the loop's condition, not in an `if` inside it.",
@@ -45,7 +47,8 @@
    "atom::while-loop",
    "src::notebook-exercise"
   ],
-  "pythonic": "def first_negative(xs):\n    return next((i for i, x in enumerate(xs) if x < 0), -1)"
+  "pythonic": "def first_negative(xs):\n    return next((i for i, x in enumerate(xs) if x < 0), -1)",
+  "rating": 2
  },
  {
   "front": "Write `matches(a, b)`: how many positions `i` have `a[i] == b[i]`, comparing only as far as the shorter list goes.",
@@ -61,7 +64,8 @@
    "atom::while-loop",
    "src::notebook-exercise"
   ],
-  "pythonic": "def matches(a, b):\n    return sum(x == y for x, y in zip(a, b))"
+  "pythonic": "def matches(a, b):\n    return sum(x == y for x, y in zip(a, b))",
+  "rating": 2
  },
  {
   "front": "Write `next_word_start(s, i)`: from index `i` of the string `s`, the index of the next character that isn't a space, or `len(s)` if there's none.",
@@ -76,7 +80,8 @@
    "while-loops",
    "atom::advance-while",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `digits_end(s, i)`: from index `i` of the string `s`, the index just past the run of digits starting there (`i` itself if `s[i]` isn't a digit).",
@@ -91,7 +96,8 @@
    "while-loops",
    "atom::advance-while",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `last_nonspace(s)`: the index of the last character of `s` that isn't a space, or `-1` if there isn't one. Start at `j = len(s) - 1` and move left while the character you're on is a space.",
@@ -106,7 +112,8 @@
    "while-loops",
    "atom::move-left-current",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `before_run(xs, i)`. Position `i` sits in a run of equal values (`xs[i]` and its equal neighbors). Return the index just before that run, or `-1` if the run starts at index 0.",
@@ -121,7 +128,8 @@
    "while-loops",
    "atom::move-left-current",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "`digits` is a number written as a list of digits, most significant first. Write `trailing_nines(digits)`, how many 9s it ends with.",
@@ -136,7 +144,8 @@
    "while-loops",
    "atom::move-left-current",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `run_start(xs, i)`: the index where the run of equal values at position `i` begins (the smallest index in that run). Move left while the item before you is still part of the run.",
@@ -151,7 +160,8 @@
    "while-loops",
    "atom::move-left-peek",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `word_start(s, i)`. `s[i]` is a letter, and words are separated by spaces. Return the index where that word begins.",
@@ -166,7 +176,8 @@
    "while-loops",
    "atom::move-left-peek",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `trimmed_length(s)`, the length of `s` without its trailing spaces. Don't use `rstrip()`.",
@@ -182,7 +193,8 @@
    "atom::move-left-peek",
    "src::notebook-exercise"
   ],
-  "pythonic": "def trimmed_length(s):\n    return len(s.rstrip(\" \"))"
+  "pythonic": "def trimmed_length(s):\n    return len(s.rstrip(\" \"))",
+  "rating": 2
  },
  {
   "front": "`run_end(xs, i)` is given: the first index at or after `i` where the value differs from `xs[i]`, or `len(xs)` if the run goes to the end. Write `count_runs(xs)`: how many runs of equal neighbors `xs` has. Use the jumping loop: `i = 0`, `while i < len(xs):`, count one, then `i = run_end(xs, i)`. For `[1, 1, 2, 1]` that's 3.",
@@ -198,7 +210,8 @@
    "atom::run-length",
    "src::notebook-exercise"
   ],
-  "pythonic": "from itertools import groupby\n\ndef count_runs(xs):\n    return sum(1 for _ in groupby(xs))"
+  "pythonic": "from itertools import groupby\n\ndef count_runs(xs):\n    return sum(1 for _ in groupby(xs))",
+  "rating": 3
  },
  {
   "front": "`run_end(xs, i)` is given: the first index at or after `i` where the value differs from `xs[i]`, or `len(xs)` if the run goes to the end. Write `compress(xs)`: a list of `(value, count)` pairs, one per run, in order. For `[4, 4, 4, 9, 4]` that's `[(4, 3), (9, 1), (4, 1)]`.",
@@ -214,7 +227,8 @@
    "atom::run-length",
    "src::notebook-exercise"
   ],
-  "pythonic": "from itertools import groupby\n\ndef compress(xs):\n    return [(k, len(list(g))) for k, g in groupby(xs)]"
+  "pythonic": "from itertools import groupby\n\ndef compress(xs):\n    return [(k, len(list(g))) for k, g in groupby(xs)]",
+  "rating": 3
  },
  {
   "front": "`run_end(xs, i)` is given: the first index at or after `i` where the value differs from `xs[i]`, or `len(xs)` if the run goes to the end. Write `longest_run(xs)`: the length of the longest run, or 0 for an empty list.",
@@ -230,7 +244,8 @@
    "atom::run-length",
    "src::notebook-exercise"
   ],
-  "pythonic": "from itertools import groupby\n\ndef longest_run(xs):\n    return max((len(list(g)) for _, g in groupby(xs)), default=0)"
+  "pythonic": "from itertools import groupby\n\ndef longest_run(xs):\n    return max((len(list(g)) for _, g in groupby(xs)), default=0)",
+  "rating": 3
  },
  {
   "front": "Write `total_checked(xs)`: the sum of `xs` with a `while` loop, with its invariant as an `assert` at the top of the loop, `assert t == sum(xs[:i])`.",
@@ -245,7 +260,8 @@
    "while-loops",
    "atom::invariants",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `max_so_far(xs)` for a non-empty list: the largest value, starting from `best = xs[0]` and looping over the rest. Add the invariant as an assert.",
@@ -261,7 +277,8 @@
    "atom::invariants",
    "src::notebook-exercise"
   ],
-  "pythonic": "def max_so_far(xs):\n    return max(xs)"
+  "pythonic": "def max_so_far(xs):\n    return max(xs)",
+  "rating": 2
  },
  {
   "front": "Write `count_below(xs, t)`: how many values are below `t`, with a `while` loop and its invariant as an assert.",
@@ -277,6 +294,7 @@
    "atom::invariants",
    "src::notebook-exercise"
   ],
-  "pythonic": "def count_below(xs, t):\n    return sum(x < t for x in xs)"
+  "pythonic": "def count_below(xs, t):\n    return sum(x < t for x in xs)",
+  "rating": 2
  }
 ]

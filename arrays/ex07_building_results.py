@@ -113,6 +113,7 @@ SLOTS = "lambda r: (lambda a, b: (a + [0] * len(b), len(a), b))(sorted(r.randint
 EXERCISES = {
     # ---------- 1. Build by append ----------
     "app-evens": Exercise(
+        rating=2,
         section=S1,
         prompt="Write `evens(xs)`: a new list of the even items of `xs`, in order, with the loop above. `xs` is left alone. Meaning line and three answers first.",
         setup="",
@@ -142,6 +143,7 @@ def evens(xs):
         notes="The comprehension is the same loop with the append left unsaid. It fits when each item is kept or dropped on its own, with no state carried between items.",
     ),
     "app-expand": Exercise(
+        rating=2,
         section=S1,
         prompt="`pairs` holds `(value, count)` pairs. Write `expand(pairs)`: a new list with each value repeated `count` times, in order. `[('a', 2), ('b', 0), ('c', 1)]` gives `['a', 'a', 'c']`, so one item in can now mean any number out. Meaning line and three answers first.",
         setup="",
@@ -169,6 +171,7 @@ def expand(pairs):
         notes="`out.extend([x] * n)` does the inner loop in one call. The length of out is the sum of the counts, which nothing knows until the end: the case append is for.",
     ),
     "app-chunk": Exercise(
+        rating=3,
         section=S1,
         prompt="Write `chunk(xs, k)`, `k >= 1`: `xs` split into lists of `k` items, in order, as a list of lists; the last may be short. `chunk([1, 2, 3, 4, 5], 2)` gives `[[1, 2], [3, 4], [5]]`. Build each chunk by append, with no slicing. There are two lists growing now, so write a meaning line for each, then the three answers; a short last chunk is an exit question.",
         setup="",
@@ -204,6 +207,7 @@ def chunk(xs, k):
         notes="`row = []` makes a new list. `row.clear()` would empty the list that's already inside out, because out holds the list itself, not a copy. The Pythonic form is 05's block starts, `range(0, n, k)`, with a slice for each.",
     ),
     "app-merge": Exercise(
+        rating=3,
         section=S1,
         prompt="`xs` and `ys` are sorted. Write `merge(xs, ys)`: a new sorted list holding every item of both. Walk each with its own index, as in 06, and append the smaller. Meaning line for the pair of indices and three answers first; what's left when the loop ends is an exit question.",
         setup="",
@@ -245,6 +249,7 @@ def merge(xs, ys):
     ),
     # ---------- 2. Preallocate and fill by index ----------
     "pre-twice": Exercise(
+        rating=2,
         section=S2,
         prompt="Write `twice(xs)`: a new list holding `xs` followed by `xs` again, with the loop above: preallocate, then fill by index. No `+` or `*` on `xs` itself. Meaning line and three answers first.",
         setup="",
@@ -273,6 +278,7 @@ def twice(xs):
         notes="The Pythonic form is the right one in real code. The loop is here for the atom: a slot's index worked out from the item's index.",
     ),
     "pre-reversed": Exercise(
+        rating=2,
         section=S2,
         prompt="Write `reversed_copy(xs)`: a new list with the items of `xs` in reverse order, preallocated and filled by index. `xs` is left alone. No slicing. Meaning line and three answers first; the exit answer says why no slot is missed.",
         setup="",
@@ -302,6 +308,7 @@ def reversed_copy(xs):
         notes="The mirror index from 04, used to pick a slot. Reading forwards and writing backwards is the same result as reading backwards and appending; preallocating lets you choose.",
     ),
     "pre-interleave": Exercise(
+        rating=2,
         section=S2,
         prompt="`xs` and `ys` have the same length. Write `interleave(xs, ys)`: a new list `[xs[0], ys[0], xs[1], ys[1], ...]`, preallocated and filled by index. Meaning line and three answers first: say which slot each item gets.",
         setup="",
@@ -328,6 +335,7 @@ def interleave(xs, ys):
         notes="Append works here too (append xs[i], then ys[i]), because the visit order happens to be the output order. The index form says where each item goes without leaning on that.",
     ),
     "pre-place": Exercise(
+        rating=2,
         section=S2,
         prompt="`where` holds each index from `0` to `len(xs) - 1` exactly once. Write `place(xs, where)`: a new list in which `xs[i]` sits at index `where[i]`. `place(['a', 'b', 'c'], [2, 0, 1])` gives `['b', 'c', 'a']`, so the slot now comes from data, not arithmetic. Meaning line and three answers first; the exit answer needs the fact you were given about `where`.",
         setup="",
@@ -354,6 +362,7 @@ def place(xs, where):
         notes="This one append can't do: the items arrive in an order that isn't the output order. `None` is a better filler than 0 when the items aren't numbers, since a missed slot then stands out. No clean Pythonic form; sorting the pairs by slot works but costs a sort.",
     ),
     "pre-identity": Exercise(
+        rating=2,
         section=S2,
         prompt="Write `identity(n)`: an `n` by `n` grid (a list of `n` rows, each a list of `n` numbers) that's all 0 except for a 1 at `[i][i]` in every row. Preallocate each row. Meaning line and three answers first.",
         setup="",
@@ -385,6 +394,7 @@ def identity(n):
     ),
     # ---------- 3. Fill from both ends ----------
     "both-squares": Exercise(
+        rating=3,
         section=S3,
         prompt="`xs` is sorted and may hold negatives. Write `sorted_squares(xs)`: a new list of the squares, sorted, with the loop above. No `sort` or `sorted`. Meaning line and three answers first, and say how `w` is tied to `lo` and `hi`.",
         setup="",
@@ -429,6 +439,7 @@ def sorted_squares(xs):
         notes="The Pythonic form sorts again, O(n log n), and ignores that xs came sorted. The loop is O(n) because sortedness already says where the next largest is.",
     ),
     "both-desc": Exercise(
+        rating=3,
         section=S3,
         prompt="Same input. Write `squares_descending(xs)`: the squares from largest to smallest. One thing changes: which end of `out` you fill from. Meaning line and three answers first; the meaning line now talks about a different part of `out`.",
         setup="",
@@ -465,6 +476,7 @@ def squares_descending(xs):
         notes="Filling from the front in order is what append does, so `out = []` and `out.append(...)` would work here with no w at all. Filling from the back is the case that needs the preallocated list.",
     ),
     "both-split": Exercise(
+        rating=3,
         section=S3,
         prompt="Write `split_parity(xs)`: a new list of the same length, with the even items at the front in their original order and the odd items at the back, the first odd one last. `[1, 2, 3, 4, 5]` gives `[2, 4, 5, 3, 1]`. Now the two pointers are on the *output*, one writing from each end, and the input is read front to back. A meaning line for each write pointer and three answers first; the exit answer says why no slot is left empty.",
         setup="",
@@ -501,6 +513,7 @@ def split_parity(xs):
         notes="The back half comes out reversed because the first odd item takes the last slot. The two write pointers never collide for the same reason w was tied to lo and hi: slots left always equals items left.",
     ),
     "both-merge-back": Exercise(
+        rating=3,
         section=S3,
         prompt="`xs` holds `m` sorted items followed by `len(ys)` spare slots, and `ys` is sorted. Write `merge_into(xs, m, ys)`: in place, make `xs` the sorted merge of its first `m` items and `ys`. It returns nothing and makes no new list. Fill `xs` from the back, taking the larger of the two last unused items; meaning lines and three answers first, and say why a write never lands on an item of `xs` you haven't read yet.",
         setup="",

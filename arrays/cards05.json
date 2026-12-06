@@ -23,7 +23,8 @@
     "setup": "",
     "tests": "assert nested(\"(())\") is True\n\nassert nested(\"[()\") is False\n\nassert nested(\"([(])\") is False\n\nassert nested(\"\") is True"
    }
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `max_pair(xs)`: pair the items outside-in (first with last, second with second-to-last) and return the largest pair sum. A middle item counts on its own. An empty list gives `None`. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Say what happens to a middle item when the loop ends.",
@@ -49,7 +50,8 @@
     "setup": "",
     "tests": "assert max_pair([0, 10, 0]) == 10\n\nassert max_pair([2, 3]) == 5\n\nassert max_pair([1, 2, 3, 4, 5, 6]) == 7"
    }
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `rotate_left(xs, k)`: in place, move the first `k` items to the end, order kept (`[1, 2, 3, 4, 5]` with `k = 2` becomes `[3, 4, 5, 1, 2]`). `0 <= k <= len(xs)`. It returns nothing. No slicing: reverse `xs[:k]`, reverse `xs[k:]`, then reverse all of it, using one helper that reverses a half-open stretch. First, one comment line for the helper's pair of indices: what it holds, which items it covers, its starting value.",
@@ -75,7 +77,8 @@
     "setup": "",
     "tests": "xs = [1, 2, 3]\nsame = xs\nrotate_left(xs, 2)\nassert xs == [3, 1, 2] and xs is same\n\nxs = [7]\nrotate_left(xs, 1)\nassert xs == [7]"
    }
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `flip_blocks(xs, k)`, `k >= 1`: in place, reverse each block of `k` items; a short last block is reversed too (`[1, 2, 3, 4, 5]` with `k = 2` becomes `[2, 1, 4, 3, 5]`). It returns nothing. No slicing. Say each block as a half-open range, and write one comment line for the reversal's pair of indices first: what it holds, which items it covers, its starting value.",
@@ -101,7 +104,8 @@
     "setup": "",
     "tests": "xs = [1, 2, 3, 4]\nflip_blocks(xs, 4)\nassert xs == [4, 3, 2, 1]\n\nxs = [1, 2, 3, 4, 5]\nflip_blocks(xs, 4)\nassert xs == [4, 3, 2, 1, 5]"
    }
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "`xs` is sorted. Write `pair_indices(xs, t)`: indices `(lo, hi)` with `lo < hi` and `xs[lo] + xs[hi] == t`, or `None` if no pair works. (The checks use inputs with at most one such pair.) First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Also say why each branch settles its end.",
@@ -127,7 +131,8 @@
     "setup": "",
     "tests": "assert pair_indices([-3, 0, 2, 8], -1) == (0, 2)\n\nassert pair_indices([-3, 0, 2, 8], 8) == (1, 3)\n\nassert pair_indices([1, 2], 4) is None"
    }
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "`xs` is sorted and has at least two items. Write `closest_sum(xs, t)`: the sum of two items at different indices that's nearest to `t`; on a tie, the smaller sum. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Also say why each branch settles its end.",
@@ -153,6 +158,7 @@
     "setup": "",
     "tests": "assert closest_sum([-4, -1, 2, 9], 0) == 1\n\nassert closest_sum([0, 0], 3) == 0\n\nassert closest_sum([1, 2, 5], 5) == 6"
    }
-  ]
+  ],
+  "rating": 3
  }
 ]

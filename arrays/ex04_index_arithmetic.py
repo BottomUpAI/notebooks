@@ -93,6 +93,7 @@ PALS = "lambda r: ((h := [r.randint(0, 2) for _ in range(r.randint(0, 5))]) + [r
 EXERCISES = {
     # ---------- 1. Neighbors by index ----------
     "nbr-rises": Exercise(
+        rating=2,
         section=S1,
         prompt="Write `rises(xs)`: how many items are bigger than the one before them. Use `for i in range(1, len(xs))` and compare `xs[i]` with `xs[i - 1]`. Range line first.",
         setup="",
@@ -117,6 +118,7 @@ def rises(xs):
         notes="Starting at 0 would compare xs[0] with xs[-1], the *last* item: Python's negative index makes that silently wrap instead of failing.",
     ),
     "nbr-first-drop": Exercise(
+        rating=2,
         section=S1,
         prompt="Write `first_drop(xs)`: the index of the first item that's smaller than the one before it, or `-1` if there isn't one. Range line first.",
         setup="",
@@ -138,6 +140,7 @@ def first_drop(xs):
         notes="The answer is i, the smaller item: the one that drops. Returning i - 1 would name the item before the drop, a different question.",
     ),
     "nbr-diffs": Exercise(
+        rating=2,
         section=S1,
         prompt="Write `diffs(xs)`: a new list of each item minus the one before it. For `[1, 4, 6]` that's `[3, 2]`, one shorter than `xs`. Range line first.",
         setup="",
@@ -161,6 +164,7 @@ def diffs(xs):
         notes="There are n - 1 neighbor pairs, and [1, n) has exactly n - 1 indices, so the length comes out right with nothing added or subtracted.",
     ),
     "nbr-running-total": Exercise(
+        rating=2,
         section=S1,
         prompt="Write `running_total(xs)`: in place, replace each item with the sum of itself and everything before it. `[1, 2, 3]` becomes `[1, 3, 6]`. It returns nothing. Range line first.",
         setup="",
@@ -185,6 +189,7 @@ def running_total(xs):
     ),
     # ---------- 2. The mirror index ----------
     "mirror-palindrome": Exercise(
+        rating=2,
         section=S2,
         prompt="Write `is_palindrome(xs)`: whether `xs` reads the same backwards. Compare `xs[i]` with `xs[n - 1 - i]` over the left half, and stop at the first mismatch. Range line first.",
         setup="",
@@ -211,6 +216,7 @@ def is_palindrome(xs):
         notes="The Pythonic form builds a reversed copy and compares all of it. The loop checks half and stops early, which is the shape two-pointer problems need.",
     ),
     "mirror-mismatches": Exercise(
+        rating=2,
         section=S2,
         prompt="Write `mismatches(xs)`: how many mirrored pairs differ. That's how many items you'd have to change to make `xs` a palindrome. Range line first.",
         setup="",
@@ -234,6 +240,7 @@ def mismatches(xs):
         notes="Looping over all of [0, n) would visit every pair twice, once from each end, and count each mismatch twice.",
     ),
     "mirror-pairs": Exercise(
+        rating=2,
         section=S2,
         prompt="Write `mirror_pairs(xs)`: a list of `(left, right)` pairs from the outside in. For `[1, 2, 3, 4, 5]` that's `[(1, 5), (2, 4)]`; the middle item has no pair. Range line first.",
         setup="",
@@ -260,6 +267,7 @@ def mirror_pairs(xs):
     ),
     # ---------- 3. Midpoints ----------
     "mid-middle": Exercise(
+        rating=1,
         section=S3,
         prompt="Write `middle(xs)`: the middle item of a non-empty list, the left one when there are two. The indices are the closed range `[0, len(xs) - 1]`, so use `(lo + hi) // 2`.",
         setup="",
@@ -278,6 +286,7 @@ against(middle, lambda xs: xs[(len(xs) - 1) // 2], {NONEMPTY})""",
         notes="With lo = 0 and hi = len(xs) - 1, this is xs[(len(xs) - 1) // 2]. Naming lo and hi first keeps the kind of range visible.",
     ),
     "mid-right": Exercise(
+        rating=1,
         section=S3,
         prompt="Write `right_middle(xs)`: the middle item of a non-empty list, the *right* one when there are two. Use the half-open range of indices this time.",
         setup="",
@@ -296,6 +305,7 @@ against(right_middle, lambda xs: xs[len(xs) // 2], {NONEMPTY})""",
         notes="Same formula, different range. That's the whole difference between len(xs) // 2 and (len(xs) - 1) // 2, and with an odd count both name the same item.",
     ),
     "mid-split": Exercise(
+        rating=2,
         section=S3,
         prompt="Write `split_half(xs)`: return `(front, back)`, two new lists that together are `xs`, with the extra item in `front` when the length is odd. Build them with loops, no slicing. Work out the split index first, as a comment saying which range each half covers.",
         setup="",
@@ -325,6 +335,7 @@ def split_half(xs):
     ),
     # ---------- 4. Wraparound with % ----------
     "wrap-circular-rises": Exercise(
+        rating=2,
         section=S4,
         prompt="The list is a circle: after the last item comes the first. Write `circular_rises(xs)`: how many items are smaller than the one after them, using `xs[(i + 1) % n]`. Range line first.",
         setup="",
@@ -350,6 +361,7 @@ def circular_rises(xs):
         notes="On a circle there are n neighbor pairs, not n - 1: the extra one is last-to-first. With one item, it's its own next.",
     ),
     "wrap-rotated": Exercise(
+        rating=2,
         section=S4,
         prompt="Write `rotated(xs, k)`: a new list where the item at index `i` moves to index `(i + k) % n`. `k` can be bigger than `n`, or negative.",
         setup="",
@@ -371,6 +383,7 @@ against(rotated, lambda xs, k: [xs[(i - k) % len(xs)] for i in range(len(xs))], 
         notes="Filling by index lets each item go straight to its spot; appending would need the target order worked out first. Python's % keeps the result in [0, n) even for negative k.",
     ),
     "wrap-clock": Exercise(
+        rating=1,
         section=S4,
         prompt="Write `clock(h, d)`: the hour on a 12-hour clock `d` hours after hour `h`. Hours run 1 to 12, and `d` may be negative. No loop.",
         setup="",
@@ -388,6 +401,7 @@ against(clock, lambda h, d: [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11][(h + d) % 12
         notes="% wraps into [0, 12), but hours live in [1, 12]. (h + d) % 12 gets every hour right except 12, which comes out as 0: shift down first, wrap, then shift back.",
     ),
     "wrap-circle-sums": Exercise(
+        rating=2,
         section=S4,
         prompt="The list is a circle again. Write `circle_sums(xs)`: a new list where each item is replaced by itself plus its two neighbors on the circle. Range line first.",
         setup="",
@@ -414,6 +428,7 @@ def circle_sums(xs):
     ),
     # ---------- 5. Swaps ----------
     "swap-ends": Exercise(
+        rating=1,
         section=S5,
         prompt="Write `swap_ends(xs)`: in place, swap the first and last items, with `xs[i], xs[j] = xs[j], xs[i]`. A list with fewer than two items stays as it is. It returns nothing.",
         setup="",
@@ -441,6 +456,7 @@ against(lambda xs: (swap_ends(xs), xs)[1], lambda xs: xs[-1:] + xs[1:-1] + xs[:1
         notes="With one item, i and j are both 0 and the swap does nothing, so only the empty list needs the guard; the guard here covers both. Two plain assignments (xs[0] = xs[-1], then xs[-1] = xs[0]) would copy one value over the other.",
     ),
     "swap-pairs": Exercise(
+        rating=2,
         section=S5,
         prompt="Write `swap_pairs(xs)`: in place, swap items 0 and 1, then 2 and 3, and so on. An odd item left at the end stays put. Range line first: which indices does your loop visit?",
         setup="",
@@ -468,6 +484,7 @@ def swap_pairs(xs):
         notes="Visiting the right item of each pair means every i has a partner, so an odd leftover is never touched. range(0, n, 2) with xs[i + 1] needs n - 1 as its stop to say the same thing.",
     ),
     "swap-min-front": Exercise(
+        rating=2,
         section=S5,
         prompt="Write `min_to_front(xs)`: in place, swap the smallest item (its first occurrence) with the item at index 0. An empty list stays empty. It returns nothing.",
         setup="",
@@ -495,6 +512,7 @@ against(lambda xs: (min_to_front(xs), xs)[1], lambda xs: xs if not xs else (i :=
         notes="Find the index first, then swap. `xs[0], xs[xs.index(m)] = m, xs[0]` looks right but fails: xs[0] is assigned before xs.index(m) runs, so the index search finds the new value at 0.",
     ),
     "swap-bubble-pass": Exercise(
+        rating=2,
         section=S5,
         prompt="Write `bubble_pass(xs)`: walk once from left to right, and wherever an item is bigger than the one after it, swap them. Return how many swaps you made. After one pass the biggest item is at the end. Range line first.",
         setup="",

@@ -24,7 +24,8 @@
     "setup": "",
     "tests": "assert spread([0, 1, 0, 0]) == [1, 1, 1, 0]\nassert spread([0, 0, 0, 1]) == [0, 0, 1, 1]\nassert spread([1, 0, 0, 0]) == [1, 1, 0, 0]\nassert spread([0, 0, 0]) == [0, 0, 0]\nrow = [1, 0]\nassert spread(row) == [1, 1] and row == [1, 0]"
    }
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "`cells` is a list of packed cells, each 0, 1, 2 or 3, where a cell holds `old + 2 * new` for an old state and a new state that are each 0 or 1. Write `unpacked(cells)`: two new lists, `(olds, news)`, the old states and the new states in order. `unpacked([3, 2, 1, 0])` is `([1, 0, 1, 0], [1, 1, 0, 0])`. `cells` is left as it was. First, one line saying how each state is read out of a packed cell.",
@@ -51,7 +52,8 @@
     "setup": "",
     "tests": "assert unpacked([0, 1, 2, 3]) == ([0, 1, 0, 1], [0, 0, 1, 1])\nassert unpacked([3, 3]) == ([1, 1], [1, 1])\nassert unpacked([2]) == ([0], [1])\ncells = [1, 2]\nassert unpacked(cells) == ([1, 0], [0, 1]) and cells == [1, 2]"
    }
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "`row` is a list of cells, each 1 (live) or 0 (dead). Every cell changes at once: a cell is live next when at least two of *itself and its two neighbors* are live now, and a missing neighbor counts as dead. Write `step_majority(row)`: in place, with no second list, and returning nothing. `[1, 0, 1, 0, 0]` becomes `[0, 1, 0, 0, 0]`. First, one line saying what `row[j] % 2` is during the first loop, and one for the cell being marked.",
@@ -77,7 +79,8 @@
     "setup": "",
     "tests": "row = [0, 1, 1, 0, 1]\nstep_majority(row)\nassert row == [0, 1, 1, 1, 0]\nrow = [1, 0, 1, 0, 1]\nstep_majority(row)\nassert row == [0, 1, 0, 1, 0]\nrow = [1, 1]\nstep_majority(row)\nassert row == [1, 1]\nrow = [1]\nassert step_majority(row) is None and row == [0]"
    }
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "`grid` is a list of rows of 0s and 1s, with at least one row and one column. Write `beside(grid, r, c)`: how many of the up to four cells that share a *side* with `grid[r][c]` are live. Those are the cells above, below, left and right of it. Corners don't count, the cell itself doesn't count, and anything off the grid counts as dead. First, one line saying which cells are read, and one for `count`.",
@@ -104,7 +107,8 @@
     "setup": "",
     "tests": "g = [[0, 1, 0], [1, 1, 1], [0, 1, 0]]\nassert beside(g, 1, 1) == 4\nassert beside(g, 0, 0) == 2\nassert beside(g, 2, 1) == 1\nassert beside([[0, 1], [0, 0]], 1, 0) == 0\nassert beside([[1, 0], [0, 1]], 0, 0) == 0\nassert beside([[1]], 0, 0) == 0\nassert g == [[0, 1, 0], [1, 1, 1], [0, 1, 0]]"
    }
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "`grid` is a grid of 0s and 1s with at least one cell. Every cell changes at once, by this rule: a dead cell with exactly 2 live neighbors (of its up to eight) becomes live, and every live cell dies. Write `seeds_step(grid)`: in place, with no second grid, and returning nothing. `around_old(grid, r, c)` is given: it returns how many of the cells around `grid[r][c]` have a live old state (`cell % 2 == 1`), and it works on a partly marked grid. First, one line saying what `grid[r][c] % 2` is during the marking pass, and one for the cell being marked.",
@@ -130,7 +134,8 @@
     "setup": "def around_old(grid, r, c):\n    rows, cols = len(grid), len(grid[0])\n    count = 0\n    for rr in range(r - 1, r + 2):\n        for cc in range(c - 1, c + 2):\n            if (rr, cc) == (r, c):\n                continue\n            if 0 <= rr < rows and 0 <= cc < cols:\n                count += grid[rr][cc] % 2\n    return count\n",
     "tests": "g = [[1, 0, 1], [0, 0, 0]]\nseeds_step(g)\nassert g == [[0, 1, 0], [0, 1, 0]]\ng = [[1, 1], [1, 1]]\nseeds_step(g)\nassert g == [[0, 0], [0, 0]]\ng = [[1, 1], [0, 0]]\nseeds_step(g)\nassert g == [[0, 0], [1, 1]]\ng = [[0]]\nassert seeds_step(g) is None and g == [[0]]"
    }
-  ]
+  ],
+  "rating": 4
  },
  {
   "front": "`row` holds any whole numbers. Write `differences_in_place(row)`: in place, with no second list, each cell becomes itself minus the number its left neighbor held *before* the change. Cell 0 has no left neighbor, and the missing one counts as 0. `[5, 7, 10]` becomes `[5, 2, 3]`. It returns nothing. First, one line for the carried value: which cell's number it is, and its starting value.",
@@ -156,6 +161,7 @@
     "setup": "",
     "tests": "row = [2, 5, 5, 1]\ndifferences_in_place(row)\nassert row == [2, 3, 0, -4]\nrow = [-3, -1]\ndifferences_in_place(row)\nassert row == [-3, 2]\nrow = [0, 0, 9]\ndifferences_in_place(row)\nassert row == [0, 0, 9]\nrow = []\nassert differences_in_place(row) is None and row == []"
    }
-  ]
+  ],
+  "rating": 3
  }
 ]

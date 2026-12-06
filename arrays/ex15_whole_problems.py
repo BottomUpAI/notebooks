@@ -126,6 +126,7 @@ def _want_bonuses(scores):
 
 EXERCISES = {
     "ridge": Exercise(
+        rating=4,
         prompt=f"""### 1. The ridge
 
 `heights` is a list of numbers. Write `is_ridge(heights)`: `True` when the list climbs to one highest item and then descends to the end, and `False` otherwise. Every step on the way up is strictly higher, every step on the way down is strictly lower, and there is at least one step of each.
@@ -166,6 +167,7 @@ def is_ridge(heights):
 **Built from:** advance while a condition holds (02), neighbors by index (04), and the exit fact as the answer: where the index stopped, plus the failed test (03).""",
     ),
     "one-more": Exercise(
+        rating=4,
         prompt=f"""### 2. One more
 
 `digits` is a whole number written as a list of its digits, most significant first: `[1, 2, 9]` is 129. The list is never empty, and it has no leading zero unless the number is 0 itself, which is `[0]`.
@@ -203,6 +205,7 @@ def one_more(digits):
 **Built from:** move left, testing the current item (02), writing by index (01), a copy so the caller's list is left alone (07).""",
     ),
     "best-stretch": Exercise(
+        rating=5,
         prompt=f"""### 3. The best stretch
 
 `changes` holds one number per day: how much an account went up or down that day. The list is never empty. Write `best_stretch(changes)`: the largest total of any stretch of one or more days in a row.
@@ -243,6 +246,7 @@ def best_stretch(changes):
 **Built from:** running sums and a range sum as a difference of prefix sums (08), a running min paired with a later item, as in `max_rise` (08).""",
     ),
     "spans": Exercise(
+        rating=4,
         prompt=f"""### 4. Spans
 
 `nums` is a list of whole numbers in rising order, with no repeats. Write `spans(nums)`: a list of `(first, last)` pairs, one for each stretch of numbers that go up by exactly 1, in order. A number with no neighbor one above or one below it is a stretch on its own.
@@ -280,6 +284,7 @@ def spans(nums):
 **Built from:** advance while a condition holds and the run-length loop (02), closed ranges (03), append (07).""",
     ),
     "banner": Exercise(
+        rating=6,
         prompt=f"""### 5. The banner
 
 `poles` is a list of pole heights, none negative, and the poles stand one step apart. A banner hangs between two different poles. Its width is the number of steps between them, and its height is the height of the shorter pole.
@@ -321,6 +326,7 @@ def biggest_banner(poles):
 **Built from:** two pointers from the ends (05), the smaller side moves (13), running max (08).""",
     ),
     "sold-twice": Exercise(
+        rating=5,
         prompt=f"""### 6. Sold twice
 
 `tickets` is a list of `n` ticket numbers. Every number is one of 1 to `n`, and each number in the list appears once or twice. Write `sold_twice(tickets)`: a list of the numbers that appear twice.
@@ -360,6 +366,7 @@ def sold_twice(tickets):
 **Built from:** the index as a hash (14): the value `v` belongs in slot `v - 1`, settle every slot, then scan. Append (07).""",
     ),
     "next-arrangement": Exercise(
+        rating=6,
         prompt=f"""### 7. The next arrangement
 
 `digits` is a list of numbers. Its arrangements can be put in dictionary order, comparing item by item from the left: `[1, 2, 3]`, then `[1, 3, 2]`, then `[2, 1, 3]`, and so on up to `[3, 2, 1]`. Write `next_arrangement(digits)`: in place, rearrange the list into the next one in that order.
@@ -437,6 +444,7 @@ def next_arrangement(digits):
 **Built from:** move left, peeking at the item before (02), swaps (04), in-place reversal of a stretch (05 and 10).""",
     ),
     "ring-road": Exercise(
+        rating=6,
         prompt=f"""### 8. The ring road
 
 A delivery van drives a ring road with `n` stops, from stop 0 up to stop `n - 1` and then around to stop 0 again. At stop `i` there are `fuel[i]` liters waiting, and the leg from stop `i` to the next stop burns `need[i]`. The van starts with an empty tank, takes all the fuel at every stop it reaches, and can't drive a leg it doesn't have the fuel for.
@@ -479,6 +487,7 @@ def first_start(fuel, need):
 **Built from:** running sums (08), wraparound with `%` (04), a loop that stops on a condition (02).""",
     ),
     "bonuses": Exercise(
+        rating=7,
         prompt=f"""### 9. Bonuses
 
 `scores` holds one score per person, for people sitting in a row. Everyone gets a bonus of at least 1. Anyone with a higher score than a person sitting next to them must get a bigger bonus than that person.
@@ -529,3 +538,6 @@ Problems of this shape are usually rated hard.
 # One card tag per section, in order (`atom::<tag>`); tools/dsa_coverage.py checks each has a card.
 # This notebook has no sections, so every exercise shares the one unnamed section and the one tag.
 ATOMS = ("arrays-whole-problems",)
+
+SHOW_RATINGS = False   # working out how hard a problem is is part of these; the Reference says
+LOG_ATTEMPTS = True     # %%try <id> alone|hint|reference logs how each first pass went, privately

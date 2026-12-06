@@ -91,6 +91,7 @@ PAIRS = "(xs[i] + xs[j] for i in range(len(xs)) for j in range(i + 1, len(xs)))"
 EXERCISES = {
     # ---------- 1. Two pointers from the ends ----------
     "ends-mirror": Exercise(
+        rating=2,
         section=S1,
         prompt="Write `is_mirror(xs)`: whether `xs` reads the same forwards and backwards, with the loop above. No slicing. Meaning line and three answers first.",
         setup="",
@@ -124,6 +125,7 @@ def is_mirror(xs):
         notes="The Pythonic form builds a reversed copy and compares all of it. Fine here; the loop is the atom, and it stops at the first mismatch.",
     ),
     "ends-depth": Exercise(
+        rating=2,
         section=S1,
         prompt="Write `mirror_depth(xs)`: how many pairs match, counting from the outside in, before the first pair that doesn't. For `[1, 2, 3, 4, 1]` that's 1. Meaning line and three answers first; the return comes from the exit answer.",
         setup="",
@@ -151,6 +153,7 @@ def mirror_depth(xs):
         notes="The count is lo itself, because lo also counts the pairs outside. When every pair matches, lo stops at len(xs) // 2 for odd and even lengths alike.",
     ),
     "ends-count": Exercise(
+        rating=2,
         section=S1,
         prompt="Write `count_mismatches(xs)`: how many of the outside-in pairs don't match. No early exit this time. Meaning line and three answers first.",
         setup="",
@@ -181,6 +184,7 @@ def count_mismatches(xs):
         notes="The Pythonic form uses the mirror index -1 - i in place of hi, and len(xs) // 2 as the number of pairs.",
     ),
     "ends-fold": Exercise(
+        rating=2,
         section=S1,
         prompt="Write `fold(xs)`: the sums of the outside-in pairs, outermost first, as a new list. If there's a middle item, it goes last, on its own. For `[1, 2, 3]` that's `[4, 2]`. Meaning line and three answers first; the middle item is an exit question.",
         setup="",
@@ -213,6 +217,7 @@ def fold(xs):
     ),
     # ---------- 2. In-place reversal ----------
     "rev-whole": Exercise(
+        rating=2,
         section=S2,
         prompt="Write `reverse_in_place(xs)`: reverse `xs` in place with the loop above. It returns nothing. No slicing, no `reverse()`. Meaning line and three answers first.",
         setup="",
@@ -246,6 +251,7 @@ def reverse_in_place(xs):
         notes="`xs[:] = xs[::-1]` also works in place. `xs = xs[::-1]` doesn't: it rebinds the name, and the caller's list is unchanged, the same trap as `shift` in 01.",
     ),
     "rev-part": Exercise(
+        rating=2,
         section=S2,
         prompt="Write `reverse_part(xs, lo, hi)`: reverse the half-open stretch `xs[lo:hi]` in place, leaving the rest alone. It returns nothing. The pointers walk a closed range, so convert once, at the start. Meaning line and three answers first.",
         setup="",
@@ -277,6 +283,7 @@ def reverse_part(xs, lo, hi):
         notes="The - 1 appears once, where the half-open range you were given becomes the closed range the pointers walk. An empty stretch gives i > j, so the loop never runs.",
     ),
     "rev-fill": Exercise(
+        rating=2,
         section=S2,
         prompt="Write `mirror_fill(xs)`: in place, copy each left item over its partner on the right, so `xs` reads the same both ways (`[1, 2, 3, 4]` becomes `[1, 2, 2, 1]`). It returns nothing. Meaning line and three answers first.",
         setup="",
@@ -309,6 +316,7 @@ def mirror_fill(xs):
     ),
     # ---------- 3. One end at a time ----------
     "one-has-pair": Exercise(
+        rating=3,
         section=S3,
         prompt="Write `has_pair_sum(xs, t)` with the loop above: `xs` is sorted, and the answer is whether two items at different indices sum to `t`. Meaning line and three answers first, with the step answer for both branches.",
         setup="",
@@ -342,6 +350,7 @@ def has_pair_sum(xs, t):
         notes="No clean Pythonic form: checking every pair is one line, but it's O(n²), and it throws away the sortedness that makes this O(n).",
     ),
     "one-best": Exercise(
+        rating=3,
         section=S3,
         prompt="Write `best_under(xs, t)`: `xs` is sorted; return the largest sum of two items at different indices that's at most `t`, or `None` if no pair qualifies. Meaning line and three answers first; say why each branch settles its end.",
         setup="",
@@ -374,6 +383,7 @@ def best_under(xs, t):
         notes="Same movement as has_pair_sum; what changes is what the step carries. The s <= t branch settles lo because nothing larger than xs[hi] is left for it.",
     ),
     "one-count": Exercise(
+        rating=3,
         section=S3,
         prompt="Write `count_pairs_under(xs, t)`: `xs` is sorted; count the pairs of indices `i < j` with `xs[i] + xs[j] < t`. When `xs[lo]` works with `xs[hi]`, how many partners does it work with? Meaning line and three answers first.",
         setup="",

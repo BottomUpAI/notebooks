@@ -24,7 +24,8 @@
     "setup": "",
     "tests": "assert sheltered([1, 0, 1], 1) is True\nassert sheltered([1, 1, 1], 1) is False\nassert sheltered([0, 1], 0) is False\nassert sheltered([2, 1, 0], 1) is False\nassert sheltered([0, 3, 1, 2], 2) is True\nh = [2, 0, 2]\nassert sheltered(h, 1) is True and h == [2, 0, 2]"
    }
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "`heights` is a list of wall heights, none negative. `level_at(heights, i)` is given: the height water rises to above position `i`, which is the lower of the tallest wall at or left of `i` and the tallest wall at or right of `i`. Write `dry_positions(heights)`: a new list of the positions with no water above them, in order. `dry_positions([3, 0, 2])` is `[0, 2]`. First, one line for the list you build, and one saying how many times the row is read.",
@@ -51,7 +52,8 @@
     "setup": "def level_at(heights, i):\n    left = 0\n    for j in range(i + 1):\n        if heights[j] > left:\n            left = heights[j]\n    right = 0\n    for j in range(i, len(heights)):\n        if heights[j] > right:\n            right = heights[j]\n    if left < right:\n        return left\n    return right\n",
     "tests": "assert dry_positions([1, 0, 2, 0, 1]) == [0, 2, 4]\nassert dry_positions([3, 3]) == [0, 1]\nassert dry_positions([2, 1, 1, 2]) == [0, 3]\nh = [0, 4, 0]\nassert dry_positions(h) == [0, 1, 2] and h == [0, 4, 0]"
    }
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "`heights` is a list of wall heights, none negative. Write `water_list(heights)`: a new list the same length, in which item `i` is the water standing above position `i`. That is the lower of the tallest wall at or left of `i` and the tallest wall at or right of `i`, minus `heights[i]`. `water_list([4, 1, 0, 3])` is `[0, 2, 3, 0]`. Read the row a fixed number of times, however long it is: keep each side's maxima in a list. No `max()` or `min()`. First, one line for each of the three lists: what slot `i` holds.",
@@ -77,7 +79,8 @@
     "setup": "",
     "tests": "assert water_list([2, 1, 0, 1, 3]) == [0, 1, 2, 1, 0]\nassert water_list([0, 5, 0]) == [0, 0, 0]\nassert water_list([3, 0, 0, 3]) == [0, 3, 3, 0]\nh = [1, 0, 1]\nassert water_list(h) == [0, 1, 0] and h == [1, 0, 1]"
    }
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "`heights` is a list of wall heights, none negative. Write `water_by_ends(heights)`: a new list the same length, in which item `i` is the water standing above position `i`, made with *no* lists of maxima. Walk in from both ends, each end carrying its own running max, and fill each slot at the moment its position is read. `water_by_ends([4, 1, 0, 3])` is `[0, 2, 3, 0]`. First, one line each for `lo`, `hi`, `left` and `right`, and one saying which side moves.",
@@ -103,7 +106,8 @@
     "setup": "",
     "tests": "assert water_by_ends([3, 0, 0, 3]) == [0, 3, 3, 0]\nassert water_by_ends([0, 2, 0, 1]) == [0, 0, 1, 0]\nassert water_by_ends([2, 0, 3, 0, 1]) == [0, 2, 0, 1, 0]\nh = [1, 0, 1]\nassert water_by_ends(h) == [0, 1, 0] and h == [1, 0, 1]"
    }
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "`heights` is a list of wall heights, none negative, and the row has a drain at height `cap`: water anywhere in the row can't stand higher than `cap`, where `cap` is 0 or more. Write `trapped_capped(heights, cap)`: the total water the row holds. A wall taller than `cap` holds no water above itself. `trapped_capped([4, 1, 0, 3], 2)` is 3, and with `cap = 9` it is 5. One pass, no lists. First, one line each for `lo`, `hi`, `left`, `right` and `total`.",
@@ -129,7 +133,8 @@
     "setup": "",
     "tests": "assert trapped_capped([2, 0, 2], 1) == 1\nassert trapped_capped([2, 0, 2], 2) == 2\nassert trapped_capped([2, 0, 2], 5) == 2\nassert trapped_capped([6, 4, 6], 3) == 0\nassert trapped_capped([1, 0, 0, 1], 1) == 2\nh = [3, 0, 3]\nassert trapped_capped(h, 2) == 2 and h == [3, 0, 3]"
    }
-  ]
+  ],
+  "rating": 4
  },
  {
   "front": "`heights` is a list of wall heights, none negative, and `k` is 0 or more. Write `recent_tallest(heights, k)`: a new list the same length, in which item `i` is the tallest wall among positions `i - k` to `i`, both included, leaving out any position before the start of the row. `recent_tallest([5, 1, 2, 0], 1)` is `[5, 5, 2, 2]`. The plain way: read each stretch again. No `max()`. First, one line for `out[i]`, and one saying why a single carried max can't do this.",
@@ -156,6 +161,7 @@
     "setup": "",
     "tests": "assert recent_tallest([3, 0, 0, 0], 2) == [3, 3, 3, 0]\nassert recent_tallest([0, 2, 1], 1) == [0, 2, 2]\nassert recent_tallest([4, 3, 2, 1], 3) == [4, 4, 4, 4]\nh = [1, 0]\nassert recent_tallest(h, 1) == [1, 1] and h == [1, 0]"
    }
-  ]
+  ],
+  "rating": 3
  }
 ]

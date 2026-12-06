@@ -80,6 +80,7 @@ def _kept(fn: str) -> str:
 EXERCISES = {
     # ---------- 1. Fast and slow pointers ----------
     "fs-subsequence": Exercise(
+        rating=3,
         section=S1,
         prompt="Write `is_subsequence(sub, xs)`: `True` if the items of `sub` appear in `xs` in the same order, not necessarily next to each other. Both meaning lines and the three answers first, like the example above.",
         setup="",
@@ -112,6 +113,7 @@ def is_subsequence(sub, xs):
         notes="The Pythonic form hides the fast pointer inside an iterator: each `x in it` consumes items up to and including the match, so the next search starts after it. Neat, but the loop is the atom.",
     ),
     "fs-matched": Exercise(
+        rating=3,
         section=S1,
         prompt="Write `matched(sub, xs)`: how many items from the start of `sub` can be found in `xs` in order. For `matched([1, 2, 3], [1, 3, 2])` that's 2. Both meaning lines and three answers first; the return comes from the exit answer.",
         setup="",
@@ -141,6 +143,7 @@ def matched(sub, xs):
         notes="Same loop as is_subsequence; only the return changed. The slow pointer's meaning line already says what it counts, so the answer is i itself.",
     ),
     "fs-distinct-sorted": Exercise(
+        rating=2,
         section=S1,
         prompt="`xs` is sorted. Write `count_distinct(xs)`: how many different values it holds, with no set. Keep a slow index `s` on the last new value you've seen, and move it when the fast index finds a different one. Both meaning lines and three answers first.",
         setup="",
@@ -174,6 +177,7 @@ def count_distinct(xs):
         notes="The slow pointer now marks a position, not a count. Because xs is sorted, comparing with the last new value is enough; the set version works sorted or not, and ignores the order you were given.",
     ),
     "fs-first-gap": Exercise(
+        rating=3,
         section=S1,
         prompt="`xs` and `ys` are both sorted. Write `first_missing(xs, ys)`: the first value in `xs` that isn't anywhere in `ys`, or `None` if every one is. Walk both with their own index, moving whichever points at the smaller value. Meaning lines and three answers first.",
         setup="",
@@ -207,6 +211,7 @@ def first_missing(xs, ys):
     ),
     # ---------- 2. The write pointer ----------
     "wp-keep-positive": Exercise(
+        rating=2,
         section=S2,
         prompt="Write `keep_positive(xs)`: in place, move the items greater than 0 to the front, in their original order, and return how many there are. With `k = keep_positive(xs)`, `xs[:k]` is the kept items. No new list. Both meaning lines and the three answers first.",
         setup="",
@@ -244,6 +249,7 @@ def keep_positive(xs):
         notes="The `for` loop moves the read pointer for you; only the write pointer is manual. The Pythonic form passes the checks but builds a whole new list and then copies it back, which is the extra space the write pointer exists to avoid.",
     ),
     "wp-drop-value": Exercise(
+        rating=2,
         section=S2,
         prompt="Write `drop_value(xs, x)`: in place, remove every copy of `x`, keeping the rest in order at the front, and return how many are left. No new list. Meaning lines and three answers first.",
         setup="",
@@ -276,6 +282,7 @@ def drop_value(xs, x):
         notes="Only the keep test changed, and now it depends on an argument. Phrase it as what you keep (`!= x`), not what you skip, and the meaning line stays the same shape.",
     ),
     "wp-zeros-to-end": Exercise(
+        rating=3,
         section=S2,
         prompt="Write `zeros_to_end(xs)`: in place, move every 0 to the end, keeping the other items in their order. This time the whole list is the result, so it returns nothing. Compact first, then deal with the tail. Meaning lines and three answers for the compaction first.",
         setup="",
@@ -312,6 +319,7 @@ def zeros_to_end(xs):
         notes="The compaction is unchanged; what changed is that xs[w:] now matters. The exit answer says exactly which slots to fill: the half-open range [w, len(xs)).",
     ),
     "wp-dedupe-sorted": Exercise(
+        rating=3,
         section=S2,
         prompt="`xs` is sorted. Write `dedupe(xs)`: in place, keep one copy of each value at the front, in order, and return how many there are. The keep test now looks at what you've already written: an item is kept if it differs from the last kept one. Meaning lines and three answers first.",
         setup="",

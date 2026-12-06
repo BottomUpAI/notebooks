@@ -23,7 +23,8 @@
     "setup": "",
     "tests": "assert common_count([0, 5, 10, 15], [5, 6, 7, 15, 30]) == 2\n\nassert common_count([4], [1, 2, 3]) == 0"
    }
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "Write `match_end(sub, xs)`: the smallest `j` such that the items of `sub` all appear, in order, within `xs[:j]`, or `None` if they never all do. An empty `sub` gives 0. First, one comment line for each pointer: what it holds, which items it covers, its starting value. The return should follow from those lines, with no patching.",
@@ -49,7 +50,8 @@
     "setup": "",
     "tests": "assert match_end(\"ace\", \"abcde\") == 5\n\nassert match_end(\"aec\", \"abcde\") is None\n\nassert match_end(\"\", \"abc\") == 0"
    }
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "Write `drop_short(words, n)`: in place, keep the words with at least `n` letters at the front, in order, and return how many there are. With `k = drop_short(words, n)`, `words[:k]` is what's kept. No new list. First, one comment line for each pointer: what it holds, which items it covers, its starting value.",
@@ -75,7 +77,8 @@
     "setup": "",
     "tests": "words = [\"abc\", \"\", \"abcd\", \"ab\"]\nk = drop_short(words, 3)\nassert (k, words[:k]) == (2, [\"abc\", \"abcd\"])\n\nwords = [\"\", \"\"]\nassert drop_short(words, 0) == 2"
    }
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "`xs` is sorted. Write `dedupe_two(xs)`: in place, keep at most two copies of each value at the front, in order, and return how many items are kept. The keep test looks at what you've already written. First, one comment line for each pointer: what it holds, which items it covers, its starting value.",
@@ -101,7 +104,8 @@
     "setup": "",
     "tests": "xs = [0, 0, 0, 0, 0, 1]\nk = dedupe_two(xs)\nassert (k, xs[:k]) == (3, [0, 0, 1])\n\nxs = [2, 2]\nk = dedupe_two(xs)\nassert (k, xs[:k]) == (2, [2, 2])"
    }
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "Write `drop_none(xs)`: in place, remove every `None`, keeping the rest in order. This time the list itself gets shorter, and the function returns nothing. Compact first, then deal with the tail. First, one comment line for each pointer: what it holds, which items it covers, its starting value.",
@@ -127,6 +131,7 @@
     "setup": "",
     "tests": "xs = [None, \"a\", \"\"]\nsame = xs\ndrop_none(xs)\nassert xs == [\"a\", \"\"] and xs is same"
    }
-  ]
+  ],
+  "rating": 3
  }
 ]

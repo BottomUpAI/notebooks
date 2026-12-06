@@ -23,7 +23,8 @@
     "setup": "",
     "tests": "assert longest_climb([3, 1, 2, 3]) == 3\n\nassert longest_climb([1, 1, 1]) == 1\n\nassert longest_climb([0, 1]) == 2"
    }
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `fill_dips(xs)`: in place, raise every item that's smaller than the one before it to match it, so the list never goes down. `[3, 1, 4, 2]` becomes `[3, 3, 4, 4]`. It returns nothing. Range line first.",
@@ -49,7 +50,8 @@
     "setup": "",
     "tests": "xs = [1, 5, 2, 7, 0]\nfill_dips(xs)\nassert xs == [1, 5, 5, 7, 7]\n\nxs = [9, 8]\nfill_dips(xs)\nassert xs == [9, 9]"
    }
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `first_mismatch(xs)`: the left index of the outermost mirrored pair that differs, or `-1` if `xs` is a palindrome. Range line first.",
@@ -75,7 +77,8 @@
     "setup": "",
     "tests": "assert first_mismatch([1, 2, 2, 1]) == -1\n\nassert first_mismatch([1, 2, 5, 3, 1]) == 1\n\nassert first_mismatch([6]) == -1"
    }
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `mirror_left(xs)`: in place, copy the left half over the right half so the list reads the same both ways. `[1, 2, 3, 4]` becomes `[1, 2, 2, 1]`. It returns nothing. Range line first.",
@@ -101,7 +104,8 @@
     "setup": "",
     "tests": "xs = [9, 8, 0, 0]\nmirror_left(xs)\nassert xs == [9, 8, 8, 9]\n\nxs = [1, 2]\nmirror_left(xs)\nassert xs == [1, 1]"
    }
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `median(xs)` for a sorted, non-empty list: the middle item, or the average of the two middles when the count is even. Get the left middle from the closed range of indices and the right middle from the half-open one, with the same `(lo + hi) // 2`.",
@@ -127,7 +131,8 @@
     "setup": "",
     "tests": "assert median([0, 4]) == 2\n\nassert median([3, 3, 3]) == 3\n\nassert median([1, 2, 3, 4, 5, 6]) == 3.5"
    }
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Guests sit around a round table, listed in `xs` by seat. Write `best_pair(xs)`: the seat `i` where `xs[i]` plus the next seat's value is largest (the first such seat on a tie). The last seat's next is seat 0. `xs` has at least one item. Range line first.",
@@ -153,7 +158,8 @@
     "setup": "",
     "tests": "assert best_pair([2, 2, 2]) == 0\n\nassert best_pair([1, 2, 3]) == 1\n\nassert best_pair([0, 0, 5, 0]) == 1"
    }
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Days of the week are numbered 1 (Monday) to 7 (Sunday). Write `weekday(d, k)`: the day `k` days after day `d`. `k` can be negative or bigger than 7. No loop.",
@@ -179,7 +185,8 @@
     "setup": "",
     "tests": "assert all(weekday(d, 7) == d for d in range(1, 8))\n\nassert weekday(7, 0) == 7\n\nassert weekday(2, -10) == 6"
    }
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `max_to_end(xs)`: in place, swap the largest item (its first occurrence) with the last item. An empty list stays empty. It returns nothing. Find the index before you write the swap line.",
@@ -205,6 +212,7 @@
     "setup": "",
     "tests": "xs = [1, 4, 4, 2]\nmax_to_end(xs)\nassert xs == [1, 2, 4, 4]\n\nxs = [8, 7]\nmax_to_end(xs)\nassert xs == [7, 8]"
    }
-  ]
+  ],
+  "rating": 2
  }
 ]

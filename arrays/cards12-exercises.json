@@ -13,7 +13,8 @@
    "atom::next-in-copy",
    "src::notebook-exercise"
   ],
-  "pythonic": "def live_neighbors(row, i):\n    return sum(row[j] for j in (i - 1, i + 1) if 0 <= j < len(row))"
+  "pythonic": "def live_neighbors(row, i):\n    return sum(row[j] for j in (i - 1, i + 1) if 0 <= j < len(row))",
+  "rating": 2
  },
  {
   "front": "`live_neighbors(row, i)` is given: how many of cell `i`'s two neighbors in `row` are live (1), where a neighbor that would be off the row counts as dead. Write `next_row(row)`: a *new* list where cell `i` is 1 when exactly one of its neighbors in `row` is live, and 0 otherwise. `next_row([0, 1, 0, 0])` is `[1, 0, 1, 0]`. Preallocate and fill by index, and leave `row` as it was. First, one line for the new list: what slot `i` holds, and which slots are filled so far.",
@@ -29,7 +30,8 @@
    "atom::next-in-copy",
    "src::notebook-exercise"
   ],
-  "pythonic": "def next_row(row):\n    return [int(live_neighbors(row, i) == 1) for i in range(len(row))]"
+  "pythonic": "def next_row(row):\n    return [int(live_neighbors(row, i) == 1) for i in range(len(row))]",
+  "rating": 2
  },
  {
   "front": "Write `packed(old, new)`: one number that holds a cell's state now (`old`, 0 or 1) and its state next (`new`, 0 or 1), so that the result `% 2` gives `old` back and the result `// 2` gives `new`. `packed(1, 0)` is 1 and `packed(0, 1)` is 2. First, one line saying how each state is read back out of the result.",
@@ -44,7 +46,8 @@
    "two-states",
    "atom::two-in-one-cell",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 1
  },
  {
   "front": "`cells` is a list of packed cells, each 0, 1, 2 or 3. A packed cell holds `old + 2 * new`, for an old state and a new state that are each 0 or 1. Write `old_states(cells)`: a new list of their old states. `old_states([3, 2, 1, 0])` is `[1, 0, 1, 0]`. `cells` is left as it was. First, one line for the new list.",
@@ -60,7 +63,8 @@
    "atom::two-in-one-cell",
    "src::notebook-exercise"
   ],
-  "pythonic": "def old_states(cells):\n    return [cell % 2 for cell in cells]"
+  "pythonic": "def old_states(cells):\n    return [cell % 2 for cell in cells]",
+  "rating": 2
  },
  {
   "front": "`cells` is a list of packed cells, each 0, 1, 2 or 3. A packed cell holds `old + 2 * new`, for an old state and a new state that are each 0 or 1. Write `finish(cells)`: in place, replace each cell with its new state. `[3, 2, 1, 0]` becomes `[1, 1, 0, 0]`. It returns nothing. First, one line saying what a cell holds before its turn and what it holds after.",
@@ -76,7 +80,8 @@
    "atom::two-in-one-cell",
    "src::notebook-exercise"
   ],
-  "pythonic": "def finish(cells):\n    cells[:] = [cell // 2 for cell in cells]"
+  "pythonic": "def finish(cells):\n    cells[:] = [cell // 2 for cell in cells]",
+  "rating": 2
  },
  {
   "front": "`row` is a list of cells, each 1 (live) or 0 (dead). Every cell changes at once: a cell is live next when exactly one of its two neighbors is live now, and a missing neighbor counts as dead. Write `step_row(row)`: in place, with no second list, and returning nothing. Use two loops: mark each cell with its new state packed beside its old one, then finish. `[0, 1, 0, 0]` becomes `[1, 0, 1, 0]`. First, one line saying what `row[j] % 2` is during the first loop, and one for `i`.",
@@ -91,7 +96,8 @@
    "two-states",
    "atom::row-in-place",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "`row` is a list of cells, each 1 (live) or 0 (dead). Every cell changes at once: a cell is live next when exactly one of *itself and its left neighbor* is live now. Cell 0 has no left neighbor, and the missing one counts as dead. Write `step_row_left(row)`: in place, with no second list, and returning nothing. `[1, 1, 0]` becomes `[1, 0, 1]`. First, one line saying what `row[j] % 2` is during the first loop, and one for `i`.",
@@ -106,7 +112,8 @@
    "two-states",
    "atom::row-in-place",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "`row` is a list of cells, each 1 (live) or 0 (dead), and it is a circle: the last cell's right neighbor is cell 0, and cell 0's left neighbor is the last cell. Every cell changes at once: a cell is live next when exactly one of its two neighbors is live now. Write `step_circle(row)`: in place, with no second list, and returning nothing. The neighbors of cell `i` are cells `(i - 1) % n` and `(i + 1) % n`, even when those are the same cell or cell `i` itself. First, one line saying what `row[j] % 2` is during the first loop, one for `i`, and one for the two neighbor indices.",
@@ -121,7 +128,8 @@
    "two-states",
    "atom::row-in-place",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "`grid` is a list of rows of 0s and 1s, with at least one row and one column. Write `around(grid, r, c)`: how many of the up to eight cells around `grid[r][c]` are live. Loop over the 3-by-3 block centered on the cell; the cell itself isn't counted, and anything off the grid counts as dead. First, one line each for `(r, c)`, for `rr` and `cc`, and for `count`.",
@@ -136,7 +144,8 @@
    "two-states",
    "atom::grid-neighbors",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "`around(grid, r, c)` is given: how many of the up to eight cells around `grid[r][c]` are live, not counting the cell itself, with anything off the grid counting as dead. `grid` is a list of rows of 0s and 1s, with at least one row and one column. Write `neighbor_counts(grid)`: a *new* grid of the same shape, where each cell holds the number of live cells around that cell of `grid`. `neighbor_counts([[1, 0], [0, 1]])` is `[[1, 2], [2, 1]]`. `grid` is left as it was. First, one line for the new grid: what `out[r][c]` holds, and how its rows are made.",
@@ -152,7 +161,8 @@
    "atom::grid-neighbors",
    "src::notebook-exercise"
   ],
-  "pythonic": "def neighbor_counts(grid):\n    return [[around(grid, r, c) for c in range(len(grid[0]))] for r in range(len(grid))]"
+  "pythonic": "def neighbor_counts(grid):\n    return [[around(grid, r, c) for c in range(len(grid[0]))] for r in range(len(grid))]",
+  "rating": 3
  },
  {
   "front": "`around(grid, r, c)` is given: how many of the up to eight cells around `grid[r][c]` are live, not counting the cell itself, with anything off the grid counting as dead. `grid` is a list of rows of 0s and 1s, with at least one row and one column. Write `next_grid(grid)`: a *new* grid holding the next state of every cell under the Game of Life rule. A live cell with 2 or 3 live neighbors stays live, a dead cell with exactly 3 becomes live, and every other cell is dead. `grid` is left as it was. First, one line for the new grid.",
@@ -167,7 +177,8 @@
    "two-states",
    "atom::grid-neighbors",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "`grid` is a grid of packed cells, each 0, 1, 2 or 3, with at least one cell. A packed cell holds `old + 2 * new`, for an old state and a new state that are each 0 or 1. Write `around_old(grid, r, c)`: how many of the up to eight cells around `grid[r][c]` have a live *old* state. The cell itself isn't counted, and anything off the grid counts as dead. On a grid of plain 0s and 1s it counts the live cells around the cell. First, one line for `(r, c)` and one for `count`.",
@@ -182,7 +193,8 @@
    "two-states",
    "atom::life-in-place",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "`around_old(grid, r, c)` is given: how many of the up to eight cells around `grid[r][c]` have a live old state (`% 2` is 1), so it still counts correctly on a grid that is partly marked. `grid` is a grid of 0s and 1s with at least one cell. Write `life_step(grid)`: in place, give every cell its next state under the Game of Life rule, all at once. A live cell with 2 or 3 live neighbors stays live, a dead cell with exactly 3 becomes live, and every other cell is dead. It returns nothing and makes no second grid. First, one line saying what `grid[r][c] % 2` is during the marking pass, and one for the cell being marked.",
@@ -197,7 +209,8 @@
    "two-states",
    "atom::life-in-place",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 4
  },
  {
   "front": "`around_old(grid, r, c)` is given: how many of the up to eight cells around `grid[r][c]` have a live old state (`% 2` is 1), so it still counts correctly on a grid that is partly marked. `grid` is a grid of 0s and 1s with at least one cell. Write `life_step_changed(grid)`: in place and with no second grid, give every cell its next state under the Game of Life rule, all at once, and return how many cells changed state. A live cell with 2 or 3 live neighbors stays live, a dead cell with exactly 3 becomes live, and every other cell is dead. A grid that stays the same returns 0. First, one line saying what `grid[r][c] % 2` is during the marking pass, one for the cell being marked, and one saying which packed values mean a cell changed.",
@@ -212,7 +225,8 @@
    "two-states",
    "atom::life-in-place",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 4
  },
  {
   "front": "`row` holds any whole numbers. Write `smoothed(row)`: a *new* list where each cell is itself plus its two neighbors in `row`, with a missing neighbor counting as 0. `smoothed([1, 2, 3])` is `[3, 6, 5]`, and `row` is left as it was. Preallocate and fill by index. First, one line for the new list.",
@@ -228,7 +242,8 @@
    "atom::no-spare-room",
    "src::notebook-exercise"
   ],
-  "pythonic": "def smoothed(row):\n    return [sum(row[max(i - 1, 0):i + 2]) for i in range(len(row))]"
+  "pythonic": "def smoothed(row):\n    return [sum(row[max(i - 1, 0):i + 2]) for i in range(len(row))]",
+  "rating": 2
  },
  {
   "front": "`row` holds any whole numbers. Write `smooth_in_place(row)`: in place, with no second list, each cell becomes itself plus the numbers its two neighbors held *before* the change, with a missing neighbor counting as 0. It returns nothing. `[1, 2, 3]` becomes `[3, 6, 5]`. The numbers can be anything, so nothing can be packed into a cell. First, one line for the carried value: which cell's number it is, and its starting value.",
@@ -243,6 +258,7 @@
    "two-states",
    "atom::no-spare-room",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 3
  }
 ]

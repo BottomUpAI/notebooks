@@ -12,7 +12,8 @@
    "triple-reversal",
    "atom::rotate-by-one",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `rotate_one_left(xs)`: in place, move every item one slot to the left and the first item to the last slot. `[1, 2, 3, 4]` becomes `[2, 3, 4, 1]`. It returns nothing. First, one line for the held item and one for what the loop does to slot `i`; the second line decides which way the loop runs.",
@@ -27,7 +28,8 @@
    "triple-reversal",
    "atom::rotate-by-one",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "`rotate_one(xs)` is given: it moves every item of `xs` one slot to the right, in place, with the last item going to slot 0. Write `rotate_slow(xs, k)` for `k >= 0`: rotate `xs` right by `k`, in place, by calling `rotate_one` the right number of times. `[1, 2, 3, 4, 5]` with `k = 2` becomes `[4, 5, 1, 2, 3]`, and `k` can be larger than the list is long. First, one line saying how many calls are needed and why that number is enough.",
@@ -42,7 +44,8 @@
    "triple-reversal",
    "atom::rotate-by-one",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "`reverse_part(xs, lo, hi)` is given: it reverses the half-open stretch `xs[lo:hi]` in place and leaves the rest alone. Write `reverse_last(xs, k)` for `0 <= k <= len(xs)`: in place, reverse the last `k` items and leave the rest alone. `[1, 2, 3, 4, 5]` with `k = 3` becomes `[1, 2, 5, 4, 3]`. Call `reverse_part`. First, one line saying which half-open stretch the last `k` items are.",
@@ -57,7 +60,8 @@
    "triple-reversal",
    "atom::reverse-blocks",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "`reverse_part(xs, lo, hi)` is given: it reverses the half-open stretch `xs[lo:hi]` in place and leaves the rest alone. Write `reverse_sides(xs, m)` for `0 <= m <= len(xs)`: in place, reverse `xs[:m]` and reverse `xs[m:]`, each on its own. `[1, 2, 3, 4, 5]` with `m = 2` becomes `[2, 1, 5, 4, 3]`. Call `reverse_part`. First, one line naming each stretch as a half-open range.",
@@ -72,7 +76,8 @@
    "triple-reversal",
    "atom::reverse-blocks",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "`reverse_part(xs, lo, hi)` is given: it reverses the half-open stretch `xs[lo:hi]` in place and leaves the rest alone. Write `rotate(xs, k)`: in place, move the item at index `i` to index `(i + k) % n`, with three calls to `reverse_part` and no second list. `[1, 2, 3, 4, 5]` with `k = 2` becomes `[4, 5, 1, 2, 3]`. `k` can be any integer, and it returns nothing. First, one line for `k` after wrapping and one for what `xs[:k]` and `xs[k:]` hold after the whole reversal.",
@@ -88,7 +93,8 @@
    "atom::triple-reversal",
    "src::notebook-exercise"
   ],
-  "pythonic": "def rotate(xs, k):\n    n = len(xs)\n    if n == 0:\n        return\n    cut = n - k % n\n    xs[:] = xs[cut:] + xs[:cut]"
+  "pythonic": "def rotate(xs, k):\n    n = len(xs)\n    if n == 0:\n        return\n    cut = n - k % n\n    xs[:] = xs[cut:] + xs[:cut]",
+  "rating": 4
  },
  {
   "front": "`reverse_part(xs, lo, hi)` is given: it reverses the half-open stretch `xs[lo:hi]` in place and leaves the rest alone. Write `rotate_left(xs, k)`: in place, move the item at index `i` to index `(i - k) % n`, with three calls to `reverse_part` and no second list. `[1, 2, 3, 4, 5]` with `k = 2` becomes `[3, 4, 5, 1, 2]`. `k` can be any integer, and it returns nothing. The block that moves is the *first* `k` items. First, one line for `k` after wrapping and one for where the two blocks sit after the whole reversal.",
@@ -103,7 +109,8 @@
    "triple-reversal",
    "atom::triple-reversal",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "`reverse_part(xs, lo, hi)` is given: it reverses the half-open stretch `xs[lo:hi]` in place and leaves the rest alone. Write `rotate_parts_first(xs, k)`: in place, move the item at index `i` to index `(i + k) % n`, with three calls to `reverse_part`, the whole reversal *last*: reverse each block where it stands, then reverse everything. `[1, 2, 3, 4, 5]` with `k = 2` becomes `[4, 5, 1, 2, 3]`, and `k` can be any integer. First, one line for `k` after wrapping and one for which two stretches the blocks are *before* anything has moved.",
@@ -118,7 +125,8 @@
    "triple-reversal",
    "atom::triple-reversal",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "`reverse_part(xs, lo, hi)` is given: it reverses the half-open stretch `xs[lo:hi]` in place and leaves the rest alone. `chars` is a list of characters: words of letters with exactly one space between them, and no space at either end. Write `reverse_each_word(chars)`: in place, reverse the letters of each word and leave the words where they are. `list(\"the sky\")` becomes `list(\"eht yks\")`. It returns nothing.\n\nFirst, one line for `start` and one for `end`.",
@@ -133,7 +141,8 @@
    "triple-reversal",
    "atom::reverse-words",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "`reverse_each_word(chars)` is given: it reverses the letters of each word of `chars` in place and leaves the words and spaces where they are. `reverse_part(xs, lo, hi)` is given: it reverses the half-open stretch `xs[lo:hi]` in place and leaves the rest alone. `chars` is a list of characters: words of letters with exactly one space between them, and no space at either end. Write `reverse_words(chars)`: in place, put the words in the opposite order, each word still reading forwards. `list(\"the sky is blue\")` becomes `list(\"blue is sky the\")`. It returns nothing. Call `reverse_part` and `reverse_each_word`. First, one line for what the list holds after the whole reversal.",
@@ -148,7 +157,8 @@
    "triple-reversal",
    "atom::reverse-words",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "Write `rotated_text(s, k)`: a new string in which the character at index `i` of `s` sits at index `(i + k) % n`. `rotated_text(\"abcde\", 2)` is `\"deabc\"`. `k` can be any integer. First, one line for `k` after wrapping and one for `cut`, the index where the string is cut.",
@@ -163,7 +173,8 @@
    "triple-reversal",
    "atom::rotate-new",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `rotated_copy(xs, k)`: a *new* list in which the item at index `i` of `xs` sits at index `(i + k) % n`. The caller's list must be left as it was. `rotated_copy([1, 2, 3, 4, 5], 2)` is `[4, 5, 1, 2, 3]`. `k` can be any integer. First, one line for what `out[j]` holds.",
@@ -179,6 +190,7 @@
    "atom::rotate-new",
    "src::notebook-exercise"
   ],
-  "pythonic": "def rotated_copy(xs, k):\n    n = len(xs)\n    if n == 0:\n        return []\n    cut = n - k % n\n    return xs[cut:] + xs[:cut]"
+  "pythonic": "def rotated_copy(xs, k):\n    n = len(xs)\n    if n == 0:\n        return []\n    cut = n - k % n\n    return xs[cut:] + xs[:cut]",
+  "rating": 2
  }
 ]

@@ -95,6 +95,7 @@ PAIRS = "lambda r: ((a := r.randint(0, 9), r.randint(a, 10)), (b := r.randint(0,
 EXERCISES = {
     # ---------- 1. Three questions for a loop index ----------
     "three-leading": Exercise(
+        rating=2,
         section=S1,
         prompt="Write `leading_zeros(xs)`: how many zeros `xs` starts with. First, as comments: the meaning line (`# meaning: xs[:j] is all zeros`), then start, step and exit, like the example above. Then the loop.",
         setup="",
@@ -119,6 +120,7 @@ def leading_zeros(xs):
         notes="The forward version of the example: the stretch is before j, so it starts empty at 0. The answer is j itself, with no arithmetic.",
     ),
     "three-strip": Exercise(
+        rating=2,
         section=S1,
         prompt="Write `strip_len(xs, x)`: the length of `xs` with its trailing copies of `x` removed. Peek at the item before `j`. Meaning line and three answers first.",
         setup="",
@@ -143,6 +145,7 @@ def strip_len(xs, x):
         notes="trimmed_length with any value in place of the space. Same meaning line, so the same start, test and return.",
     ),
     "three-count-trailing": Exercise(
+        rating=2,
         section=S1,
         prompt="Write `count_trailing(xs, x)`: how many copies of `x` `xs` ends with. This time test the item you're on (`j >= 0`). Meaning line and three answers first; the return comes from the exit answer.",
         setup="",
@@ -168,6 +171,7 @@ def count_trailing(xs, x):
     ),
     # ---------- 2. Half-open ranges ----------
     "half-sum": Exercise(
+        rating=2,
         section=S2,
         prompt="Write `range_sum(xs, lo, hi)`: the sum of `xs[lo:hi]`, with the loop above. No `sum()`, no slicing. `lo == hi` is the empty range. Meaning line and three answers first.",
         setup="",
@@ -195,6 +199,7 @@ def range_sum(xs, lo, hi):
         notes="The Pythonic form breaks this exercise's rule on purpose. The meaning line uses a half-open range itself: xs[lo:i].",
     ),
     "half-overlap": Exercise(
+        rating=2,
         section=S2,
         prompt="`a` and `b` are half-open ranges, each a `(lo, hi)` pair. Write `overlap(a, b)`: how many integers are in both. No loop this time: work it out from the ends.",
         setup="",
@@ -216,6 +221,7 @@ against(overlap, lambda a, b: len(set(range(*a)) & set(range(*b))), {PAIRS})""",
         notes="The overlap is [max of the los, min of the his). Its length is hi - lo, which goes negative when the ranges don't meet; max(0, ...) is the empty case. Touching ranges like [0, 5) and [5, 8) share nothing.",
     ),
     "half-chunks": Exercise(
+        rating=2,
         section=S2,
         prompt="Write `chunks(n, k)`: split `[0, n)` into half-open pieces of length `k` (the last one may be shorter), as a list of `(lo, hi)` pairs. For `chunks(7, 3)` that's `[(0, 3), (3, 6), (6, 7)]`. Meaning line and three answers first.",
         setup="",
@@ -246,6 +252,7 @@ def chunks(n, k):
     ),
     # ---------- 3. Closed ranges ----------
     "closed-sum": Exercise(
+        rating=2,
         section=S3,
         prompt="Write `closed_sum(xs, lo, hi)`: the sum of `xs[lo]` through `xs[hi]`, both included, with the loop above. No `sum()`, no slicing. `lo > hi` is the empty range. Meaning line and three answers first.",
         setup="",
@@ -273,6 +280,7 @@ def closed_sum(xs, lo, hi):
         notes="The range you were given is closed; the one the meaning line talks about is still half-open. The + 1 shows up exactly once, where they meet.",
     ),
     "closed-overlap": Exercise(
+        rating=2,
         section=S3,
         prompt="`a` and `b` are closed ranges, each a `(lo, hi)` pair with `lo <= hi`. Write `closed_overlap(a, b)`: how many integers are in both. No loop.",
         setup="",
@@ -294,6 +302,7 @@ against(closed_overlap, lambda a, b: len(set(range(a[0], a[1] + 1)) & set(range(
         notes="Same ends as the half-open overlap; only the length formula changes. Touching closed ranges like [0, 5] and [5, 8] share one integer.",
     ),
     "closed-halves": Exercise(
+        rating=1,
         section=S3,
         prompt="Write `halves(lo, hi)` for a closed range `[lo, hi]` with `lo <= hi`: split it at `mid = (lo + hi) // 2` into two closed ranges that cover it with no overlap, `mid` in the first. Return them as `((lo, a), (b, hi))`.",
         setup="",

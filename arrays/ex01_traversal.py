@@ -51,6 +51,7 @@ SMALL_V = "lambda r: ([r.randint(0, 3) for _ in range(r.randint(0, 12))], r.rand
 EXERCISES = {
     # ---------- 1. By value ----------
     "by-value": Exercise(
+        rating=2,
         section=S[0],
         prompt="Write `count_above(temps, t)`, the number of readings above `t`.",
         setup=TEMPS,
@@ -72,6 +73,7 @@ assert count_above([], 0) == 0""",
         notes="A count is a sum of comparisons: True counts as 1.",
     ),
     "by-value-sum": Exercise(
+        rating=2,
         section=S[0],
         prompt="Write `total_above(temps, t)`, the sum of the readings above `t`.",
         setup=TEMPS,
@@ -93,6 +95,7 @@ against(total_above, lambda xs, t: sum(x for x in xs if x > t), {INTS_T})""",
         notes="Same loop as count_above; only what you add changes: x instead of 1.",
     ),
     "by-value-between": Exercise(
+        rating=2,
         section=S[0],
         prompt="Write `count_between(temps, lo, hi)`, the number of readings from `lo` to `hi`, both included.",
         setup=TEMPS,
@@ -117,6 +120,7 @@ against(count_between, lambda xs, lo, hi: sum(lo <= x <= hi for x in xs), lambda
     ),
     # ---------- 2. By index ----------
     "by-index": Exercise(
+        rating=2,
         section=S[1],
         prompt="Write `clamp(temps, hi)`. It changes the list in place, replacing every reading above `hi` with `hi`, and returns nothing.",
         setup=TEMPS,
@@ -136,6 +140,7 @@ assert clamp([1], 0) is None""",
         notes="A value loop can't do this: `x = hi` rebinds the name x, not the slot in the list. No comprehension either: it changes the list in place.",
     ),
     "by-index-floor": Exercise(
+        rating=2,
         section=S[1],
         prompt="Write `raise_floor(temps, lo)`. In place, every reading below `lo` becomes `lo`. It returns nothing.",
         setup=TEMPS,
@@ -159,6 +164,7 @@ assert raise_floor([1], 5) is None""",
         notes="clamp with the comparison flipped.",
     ),
     "by-index-shift": Exercise(
+        rating=2,
         section=S[1],
         prompt="Write `shift(temps, d)`. In place, add `d` to every reading. It returns nothing.",
         setup=TEMPS,
@@ -178,6 +184,7 @@ assert shift([1], 1) is None""",
     ),
     # ---------- 3. Index and value together ----------
     "enumerate": Exercise(
+        rating=2,
         section=S[2],
         prompt="Write `indices_above(temps, t)`, a list of the indices whose reading is above `t`.",
         setup=TEMPS,
@@ -197,6 +204,7 @@ assert indices_above([], 0) == []""",
         notes="enumerate gives (index, value) pairs: no temps[i] lookups. It's a filter (each index goes in or out on its own), so a comprehension fits.",
     ),
     "enumerate-of": Exercise(
+        rating=2,
         section=S[2],
         prompt="Write `indices_of(xs, v)`, a list of every index where `xs` holds `v`.",
         setup="",
@@ -218,6 +226,7 @@ against(indices_of, lambda xs, v: [i for i in range(len(xs)) if xs[i] == v], {SM
         notes="xs.index(v) finds only the first one.",
     ),
     "enumerate-pairs": Exercise(
+        rating=2,
         section=S[2],
         prompt="Write `pairs_above(temps, t)`, a list of `(day, reading)` tuples for the readings above `t`.",
         setup=TEMPS,
@@ -238,6 +247,7 @@ assert pairs_above([], 0) == []""",
     ),
     # ---------- 4. Values, backwards ----------
     "reverse-values": Exercise(
+        rating=2,
         section=S[3],
         prompt="Write `newest_first_above(temps, t)`, the readings above `t`, newest first.",
         setup=TEMPS,
@@ -257,6 +267,7 @@ assert newest_first_above([], 0) == []""",
         notes="reversed(xs) walks backwards without copying (xs[::-1] builds a new list). It's a filter, so a comprehension fits.",
     ),
     "reverse-values-all": Exercise(
+        rating=2,
         section=S[3],
         prompt="Write `newest_first(temps)`, a new list of every reading, newest first. Leave `temps` as it was.",
         setup=TEMPS,
@@ -275,6 +286,7 @@ assert newest_first([]) == []""",
         notes="The slice is the canonical reversed copy. `list(reversed(temps))` gives the same list and follows from this section, but it's not what experienced Python programmers write: reversed() only saves memory when you walk the values without keeping them. temps.reverse() would flip the caller's list in place and return None.",
     ),
     "reverse-values-capped": Exercise(
+        rating=2,
         section=S[3],
         prompt="Write `newest_first_capped(temps, hi)`: every reading, newest first, with any reading above `hi` given as `hi`.",
         setup=TEMPS,
@@ -297,6 +309,7 @@ assert newest_first_capped([], 0) == []""",
     ),
     # ---------- 5. Index, backwards ----------
     "reverse-index": Exercise(
+        rating=2,
         section=S[4],
         prompt="Write `last_above(temps, t)`, the index of the last reading above `t`, or `-1`.",
         setup=TEMPS,
@@ -315,6 +328,7 @@ assert last_above([], 0) == -1""",
         notes="Start at len - 1, stop *before* -1 (so index 0 is included), step -1. No comprehension: it stops early.",
     ),
     "reverse-index-of": Exercise(
+        rating=2,
         section=S[4],
         prompt="Write `last_index_of(xs, v)`, the index of the last `v` in `xs`, or `-1`.",
         setup="",
@@ -335,6 +349,7 @@ against(last_index_of, lambda xs, v: max((i for i, x in enumerate(xs) if x == v)
         notes="Searching from the end means the first hit is the last one.",
     ),
     "reverse-index-all": Exercise(
+        rating=2,
         section=S[4],
         prompt="Write `indices_newest_first_above(temps, t)`, the indices of the readings above `t`, last day first.",
         setup=TEMPS,
@@ -357,6 +372,7 @@ assert indices_newest_first_above([], 0) == []""",
     ),
     # ---------- 6. Neighbors ----------
     "adjacent-pairs": Exercise(
+        rating=2,
         section=S[5],
         prompt="Write `rises(temps)`, the number of days warmer than the day before.",
         setup=TEMPS,
@@ -378,6 +394,7 @@ assert rises([]) == 0""",
         notes="zip stops at the shorter list, so there's no off-by-one to guard. itertools.pairwise(temps) does the same without the slice copy.",
     ),
     "adjacent-diffs": Exercise(
+        rating=2,
         section=S[5],
         prompt="Write `changes(temps)`, the list of day-to-day changes: each reading minus the one before it.",
         setup=TEMPS,
@@ -396,6 +413,7 @@ assert changes([]) == []""",
         notes="One shorter than the input: n readings have n - 1 gaps.",
     ),
     "adjacent-peaks": Exercise(
+        rating=2,
         section=S[5],
         prompt="Write `peaks(temps)`, the number of days warmer than both the day before and the day after. The first and last days don't count.",
         setup=TEMPS,
@@ -420,6 +438,7 @@ assert peaks([]) == 0""",
     ),
     # ---------- 7. Carrying state ----------
     "running-total": Exercise(
+        rating=2,
         section=S[6],
         prompt="Write `running(xs)`, the list of running sums. For `[1, 2, 3, 4]` that's `[1, 3, 6, 10]`.",
         setup=TEMPS,
@@ -441,6 +460,7 @@ def running(xs):
         notes="No comprehension: each step depends on the one before. The library has it, though. This loop comes back as prefix sums.",
     ),
     "state-max": Exercise(
+        rating=2,
         section=S[6],
         prompt="Write `warmest(temps)`, the highest reading, without `max()`. `temps` is never empty.",
         setup=TEMPS,
@@ -462,6 +482,7 @@ against(warmest, max, {NONEMPTY})""",
         notes="Start from the first reading, not 0: 0 is wrong when every reading is negative. The Pythonic form breaks this exercise's rule on purpose: in real code it's just max(temps). There's no clean Pythonic form without max(): sorted(temps)[-1] sorts the whole list, O(n log n), to read one value, and functools.reduce is this loop in disguise.",
     ),
     "state-running-max": Exercise(
+        rating=2,
         section=S[6],
         prompt="Write `running_max(xs)`, the warmest reading so far at each step. For `[1, 3, 2, 5]` that's `[1, 3, 3, 5]`.",
         setup=TEMPS,
@@ -489,6 +510,7 @@ def running_max(xs):
     ),
     # ---------- 8. Stopping early ----------
     "first-match": Exercise(
+        rating=2,
         section=S[7],
         prompt="Write `first_above(temps, t)`, the index of the first reading above `t`, or `-1`.",
         setup=TEMPS,
@@ -509,6 +531,7 @@ assert first_above([], 0) == -1""",
         notes="Return stops at the first hit. A list comprehension can't stop early, but next() over a generator takes just the first match, with -1 as the default.",
     ),
     "early-any": Exercise(
+        rating=2,
         section=S[7],
         prompt="Write `any_freezing(temps)`: `True` if any reading is 32 or below, else `False`. Stop looking once you know.",
         setup=TEMPS,
@@ -531,6 +554,7 @@ assert any_freezing([30, None]) is True""",
         notes="The None case checks that you stopped: comparing None to 32 raises. any() over a generator stops at the first True.",
     ),
     "early-all": Exercise(
+        rating=2,
         section=S[7],
         prompt="Write `all_above(temps, t)`: `True` if every reading is above `t`, else `False`. Stop looking once you know.",
         setup=TEMPS,
@@ -552,6 +576,7 @@ assert all_above([], 0) is True""",
     ),
     # ---------- 9. Steps ----------
     "every-other": Exercise(
+        rating=1,
         section=S[8],
         prompt="Write `every_other(xs, start)`, the readings at `start`, `start + 2`, and so on.",
         setup=TEMPS,
@@ -565,6 +590,7 @@ assert every_other([], 0) == []""",
         notes="Here the slice is the atom, not a shortcut for a loop: xs[start:stop:step], any part can be left out, and a negative step walks backwards.",
     ),
     "step-kth": Exercise(
+        rating=1,
         section=S[8],
         prompt="Write `every_kth(xs, k)`, the items at index 0, `k`, `2k`, and so on.",
         setup="",
@@ -580,6 +606,7 @@ assert every_kth([], 2) == []""",
         notes="Start and stop left out; the step can be any variable.",
     ),
     "step-backwards": Exercise(
+        rating=1,
         section=S[8],
         prompt="Write `backwards_every_other(xs)`: the last item, then every other one going back toward the start.",
         setup="",

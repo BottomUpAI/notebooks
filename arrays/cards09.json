@@ -23,7 +23,8 @@
     "setup": "",
     "tests": "assert leaders([1, 9, 9, 2]) == [9, 2]\n\nassert leaders([0, -1, -2]) == [0, -1, -2]\n\nassert leaders([7, 7, 7]) == [7]\n\nassert leaders([3, 8]) == [8]"
    }
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `others_odd(xs)`: a new list in which item `i` is how many of the *other* items of `xs` are odd. `others_odd([1, 2, 3])` is `[1, 2, 1]`. One pass for the whole, one pass to take each item back out. First, one line for the total and one for `out[i]`, saying what is taken back out and when.",
@@ -50,7 +51,8 @@
     "setup": "",
     "tests": "assert others_odd([0, 0, 1]) == [1, 1, 0]\n\nassert others_odd([9, 2]) == [0, 1]\n\nassert others_odd([-1, -2, -3]) == [1, 2, 1]\n\nassert others_odd([6, 6, 6]) == [0, 0, 0]"
    }
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "An item is settled if nothing before it is larger and nothing after it is smaller, so sorting the list would leave it where it is. Write `settled(xs)`: how many items of `xs` are settled. `settled([1, 3, 2, 4])` is `2` (the 1 and the 4). Use two side lists; `max(a, b)` and `min(a, b)` on two numbers are fine, but not on a list or slice. First, one line for each side list: what a slot holds, and what stands for an empty side.",
@@ -76,7 +78,8 @@
     "setup": "",
     "tests": "assert settled([4, 1, 2, 3]) == 0\n\nassert settled([0, 0, 1, 0]) == 2\n\nassert settled([-2, -1]) == 2\n\nassert settled([1, 2, 0, 3, 4]) == 2"
    }
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "Write `levels(xs)`: a new list in which item `i` is the smaller of two numbers: the largest of `xs[:i + 1]` and the largest of `xs[i:]`. Both stretches include `xs[i]` itself. `levels([3, 1, 2])` is `[3, 2, 2]`. One output list and one carried value on the way back, no side lists; `max(a, b)` and `min(a, b)` on two numbers are fine. First, one line for what `out[i]` holds between the two loops and one for the carried value; say whether `xs[i]` is in it when you read it.",
@@ -102,6 +105,7 @@
     "setup": "",
     "tests": "assert levels([4, 1, 1, 5]) == [4, 4, 4, 5]\n\nassert levels([0, 0]) == [0, 0]\n\nassert levels([1, 3, 2, 3, 1]) == [1, 3, 3, 3, 1]\n\nassert levels([9, 1]) == [9, 1]"
    }
-  ]
+  ],
+  "rating": 4
  }
 ]

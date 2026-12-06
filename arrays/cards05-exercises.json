@@ -13,7 +13,8 @@
    "atom::two-pointers-ends",
    "src::notebook-exercise"
   ],
-  "pythonic": "def is_mirror(xs):\n    return xs == xs[::-1]"
+  "pythonic": "def is_mirror(xs):\n    return xs == xs[::-1]",
+  "rating": 2
  },
  {
   "front": "Write `mirror_depth(xs)`: how many pairs match, counting from the outside in, before the first pair that doesn't. For `[1, 2, 3, 4, 1]` that's 1. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. The return should follow from those lines, with no patching.",
@@ -28,7 +29,8 @@
    "two-pointers",
    "atom::two-pointers-ends",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `count_mismatches(xs)`: how many of the outside-in pairs don't match. No early exit. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
@@ -44,7 +46,8 @@
    "atom::two-pointers-ends",
    "src::notebook-exercise"
   ],
-  "pythonic": "def count_mismatches(xs):\n    return sum(xs[i] != xs[-1 - i] for i in range(len(xs) // 2))"
+  "pythonic": "def count_mismatches(xs):\n    return sum(xs[i] != xs[-1 - i] for i in range(len(xs) // 2))",
+  "rating": 2
  },
  {
   "front": "Write `fold(xs)`: the sums of the outside-in pairs, outermost first, as a new list. If there's a middle item, it goes last, on its own. For `[1, 2, 3]` that's `[4, 2]`. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Say what happens to a middle item when the loop ends.",
@@ -59,7 +62,8 @@
    "two-pointers",
    "atom::two-pointers-ends",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `reverse_in_place(xs)`: reverse `xs` in place. It returns nothing. No slicing, no `reverse()`. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
@@ -75,7 +79,8 @@
    "atom::in-place-reversal",
    "src::notebook-exercise"
   ],
-  "pythonic": "def reverse_in_place(xs):\n    xs.reverse()"
+  "pythonic": "def reverse_in_place(xs):\n    xs.reverse()",
+  "rating": 2
  },
  {
   "front": "Write `mirror_fill(xs)`: in place, copy each left item over its partner on the right, so `xs` reads the same both ways (`[1, 2, 3, 4]` becomes `[1, 2, 2, 1]`). It returns nothing. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
@@ -90,7 +95,8 @@
    "two-pointers",
    "atom::in-place-reversal",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `has_pair_sum(xs, t)`: `xs` is sorted, and the answer is whether two items at different indices sum to `t`. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Also say why each branch may move its pointer.",
@@ -105,7 +111,8 @@
    "two-pointers",
    "atom::one-end-at-a-time",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "Write `best_under(xs, t)`: `xs` is sorted; return the largest sum of two items at different indices that's at most `t`, or `None` if no pair qualifies. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Say why each branch settles its end.",
@@ -120,7 +127,8 @@
    "two-pointers",
    "atom::one-end-at-a-time",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "Write `count_pairs_under(xs, t)`: `xs` is sorted; count the pairs of indices `i < j` with `xs[i] + xs[j] < t`. When `xs[lo]` works with `xs[hi]`, how many partners does it work with? First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
@@ -135,6 +143,7 @@
    "two-pointers",
    "atom::one-end-at-a-time",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 3
  }
 ]

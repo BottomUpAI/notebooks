@@ -12,7 +12,8 @@
    "ranges",
    "atom::three-questions",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `strip_len(xs, x)`: the length of `xs` with its trailing copies of `x` removed. Peek at the item before `j`. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
@@ -27,7 +28,8 @@
    "ranges",
    "atom::three-questions",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `count_trailing(xs, x)`: how many copies of `x` `xs` ends with. Test the item you're on (`j >= 0`), not the one before it. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. The return should follow from those lines, with no patching.",
@@ -42,7 +44,8 @@
    "ranges",
    "atom::three-questions",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `range_sum(xs, lo, hi)`: the sum of `xs[lo:hi]`. No `sum()`, no slicing. `lo == hi` is the empty range. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
@@ -58,7 +61,8 @@
    "atom::half-open",
    "src::notebook-exercise"
   ],
-  "pythonic": "def range_sum(xs, lo, hi):\n    return sum(xs[lo:hi])"
+  "pythonic": "def range_sum(xs, lo, hi):\n    return sum(xs[lo:hi])",
+  "rating": 2
  },
  {
   "front": "`a` and `b` are half-open ranges, each a `(lo, hi)` pair. Write `overlap(a, b)`: how many integers are in both. No loop: work it out from the ends.",
@@ -73,7 +77,8 @@
    "ranges",
    "atom::half-open",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `chunks(n, k)`: split `[0, n)` into half-open pieces of length `k` (the last one may be shorter), as a list of `(lo, hi)` pairs. For `chunks(7, 3)` that's `[(0, 3), (3, 6), (6, 7)]`. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
@@ -89,7 +94,8 @@
    "atom::half-open",
    "src::notebook-exercise"
   ],
-  "pythonic": "def chunks(n, k):\n    return [(lo, min(lo + k, n)) for lo in range(0, n, k)]"
+  "pythonic": "def chunks(n, k):\n    return [(lo, min(lo + k, n)) for lo in range(0, n, k)]",
+  "rating": 2
  },
  {
   "front": "Write `closed_sum(xs, lo, hi)`: the sum of `xs[lo]` through `xs[hi]`, both included. No `sum()`, no slicing. `lo > hi` is the empty range. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
@@ -105,7 +111,8 @@
    "atom::closed-range",
    "src::notebook-exercise"
   ],
-  "pythonic": "def closed_sum(xs, lo, hi):\n    return sum(xs[lo:hi + 1])"
+  "pythonic": "def closed_sum(xs, lo, hi):\n    return sum(xs[lo:hi + 1])",
+  "rating": 2
  },
  {
   "front": "`a` and `b` are closed ranges, each a `(lo, hi)` pair with `lo <= hi`. Write `closed_overlap(a, b)`: how many integers are in both. No loop.",
@@ -120,7 +127,8 @@
    "ranges",
    "atom::closed-range",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `halves(lo, hi)` for a closed range `[lo, hi]` with `lo <= hi`: split it at `mid = (lo + hi) // 2` into two closed ranges that cover it with no overlap, `mid` in the first. Return them as `((lo, a), (b, hi))`.",
@@ -135,6 +143,7 @@
    "ranges",
    "atom::closed-range",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 1
  }
 ]

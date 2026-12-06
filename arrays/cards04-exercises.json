@@ -13,7 +13,8 @@
    "atom::neighbors-by-index",
    "src::notebook-exercise"
   ],
-  "pythonic": "def rises(xs):\n    return sum(b > a for a, b in zip(xs, xs[1:]))"
+  "pythonic": "def rises(xs):\n    return sum(b > a for a, b in zip(xs, xs[1:]))",
+  "rating": 2
  },
  {
   "front": "Write `first_drop(xs)`: the index of the first item that's smaller than the one before it, or `-1` if there isn't one. Range line first.",
@@ -28,7 +29,8 @@
    "index-arithmetic",
    "atom::neighbors-by-index",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `diffs(xs)`: a new list of each item minus the one before it. For `[1, 4, 6]` that's `[3, 2]`, one shorter than `xs`. Range line first.",
@@ -44,7 +46,8 @@
    "atom::neighbors-by-index",
    "src::notebook-exercise"
   ],
-  "pythonic": "def diffs(xs):\n    return [b - a for a, b in zip(xs, xs[1:])]"
+  "pythonic": "def diffs(xs):\n    return [b - a for a, b in zip(xs, xs[1:])]",
+  "rating": 2
  },
  {
   "front": "Write `running_total(xs)`: in place, replace each item with the sum of itself and everything before it. `[1, 2, 3]` becomes `[1, 3, 6]`. It returns nothing. Range line first.",
@@ -59,7 +62,8 @@
    "index-arithmetic",
    "atom::neighbors-by-index",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `is_palindrome(xs)`: whether `xs` reads the same backwards. Compare `xs[i]` with `xs[n - 1 - i]` over the left half, and stop at the first mismatch. Range line first.",
@@ -75,7 +79,8 @@
    "atom::mirror-index",
    "src::notebook-exercise"
   ],
-  "pythonic": "def is_palindrome(xs):\n    return xs == xs[::-1]"
+  "pythonic": "def is_palindrome(xs):\n    return xs == xs[::-1]",
+  "rating": 2
  },
  {
   "front": "Write `mismatches(xs)`: how many mirrored pairs differ. That's how many items you'd have to change to make `xs` a palindrome. Range line first.",
@@ -90,7 +95,8 @@
    "index-arithmetic",
    "atom::mirror-index",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `mirror_pairs(xs)`: a list of `(left, right)` pairs from the outside in. For `[1, 2, 3, 4, 5]` that's `[(1, 5), (2, 4)]`; the middle item has no pair. Range line first.",
@@ -106,7 +112,8 @@
    "atom::mirror-index",
    "src::notebook-exercise"
   ],
-  "pythonic": "def mirror_pairs(xs):\n    n = len(xs)\n    return [(xs[i], xs[n - 1 - i]) for i in range(n // 2)]"
+  "pythonic": "def mirror_pairs(xs):\n    n = len(xs)\n    return [(xs[i], xs[n - 1 - i]) for i in range(n // 2)]",
+  "rating": 2
  },
  {
   "front": "Write `middle(xs)`: the middle item of a non-empty list, the left one when there are two. The indices are the closed range `[0, len(xs) - 1]`, so use `(lo + hi) // 2`.",
@@ -121,7 +128,8 @@
    "index-arithmetic",
    "atom::midpoint",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 1
  },
  {
   "front": "Write `right_middle(xs)`: the middle item of a non-empty list, the *right* one when there are two. Use the half-open range of indices, `[0, len(xs))`.",
@@ -136,7 +144,8 @@
    "index-arithmetic",
    "atom::midpoint",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 1
  },
  {
   "front": "Write `split_half(xs)`: return `(front, back)`, two new lists that together are `xs`, with the extra item in `front` when the length is odd. Build them with loops, no slicing. Work out the split index first, as a comment saying which range each half covers.",
@@ -152,7 +161,8 @@
    "atom::midpoint",
    "src::notebook-exercise"
   ],
-  "pythonic": "def split_half(xs):\n    m = (len(xs) + 1) // 2\n    return xs[:m], xs[m:]"
+  "pythonic": "def split_half(xs):\n    m = (len(xs) + 1) // 2\n    return xs[:m], xs[m:]",
+  "rating": 2
  },
  {
   "front": "The list is a circle: after the last item comes the first. Write `circular_rises(xs)`: how many items are smaller than the one after them, using `xs[(i + 1) % n]`. Range line first.",
@@ -167,7 +177,8 @@
    "index-arithmetic",
    "atom::wraparound",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `rotated(xs, k)`: a new list where the item at index `i` moves to index `(i + k) % n`. `k` can be bigger than `n`, or negative.",
@@ -182,7 +193,8 @@
    "index-arithmetic",
    "atom::wraparound",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `clock(h, d)`: the hour on a 12-hour clock `d` hours after hour `h`. Hours run 1 to 12, and `d` may be negative. No loop.",
@@ -197,7 +209,8 @@
    "index-arithmetic",
    "atom::wraparound",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 1
  },
  {
   "front": "The list is a circle: after the last item comes the first, and before the first comes the last. Write `circle_sums(xs)`: a new list where each item is replaced by itself plus its two neighbors on the circle. Range line first.",
@@ -213,7 +226,8 @@
    "atom::wraparound",
    "src::notebook-exercise"
   ],
-  "pythonic": "def circle_sums(xs):\n    n = len(xs)\n    return [xs[i - 1] + xs[i] + xs[(i + 1) % n] for i in range(n)]"
+  "pythonic": "def circle_sums(xs):\n    n = len(xs)\n    return [xs[i - 1] + xs[i] + xs[(i + 1) % n] for i in range(n)]",
+  "rating": 2
  },
  {
   "front": "Write `swap_ends(xs)`: in place, swap the first and last items, with `xs[i], xs[j] = xs[j], xs[i]`. A list with fewer than two items stays as it is. It returns nothing.",
@@ -228,7 +242,8 @@
    "index-arithmetic",
    "atom::swap",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 1
  },
  {
   "front": "Write `swap_pairs(xs)`: in place, swap items 0 and 1, then 2 and 3, and so on. An odd item left at the end stays put. Range line first: which indices does your loop visit?",
@@ -243,7 +258,8 @@
    "index-arithmetic",
    "atom::swap",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `min_to_front(xs)`: in place, swap the smallest item (its first occurrence) with the item at index 0. An empty list stays empty. It returns nothing.",
@@ -258,7 +274,8 @@
    "index-arithmetic",
    "atom::swap",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `bubble_pass(xs)`: walk once from left to right, and wherever an item is bigger than the one after it, swap them. Return how many swaps you made. After one pass the biggest item is at the end. Range line first.",
@@ -273,6 +290,7 @@
    "index-arithmetic",
    "atom::swap",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  }
 ]

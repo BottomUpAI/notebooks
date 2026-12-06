@@ -13,7 +13,8 @@
    "atom::running-sums",
    "src::notebook-exercise"
   ],
-  "pythonic": "from itertools import accumulate\n\ndef running_sums(xs):\n    return list(accumulate(xs))"
+  "pythonic": "from itertools import accumulate\n\ndef running_sums(xs):\n    return list(accumulate(xs))",
+  "rating": 2
  },
  {
   "front": "Write `first_reach(xs, goal)`: the smallest `k` such that the first `k` items sum to at least `goal`, or `None` if no prefix gets there. `first_reach([3, 1, 4], 4)` is `2`, and `first_reach([3, 1, 4], 0)` is `0`. The answer is a count, not an index. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
@@ -29,7 +30,8 @@
    "atom::running-sums",
    "src::notebook-exercise"
   ],
-  "pythonic": "from itertools import accumulate\n\ndef first_reach(xs, goal):\n    return next((k for k, t in enumerate(accumulate(xs, initial=0)) if t >= goal), None)"
+  "pythonic": "from itertools import accumulate\n\ndef first_reach(xs, goal):\n    return next((k for k, t in enumerate(accumulate(xs, initial=0)) if t >= goal), None)",
+  "rating": 2
  },
  {
   "front": "Write `balance_point(xs)`: the first index `i` where the items before `i` and the items after `i` have the same sum, or `None`. `balance_point([2, 1, 5, 3])` is `2`, with 2 + 1 on the left and 3 on the right. Either side can be empty, and an empty side sums to 0. One pass after a `sum(xs)`. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
@@ -44,7 +46,8 @@
    "running-values",
    "atom::running-sums",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "Write `argmax(xs)`: the index of the largest item of a non-empty `xs`, the first one on a tie. No `max()` and no `.index()`. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
@@ -60,7 +63,8 @@
    "atom::running-max-min",
    "src::notebook-exercise"
   ],
-  "pythonic": "def argmax(xs):\n    return max(range(len(xs)), key=lambda i: xs[i])"
+  "pythonic": "def argmax(xs):\n    return max(range(len(xs)), key=lambda i: xs[i])",
+  "rating": 2
  },
  {
   "front": "Write `records(xs)`: how many items are strictly larger than everything before them. The first item always counts, and an empty list has none: `records([3, 1, 4, 4, 5])` is `3`. Choose the start so the first item needs no special case. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
@@ -75,7 +79,8 @@
    "running-values",
    "atom::running-max-min",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 2
  },
  {
   "front": "Write `smallest_or(xs, default)`: the smallest item of `xs`, or `default` when `xs` is empty. The caller must never get the start value back, so decide how the code knows nothing was read. No `min()`. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
@@ -91,7 +96,8 @@
    "atom::running-max-min",
    "src::notebook-exercise"
   ],
-  "pythonic": "def smallest_or(xs, default):\n    return min(xs, default=default)"
+  "pythonic": "def smallest_or(xs, default):\n    return min(xs, default=default)",
+  "rating": 2
  },
  {
   "front": "`prices` holds one price per day. Write `max_rise(prices)`: the largest `prices[j] - prices[i]` with `i < j` (buy, then sell later), or `0` if no pair rises. `max_rise([7, 1, 5, 3, 6])` is `5`. Two values are carried, so first write one comment line for each: what it holds, which items it covers, its starting value.",
@@ -106,7 +112,8 @@
    "running-values",
    "atom::running-max-min",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "Write `prefix_sums(xs)`: a list `prefix` of length `len(xs) + 1` in which `prefix[i]` is the sum of `xs[:i]`. `[3, 1, 4]` gives `[0, 3, 4, 8]`. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
@@ -122,7 +129,8 @@
    "atom::prefix-sums",
    "src::notebook-exercise"
   ],
-  "pythonic": "from itertools import accumulate\n\ndef prefix_sums(xs):\n    return list(accumulate(xs, initial=0))"
+  "pythonic": "from itertools import accumulate\n\ndef prefix_sums(xs):\n    return list(accumulate(xs, initial=0))",
+  "rating": 2
  },
  {
   "front": "`prefix` is the prefix-sum list of some `xs`: `prefix[i]` is the sum of `xs[:i]`. Write `span_sum(prefix, lo, hi)`: the sum of `xs[lo:hi]`, for `0 <= lo <= hi <= len(xs)`, without seeing `xs`. No loop. Before the code, write one comment saying what `prefix[hi]` and `prefix[lo]` each hold.",
@@ -137,7 +145,8 @@
    "running-values",
    "atom::prefix-sums",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 1
  },
  {
   "front": "`prefix` is the prefix-sum list of some `xs`: `prefix[i]` is the sum of `xs[:i]`. Write `closed_span_sum(prefix, lo, hi)`: the sum of `xs[lo]` through `xs[hi]`, both included, for `0 <= lo <= hi < len(xs)`. The range is closed: convert it to boundaries in a comment first, then subtract.",
@@ -152,7 +161,8 @@
    "running-values",
    "atom::prefix-sums",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 1
  },
  {
   "front": "`prefix_sums(xs)` is given: it returns a list `p` of length `len(xs) + 1` in which `p[i]` is the sum of `xs[:i]`. Write `best_window(xs, k)`: the largest sum of `k` items in a row, for `1 <= k <= len(xs)`. `best_window([1, 5, 2, 6, 1], 2)` is `8`. Build the prefix sums once, and then each window is one subtraction; a window can start at any `lo` that leaves room for `k` items. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Also say what the last `lo` is and why.",
@@ -168,6 +178,7 @@
    "atom::prefix-sums",
    "src::notebook-exercise"
   ],
-  "pythonic": "def best_window(xs, k):\n    return max(sum(xs[lo:lo + k]) for lo in range(len(xs) - k + 1))"
+  "pythonic": "def best_window(xs, k):\n    return max(sum(xs[lo:lo + k]) for lo in range(len(xs) - k + 1))",
+  "rating": 3
  }
 ]

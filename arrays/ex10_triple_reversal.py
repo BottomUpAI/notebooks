@@ -159,6 +159,7 @@ LEFT_REF = "[xs[(i + k) % len(xs)] for i in range(len(xs))]"
 EXERCISES = {
     # ---------- 1. Rotate by one ----------
     "one-right": Exercise(
+        rating=2,
         section=S1,
         prompt="Write `rotate_one(xs)`: in place, move every item one slot to the right and the last item to slot 0, with the loop above. `[1, 2, 3, 4]` becomes `[4, 1, 2, 3]`. It returns nothing. First, one line for the held item and one for what the loop does to slot `i`.",
         setup="",
@@ -195,6 +196,7 @@ def rotate_one(xs):
         contract="`rotate_one(xs)` moves every item of `xs` one slot to the right, in place, with the last item going to slot 0; it returns nothing",
     ),
     "one-left": Exercise(
+        rating=2,
         section=S1,
         prompt="Write `rotate_one_left(xs)`: in place, move every item one slot to the left and the first item to the last slot. `[1, 2, 3, 4]` becomes `[2, 3, 4, 1]`. It returns nothing.\n\nOne thing changes: the direction the items move. First, one line for the held item and one for what the loop does to slot `i`. The second line decides which way the loop runs.",
         setup="",
@@ -230,6 +232,7 @@ def rotate_one_left(xs):
         notes="Slot `i` reads slot `i + 1`, so slot `i + 1` must still hold its old item, and the loop runs from the left. The direction of the loop follows from which neighbor is read.",
     ),
     "one-slow": Exercise(
+        rating=2,
         section=S1,
         prompt="Write `rotate_slow(xs, k)` for `k >= 0`: rotate `xs` right by `k`, in place, by calling your `rotate_one` the right number of times. `[1, 2, 3, 4, 5]` with `k = 2` becomes `[4, 5, 1, 2, 3]`, and `k` can be larger than the list is long.\n\nOne thing changes: the rotation is repeated. First, one line saying how many calls are needed and why that number is enough.",
         setup="",
@@ -271,6 +274,7 @@ def rotate_slow(xs, k):
     ),
     # ---------- 2. What a reversal does to two blocks ----------
     "blk-part": Exercise(
+        rating=2,
         section=S2,
         prompt="Write `reverse_part(xs, lo, hi)` again, with the loop above: reverse the half-open stretch `xs[lo:hi]` in place and leave the rest alone. It returns nothing. First, one line for the stretch and the two indices that walk it, and one for what's true outside them.",
         setup="",
@@ -307,6 +311,7 @@ def reverse_part(xs, lo, hi):
         contract="`reverse_part(xs, lo, hi)` reverses the half-open stretch `xs[lo:hi]` in place and leaves the rest of `xs` alone; it returns nothing",
     ),
     "blk-last": Exercise(
+        rating=2,
         section=S2,
         prompt="Write `reverse_last(xs, k)` for `0 <= k <= len(xs)`: in place, reverse the last `k` items and leave the rest alone. `[1, 2, 3, 4, 5]` with `k = 3` becomes `[1, 2, 5, 4, 3]`. Call your `reverse_part`.\n\nOne thing changes: the stretch is named by its length from the end, not by two indices. First, one line saying which half-open stretch the last `k` items are.",
         setup="",
@@ -339,6 +344,7 @@ def reverse_last(xs, k):
         notes="**Watch out!** The stretch starts at `n - k`, not `n - k - 1` or `n - 1 - k`. With `k = 0` it is `xs[n:n]`, which is empty, and that settles it.",
     ),
     "blk-sides": Exercise(
+        rating=2,
         section=S2,
         prompt="Write `reverse_sides(xs, m)` for `0 <= m <= len(xs)`: in place, reverse `xs[:m]` and reverse `xs[m:]`, each on its own. `[1, 2, 3, 4, 5]` with `m = 2` becomes `[2, 1, 5, 4, 3]`. Call your `reverse_part`.\n\nOne thing changes: two stretches, sharing one boundary. First, one line naming each stretch as a half-open range.",
         setup="",
@@ -373,6 +379,7 @@ def reverse_sides(xs, m):
     ),
     # ---------- 3. Three reversals ----------
     "rot-right": Exercise(
+        rating=4,
         section=S3,
         prompt="Write `rotate(xs, k)`: in place, move the item at index `i` to index `(i + k) % n`, with the three reversals above. `[1, 2, 3, 4, 5]` with `k = 2` becomes `[4, 5, 1, 2, 3]`. `k` can be any integer, and it returns nothing.\n\nFirst, one line for `k` after wrapping and one for what `xs[:k]` and `xs[k:]` hold after the whole reversal.",
         setup="",
@@ -430,6 +437,7 @@ def rotate(xs, k):
         contract="`rotate(xs, k)` moves the item at index `i` of `xs` to index `(i + k) % n`, in place; it returns nothing",
     ),
     "rot-left": Exercise(
+        rating=3,
         section=S3,
         prompt="Write `rotate_left(xs, k)`: in place, move the item at index `i` to index `(i - k) % n`. `[1, 2, 3, 4, 5]` with `k = 2` becomes `[3, 4, 5, 1, 2]`. Three calls to your `reverse_part`, and no call to `rotate`.\n\nOne thing changes: the direction, so the block that moves is the *first* `k` items. First, one line for `k` after wrapping and one for where the two blocks sit after the whole reversal.",
         setup="",
@@ -477,6 +485,7 @@ def rotate_left(xs, k):
         notes="The whole reversal puts the old *back* block in front, so the split is at that block's length. Going right the back block has `k` items; going left it has `n - k`.",
     ),
     "rot-parts-first": Exercise(
+        rating=3,
         section=S3,
         prompt="Write `rotate_parts_first(xs, k)`: the same result as `rotate`, with the whole reversal *last*: reverse each block where it stands, then reverse everything. Three calls to your `reverse_part`.\n\nOne thing changes: the order of the reversals, and with it where the blocks are when you split them. First, one line for `k` after wrapping and one for which two stretches the blocks are *before* anything has moved.",
         setup="",
@@ -521,6 +530,7 @@ def rotate_parts_first(xs, k):
     ),
     # ---------- 4. Many blocks ----------
     "wrd-each": Exercise(
+        rating=3,
         section=S4,
         prompt="`chars` is a list of characters: words of letters with exactly one space between them, and no space at either end. Write `reverse_each_word(chars)`: in place, reverse the letters of each word and leave the words where they are, with the loop above. `list(\"the sky\")` becomes `list(\"eht yks\")`. It returns nothing.\n\nFirst, one line for `start` and one for `end`.",
         setup="",
@@ -559,6 +569,7 @@ def reverse_each_word(chars):
         contract="`reverse_each_word(chars)` reverses the letters of each word of `chars` in place and leaves the words and spaces where they are; it returns nothing",
     ),
     "wrd-order": Exercise(
+        rating=3,
         section=S4,
         prompt="Write `reverse_words(chars)`: in place, put the words in the opposite order, each word still reading forwards. `list(\"the sky is blue\")` becomes `list(\"blue is sky the\")`. Same promise about spaces, and it returns nothing. Call your `reverse_part` and your `reverse_each_word`.\n\nOne thing changes from `rotate`: there are many blocks, and their boundaries aren't given. First, one line for what the list holds after the whole reversal.",
         setup="",
@@ -593,6 +604,7 @@ def reverse_words(chars):
     ),
     # ---------- 5. When the trick doesn't apply ----------
     "new-text": Exercise(
+        rating=2,
         section=S5,
         prompt="Write `rotated_text(s, k)`: a new string in which the character at index `i` of `s` sits at index `(i + k) % n`, with the cut above. `rotated_text(\"abcde\", 2)` is `\"deabc\"`. `k` can be any integer. First, one line for `k` after wrapping and one for `cut`.",
         setup="",
@@ -623,6 +635,7 @@ def rotated_text(s, k):
         notes="The slices are already the short form, so there's no separate Pythonic one. With `k = 0` the cut is `n`: `s[n:]` is empty and `s[:n]` is everything.",
     ),
     "new-list": Exercise(
+        rating=2,
         section=S5,
         prompt="Write `rotated_copy(xs, k)`: a *new* list in which the item at index `i` of `xs` sits at index `(i + k) % n`. The caller's list must be left as it was. `rotated_copy([1, 2, 3, 4, 5], 2)` is `[4, 5, 1, 2, 3]`. `k` can be any integer.\n\nOne thing changes: a list could be changed in place, and the contract says not to. First, one line for what `out[j]` holds.",
         setup="",

@@ -13,7 +13,8 @@
    "atom::tallest-each-side",
    "src::notebook-exercise"
   ],
-  "pythonic": "def tallest_upto(heights, i):\n    return max(heights[:i + 1])"
+  "pythonic": "def tallest_upto(heights, i):\n    return max(heights[:i + 1])",
+  "rating": 2
  },
  {
   "front": "`heights` is a list of wall heights, none negative, and `i` is a position in it. Write `tallest_from(heights, i)`: the tallest wall among positions `i` to the end, with position `i` included. `tallest_from([3, 0, 2], 1)` is 2. No `max()`. First, one line for `best`: which walls it covers and its starting value.",
@@ -29,7 +30,8 @@
    "atom::tallest-each-side",
    "src::notebook-exercise"
   ],
-  "pythonic": "def tallest_from(heights, i):\n    return max(heights[i:])"
+  "pythonic": "def tallest_from(heights, i):\n    return max(heights[i:])",
+  "rating": 2
  },
  {
   "front": "`tallest_from(heights, i)` is given: the tallest wall among positions `i` to the end, with `i` included. `tallest_upto(heights, i)` is given: the tallest wall among positions 0 to `i`, with `i` included. Write `level_at(heights, i)`: the height water rises to above position `i` of a row of walls, which is the lower of the tallest wall at or left of `i` and the tallest wall at or right of `i`. `level_at([3, 0, 2], 1)` is 2. No `min()`. First, one line each for the two values you compare.",
@@ -45,7 +47,8 @@
    "atom::tallest-each-side",
    "src::notebook-exercise"
   ],
-  "pythonic": "def level_at(heights, i):\n    return min(tallest_upto(heights, i), tallest_from(heights, i))"
+  "pythonic": "def level_at(heights, i):\n    return min(tallest_upto(heights, i), tallest_from(heights, i))",
+  "rating": 2
  },
  {
   "front": "`level_at(heights, i)` is given: the height water rises to above position `i`, the lower of the tallest wall at or left of `i` and the tallest at or right of `i`. Write `water_at(heights, i)`: how much water stands above position `i` of a row of walls, which is the level there minus the wall already standing there. `water_at([3, 0, 2], 1)` is 2, and `water_at([3, 0, 2], 0)` is 0. First, one line saying why the result is never negative.",
@@ -60,7 +63,8 @@
    "maxima-both-ends",
    "atom::water-plain",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 1
  },
  {
   "front": "`water_at(heights, i)` is given: how much water stands above position `i`. Write `trapped_plain(heights)`: the total water a row of walls holds, by adding up the water above every position. `trapped_plain([3, 0, 2])` is 2, and an empty row holds 0. First, one line for the carried total.",
@@ -76,7 +80,8 @@
    "atom::water-plain",
    "src::notebook-exercise"
   ],
-  "pythonic": "def trapped_plain(heights):\n    return sum(water_at(heights, i) for i in range(len(heights)))"
+  "pythonic": "def trapped_plain(heights):\n    return sum(water_at(heights, i) for i in range(len(heights)))",
+  "rating": 2
  },
  {
   "front": "`heights` is a list of wall heights, none negative. Write `left_tallest(heights)`: a new list the same length as `heights`, in which item `i` is the tallest wall among positions 0 to `i`. One pass, with a carried value. `left_tallest([1, 4, 2, 5])` is `[1, 4, 4, 5]`. `heights` is left as it was. First, one line for `out[i]` and one for the value you carry.",
@@ -92,7 +97,8 @@
    "atom::tallest-lists",
    "src::notebook-exercise"
   ],
-  "pythonic": "from itertools import accumulate\n\ndef left_tallest(heights):\n    return list(accumulate(heights, max))"
+  "pythonic": "from itertools import accumulate\n\ndef left_tallest(heights):\n    return list(accumulate(heights, max))",
+  "rating": 2
  },
  {
   "front": "`heights` is a list of wall heights, none negative. Write `right_tallest(heights)`: a new list the same length as `heights`, in which item `i` is the tallest wall among positions `i` to the end. One pass, with a carried value. `right_tallest([1, 4, 2, 5])` is `[5, 5, 5, 5]`, and `right_tallest([3, 0, 2])` is `[3, 2, 2]`. First, one line for `out[i]` and one for the value you carry.",
@@ -108,7 +114,8 @@
    "atom::tallest-lists",
    "src::notebook-exercise"
   ],
-  "pythonic": "from itertools import accumulate\n\ndef right_tallest(heights):\n    return list(accumulate(reversed(heights), max))[::-1]"
+  "pythonic": "from itertools import accumulate\n\ndef right_tallest(heights):\n    return list(accumulate(reversed(heights), max))[::-1]",
+  "rating": 2
  },
  {
   "front": "`right_tallest(heights)` is given: a list in which item `i` is the tallest wall among positions `i` to the end. `left_tallest(heights)` is given: a list in which item `i` is the tallest wall among positions 0 to `i`. Write `levels(heights)`: a new list in which item `i` is the level at position `i` of a row of walls, the smaller of the tallest wall at or left of `i` and the tallest wall at or right of `i`. Make it from the two given lists, with no rereading of the row. `levels([3, 0, 2])` is `[3, 2, 2]`, and `levels([4, 1, 0, 3])` is `[4, 3, 3, 3]`. First, one line for the new list.",
@@ -124,7 +131,8 @@
    "atom::tallest-lists",
    "src::notebook-exercise"
   ],
-  "pythonic": "def levels(heights):\n    return [min(a, b) for a, b in zip(left_tallest(heights), right_tallest(heights))]"
+  "pythonic": "def levels(heights):\n    return [min(a, b) for a, b in zip(left_tallest(heights), right_tallest(heights))]",
+  "rating": 3
  },
  {
   "front": "`levels(heights)` is given: a list in which item `i` is the level at position `i`. Write `trapped_lists(heights)`: the total water a row of walls holds, from the list of levels. `trapped_lists([4, 1, 0, 3])` is 5. First, one line for the carried total.",
@@ -140,7 +148,8 @@
    "atom::tallest-lists",
    "src::notebook-exercise"
   ],
-  "pythonic": "def trapped_lists(heights):\n    return sum(level - h for level, h in zip(levels(heights), heights))"
+  "pythonic": "def trapped_lists(heights):\n    return sum(level - h for level, h in zip(levels(heights), heights))",
+  "rating": 2
  },
  {
   "front": "`heights` is a list of wall heights, none negative. Write `tallest_by_ends(heights)`: the tallest wall of the row, or 0 for an empty row, found by walking in from both ends. Each end carries its own running max, and the side with the smaller one moves. No `max()`. First, one line each for `lo`, `hi`, `left` and `right`.",
@@ -155,7 +164,8 @@
    "maxima-both-ends",
    "atom::smaller-side-moves",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "`heights` is a list of wall heights, none negative. The level at position `i` is the lower of the tallest wall at or left of `i` and the tallest wall at or right of `i`. Write `levels_by_ends(heights)`: a new list of the level at every position, made by walking in from both ends with one carried max per end and no lists of maxima. Preallocate, and fill each slot at the moment its position is read. `levels_by_ends([4, 1, 0, 3])` is `[4, 3, 3, 3]`. First, one line each for `lo`, `hi`, `left` and `right`, and one for the new list.",
@@ -170,7 +180,8 @@
    "maxima-both-ends",
    "atom::smaller-side-moves",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 3
  },
  {
   "front": "`heights` is a row of walls, each one unit wide and none negative. Rain falls and runs off both ends. Write `trapped(heights)`: the total water the row holds, in one pass and with no lists. `trapped([4, 1, 0, 3])` is 5, and an empty row holds 0. First, one line each for `lo`, `hi`, `left`, `right` and `total`.",
@@ -185,7 +196,8 @@
    "maxima-both-ends",
    "atom::trapped-one-pass",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 4
  },
  {
   "front": "`heights` is a row of walls, each one unit wide and none negative, and rain has filled it. Write `deepest(heights)`: the most water standing above any one position, or 0 when the row holds none. `deepest([4, 1, 0, 3])` is 3, the water above position 2. One pass and no lists. First, one line each for `lo`, `hi`, `left` and `right`, and one for the largest value you carry.",
@@ -200,7 +212,8 @@
    "maxima-both-ends",
    "atom::trapped-one-pass",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 4
  },
  {
   "front": "`heights` is a row of walls, each one unit wide and none negative, and rain has filled it. Write `wet_count(heights)`: how many positions have any water above them. `wet_count([4, 1, 0, 3])` is 2, and `wet_count([2, 0, 2, 0, 2])` is 2. One pass and no lists. First, one line each for `lo`, `hi`, `left` and `right`, and one for the count.",
@@ -215,7 +228,8 @@
    "maxima-both-ends",
    "atom::trapped-one-pass",
    "src::notebook-exercise"
-  ]
+  ],
+  "rating": 4
  },
  {
   "front": "`heights` is a list of wall heights, none negative. Write `level_near(heights, i, k)`: the level at position `i` when only walls within `k` positions count. The left side is the tallest of positions `i - k` to `i`, the right side is the tallest of `i` to `i + k`, a position off the row is left out, and the level is the lower side. `k` is 0 or more. No `max()` or `min()`. First, one line for each side: which positions it covers.",
@@ -231,7 +245,8 @@
    "atom::max-cannot-forget",
    "src::notebook-exercise"
   ],
-  "pythonic": "def level_near(heights, i, k):\n    return min(max(heights[max(i - k, 0):i + 1]), max(heights[i:i + k + 1]))"
+  "pythonic": "def level_near(heights, i, k):\n    return min(max(heights[max(i - k, 0):i + 1]), max(heights[i:i + k + 1]))",
+  "rating": 3
  },
  {
   "front": "`level_near(heights, i, k)` is given: the level at position `i` when only walls within `k` positions of it count. Write `trapped_near(heights, k)`: the total water a row of walls holds when each position is held in only by walls within `k` positions of it, which is the sum over every position of its level minus its wall. `trapped_near([5, 0, 0, 1, 0, 5], 1)` is 1, and with `k = 5` it is 19. First, one line for the carried total.",
@@ -247,6 +262,7 @@
    "atom::max-cannot-forget",
    "src::notebook-exercise"
   ],
-  "pythonic": "def trapped_near(heights, k):\n    return sum(level_near(heights, i, k) - heights[i] for i in range(len(heights)))"
+  "pythonic": "def trapped_near(heights, k):\n    return sum(level_near(heights, i, k) - heights[i] for i in range(len(heights)))",
+  "rating": 3
  }
 ]
