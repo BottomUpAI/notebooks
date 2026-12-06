@@ -53,6 +53,14 @@ Each trick notebook states its invariant first and includes a case where the tri
 | Running maxima from both ends | composition | running max/min, two pointers from the ends | `arrays/13-maxima-both-ends` | Trapping Rain Water | done |
 | The index as a hash, in place | composition | swaps, index arithmetic, invariants | `arrays/14-index-as-hash` | First Missing Positive | drafted |
 
+### Whole problems
+
+After the atoms and tricks: whole problems under neutral names, built only from the rows above. No heading or prompt names the atom; picking it is the practice. Each Reference ends with a "Built from" line naming the atoms and their notebooks.
+
+| Set | Kind | Needs | Taught in | Problems | Status |
+|---|---|---|---|---|---|
+| Whole problems for arrays (nine: three short, five medium, one long) | whole problems | every row above | `arrays/15-whole-problems` | — | drafted |
+
 ## Later
 
 Linked lists come in with hashing; their first composition is the **LRU cache** (hash map + doubly linked list: get, put, evict; LeetCode LRU Cache), moved here from the retired system design notebooks (Nov 10).
