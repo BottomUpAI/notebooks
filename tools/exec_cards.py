@@ -600,7 +600,8 @@ def drill(new=0, dry_run: bool = False, lean: bool = True, *, kinds=None) -> Non
     _finish(tally)
 
 
-def _grade(card, ease: int, dry_run: bool, tally: dict, kind: str = "code") -> None:
+def _grade(card, ease: int, dry_run: bool, tally: dict, kind: str = "code", quiet: bool = False) -> None:
+    """quiet: say nothing when it works (the cell drill sends a held grade while the next card is up)."""
     tally[ease] += 1
     label = {GOOD: "Good", HARD: "Hard", AGAIN: "Again"}[ease]
     if not dry_run:
@@ -611,7 +612,8 @@ def _grade(card, ease: int, dry_run: bool, tally: dict, kind: str = "code") -> N
             return
         card_times.graded(card, ease, kind)
         card_ticks.update()
-    print(f"  → {label}{' (dry run, not sent)' if dry_run else ''}\n")
+    if not quiet:
+        print(f"  → {label}{' (dry run, not sent)' if dry_run else ''}\n")
 
 
 def _send_answer(card: Card, ease: int) -> None:

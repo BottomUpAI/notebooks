@@ -45,3 +45,13 @@ def test_an_unwritable_log_never_stops_a_drill(tmp_path, capsys):
     ct.shown(7)
     ct.graded(Shown(7), 3, "code", path=tmp_path)      # a directory: can't be opened for append
     assert "not logged" in capsys.readouterr().out
+
+
+def test_a_held_grade_is_timed_to_when_it_was_decided(tmp_path):
+    """The cell drill sends a passed card's grade while the next card is up; that wait isn't time on the card."""
+    class C:
+        card_id = 901
+    ct.shown(901, clock=lambda: 0.0)
+    ct.stop(901, clock=lambda: 5.0)
+    ct.graded(C(), 3, "code", clock=lambda: 50.0, path=tmp_path / "t.jsonl")
+    assert json.loads((tmp_path / "t.jsonl").read_text())["seconds"] == 5.0

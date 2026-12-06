@@ -208,14 +208,15 @@ class Review:
         card_times.forget(self.card.card_id)
         return True
 
-    def send(self) -> bool:
+    def send(self, quiet: bool = False) -> bool:
         """Send the decided grade to Anki, once. False if there was nothing to send."""
         if self.sent or self.pending is None:
             return False
         import exec_cards   # looked up at call time: tests and front ends patch its Anki functions
         before = dict(self.tally)
         try:
-            exec_cards._grade(self.card, self.pending, self.dry_run, self.tally, kind=self.kind.log_name)
+            exec_cards._grade(self.card, self.pending, self.dry_run, self.tally, kind=self.kind.log_name,
+                              **({"quiet": True} if quiet else {}))
         except BaseException:     # interrupted mid-send (Stop pressed while Anki hangs): it can be sent again
             self.tally.update(before)
             raise
@@ -230,14 +231,24 @@ class Session:
         self.rng = rng if rng is not None else random.Random()
         self.tally = {GOOD: 0, HARD: 0, AGAIN: 0}
         self.current: Review | None = None
+        self.held: Review | None = None   # passed and moved on from; its grade can still be lowered
 
-    def next(self) -> Review | None:
+    def next(self, hold: bool = False) -> Review | None:
         """Send the current review's grade, if it has one, and start the next card's review.
+
+        hold: keep the current review's grade back instead (see settle), so it can still be
+        lowered while the next card is up. Its time stops now.
 
         BrokenCard from the kind passes through with that card already dropped; call again.
         """
+        if self.current is not None or not hold:
+            self.settle()
         if self.current is not None:
-            self.current.send()
+            if hold and self.current.pending is not None:
+                self.held = self.current
+                card_times.stop(self.current.card.card_id)
+            else:
+                self.current.send()
             self.current = None
         if not self.queue:
             return None
@@ -245,6 +256,11 @@ class Session:
         shown = kind.present(card, self.rng)
         self.current = Review(kind, card, shown, dry_run=self.dry_run, tally=self.tally)
         return self.current
+
+    def settle(self) -> Review | None:
+        """Send the held grade, quietly. The review it belonged to, if a grade went out."""
+        held, self.held = self.held, None
+        return held if held is not None and held.send(quiet=True) else None
 
     def left(self) -> int:
         return len(self.queue)

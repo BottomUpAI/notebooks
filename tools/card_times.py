@@ -28,12 +28,14 @@ SLIPS = {"SyntaxError", "IndentationError", "TabError", "NameError"}  # typed wr
 _ERROR = re.compile(r"\b([A-Z]\w*(?:Error|Exception))\b")
 
 _shown: dict[int, float] = {}
+_stopped: dict[int, float] = {}   # card -> when its grade was decided, if that was before it was sent
 _misses: dict[int, list[str]] = {}
 
 
 def shown(card_id: int, clock=time.monotonic) -> None:
     """The drill has just put this card in front of him."""
     _shown[card_id] = clock()
+    _stopped.pop(card_id, None)
     _misses[card_id] = []
 
 
@@ -47,9 +49,17 @@ def miss(card_id: int, failure: str) -> None:
     _misses.setdefault(card_id, []).append(label(failure))
 
 
+def stop(card_id: int, clock=time.monotonic) -> None:
+    """The grade is decided now, though it is sent later (the cell drill holds a passed card's
+    grade while the next card is up): the card's time ends here, not when the grade goes out."""
+    if card_id in _shown and card_id not in _stopped:
+        _stopped[card_id] = clock()
+
+
 def forget(card_id: int) -> None:
     """The card was skipped: drop its start time and its misses, so nothing carries into its next review."""
     _shown.pop(card_id, None)
+    _stopped.pop(card_id, None)
     _misses.pop(card_id, None)
 
 
@@ -58,10 +68,11 @@ def graded(card, ease: int, kind: str, clock=time.monotonic, path: Path | None =
     ml-cell, lean). Only the first grade after `shown` has a time."""
     card_id = getattr(card, "card_id", None)
     start = _shown.pop(card_id, None)
+    end = _stopped.pop(card_id, None)
     row = {"at": datetime.now().isoformat(timespec="seconds"), "card": card_id,
            "kind": kind,
            "grade": GRADES.get(ease, str(ease)),
-           "seconds": round(clock() - start, 1) if start is not None else None,
+           "seconds": round((clock() if end is None else end) - start, 1) if start is not None else None,
            "misses": _misses.pop(card_id, [])}
     try:
         path = path or LOG

@@ -63,10 +63,42 @@ def empty_session(recorder):
     return cell_cards.Session([])
 
 
-def test_first_try_pass_is_good_and_sent_on_next(session, sent):
+@pytest.fixture
+def two(recorder):
+    s = cell_cards.Session([card(), card(43)])
+    s.next_card()
+    return s
+
+
+def test_a_pass_shows_the_next_card_and_holds_the_grade(two, sent, capsys):
+    two.submit(RIGHT)
+    out = capsys.readouterr().out
+    assert sent == [] and two.current.card_id == 43            # no next_card() needed
+    assert "Reference:" in out and "─" * 20 in out and "next_card() to go on" not in out
+    two.submit(WRONG)                                          # the next thing he does sends it
+    assert sent == [(42, 3)]
+
+
+def test_passing_the_last_card_sends_its_grade_and_ends_the_session(session, sent, capsys):
     session.submit(RIGHT)
-    assert sent == []
-    session.next_card()
+    assert sent == [(42, 3)] and "Done: 1 good" in capsys.readouterr().out
+
+
+def test_a_pass_after_giving_up_moves_on_too(two, sent):
+    two.give_up()
+    two.submit(RIGHT)
+    assert two.current.card_id == 43
+    two.finish()
+    assert sent == [(42, 1)]
+
+
+def test_eli5_straight_after_a_pass_explains_the_passed_card(two, sent, monkeypatch, capsys):
+    asked = []
+    monkeypatch.setattr(exec_cards.explainer, "explain", lambda rules, front, *rest: asked.append(front) or "because")
+    two.submit(RIGHT)
+    two.eli5()
+    assert asked == ["Sum the list."] and "its grade stands" in capsys.readouterr().out
+    assert two.current.card_id == 43 and two.pending is None   # the new card isn't graded by it
     assert sent == [(42, 3)]
 
 
@@ -77,11 +109,20 @@ def test_pass_after_miss_is_hard(session, sent):
     assert sent == [(42, 2)]
 
 
-def test_lower_drops_one_step_and_floors_at_again(session, sent):
-    session.submit(RIGHT)
-    session.lower(); session.lower(); session.lower()
-    session.finish()
+def test_lower_after_a_pass_reaches_the_card_just_passed(two, sent, capsys):
+    two.submit(RIGHT)
+    two.lower(); two.lower(); two.lower()
+    assert "for the card you just passed" in capsys.readouterr().out and two.pending is None
+    two.finish()
     assert sent == [(42, 1)]
+
+
+def test_lower_no_longer_reaches_a_passed_card_once_he_has_submitted_again(two, sent, capsys):
+    two.submit(RIGHT)
+    two.submit(WRONG)
+    capsys.readouterr()
+    two.lower()
+    assert "Nothing to lower yet." in capsys.readouterr().out and sent == [(42, 3)]
 
 
 def test_give_up_is_again_and_resubmit_cannot_raise(session, sent, capsys):
@@ -207,12 +248,12 @@ def test_module_level_calls_return_nothing_to_display(monkeypatch, recorder):
     assert cell_cards.next_card() is None
 
 
-def test_anki_closing_mid_session_is_reported_not_fatal(session, monkeypatch, capsys):
-    session.submit(RIGHT)
+def test_anki_closing_mid_session_is_reported_not_fatal(two, monkeypatch, capsys):
+    two.submit(RIGHT)
     def down(action, **params):
         raise urllib.error.URLError("refused")
     monkeypatch.setattr(exec_cards, "anki", down)
-    session.next_card()
+    two.submit(WRONG)
     assert "not recorded" in capsys.readouterr().out
 
 
@@ -440,11 +481,16 @@ def test_skip_leaves_the_card_due_and_shows_the_next(recorder, sent, capsys):
     assert sent == [(43, 3)]
 
 
-def test_skip_is_refused_after_a_pass_or_a_give_up(session, sent, capsys):
-    session.submit(RIGHT)
+def test_skip_is_refused_after_a_give_up(session, sent, capsys):
+    session.give_up()
     session.skip()
     assert "The grade stands; next_card() to go on." in capsys.readouterr().out
-    session.finish()
+
+
+def test_skip_after_a_pass_skips_the_new_card_and_sends_the_passed_one(two, sent, capsys):
+    two.submit(RIGHT)
+    two.skip()
+    assert "(skipped; left due)" in capsys.readouterr().out
     assert sent == [(42, 3)]
 
 
@@ -534,10 +580,9 @@ def test_anki_closing_mid_session_with_a_lean_card(lean, monkeypatch, capsys):
     def down(action, **params):
         raise urllib.error.URLError("refused")
     monkeypatch.setattr(exec_cards, "anki", down)
-    capsys.readouterr()
-    cell_cards.next_card()
-    out = capsys.readouterr().out
-    assert "not recorded" in out and out.count("⊢ succ (a + 0) = succ a") == 1    # and the next card is shown
+    assert capsys.readouterr().out.count("⊢ succ (a + 0) = succ a") == 2    # the first card, then the next one
+    cell_cards.give_up()
+    assert "not recorded" in capsys.readouterr().out
 
 
 def test_lean_cards_in_cells_are_skipped_when_lean_is_missing(lean, monkeypatch, capsys):
@@ -571,9 +616,11 @@ def test_a_code_card_passes_in_a_cell_and_the_next_one_is_shown_at_once(code, se
     cell_cards.start(kinds=["code"])
     cell_cards.submit_cell("\nnp.sum(xs)\n")
     out = capsys.readouterr().out
-    assert sent == [(7, 3)]                                   # sent without next_card()
+    assert sent == []                                         # held, so lower() can still reach it
     assert "→ Good" in out and "The total." in out and "Card's version: xs.sum()" in out
     assert cell_cards.SESSION.current.card_id == 8 and out.count("Add up `xs`.") == 2
+    cell_cards.submit_cell("xs.max()")
+    assert sent[0] == (7, 3)                                  # sent with the next submit
 
 
 def test_a_code_card_missed_in_a_cell_is_hard_and_says_why(code, sent, capsys):
@@ -581,7 +628,8 @@ def test_a_code_card_missed_in_a_cell_is_hard_and_says_why(code, sent, capsys):
     cell_cards.submit_cell("xs.max()")
     assert "Not quite" in capsys.readouterr().out and sent == []
     cell_cards.submit_cell("xs.sum()")
-    assert sent == [(7, 2)]
+    cell_cards.submit_cell("xs.max()")
+    assert sent[0] == (7, 2)
 
 
 def test_asides_in_a_cell_are_never_graded(code, sent, capsys):
@@ -619,7 +667,9 @@ def test_giving_up_a_code_card_holds_it_until_it_is_typed(code, sent, capsys):
     cell_cards.next_card()
     assert sent == [] and cell_cards.SESSION.current.card_id == 7      # still owed
     cell_cards.submit_cell("xs.sum()")
-    assert sent == [(7, 1)] and cell_cards.SESSION.current.card_id == 8
+    assert sent == [] and cell_cards.SESSION.current.card_id == 8
+    cell_cards.submit_cell("xs.max()")
+    assert sent[0] == (7, 1)
 
 
 def test_mixed_start_holds_every_kind_and_shuffles(code, monkeypatch):
@@ -642,12 +692,12 @@ def test_new_counts_reach_each_kind(monkeypatch, recorder):
 
 # ---------- from the final review ----------
 
-def test_a_refused_start_keeps_the_running_session_and_its_grade(session, sent, monkeypatch, capsys):
-    monkeypatch.setattr(cell_cards, "SESSION", session)
-    session.submit(RIGHT)
+def test_a_refused_start_keeps_the_running_session_and_its_grade(two, sent, monkeypatch, capsys):
+    monkeypatch.setattr(cell_cards, "SESSION", two)
+    two.submit(RIGHT)
     cell_cards.start(kinds=["leen"])
-    assert cell_cards.SESSION is session and session.pending == 3
-    cell_cards.next_card()
+    assert cell_cards.SESSION is two and two._core.held.pending == 3
+    cell_cards.finish()
     assert sent == [(42, 3)]
 
 

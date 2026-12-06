@@ -226,7 +226,7 @@ def ml_kind() -> CellKind:
 
 
 CELL_KINDS = ALL = ("code", "lean", "dsa", "ml")   # the kinds the cell drill runs: all of them
-ADVANCE = ("code",)   # one-line kinds: a pass sends the grade and shows the next card at once
+ONE_LINE = ("code",)   # these show their own reference after a pass: the note, and the card's version if his differs
 
 
 def _show(kind: Kind, shown) -> None:
@@ -241,7 +241,9 @@ def _show(kind: Kind, shown) -> None:
 
 class Session:
     """The cell front end: it prints and takes %%submit cells. The rules are the review's
-    (tools/drill_core.py); the grade is held until next_card(), so it can still be lowered."""
+    (tools/drill_core.py). A pass on any kind shows the reference and then the next card; the
+    passed card's grade is held until the next thing he does that isn't lower(), so it can
+    still be lowered."""
 
     def __init__(self, cards: list, dry_run: bool = False, kind: Kind | None = None):
         kind = kind or dsa_kind()
@@ -252,6 +254,7 @@ class Session:
         self.relearning = False
         self.said = ""
         self.followups: list = []
+        self._passed: drill_core.Review | None = None   # the card just passed; eli5() straight after explains it
 
     # What the notebook and the tests read; all of it lives in the engine.
     dry_run = property(lambda self: self._core.dry_run)
@@ -275,33 +278,43 @@ class Session:
             print("No card — run start() or next_card().")
         return self.review is None
 
+    def _sent(self, r) -> None:
+        axes = getattr(r.shown, "axes", None)
+        if axes and not self.dry_run:
+            family_log.record(r.card.card_id, r.shown.family, axes, LABEL[r.pending].lower(), r.misses)
+
+    def _settle(self) -> None:
+        """Send the grade of the card he passed and moved on from. It can't be lowered after this."""
+        r = self._core.settle()
+        if r is not None:
+            self._sent(r)
+
     def _send_pending(self) -> None:
+        self._settle()
         r = self.review
         if r is None:
             return
         if r.send():
-            axes = getattr(r.shown, "axes", None)
-            if axes and not self.dry_run:
-                family_log.record(r.card.card_id, r.shown.family, axes, LABEL[r.pending].lower(), r.misses)
+            self._sent(r)
         elif r.pending is None:
             print("  (left due)")
 
     def _reference(self) -> None:
         kind, shown = self.review.kind, self.review.shown
-        if kind.key in ADVANCE:           # the kind's own: the answer, its note, and its steps drawn
+        if kind.key in ONE_LINE:          # the kind's own: the answer, its note, and its steps drawn
             kind.show_reference(shown)
             return
         print("\nReference:\n" + kind.answer_text(shown))
         if kind.notes(shown):
             print(f"\n# {kind.notes(shown)}")
 
-    def _show_next(self):
+    def _show_next(self, hold: bool = False):
         self.relearning, self.said, self.followups = False, "", []
         try:
-            self.review = self._core.next()
+            self.review = self._core.next(hold=hold)
         except drill_core.BrokenCard as e:
             print(f"{e}; skipping it.")
-            return self._show_next()
+            return self._show_next(hold)
         if self.review is None:
             self.finish()
             return None
@@ -321,6 +334,7 @@ class Session:
         """Leave this card due and go on. Refused once it has a grade."""
         if self._no_card():
             return
+        self._settle()
         if not self.review.skip():
             print("The grade stands; next_card() to go on.")
             return
@@ -331,9 +345,11 @@ class Session:
     def submit(self, code: str) -> bool:
         if self._no_card():
             return False
+        self._settle()
+        self._passed = None
         r = self.review
         graded, owed = r.pending is not None, r.owed
-        advance = r.kind.key in ADVANCE
+        one_line = r.kind.key in ONE_LINE
         if r.kind.strip_answer:
             code = code.strip()
         v = r.answer(code)
@@ -347,29 +363,29 @@ class Session:
             print(f"grade stays {LABEL[r.pending]}")
             if self.relearning:
                 self._relearn_step(code, fail)
-            elif not fail and advance:
+            elif not fail:
                 self._go_on()
-            elif not fail and owed:
-                print("next_card() to go on.")
             return not fail
         if fail:
             print(f"{mark(False)}\n{fail}\nFix and resubmit, or give_up() / eli5() (here or in its own cell).")
             r.kind.on_miss(r.shown, v)
             return False
-        if advance:
+        if one_line:
             print(f"{mark(True, 'Passed')} → {LABEL[r.pending]}")
             r.kind.show_notes(r.shown)
             if not r.kind.same_text(code, r.shown):
                 print(drill_core.block("Card's version", r.kind.answer_text(r.shown)))
-            self._go_on()
-            return True
-        print(f"{mark(True, 'Passed')} → {LABEL[r.pending]} (lower() if it wasn't idiomatic; next_card() to go on)")
-        self._reference()
+        else:
+            print(f"{mark(True, 'Passed')} → {LABEL[r.pending]} (lower() if it wasn't idiomatic)")
+            self._reference()
+        self._go_on()
         return True
 
     def _go_on(self) -> None:
-        print()
-        self.next_card()
+        """After a pass, on every kind: the next card, under a rule. The passed card's grade is held."""
+        print("\n" + "─" * 60 + "\n")
+        self._passed = self.review
+        self._show_next(hold=True)
 
     def aside(self, cell: str) -> bool:
         """A kind's own free command in a %%submit cell (code cards: `i`, `= expr`). Never graded."""
@@ -378,10 +394,11 @@ class Session:
     def give_up(self) -> None:
         if self._no_card():
             return
+        self._settle()
         self.review.give_up()
         print("→ Again")
         self._reference()
-        print("\nNow write it: fix your cell or type it out, and %%submit until it passes. Then next_card().")
+        print("\nNow write it: fix your cell or type it out, and %%submit until it passes.")
 
     def eli5(self) -> None:
         """Explain the card and its reference.
@@ -390,8 +407,20 @@ class Session:
         resubmit gets a follow-up explanation until one passes. After a pass it
         only explains, and the grade stands.
         """
+        held, untouched = self._passed, self.review is None or (not self.review.last and self.review.pending is None)
+        if held is not None and untouched:
+            # Straight after a pass, before anything is tried on the new card: he means the card he passed.
+            self._settle()
+            self._passed = None
+            print("Explaining the card you just passed (its grade stands). eli5() again is for the card above." if self.review else
+                  "Explaining the card you just passed (its grade stands).")
+            said = self._explain(review=held)
+            ref = "Reference:\n" + held.kind.answer_text(held.shown) + (f"\n\n# {held.kind.notes(held.shown)}" if held.kind.notes(held.shown) else "")
+            _hideable(ref + ("\n\n" + said if said else ""))
+            return
         if self._no_card():
             return
+        self._settle()
         before = self.review.explain()
         if before:
             print("→ Again")
@@ -401,14 +430,15 @@ class Session:
         _hideable(ref + ("\n\n" + said if said else ""))
         if before and said:
             self.relearning, self.said, self.followups = True, said, []
-            print("Hide it, then write it from memory in a %%submit cell. Each miss gets a follow-up; next_card() moves on.")
+            print("Hide it, then write it from memory in a %%submit cell. Each miss gets a follow-up; a pass or next_card() moves on.")
 
-    def _explain(self, followups=()) -> str | None:
-        kind = self.review.kind
-        front, answer, notes, setup = kind.explain_parts(self.review.shown)
+    def _explain(self, followups=(), review=None) -> str | None:
+        review = review or self.review
+        kind = review.kind
+        front, answer, notes, setup = kind.explain_parts(review.shown)
         print("Explaining…", flush=True)
         try:
-            return exec_cards.explainer.explain(kind.rules, front, answer, notes, self.review.last, setup,
+            return exec_cards.explainer.explain(kind.rules, front, answer, notes, review.last, setup,
                                                 tuple(followups))
         except exec_cards.GraderError as e:
             print(f"Couldn't explain ({e}).")
@@ -416,8 +446,9 @@ class Session:
 
     def _relearn_step(self, code: str, fail: str) -> None:
         if not fail:
-            print("Right. That one's back in your head. next_card() when you're ready.")
+            print("Right. That one's back in your head.")
             self.relearning = False
+            self._go_on()
             return
         self.followups.append((self.said, code, fail))
         said = self._explain(self.followups)
@@ -428,12 +459,17 @@ class Session:
         _hideable(said)
 
     def lower(self) -> None:
-        if self.review is None or not self.review.lower():
+        """Lower the grade of the card in front of him, or, straight after a pass, of the card he passed."""
+        held = self._core.held
+        if self.review is not None and self.review.lower():
+            print(f"→ {LABEL[self.review.pending]} (sent when you move on)")
+        elif held is not None and held.lower():
+            print(f"→ {LABEL[held.pending]} for the card you just passed (sent with your next submit)")
+        else:
             print("Nothing to lower yet.")
-            return
-        print(f"→ {LABEL[self.review.pending]} (sent when you move on)")
 
     def finish(self) -> None:
+        self._settle()
         if self.review is not None:
             self._send_pending()
             self.review = self._core.current = None
