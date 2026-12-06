@@ -5,7 +5,7 @@
   "answer": "x[2] * y[1]",
   "alts": [],
   "compare": "allclose",
-  "notes": "einsum multiplies the entries its indices pick out. It has no way to say add."
+  "notes": "`einsum` multiplies the entries its indices pick out. It has no way to say add."
  },
  {
   "front": "`x: (5,)`, `y: (3,)`. The same value as `einsum(x, y, \"i, j ->\")`, without einsum.",
@@ -16,7 +16,7 @@
    "t.outer(x, y).sum()"
   ],
   "compare": "allclose",
-  "notes": "Every product x[i]·y[j], then summed over both, because neither index is in the output."
+  "notes": "Every product `x[i]·y[j]`, then summed over both, because neither index is in the output."
  },
  {
   "front": "`a: (3, 4)`, `b: (4, 5)`. `out = einsum(a, b, \"i j, j k -> i k\")`. Write `out[0, 2]` using a row of `a` and a column of `b`.",
@@ -27,7 +27,7 @@
    "a[0].dot(b[:, 2])"
   ],
   "compare": "allclose",
-  "notes": "i and k are fixed by the output; j is missing from it, so j is the one that gets summed."
+  "notes": "`i` and `k` are fixed by the output; `j` is missing from it, so `j` is the one that gets summed."
  },
  {
   "front": "`x: (5,)`, `y: (3,)`. The same value as `t.log(einsum(t.exp(x), t.exp(y), \"i, j -> i j\"))`, without einsum, exp or log.",
@@ -38,7 +38,7 @@
    "x[:, None] + y[None, :]"
   ],
   "compare": "allclose",
-  "notes": "einsum can only multiply. Multiplying exps is adding in log space, which is why logits add where probabilities multiply."
+  "notes": "`einsum` can only multiply. Multiplying exps is adding in log space, which is why logits add where probabilities multiply."
  },
  {
   "front": "`a: (3, 4)`, `v: (4,)`. The same value as `einsum(a, v, \"i j, j -> i j\")`, without einsum.",
@@ -48,7 +48,7 @@
    "a * v[None, :]"
   ],
   "compare": "allclose",
-  "notes": "No index is dropped, so nothing is summed: it's plain broadcasting. Each column j is scaled by v[j]."
+  "notes": "No index is dropped, so nothing is summed: it's plain broadcasting. Each column `j` is scaled by `v[j]`."
  },
  {
   "front": "`a: (3, 4)`, `v: (3,)`. The same value as `einsum(a, v, \"i j, i -> i j\")`, without einsum.",
@@ -59,7 +59,7 @@
    "(a.T * v).T"
   ],
   "compare": "allclose",
-  "notes": "v shares i, the first dim, so each row is scaled. Broadcasting lines up from the right, so v needs the trailing 1."
+  "notes": "`v` shares `i`, the first dim, so each row is scaled. Broadcasting lines up from the right, so `v` needs the trailing 1."
  },
  {
   "front": "`a: (3, 4)`, `b: (3, 4)`. The same value as `einsum(a, b, \"i j, i j ->\")`, without einsum.",
@@ -80,7 +80,7 @@
    "x[:, None] @ y[None]"
   ],
   "compare": "allclose",
-  "notes": "The grid comes from (5, 1) against (3,). The operation is whatever you write between them."
+  "notes": "The grid comes from `(5, 1)` against `(3,)`. The operation is whatever you write between them."
  },
  {
   "front": "`x: (5,)`, `y: (3,)`. The (5, 3) table `out[i, j] = x[i] − y[j]`.",
@@ -91,7 +91,7 @@
    "x[:, None] - y[None, :]"
   ],
   "compare": "allclose",
-  "notes": "Same grid as the outer product, with minus in the middle. einsum can't do this one."
+  "notes": "Same grid as the outer product, with minus in the middle. `einsum` can't do this one."
  },
  {
   "front": "`x: (5,)`, `y: (3,)`. The (5, 3) table of bools, `out[i, j] = True` where `x[i] > y[j]`.",
@@ -124,7 +124,7 @@
    "p.unsqueeze(1) - q"
   ],
   "compare": "allclose",
-  "notes": "(5, 1, 2) against (3, 2): the 1 meets the 3 and the 2s line up."
+  "notes": "`(5, 1, 2)` against `(3, 2)`: the 1 meets the 3 and the 2s line up."
  },
  {
   "front": "`p: (5, 2)`, `q: (3, 2)`, each row a point. The (5, 3) table of squared distances from each `p` to each `q`.",
@@ -135,6 +135,6 @@
    "t.cdist(p, q) ** 2"
   ],
   "compare": "allclose",
-  "notes": "Every difference first, (5, 3, 2), then square and sum away the coordinate dim."
+  "notes": "Every difference first, `(5, 3, 2)`, then square and sum away the coordinate dim."
  }
 ]

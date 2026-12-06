@@ -7,7 +7,7 @@
    "m / t.linalg.norm(m, dim=-1, keepdim=True)"
   ],
   "compare": "allclose",
-  "notes": "keepdim leaves (4, 1), which stretches across the columns. Without it, (4,) lines up with the 3 columns and fails, or on a square matrix is silently wrong."
+  "notes": "`keepdim` leaves `(4, 1)`, which stretches across the columns. Without it, `(4,)` lines up with the 3 columns and fails, or on a square matrix is silently wrong."
  },
  {
   "front": "`m: (4, 3)`. Divide each column by its L2 norm.",
@@ -17,7 +17,7 @@
    "m / m.norm(dim=0)"
   ],
   "compare": "allclose",
-  "notes": "Plain m.norm(dim=0) works too: (3,) already lines up with the trailing axis."
+  "notes": "Plain `m.norm(dim=0)` works too: `(3,)` already lines up with the trailing axis."
  },
  {
   "front": "`m: (4, 3)`. Subtract each row's mean from that row.",
@@ -37,7 +37,7 @@
    "einsum(a, a, 'i k, j k -> i j')"
   ],
   "compare": "",
-  "notes": "(4, 3) @ (3, 4): the inner sizes meet and are summed, the outer ones remain. With rows normalized, this is cosine similarity."
+  "notes": "`(4, 3) @ (3, 4)`: the inner sizes meet and are summed, the outer ones remain. With rows normalized, this is cosine similarity."
  },
  {
   "front": "`a: (4, 3)`. The (3, 3) matrix of dot products between every pair of columns.",
@@ -47,7 +47,7 @@
    "einsum(a, a, 'k i, k j -> i j')"
   ],
   "compare": "",
-  "notes": "Which side the .T goes on decides what you're pairing: a @ a.T pairs rows, a.T @ a pairs columns."
+  "notes": "Which side the `.T` goes on decides what you're pairing: `a @ a.T` pairs rows, `a.T @ a` pairs columns."
  },
  {
   "front": "`x: (5, 3)`, `y: (4, 3)`. The (5, 4) matrix of dot products of each row of `x` with each row of `y`.",
@@ -57,7 +57,7 @@
    "einsum(x, y, 'i k, j k -> i j')"
   ],
   "compare": "",
-  "notes": "The einsum 'i k, j k -> i j' spells it out: k is shared and dropped, so it's summed."
+  "notes": "The `einsum` `'i k, j k -> i j'` spells it out: `k` is shared and dropped, so it's summed."
  },
  {
   "front": "`x: (5,)`, `y: (3,)`. The (5, 3) table `out[i, j] = x[i] + y[j]`, no loops.",
@@ -68,7 +68,7 @@
    "rearrange(x, 'i -> i 1') + y"
   ],
   "compare": "",
-  "notes": "An 'outer' anything is (n, 1) against (m,): broadcasting fills the grid."
+  "notes": "An 'outer' anything is `(n, 1)` against `(m,)`: broadcasting fills the grid."
  },
  {
   "front": "`temps: (21,)`, three weeks of days. Subtract each week's mean from each day in it.",
@@ -78,7 +78,7 @@
    "(temps.view(3, 7) - temps.view(3, 7).mean(1, keepdim=True)).flatten()"
   ],
   "compare": "allclose",
-  "notes": "Either repeat the weekly means back out, or reshape to (3, 7) and use keepdim."
+  "notes": "Either repeat the weekly means back out, or reshape to `(3, 7)` and use `keepdim`."
  },
  {
   "front": "`probs: (4,)` sums to 1; `u: (6,)` uniform in [0, 1). For each `u`, the index of the event it picks, no loops.",
@@ -88,7 +88,7 @@
    "t.searchsorted(probs.cumsum(0), u, right=True)"
   ],
   "compare": "",
-  "notes": "Count the cumulative boundaries each u has passed. (6, 1) against (4,) broadcasts to (6, 4)."
+  "notes": "Count the cumulative boundaries each `u` has passed. `(6, 1)` against `(4,)` broadcasts to `(6, 4)`."
  },
  {
   "front": "`s: (3, 5)`. The index of the largest value in each column.",
@@ -98,7 +98,7 @@
    "t.argmax(s, 0)"
   ],
   "compare": "",
-  "notes": "dim names the axis that disappears: dim=0 gives one per column, dim=1 one per row. Predicted class = argmax over the classes."
+  "notes": "`dim` names the axis that disappears: `dim=0` gives one per column, `dim=1` one per row. Predicted class = `argmax` over the classes."
  },
  {
   "front": "`v: (6,)` bools. The fraction that are True.",
@@ -108,7 +108,7 @@
    "v.sum() / len(v)"
   ],
   "compare": "allclose",
-  "notes": "True counts as 1, so the mean is the fraction. Accuracy is this applied to pred == label."
+  "notes": "`True` counts as 1, so the mean is the fraction. Accuracy is this applied to `pred == label`."
  },
  {
   "front": "`letters: (5,)`, `idx: (7,)` ints in [0, 5). The (7,) tensor whose k-th entry is `letters[idx[k]]`.",
@@ -118,7 +118,7 @@
    "t.stack([letters[i] for i in idx])"
   ],
   "compare": "",
-  "notes": "An int tensor as an index looks up each of its entries; the output takes idx's shape, and repeats are fine. Embedding lookup works this way."
+  "notes": "An int tensor as an index looks up each of its entries; the output takes `idx`'s shape, and repeats are fine. Embedding lookup works this way."
  },
  {
   "front": "`m: (3, 4)`, `rows: (5,)`, `cols: (5,)`. The (5,) values `m[rows[k], cols[k]]`.",
@@ -128,7 +128,7 @@
    "t.stack([m[r, c] for r, c in zip(rows, cols)])"
   ],
   "compare": "",
-  "notes": "Two index tensors pair up like zip, not like a grid (a grid would be m[rows[:, None], cols]). Picks the true-class logit per example."
+  "notes": "Two index tensors pair up like `zip`, not like a grid (a grid would be `m[rows[:, None], cols]`). Picks the true-class logit per example."
  },
  {
   "front": "`m: (3, 4, 5)`, `c: (3,)` an int tensor holding one coordinate. The single value at that coordinate.",
@@ -138,7 +138,7 @@
    "m[c[0], c[1], c[2]]"
   ],
   "compare": "",
-  "notes": "A tuple spreads across the axes. m[c] would instead take 3 whole slabs along axis 0."
+  "notes": "A tuple spreads across the axes. `m[c]` would instead take 3 whole slabs along axis 0."
  },
  {
   "front": "`m: (3, 4)`, `idx: (2, 4)` ints in [0, 3). `out[i][j] = m[idx[i][j]][j]`.",
@@ -148,7 +148,7 @@
    "m[idx, t.arange(4)]"
   ],
   "compare": "",
-  "notes": "The output has idx's shape. Each position keeps its own coordinates, except along dim, where idx's value takes over."
+  "notes": "The output has `idx`'s shape. Each position keeps its own coordinates, except along `dim`, where `idx`'s value takes over."
  },
  {
   "front": "`m: (3, 4)`, values near 1000. Each row's max, shape (3, 1).",
@@ -158,7 +158,7 @@
    "m.amax(1, keepdim=True)"
   ],
   "compare": "",
-  "notes": "With dim, max returns (values, indices), so take .values; amax returns values only. You subtract it before exp."
+  "notes": "With `dim`, `max` returns `(values, indices)`, so take `.values`; `amax` returns values only. You subtract it before `exp`."
  },
  {
   "front": "`x: (4,)`, values near 1000. `log(sum(exp(x)))` without getting inf, and without `t.logsumexp`.",
@@ -168,7 +168,7 @@
    "t.logsumexp(x, 0)"
   ],
   "compare": "allclose",
-  "notes": "log Σ e^x = c + log Σ e^(x − c). With c = max, the largest term is e^0 = 1: nothing overflows and the log stays finite. The naive version gives inf."
+  "notes": "log Σ e^x = c + log Σ e^(x − c). With c = max, the largest term is e^0 = 1: nothing overflows and the log stays finite. The naive version gives `inf`."
  },
  {
   "front": "`m: (3, 4)`, positive. Divide each row by its sum, so each row sums to 1.",
@@ -178,7 +178,7 @@
    "m / reduce(m, 'r c -> r 1', 'sum')"
   ],
   "compare": "allclose",
-  "notes": "Same keepdim rule as row norms. The last step of softmax."
+  "notes": "Same `keepdim` rule as row norms. The last step of softmax."
  },
  {
   "front": "`a: (3, 3)`. Its diagonal as (3,), with einsum.",
@@ -208,7 +208,7 @@
    "a @ b"
   ],
   "compare": "",
-  "notes": "k is in both inputs but not the output, so it's summed; b is in all three, so it's matched and kept."
+  "notes": "`k` is in both inputs but not the output, so it's summed; `b` is in all three, so it's matched and kept."
  },
  {
   "front": "`a: (5, 1)`, `b: (3,)`. Write the shape of `a + b` as a tuple, without computing it.",
@@ -239,7 +239,7 @@
    "rearrange(x, 'i -> i 1')"
   ],
   "compare": "",
-  "notes": "None inserts a size-1 axis where it's written."
+  "notes": "`None` inserts a size-1 axis where it's written."
  },
  {
   "front": "`x: (5,)`. Make it a row, (1, 5).",
@@ -249,7 +249,7 @@
    "x.reshape(1, 5)"
   ],
   "compare": "",
-  "notes": "Broadcasting adds leading 1s on its own, which is why x[:, None] + y needs no y[None, :]."
+  "notes": "Broadcasting adds leading 1s on its own, which is why `x[:, None] + y` needs no `y[None, :]`."
  },
  {
   "front": "`a: (3, 4)`. The sum of every element, with einsum.",
@@ -299,7 +299,7 @@
    "a.sum(0)"
   ],
   "compare": "",
-  "notes": "torch.einsum takes the string first, with no spaces; einops.einsum takes the arrays first, with spaces."
+  "notes": "`torch.einsum` takes the string first, with no spaces; `einops.einsum` takes the arrays first, with spaces."
  },
  {
   "front": "`m: (3, 4)`. Each row's standard deviation, (3,), with einops reduce.",
@@ -309,7 +309,7 @@
    "m.std(dim=1)"
   ],
   "compare": "allclose",
-  "notes": "reduce takes a function as well as a name: it's called as fn(tensor, axes_tuple), which t.std accepts. t.std divides by n − 1 by default (unbiased)."
+  "notes": "`reduce` takes a function as well as a name: it's called as `fn(tensor, axes_tuple)`, which `t.std` accepts. `t.std` divides by n − 1 by default (unbiased)."
  },
  {
   "front": "`m: (3, 4)`. Each column's max, kept as shape (1, 4), with einops.",
@@ -320,7 +320,7 @@
    "m.max(dim=0, keepdim=True).values"
   ],
   "compare": "",
-  "notes": "Writing 1 in the output is einops' keepdim. And reduce 'max' gives values only, unlike t.max(dim=...), which gives (values, indices)."
+  "notes": "Writing 1 in the output is einops' `keepdim`. And `reduce` `'max'` gives values only, unlike `t.max(dim=...)`, which gives `(values, indices)`."
  },
  {
   "front": "`x: (24,)`, 4 days of 6 readings each, day by day. The index (0–5) of each day's highest reading.",
@@ -330,7 +330,7 @@
    "x.view(4, 6).argmax(1)"
   ],
   "compare": "",
-  "notes": "einops has no argmax: shape it with einops, then hand the axis to torch."
+  "notes": "einops has no `argmax`: shape it with einops, then hand the axis to torch."
  },
  {
   "front": "`w: (3,)`, one value per week. Give each of 21 days its week's value: [a a a a a a a b b ...].",
@@ -340,7 +340,7 @@
    "w.repeat_interleave(7)"
   ],
   "compare": "",
-  "notes": "In a group, the left name varies slowest: (w 7) copies each value 7 times in a row. Undoes reduce '(w 7) -> w'."
+  "notes": "In a group, the left name varies slowest: `(w 7)` copies each value 7 times in a row. Undoes `reduce` `'(w 7) -> w'`."
  },
  {
   "front": "`w: (3,)`. Tile it 4 times: [a b c a b c ...], (12,).",
@@ -351,7 +351,7 @@
    "w.tile(4)"
   ],
   "compare": "",
-  "notes": "Trap: torch's .repeat tiles, which is einops (4 w). Einops' (w 4) is torch's repeat_interleave."
+  "notes": "Trap: torch's `.repeat` tiles, which is einops `(4 w)`. Einops' `(w 4)` is torch's `repeat_interleave`."
  },
  {
   "front": "`m: (3, 4)`. Rescale each row to run from 0 to 1 (min → 0, max → 1).",
@@ -361,7 +361,7 @@
    "(m - reduce(m, 'r c -> r 1', 'min')) / (reduce(m, 'r c -> r 1', 'max') - reduce(m, 'r c -> r 1', 'min'))"
   ],
   "compare": "allclose",
-  "notes": "Two keepdim reductions, both (3, 1), stretching across the columns."
+  "notes": "Two `keepdim` reductions, both `(3, 1)`, stretching across the columns."
  },
  {
   "front": "`ims: (b, c, h, w)`. The mean of each channel over the whole batch, shape (c,).",
@@ -381,7 +381,7 @@
    "ims - ims.mean(dim=(0, 2, 3), keepdim=True)"
   ],
   "compare": "allclose",
-  "notes": "(1, c, 1, 1) broadcasts against (b, c, h, w): the 1s stretch, the c lines up."
+  "notes": "`(1, c, 1, 1)` broadcasts against `(b, c, h, w)`: the 1s stretch, the `c` lines up."
  },
  {
   "front": "`x: (b, c, h, w)`. Flatten each example for a linear layer: (b, c·h·w).",
@@ -392,7 +392,7 @@
    "x.view(x.shape[0], -1)"
   ],
   "compare": "",
-  "notes": "flatten(1) keeps dim 0 and merges the rest. -1 in view means 'whatever's left'."
+  "notes": "`flatten(1)` keeps dim 0 and merges the rest. `-1` in `view` means 'whatever's left'."
  },
  {
   "front": "`img: (c, 4, 6)`. Cut it into 2×2 patches: (number of patches, c·2·2), patches in row order.",
@@ -402,7 +402,7 @@
    "img.unfold(1, 2, 2).unfold(2, 2, 2).permute(1, 2, 0, 3, 4).reshape(6, 12)"
   ],
   "compare": "",
-  "notes": "(h p1): h counts patches down, p1 is the row within a patch. A vision transformer's first step."
+  "notes": "`(h p1)`: `h` counts patches down, `p1` is the row within a patch. A vision transformer's first step."
  },
  {
   "front": "`x: (b, s, 12)`. Split the last axis into 3 heads of 4 and move heads before s: (b, 3, s, 4).",
@@ -412,7 +412,7 @@
    "x.view(2, 5, 3, 4).transpose(1, 2)"
   ],
   "compare": "",
-  "notes": "(h d) with h outer: head 0 gets features 0–3. Multi-head attention splits this way."
+  "notes": "`(h d)` with `h` outer: head 0 gets features 0–3. Multi-head attention splits this way."
  },
  {
   "front": "`y: (b, h, s, d)`. Merge the heads back: (b, s, h·d).",
@@ -422,7 +422,7 @@
    "y.transpose(1, 2).reshape(2, 5, 12)"
   ],
   "compare": "",
-  "notes": "The inverse of splitting heads. In torch, transpose makes it non-contiguous, so it needs reshape, not view."
+  "notes": "The inverse of splitting heads. In torch, `transpose` makes it non-contiguous, so it needs `reshape`, not `view`."
  },
  {
   "front": "`q, k: (b, h, s, d)`. Attention scores (b, h, s, s): every query dotted with every key, per head, with einsum.",
@@ -432,6 +432,6 @@
    "q @ k.transpose(-1, -2)"
   ],
   "compare": "",
-  "notes": "einops axis names can be words. sq and sk are the same length but need different names: one name s makes '-> b h s s' an error, and '-> b h s' pairs query i only with key i. d is shared and dropped, so it's summed."
+  "notes": "einops axis names can be words. `sq` and `sk` are the same length but need different names: one name `s` makes `'-> b h s s'` an error, and `'-> b h s'` pairs query `i` only with key `i`. `d` is shared and dropped, so it's summed."
  }
 ]

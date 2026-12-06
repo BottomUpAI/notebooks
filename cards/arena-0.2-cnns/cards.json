@@ -11,7 +11,7 @@
    "t.where(x > 0, x, 0.0)"
   ],
   "compare": "",
-  "notes": "Negative values become 0, the rest pass through. A 0-dim tensor like t.tensor(0.0) mixes with a tensor on any device; t.zeros(*x.shape) is a full CPU tensor and fails once x is on mps or cuda.",
+  "notes": "Negative values become 0, the rest pass through. A 0-dim tensor like `t.tensor(0.0)` mixes with a tensor on any device; `t.zeros(*x.shape)` is a full CPU tensor and fails once `x` is on `mps` or `cuda`.",
   "nb": "cnns/01"
  },
  {
@@ -23,7 +23,7 @@
    "t.zeros(x.shape, dtype=x.dtype, device=x.device)"
   ],
   "compare": "dtype",
-  "notes": "The _like constructors copy shape, dtype and device from the tensor you already have, so nothing lands on the CPU by accident.",
+  "notes": "The `_like` constructors copy shape, dtype and device from the tensor you already have, so nothing lands on the CPU by accident.",
   "nb": ""
  },
  {
@@ -46,7 +46,7 @@
    "einsum(x, W, \"n i, o i -> n o\") + b"
   ],
   "compare": "allclose",
-  "notes": "The weight is stored (out, in), so each row of W is one output unit's weights. That's why the batch form needs W.T.",
+  "notes": "The weight is stored `(out, in)`, so each row of `W` is one output unit's weights. That's why the batch form needs `W.T`.",
   "nb": "cnns/01"
  },
  {
@@ -58,7 +58,7 @@
    "t.Size([2, 3])"
   ],
   "compare": "",
-  "notes": "(out_features, in_features), the reverse of the constructor's argument order.",
+  "notes": "`(out_features, in_features)`, the reverse of the constructor's argument order.",
   "nb": "cnns/01"
  },
  {
@@ -97,7 +97,7 @@
    "u * 2 * k - k"
   ],
   "compare": "allclose",
-  "notes": "Stretch [0, 1) to width 2k, then shift left by k. This is how a uniform init is built from t.rand.",
+  "notes": "Stretch `[0, 1)` to width `2k`, then shift left by `k`. This is how a uniform init is built from `t.rand`.",
   "nb": "cnns/01"
  },
  {
@@ -109,7 +109,7 @@
    "(logits.argmax(dim=-1) == y).sum() / y.numel()"
   ],
   "compare": "allclose",
-  "notes": "Validation reports this, not the loss. The comparison gives bools, and mean() of bools is an error, hence .float().",
+  "notes": "Validation reports this, not the loss. The comparison gives bools, and `mean()` of bools is an error, hence `.float()`.",
   "nb": "cnns/01"
  },
  {
@@ -170,7 +170,7 @@
    "t.distributions.Categorical(probs=p).entropy()"
   ],
   "compare": "allclose",
-  "notes": "The average surprise, -log p, of a draw from p, weighted by how often each outcome happens.",
+  "notes": "The average surprise, `-log p`, of a draw from `p`, weighted by how often each outcome happens.",
   "nb": ""
  },
  {
@@ -181,7 +181,7 @@
    "(p * -q.log()).sum()"
   ],
   "compare": "allclose",
-  "notes": "The average surprise when outcomes come from p but you score them with q. With a one-hot p it's -log q[correct], the classification loss.",
+  "notes": "The average surprise when outcomes come from `p` but you score them with `q`. With a one-hot `p` it's `-log q[correct]`, the classification loss.",
   "nb": ""
  },
  {
@@ -194,7 +194,7 @@
    "F.kl_div(q.log(), p, reduction=\"sum\")"
   ],
   "compare": "allclose",
-  "notes": "KL(p‖q) = H(p, q) − H(p): the extra surprise from using q in place of p. Zero when q = p, never negative, not symmetric.",
+  "notes": "`KL(p‖q) = H(p, q) − H(p)`: the extra surprise from using `q` in place of `p`. Zero when `q = p`, never negative, not symmetric.",
   "nb": ""
  },
  {
@@ -205,7 +205,7 @@
    "t.stack([x[i:i + 3] for i in range(5)])"
   ],
   "compare": "",
-  "notes": "unfold(dim, size, step). 7 − 3 + 1 = 5 windows.",
+  "notes": "`unfold(dim, size, step)`. 7 − 3 + 1 = 5 windows.",
   "nb": "cnns/02"
  },
  {
@@ -229,7 +229,7 @@
    "14"
   ],
   "compare": "",
-  "notes": "Pad both ends, count the positions the kernel's left edge can take, keep every s-th one. The floor drops a last partial step.",
+  "notes": "Pad both ends, count the positions the kernel's left edge can take, keep every `s`-th one. The floor drops a last partial step.",
   "nb": "cnns/02"
  },
  {
@@ -241,7 +241,7 @@
    "t.Size([5, 3, 3, 3])"
   ],
   "compare": "",
-  "notes": "(out_channels, in_channels, kernel_h, kernel_w): one 3-channel 3×3 kernel for each of the 5 output channels.",
+  "notes": "`(out_channels, in_channels, kernel_h, kernel_w)`: one 3-channel 3×3 kernel for each of the 5 output channels.",
   "nb": "cnns/02"
  },
  {
@@ -253,7 +253,7 @@
    "t.Size([2, 5, 6, 6])"
   ],
   "compare": "",
-  "notes": "Channels go 3 → 5. With no padding each spatial dim shrinks by k − 1: 8 − 3 + 1 = 6.",
+  "notes": "Channels go 3 → 5. With no padding each spatial dim shrinks by `k − 1`: 8 − 3 + 1 = 6.",
   "nb": "cnns/02"
  },
  {
@@ -265,7 +265,7 @@
    "conv.weight.numel() + conv.bias.numel()"
   ],
   "compare": "",
-  "notes": "140, whatever the image size. The same kernels are reused at every position, which is the saving over a Linear layer.",
+  "notes": "140, whatever the image size. The same kernels are reused at every position, which is the saving over a `Linear` layer.",
   "nb": "cnns/02"
  },
  {
@@ -277,7 +277,7 @@
    "F.conv2d(F.pad(x, (1, 1, 1, 1)), w)"
   ],
   "compare": "",
-  "notes": "For an odd kernel at stride 1, padding = k // 2 keeps the size. The padding is zeros.",
+  "notes": "For an odd kernel at stride 1, `padding = k // 2` keeps the size. The padding is zeros.",
   "nb": "cnns/02"
  },
  {
@@ -288,7 +288,7 @@
    "F.conv2d(x, w, padding=1)[:, :, ::2, ::2]"
   ],
   "compare": "",
-  "notes": "(8 + 2 − 3) // 2 + 1 = 4. A stride-2 conv is the stride-1 result with every other position kept.",
+  "notes": "`(8 + 2 − 3) // 2 + 1 = 4`. A stride-2 conv is the stride-1 result with every other position kept.",
   "nb": "cnns/02"
  },
  {
@@ -300,7 +300,7 @@
    "einsum(x[0, :, :3, :3], w[0], \"c h w, c h w ->\")"
   ],
   "compare": "allclose",
-  "notes": "One output number is one kernel dotted with one (in_channels, k, k) patch. The kernel covers every input channel at once.",
+  "notes": "One output number is one kernel dotted with one `(in_channels, k, k)` patch. The kernel covers every input channel at once.",
   "nb": "cnns/02"
  },
  {
@@ -312,7 +312,7 @@
    "(x.permute(0, 2, 3, 1) @ w[:, :, 0, 0].T).permute(0, 3, 1, 2)"
   ],
   "compare": "allclose",
-  "notes": "A 1×1 conv is a Linear layer over the channels, applied at every pixel. It changes the channel count and leaves the picture's layout alone.",
+  "notes": "A 1×1 conv is a `Linear` layer over the channels, applied at every pixel. It changes the channel count and leaves the picture's layout alone.",
   "nb": "cnns/02"
  },
  {
@@ -348,7 +348,7 @@
    "F.adaptive_avg_pool2d(x, 1).flatten(1)"
   ],
   "compare": "allclose",
-  "notes": "Averages away height and width, so the layer after it sees (batch, channels) whatever the image size was.",
+  "notes": "Averages away height and width, so the layer after it sees `(batch, channels)` whatever the image size was.",
   "nb": "cnns/03"
  },
  {
@@ -360,7 +360,7 @@
    "x.mean((0, 2, 3))[None, :, None, None]"
   ],
   "compare": "allclose",
-  "notes": "BatchNorm2d keeps one statistic per channel. Everything except the channel dim is averaged away.",
+  "notes": "`BatchNorm2d` keeps one statistic per channel. Everything except the channel dim is averaged away.",
   "nb": "cnns/03"
  },
  {
@@ -371,7 +371,7 @@
    "(x - x.mean((0, 2, 3), keepdim=True)) / x.std((0, 2, 3), keepdim=True, unbiased=False)"
   ],
   "compare": "allclose",
-  "notes": "What BatchNorm2d does in training mode, before its learned scale and shift (and without eps). The batch variance divides by N, hence unbiased=False.",
+  "notes": "What `BatchNorm2d` does in training mode, before its learned scale and shift (and without `eps`). The batch variance divides by `N`, hence `unbiased=False`.",
   "nb": "cnns/03"
  },
  {
@@ -395,7 +395,7 @@
    "list(dict(bn.named_buffers()))"
   ],
   "compare": "",
-  "notes": "Buffers are state the optimizer doesn't touch: they move with .to(device) and are saved in state_dict, but have no gradient.",
+  "notes": "Buffers are state the optimizer doesn't touch: they move with `.to(device)` and are saved in `state_dict`, but have no gradient.",
   "nb": "cnns/03"
  },
  {
@@ -430,7 +430,7 @@
    "model.train(False)"
   ],
   "compare": "",
-  "notes": "eval() switches BatchNorm to its running statistics (and turns Dropout off). It does not stop gradients: that's t.inference_mode() or t.no_grad(). model.train() switches back.",
+  "notes": "`eval()` switches `BatchNorm` to its running statistics (and turns `Dropout` off). It does not stop gradients: that's `t.inference_mode()` or `t.no_grad()`. `model.train()` switches back.",
   "nb": "cnns/03"
  },
  {
@@ -442,7 +442,7 @@
    "23"
   ],
   "compare": "",
-  "notes": "parameters() walks every submodule. ReLU adds none.",
+  "notes": "`parameters()` walks every submodule. `ReLU` adds none.",
   "nb": "cnns/01"
  },
  {
@@ -453,7 +453,7 @@
    "model[0].weight.device"
   ],
   "compare": "",
-  "notes": "A module has no .device of its own; ask one of its parameters. Useful for building new tensors in the right place inside forward.",
+  "notes": "A module has no `.device` of its own; ask one of its parameters. Useful for building new tensors in the right place inside `forward`.",
   "nb": ""
  }
 ]

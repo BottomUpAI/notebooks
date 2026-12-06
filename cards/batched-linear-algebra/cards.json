@@ -28,7 +28,7 @@
    "t.linalg.vecdot(u, v)"
   ],
   "compare": "allclose",
-  "notes": "u @ v.T would dot every row with every row, (5, 5). Row with its own row keeps n in the output and sums d."
+  "notes": "`u @ v.T` would dot every row with every row, `(5, 5)`. Row with its own row keeps `n` in the output and sums `d`."
  },
  {
   "front": "`u: (5, 3)`, `v: (5, 3)`, each row a 3D vector. The cross product of each row of `u` with the same row of `v`, shape (5, 3).",
@@ -39,7 +39,7 @@
    "t.cross(u, v, dim=-1)"
   ],
   "compare": "allclose",
-  "notes": "linalg.cross works along the last dim by default, so a batch of vectors needs nothing extra."
+  "notes": "`linalg.cross` works along the last dim by default, so a batch of vectors needs nothing extra."
  },
  {
   "front": "`u, v, w: (5, 3)`, each row a vector. The (5, 3, 3) batch of matrices where matrix n has `u[n]`, `v[n]` and `w[n]` as its columns.",
@@ -61,7 +61,7 @@
    "t.stack([u, v, w], dim=-1).mT"
   ],
   "compare": "",
-  "notes": "dim=0 would put the three vectors in front of the batch: (3, 5, 3). Rows go right after the batch dim."
+  "notes": "`dim=0` would put the three vectors in front of the batch: `(3, 5, 3)`. Rows go right after the batch dim."
  },
  {
   "front": "`A: (5, 3, 3)`, a batch of matrices. The transpose of each one, shape (5, 3, 3).",
@@ -72,7 +72,7 @@
    "A.permute(0, 2, 1)"
   ],
   "compare": "",
-  "notes": ".T reverses every dim, batch included. .mT swaps only the last two."
+  "notes": "`.T` reverses every dim, batch included. `.mT` swaps only the last two."
  },
  {
   "front": "`A: (5, 3, 3)`, `b: (5, 3)`. For each n, the `x` that satisfies `A[n] x = b[n]`, shape (5, 3).",
@@ -83,7 +83,7 @@
    "t.linalg.solve(A, b[..., None]).squeeze(-1)"
   ],
   "compare": "allclose",
-  "notes": "solve treats leading dims as batch: one call solves all five systems."
+  "notes": "`solve` treats leading dims as batch: one call solves all five systems."
  },
  {
   "front": "`A: (5, 3, 4)`, `x: (5, 4)`. For each n, the product `A[n] x[n]`, shape (5, 3), with einsum.",
@@ -94,7 +94,7 @@
    "t.einsum(\"nij,nj->ni\", A, x)"
   ],
   "compare": "allclose",
-  "notes": "Matrix-vector is \"i j, j -> i\". Batching adds the same n to both inputs and to the output."
+  "notes": "Matrix-vector is `\"i j, j -> i\"`. Batching adds the same `n` to both inputs and to the output."
  },
  {
   "front": "`A: (3, 4)`, one matrix; `x: (5, 4)`, each row a vector. `A` applied to each row of `x`, shape (5, 3).",
@@ -105,7 +105,7 @@
    "(A @ x.T).T"
   ],
   "compare": "allclose",
-  "notes": "On paper it's Ax with x a column. Vectors stored as rows flip that to xAᵀ, which is why nn.Linear computes x @ W.T."
+  "notes": "On paper it's Ax with x a column. Vectors stored as rows flip that to xAᵀ, which is why `nn.Linear` computes `x @ W.T`."
  },
  {
   "front": "`u: (5, 3)`, `v: (5, 4)`. For each n, the outer product of `u[n]` and `v[n]`, shape (5, 3, 4).",
@@ -116,7 +116,7 @@
    "u[..., None] @ v[:, None]"
   ],
   "compare": "allclose",
-  "notes": "Outer is \"i, j -> i j\". Batching adds the same n everywhere."
+  "notes": "Outer is `\"i, j -> i j\"`. Batching adds the same `n` everywhere."
  },
  {
   "front": "`o: (5, 3)`, `d: (5, 3)`, `s: (5,)`. For each n, the point `o[n] + s[n]·d[n]`, shape (5, 3).",
@@ -127,6 +127,6 @@
    "o + einsum(s, d, \"n, n d -> n d\")"
   ],
   "compare": "allclose",
-  "notes": "Broadcasting lines shapes up from the right, so a (5,) scalar-per-row needs a trailing 1 to meet (5, 3)."
+  "notes": "Broadcasting lines shapes up from the right, so a `(5,)` scalar-per-row needs a trailing 1 to meet `(5, 3)`."
  }
 ]
