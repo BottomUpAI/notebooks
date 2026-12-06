@@ -178,9 +178,37 @@ def sync(nb_path: Path, prune: bool = False) -> list[str]:
     dups = [f"duplicate: {_label(k)} ({n} cells)" for k, n in counts.items() if n > 1]
     return changes + stale + dups
 
+def reset(nb_path: Path) -> int:
+    """Write the notebook again as the module gives it: every answer cell blank, every output
+    gone, and any cell of his own removed. For working a notebook through a second time.
+    Returns how many answer cells had something typed in them."""
+    nb_path = Path(nb_path)
+    desired = desired_cells(module_for(nb_path))
+    blank = {_key(c): c.source.strip() for c in desired if _key(c) and _key(c)[0] in LEARNER_ROLES}
+    nb = nbformat.read(nb_path, as_version=4)
+    typed = sum(1 for c in nb.cells if _key(c) in blank and c.source.strip() != blank[_key(c)])
+    nb.cells = desired
+    nbformat.write(nb, nb_path)
+    return typed
+
+
+def _dirty(nb_path: Path) -> bool:
+    """Whether git has work in this notebook that isn't committed yet (so a reset would lose it)."""
+    import subprocess
+    r = subprocess.run(["git", "status", "--porcelain", "--", nb_path.name], cwd=nb_path.resolve().parent, capture_output=True, text=True)
+    return r.returncode != 0 or bool(r.stdout.strip())
+
+
 if __name__ == "__main__":
     here = Path(__file__).resolve().parent
     sys.path[:0] = [str(here), str(here.parent)]
-    args = [a for a in sys.argv[1:] if a != "--prune"]
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if "--reset" in sys.argv:
+        path = Path(args[0])
+        if _dirty(path) and "--force" not in sys.argv:
+            sys.exit(f"{path.name} has work that isn't committed yet, and a reset would lose it. Commit it first (or pass --force).")
+        n = reset(path)
+        print(f"Reset {path.name}: {n} answer cells cleared. The answers you had are in git: git log -- {path}")
+        sys.exit(0)
     for line in sync(Path(args[0]), prune="--prune" in sys.argv) or ["up to date"]:
         print(line)

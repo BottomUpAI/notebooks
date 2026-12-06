@@ -271,3 +271,21 @@ def test_adding_ratings_later_leaves_his_cells_alone(tmp_nb):
     cells = _cells(tmp_nb)
     j = next(k for k, c in enumerate(cells) if _role(c) == "try")
     assert cells[j].source == "%%try a\ndef a():\n    return 1" and cells[j].outputs[0]["text"] == "✓ a\n"
+
+
+def test_reset_puts_every_answer_cell_back_to_blank_and_clears_outputs(tmp_nb):
+    dsa_sync.sync(tmp_nb)
+    nb = nbformat.read(tmp_nb, as_version=4)
+    fresh = [c.source for c in nb.cells]
+    for c in nb.cells:
+        if c.source.startswith("%%try"):
+            c.source += "def a():\n    return 1"
+            c.outputs = [nbformat.v4.new_output("stream", text="✅ a")]
+            c.execution_count = 3
+    nb.cells.append(nbformat.v4.new_code_cell("scratch = 1"))
+    nbformat.write(nb, tmp_nb)
+    assert dsa_sync.reset(tmp_nb) == 3                       # three answer cells had something typed
+    after = _cells(tmp_nb)
+    assert [c.source for c in after] == fresh
+    assert all(not c.get("outputs") and c.get("execution_count") is None for c in after if c.cell_type == "code")
+    assert dsa_sync.sync(tmp_nb) == []                       # and it is exactly what the module asks for

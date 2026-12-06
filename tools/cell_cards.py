@@ -80,12 +80,41 @@ class CellCard:
     rating: int | None = None   # difficulty, from the note's rating::N tag (tools/scale.py)
 
 
+def new_by_notebook(deck: str = CELL_DECK) -> list[tuple[str, list[int]]]:
+    """The cards never shown, grouped by the notebook they come from (the Source field), in the
+    order they are brought in: one notebook's cards are finished before the next one's start, the
+    earliest notebook first, and cards that name no notebook last (his call, Dec 6: a notebook's
+    cards arrive together, in the order the notebooks were done). If the notebooks can't be
+    read, the cards come back as one group in Anki's own order."""
+    ids = exec_cards.anki("findCards", query=f'"deck:{deck}" note:{CELL_MODEL} tag:{CELL_TAG} is:new')
+    if not ids:
+        return []
+    try:
+        source = {c["cardId"]: re.sub(r"<[^>]+>", "", c["fields"].get("Source", {}).get("value", "")).strip()
+                  for c in exec_cards.anki("cardsInfo", cards=ids)}
+    except Exception:
+        return [("", list(ids))]
+    groups: dict[str, list[int]] = {}
+    for c in sorted(ids, key=lambda c: (not source.get(c), source.get(c, ""), c)):
+        groups.setdefault(source.get(c, ""), []).append(c)
+    return list(groups.items())
+
+
+def waiting_line(deck: str = CELL_DECK) -> str:
+    """One line: the notebooks with cards not yet shown, in the order their cards will come."""
+    def name(src):
+        m = re.search(r"([^/]+)/(\d\d)-[^/]*$", src)
+        return f"{m.group(1)} {m.group(2)}" if m else (src or "no notebook")
+    groups = new_by_notebook(deck)
+    return "New DSA cards come in this order: " + " · ".join(f"{name(s)} ({len(cs)})" for s, cs in groups) if groups else ""
+
+
 def due_cell_cards(new: int = 0, deck: str = CELL_DECK) -> list[CellCard]:
     # The deck term is quoted whole: deck names hold spaces and colons.
     base = f'"deck:{deck}" note:{CELL_MODEL} tag:{CELL_TAG}'
     ids = exec_cards.anki("findCards", query=f"{base} is:due")
     if new:
-        ids += exec_cards.anki("findCards", query=f"{base} is:new")[:new]
+        ids += [c for _, cards in new_by_notebook(deck) for c in cards][:new]
     if not ids:
         return []
     out = []
@@ -509,6 +538,11 @@ def unseen(kinds=None) -> None:
     """Print how many cards of each kind have never been shown. The default is every kind."""
     line = drill_core.unseen_line([drill_core.kind(k) for k in (kinds if kinds is not None else drill_core.KEYS)])
     print(line or "Anki isn't reachable — is it open with AnkiConnect?")
+    if line and (kinds is None or "dsa" in kinds):
+        try:
+            print(waiting_line())
+        except Exception:
+            pass
 
 
 def start(new=0, dry_run: bool = False, deck: str | None = None, kinds=None, mix: bool = False, ratings: bool = True) -> None:

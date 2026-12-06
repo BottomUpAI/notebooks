@@ -820,4 +820,48 @@ def test_start_says_how_many_cards_are_not_yet_seen(monkeypatch, capsys):
 def test_unseen_prints_the_line_on_request(monkeypatch, capsys):
     monkeypatch.setattr(exec_cards, "anki", lambda action, **params: [1, 2, 3] if action == "findCards" else [])
     cell_cards.unseen(kinds=["dsa", "ml"])
-    assert capsys.readouterr().out.strip() == "Not yet seen: DSA 3 · ML 3 (today's new cards included)."
+    out = capsys.readouterr().out.strip().splitlines()
+    assert out[0] == "Not yet seen: DSA 3 · ML 3 (today's new cards included)."
+    assert out[1].startswith("New DSA cards come in this order: ")
+
+
+def _deck_of_new(sources):
+    """A fake Anki whose new cards have these Sources, by card id."""
+    def anki(action, **params):
+        if action == "findCards":
+            return list(sources) if "is:new" in params["query"] else []
+        if action == "cardsInfo":
+            f = {"Front": "Sum the list.", "Setup": SETUP, "Solution": SOLUTION, "Tests": TESTS, "Notes": "", "Variants": ""}
+            return [{"cardId": c, "note": c, "fields": {**{k: {"value": v} for k, v in f.items()}, "Source": {"value": sources[c]}}}
+                    for c in params["cards"]]
+        return []
+    return anki
+
+
+def test_new_cards_come_one_notebook_at_a_time_oldest_notebook_first(monkeypatch):
+    sources = {11: "dsa/arrays/09-prefix", 12: "dsa/arrays/03-ranges", 13: "", 14: "dsa/arrays/09-prefix", 15: "dsa/arrays/03-ranges"}
+    monkeypatch.setattr(exec_cards, "anki", _deck_of_new(sources))
+    assert [c.card_id for c in cell_cards.due_cell_cards(new=3)] == [12, 15, 11]
+    assert [c.card_id for c in cell_cards.due_cell_cards(new=9)] == [12, 15, 11, 14, 13]
+
+
+def test_new_cards_keep_ankis_order_if_their_notebooks_cannot_be_read(monkeypatch):
+    def anki(action, **params):
+        if action == "findCards":
+            return [5, 4] if "is:new" in params["query"] else []
+        if action == "cardsInfo" and len(params["cards"]) == 2 and not anki.asked:
+            anki.asked = True
+            raise RuntimeError("busy")
+        if action == "cardsInfo":
+            f = {"Front": "Q", "Setup": SETUP, "Solution": SOLUTION, "Tests": TESTS, "Notes": "", "Variants": ""}
+            return [{"cardId": c, "note": c, "fields": {k: {"value": v} for k, v in f.items()}} for c in params["cards"]]
+        return []
+    anki.asked = False
+    monkeypatch.setattr(exec_cards, "anki", anki)
+    assert [c.card_id for c in cell_cards.due_cell_cards(new=1)] == [5]
+
+
+def test_waiting_line_lists_notebooks_in_the_order_their_cards_will_come(monkeypatch, capsys):
+    sources = {11: "dsa/arrays/09-prefix", 12: "dsa/arrays/03-ranges", 14: "dsa/arrays/09-prefix"}
+    monkeypatch.setattr(exec_cards, "anki", _deck_of_new(sources))
+    assert cell_cards.waiting_line() == "New DSA cards come in this order: arrays 03 (1) · arrays 09 (2)"
