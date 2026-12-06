@@ -60,7 +60,8 @@ notebooks:
     by: nathan-and-claude
     started: 2026-11-28
     completed: 2026-12-02
-  # Not started yet. A draft is not published.
   13-maxima-both-ends:
-    status: draft
+    status: complete
     by: nathan-and-claude
+    started: 2026-12-05
+    completed: 2026-12-05
