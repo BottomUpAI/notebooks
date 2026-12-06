@@ -195,3 +195,77 @@ def test_an_exercise_has_no_rating_unless_given_one():
     rated = Exercise(setup="", tests="", solution="x = 1", rating=2)
     assert "Rating" not in reference_md(rated)
     assert "Rating 2 · atom" in reference_md(rated, show_rating=True)
+
+
+WHOLE = GOOD.replace('notes="A comprehension reads as the result.",', 'notes="", rating=4,') + "LOG_ATTEMPTS = True\n"
+RIGHT_DOUBLE = "def double(xs):\n    return [x + x for x in xs]"
+WRONG_DOUBLE = "def double(xs):\n    return xs"
+
+
+@pytest.fixture
+def attempts(tmp_path, monkeypatch):
+    log = tmp_path / "private" / "drill" / "whole-problems.jsonl"
+    monkeypatch.setattr(teach, "_attempts_log", lambda: log)
+    return log
+
+
+def _lines(log):
+    import json
+    return [json.loads(l) for l in log.read_text().splitlines()] if log.exists() else []
+
+
+@pytest.fixture
+def whole_mod(tmp_path, monkeypatch):
+    return _module(tmp_path, monkeypatch, WHOLE)
+
+
+def test_a_pass_with_a_word_logs_how_it_went(whole_mod, attempts):
+    teach.use(whole_mod)
+    teach.try_cell("double", WRONG_DOUBLE, "alone")
+    teach.try_cell("double", WRONG_DOUBLE)
+    assert _lines(attempts) == []                      # a failed run logs nothing
+    assert teach.try_cell("double", RIGHT_DOUBLE, "alone") is True
+    (line,) = _lines(attempts)
+    assert {k: line[k] for k in ("module", "exercise", "rating", "how", "tries")} == {
+        "module": whole_mod, "exercise": "double", "rating": 4, "how": "alone", "tries": 3}
+    assert line["at"][:2] == "20"
+
+
+def test_a_pass_is_logged_once(whole_mod, attempts):
+    teach.use(whole_mod)
+    teach.try_cell("double", RIGHT_DOUBLE, "hint")
+    teach.try_cell("double", RIGHT_DOUBLE, "alone")
+    assert [l["how"] for l in _lines(attempts)] == ["hint"]
+
+
+def test_a_pass_without_a_word_asks_for_one(whole_mod, attempts, capsys):
+    teach.use(whole_mod)
+    assert teach.try_cell("double", RIGHT_DOUBLE) is True
+    assert "Say how it went: %%try double alone, hint or reference" in capsys.readouterr().out
+    assert _lines(attempts) == []
+    teach.try_cell("double", RIGHT_DOUBLE, "reference")     # the word can come on a rerun
+    assert [(l["how"], l["tries"]) for l in _lines(attempts)] == [("reference", 2)]
+
+
+def test_a_mistyped_word_still_checks_the_answer(whole_mod, attempts, capsys):
+    teach.use(whole_mod)
+    assert teach.try_cell("double", RIGHT_DOUBLE, "alnoe") is True
+    out = capsys.readouterr().out
+    assert "✅ double" in out and "alone, hint or reference" in out
+    assert _lines(attempts) == []
+
+
+def test_an_ordinary_notebook_never_logs(fixture_mod, attempts, capsys):
+    teach.use(fixture_mod)
+    assert teach.try_cell("double", RIGHT_DOUBLE, "alone") is True
+    assert teach.try_cell("double", RIGHT_DOUBLE) is True
+    assert _lines(attempts) == [] and "Say how it went" not in capsys.readouterr().out
+
+
+def test_the_magic_takes_the_word_after_the_id(whole_mod, attempts):
+    shell_mod = pytest.importorskip("IPython.testing.globalipapp")
+    ip = shell_mod.get_ipython()
+    teach.load_ipython_extension(ip)
+    teach.use(whole_mod)
+    ip.run_cell_magic("try", "double  alone", RIGHT_DOUBLE)
+    assert [l["how"] for l in _lines(attempts)] == ["alone"]

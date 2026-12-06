@@ -21,10 +21,13 @@ from __future__ import annotations
 
 import importlib
 import importlib.util
+import json
 import sys
+from datetime import datetime
 from pathlib import Path
 from dataclasses import dataclass
 
+import paths
 import scale
 from code_checks import check, mark
 
@@ -56,6 +59,28 @@ class Sweep:
 EXERCISES: dict[str, Exercise] = {}
 PASSED: dict[str, str] = {}  # %%try source per exercise id, while its latest attempt passes
 
+# Unseen whole problems: a module with LOG_ATTEMPTS = True has each exercise's first
+# pass logged, privately, with the one word he gives for how it went.
+HOW = ("alone", "hint", "reference")
+MODULE = ""                   # the active module's name
+LOG_ATTEMPTS = False          # whether the active module logs
+TRIES: dict[str, int] = {}    # runs of each %%try cell in this kernel
+LOGGED: set[str] = set()      # exercises whose pass has been logged in this kernel
+
+
+def _attempts_log() -> Path:
+    return paths.attempts_log()
+
+
+def _log_attempt(ex_id: str, ex: Exercise, how: str) -> None:
+    log = _attempts_log()
+    log.parent.mkdir(parents=True, exist_ok=True)
+    line = {"at": datetime.now().isoformat(timespec="seconds"), "module": MODULE, "exercise": ex_id,
+            "rating": ex.rating, "how": how, "tries": TRIES[ex_id]}
+    with log.open("a") as f:
+        f.write(json.dumps(line) + "\n")
+    LOGGED.add(ex_id)
+
 
 def _load(module: str):
     importlib.invalidate_caches()
@@ -71,9 +96,12 @@ def _load(module: str):
 
 def use(module: str) -> None:
     """Make an exercise module's EXERCISES the active set (reloading it if edited)."""
-    global EXERCISES
-    EXERCISES = _load(module).EXERCISES
+    global EXERCISES, MODULE, LOG_ATTEMPTS
+    m = _load(module)
+    EXERCISES, MODULE, LOG_ATTEMPTS = m.EXERCISES, module, bool(getattr(m, "LOG_ATTEMPTS", False))
     PASSED.clear()
+    TRIES.clear()
+    LOGGED.clear()
 
 
 def _chain(exercises: dict[str, Exercise], ex_id: str) -> list[str]:
@@ -98,10 +126,13 @@ def _get(ex_id: str) -> Exercise | None:
     return ex
 
 
-def try_cell(ex_id: str, code: str) -> bool:
+def try_cell(ex_id: str, code: str, how: str = "") -> bool:
+    """Check one answer. `how` is the word after the id in an unseen-problems notebook:
+    alone, hint or reference."""
     ex = _get(ex_id)
     if ex is None:
         return False
+    TRIES[ex_id] = TRIES.get(ex_id, 0) + 1
     PASSED.pop(ex_id, None)
     chain = _chain(EXERCISES, ex_id)
     missing = [r for r in chain if r not in PASSED]
@@ -115,6 +146,13 @@ def try_cell(ex_id: str, code: str) -> bool:
         return False
     PASSED[ex_id] = code
     print(mark(True, ex_id))
+    if how and how not in HOW:
+        print(f"{how!r} isn't one of the words: %%try {ex_id} alone, hint or reference")
+    elif LOG_ATTEMPTS and ex_id not in LOGGED:
+        if how:
+            _log_attempt(ex_id, ex, how)
+        else:
+            print(f"Say how it went: %%try {ex_id} alone, hint or reference")
     return True
 
 
@@ -159,14 +197,14 @@ def validate(module: str) -> dict[str, str]:
 
 def load_ipython_extension(ip) -> None:
     def try_magic(line: str, cell: str) -> None:
-        ex_id = line.strip()
+        ex_id, _, how = line.strip().partition(" ")
         result = ip.run_cell(cell)
         if not result.success:
             return  # IPython has already shown the error
         code = ip.transform_cell(cell)  # %magics, ?, ! become plain Python
         if "get_ipython" in code:
             code = "from IPython import get_ipython\n" + code
-        try_cell(ex_id, code)
+        try_cell(ex_id, code, how.strip())
 
     ip.register_magic_function(try_magic, magic_kind="cell", magic_name="try")
     ip.push({"use": use, "reveal": reveal})

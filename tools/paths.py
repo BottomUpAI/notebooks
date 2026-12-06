@@ -28,6 +28,11 @@ def family_log() -> Path:
     return PRIVATE / "drill" / "family-reviews.jsonl"
 
 
+def attempts_log() -> Path:
+    """How each unseen whole problem went (alone, hint, reference), one line per first pass."""
+    return PRIVATE / "drill" / "whole-problems.jsonl"
+
+
 def env_file() -> Path:
     return PRIVATE / ".env"
 

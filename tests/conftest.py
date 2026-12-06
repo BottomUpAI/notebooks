@@ -17,6 +17,8 @@ def _card_times_to_tmp(tmp_path, monkeypatch):
     monkeypatch.setattr(card_ticks, "ROOT", tmp_path)     # and never tick a real day file
     import family_log
     monkeypatch.setattr(family_log, "LOG", tmp_path / "family-reviews.jsonl")   # nor write the private family log
+    import teach
+    monkeypatch.setattr(teach, "_attempts_log", lambda: tmp_path / "whole-problems.jsonl")   # nor the private attempts log
     card_times._shown.clear()
     card_times._misses.clear()
 

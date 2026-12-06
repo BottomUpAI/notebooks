@@ -38,3 +38,8 @@ def test_notebook_roots_has_no_duplicates(fresh):
     assert paths.notebook_roots() == (paths.REPO, paths.LABS) or paths.REPO == paths.LABS
     paths = fresh(BOTTOMUPLABS_NOTEBOOKS=paths.REPO)
     assert paths.notebook_roots() == (paths.REPO,)
+
+
+def test_the_attempts_log_is_private(fresh, tmp_path):
+    paths = fresh(BOOT_CAMP_HOME=tmp_path)
+    assert paths.attempts_log() == tmp_path / "drill" / "whole-problems.jsonl"
