@@ -609,3 +609,48 @@ def test_return_is_only_dropped_as_a_whole_leading_word(capsys):
     assert kind.check(shown, "returns + 1").passed and capsys.readouterr().out == ""
     assert not kind.check(shown, "return").passed           # nothing after it: still a miss
     assert not kind.check(shown, "return returns + 2").passed   # a wrong value is still wrong
+
+
+def test_when_says_minutes_hours_and_days():
+    assert ec.when(-60) == "in 1 minute" and ec.when(-600) == "in 10 minutes"
+    assert ec.when(-5400) == "in 90 minutes" and ec.when(-3 * 3600) == "in 3 hours"
+    assert ec.when(1) == "tomorrow" and ec.when(4) == "in 4 days"
+    assert ec.when(None) == "" and ec.when(0) == ""
+
+
+def _graded_with(monkeypatch, interval, **kw):
+    monkeypatch.setattr(ec, "_send_answer", lambda c, ease: None)
+    monkeypatch.setattr(ec, "_interval", lambda c: interval)
+    ec._grade(card(), ec.GOOD, False, {ec.GOOD: 0, ec.HARD: 0, ec.AGAIN: 0}, **kw)
+
+
+def test_a_sent_grade_says_when_the_card_comes_back(monkeypatch, capsys):
+    _graded_with(monkeypatch, 4)
+    assert "→ Good, back in 4 days" in capsys.readouterr().out
+
+
+def test_a_held_grade_sent_quietly_still_says_when(monkeypatch, capsys):
+    _graded_with(monkeypatch, -600, quiet=True)
+    assert capsys.readouterr().out.strip() == "(The card before: Good, back in 10 minutes.)"
+
+
+def test_no_interval_means_no_extra_words(monkeypatch, capsys):
+    _graded_with(monkeypatch, None)
+    assert capsys.readouterr().out == "  → Good\n\n"
+    _graded_with(monkeypatch, None, quiet=True)
+    assert capsys.readouterr().out == ""
+
+
+def test_a_dry_run_asks_anki_nothing(monkeypatch, capsys):
+    monkeypatch.setattr(ec, "_interval", lambda c: 1 / 0)
+    ec._grade(card(), ec.GOOD, True, {ec.GOOD: 0, ec.HARD: 0, ec.AGAIN: 0})
+    assert capsys.readouterr().out == "  → Good (dry run, not sent)\n\n"
+
+
+def test_interval_is_none_when_anki_cannot_say(monkeypatch):
+    def down(action, **params):
+        raise OSError("closed")
+    monkeypatch.setattr(ec, "anki", down)
+    assert ec.interval_from_anki(card()) is None
+    monkeypatch.setattr(ec, "anki", lambda action, **params: [-600] if action == "getIntervals" else 1 / 0)
+    assert ec.interval_from_anki(card()) == -600

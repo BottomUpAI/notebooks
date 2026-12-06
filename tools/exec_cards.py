@@ -621,8 +621,36 @@ def _grade(card, ease: int, dry_run: bool, tally: dict, kind: str = "code", quie
             return
         card_times.graded(card, ease, kind)
         card_ticks.update()
+    back = "" if dry_run else when(_interval(card))
     if not quiet:
-        print(f"  → {label}{' (dry run, not sent)' if dry_run else ''}\n")
+        print(f"  → {label}{', back ' + back if back else ''}{' (dry run, not sent)' if dry_run else ''}\n")
+    elif back:
+        print(f"(The card before: {label}, back {back}.)")
+
+
+def when(interval) -> str:
+    """Anki's interval for a card as words: "in 10 minutes", "tomorrow", "in 4 days". Anki gives
+    days as a positive number and a learning step as negative seconds; "" when there is none."""
+    if not isinstance(interval, (int, float)) or interval == 0:
+        return ""
+    if interval > 0:
+        return "tomorrow" if interval == 1 else f"in {int(interval)} days"
+    seconds = -interval
+    if seconds < 2 * 3600:
+        minutes = max(1, round(seconds / 60))
+        return f"in {minutes} minute{'' if minutes == 1 else 's'}"
+    return f"in {round(seconds / 3600)} hours"
+
+
+def interval_from_anki(card):
+    """The interval Anki has just given a card, or None if it can't be asked."""
+    try:
+        return anki("getIntervals", cards=[card.card_id])[0]
+    except Exception:      # a courtesy line: never a reason for a grade to look unsent
+        return None
+
+
+_interval = interval_from_anki     # tests replace this, so a suite run never asks Anki
 
 
 def _send_answer(card: Card, ease: int) -> None:

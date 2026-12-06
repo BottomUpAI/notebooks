@@ -30,4 +30,5 @@ def _no_lean_cards_from_anki(monkeypatch):
         import exec_cards
     except ImportError:
         return
+    monkeypatch.setattr(exec_cards, "_interval", lambda card: None)   # nor ask Anki when a graded card is next due
     monkeypatch.setattr(exec_cards, "due_lean_cards", lambda new=0: [], raising=False)
