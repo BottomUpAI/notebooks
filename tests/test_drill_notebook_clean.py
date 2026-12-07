@@ -22,3 +22,12 @@ def test_only_the_drill_notebook_is_filtered():
              if line.strip() and not line.startswith("#")]
     assert [line[0] for line in lines if "filter=nbstripout" in line] == ["tools/drill.ipynb"]
     assert not any("*" in line[0] for line in lines)
+
+
+def test_the_grading_note_matches_the_engine():
+    """A pass after a miss is Again, and Hard only after typing slips (drill_core.Review.answer)."""
+    blob = subprocess.run(["git", "show", "HEAD:tools/drill.ipynb"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    for text in (blob, DRILL.read_text()):
+        note = "".join(json.loads(text)["cells"][0]["source"])
+        assert "Pass after a miss: **Again**" in note and "typing slip" in note
+        assert "Pass after a miss: **Hard**" not in note
