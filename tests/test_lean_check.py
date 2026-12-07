@@ -216,3 +216,26 @@ def test_goal_text_refuses_an_unknown_name():
 def test_cases_indented_under_induction_without_bullets_still_check():
     typed = "induction n with d hd\n  rw [add_zero]\n  rfl\n  rw [add_succ, hd]\n  rfl"
     assert lc.check_proof("(n : MyNat)", "0 + n = n", typed, "succ_eq_add_one").ok
+
+
+# A proof whose lines all run but leave goals is unfinished, not wrong: the goals left are what
+# the game would show him next (his call, Dec 7).
+
+def test_a_proof_that_runs_so_far_is_partial_and_carries_the_goals_left():
+    r = lc.check_proof("(n : MyNat)", "succ n = n + 1", "rw [one_eq_succ_zero]", "add_succ")
+    assert not r.ok and r.partial and r.message == "n : MyNat\n⊢ succ n = n + succ 0"
+
+
+def test_a_partial_proof_shows_every_goal_left_with_its_case():
+    r = lc.check_proof("(n : MyNat)", "0 + n = n", "induction n with d hd", "succ_eq_add_one")
+    assert r.partial and "case base\n⊢ 0 + 0 = 0" in r.message and "case step" in r.message
+
+
+def test_a_tactic_that_fails_is_not_partial():
+    r = lc.check_proof("(n : MyNat)", "succ n = n + 1", "rw [one_eq_succ_zero]\nrw [add_zero]", "add_succ")
+    assert not r.ok and not r.partial and "Did not find" in r.message
+
+
+def test_a_finished_proof_and_a_refused_one_are_not_partial(monkeypatch):
+    assert not lc.check_proof("(n : MyNat)", "succ n = n + 1", "rw [one_eq_succ_zero, add_succ, add_zero]\nrfl", "add_succ").partial
+    assert not lc.check_proof("(a : MyNat)", "a + 0 = a", "simp", "add_succ").partial

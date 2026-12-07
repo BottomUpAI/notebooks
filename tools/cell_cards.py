@@ -407,6 +407,11 @@ class Session:
             print(undecided_line(v.message) if not graded else
                   f"Couldn't check it ({v.message})." + (" next_card() to go on." if owed else ""))
             return False
+        if v.state == "partial":
+            print(r.kind.partial_line(v))
+            print(f"Add the next line and resubmit. The grade stays {LABEL[r.pending]}." if graded else
+                  "Add the next line and resubmit, or give_up() / eli5() (here or in its own cell).")
+            return False
         fail = "" if v.passed else r.kind.miss_line(v)
         if graded:
             print(mark(True, "Passes.") if not fail else f"{mark(False)}\n{fail}")
@@ -646,8 +651,9 @@ def submit_cell(cell: str) -> None:
     # just passed is about that card, so the question in front of him goes after it instead.
     moves_on = command in (next_card, skip, finish)
     after = command is eli5 and SESSION.means_passed_card()
-    if not moves_on and not after:
+    if not moves_on and not after and SESSION.review is not None:
         SESSION.show_again()
+        print()
     if command is not None:
         command()
     elif not SESSION.aside(cell):

@@ -254,3 +254,35 @@ def test_unseen_line_names_each_kind_with_its_count():
 def test_unseen_line_leaves_out_a_kind_that_cannot_say():
     assert dc.unseen_line([Counted("code", "down"), Counted("ml", 4)]) == "Not yet seen: ML 4 (today's new cards included)."
     assert dc.unseen_line([Counted("code", "down"), Checked()]) == ""
+
+
+# "partial": the answer runs as far as it goes and isn't finished (a Lean proof with goals left).
+# It is neither a miss nor a grade.
+
+class Building(Checked):
+    def check(self, card, answer):
+        return Verdict("partial", "⊢ what is left") if answer == "so far" else super().check(card, answer)
+
+
+def test_a_partial_answer_is_no_miss_and_no_grade(sent):
+    r = Review(Building(), Card())
+    assert r.answer("so far").state == "partial"
+    assert r.misses == 0 and r.pending is None and r.last == "so far"
+    assert r.answer("right").passed and r.pending == GOOD
+    r.send()
+    assert sent == [(7, GOOD)] and rows()[0]["misses"] == []
+
+
+def test_a_partial_answer_after_a_miss_changes_nothing(sent):
+    r = Review(Building(), Card())
+    r.answer("off")
+    r.answer("so far")
+    assert r.misses == 1 and r.pending is None
+    assert r.answer("right").passed and r.pending == AGAIN
+
+
+def test_a_partial_answer_leaves_a_passing_version_owed(sent):
+    r = Review(Building(), Card())
+    r.give_up()
+    r.answer("so far")
+    assert r.owed and r.pending == AGAIN

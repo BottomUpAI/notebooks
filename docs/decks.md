@@ -139,7 +139,7 @@ Cards for the [Natural Number Game](https://adam.math.hhu.de/#/g/leanprover-comm
 Two kinds, as a ladder:
 
 - **Step.** The card shows a goal as the game shows it, and the goal to reach. He types one tactic. Any tactic that leaves exactly the goals to reach passes.
-- **Proof.** The card states a lemma. He types the proof over several lines, ending with a line containing just `.`.
+- **Proof.** The card states a lemma. He types the proof over several lines, ending with a line containing just `.`. It can be built a line at a time, as in the game: lines that all run and leave goals show the goals left ("Runs so far. Goals left: …"), and are neither a miss nor a grade, so he adds the next line and submits again. A line that fails is a miss. In a `%%submit` cell the lines so far stay in the cell; in the input box they are typed again.
 
 Only the game's tactics up to that level are accepted (`rfl`, `rw`, `nth_rewrite`, `repeat`; `induction` from Addition World), and only lemmas up to the card's `After`. Anything else gets "isn't in the game yet".
 
@@ -156,7 +156,7 @@ Only the game's tactics up to that level are accepted (`rfl`, `rw`, `nth_rewrite
 | `Source` | The source footer, with the world and level. |
 | `Variants` | Optional JSON list of other instances (other variable names, another goal for the same step), one shown at random per review. |
 
-**Grading**, as for code cards: right first try → Good, right after a miss → Again (Hard after typing slips only), `?` → Again (it shows the answer and has him type it), `??` → Again plus an explanation. On a miss he sees Lean's message, or "That gives: … The card wants: …" when the tactic ran but landed somewhere else. A check that takes over 30 seconds leaves the card due. They drill in the terminal's input box (`uv run tools/exec_cards.py`, after the code cards) or in cells (`tools/drill.ipynb`), where a proof gets an editor.
+**Grading**, as for code cards: right first try → Good, right after a miss → Again (Hard after typing slips only), `?` → Again (it shows the answer and has him type it), `??` → Again plus an explanation. On a miss he sees Lean's message, or "That gives: … The card wants: …" when the tactic ran but landed somewhere else. An unfinished proof is not a miss (since Dec 7): a proof finished without a failed line is Good however many submits it took. A check that takes over 30 seconds leaves the card due. They drill in the terminal's input box (`uv run tools/exec_cards.py`, after the code cards) or in cells (`tools/drill.ipynb`), where a proof gets an editor.
 
 **Adding.** Each new world's cards are drafted after he finishes it, never before. Claude drafts `lean/cardsNN.json` (a list of `{kind, ask, context, goal, target, answer, after, notes, source, tags, variants}`); give every non-trivial card two variants. Check with `uv run tools/add_lean_cards.py <file> --dry-run`; after Nathan approves, run it without `--dry-run`. A draft whose reference answer fails is never added. The note type is created once by `uv run tools/make_lean_model.py`. A new world needs its lemmas (with `-- @lemma` markers, in the game's order) in `lean/NNG.lean` and its tactics in `WORLD_TACTICS` in `tools/lean_check.py` first. Drill them with the others: `uv run tools/exec_cards.py`. They come after the code cards; `--no-lean` skips them. Lean itself comes from [elan](https://github.com/leanprover/elan); if `lean` isn't on the path the drill leaves the cards due and says so.
 

@@ -3,7 +3,8 @@
 Pure: no Anki and no printing. Each check writes one small file (the prelude
 lean/NNG.lean, cut off after the last lemma the card allows, then the answer)
 and runs `lean` on it. A step passes when the goals left read exactly as the
-card's targets; a proof passes when Lean has no complaint.
+card's targets; a proof passes when Lean has no complaint. A proof whose lines all
+run and leave goals is partial: unfinished, not wrong.
 """
 
 from __future__ import annotations
@@ -51,6 +52,7 @@ class Result:
     ok: bool
     message: str  # "" when ok; otherwise what to show him
     timed_out: bool = False
+    partial: bool = False  # a proof: every line ran and goals are left; the message is those goals
 
 
 def available() -> bool:
@@ -255,15 +257,24 @@ def check_step(context: str, goal: str, targets: list[str], typed: str, after: s
     return Result(False, f"That gives:\n{gives}\nThe card wants:\n{want}")
 
 
+_UNSOLVED = "unsolved goals"
+
+
 def check_proof(context: str, goal: str, typed: str, after: str) -> Result:
-    """His lines as the whole proof."""
+    """His lines as the proof: finished, wrong (a line fails), or partial (they run and goals are left).
+
+    Lean's only complaint about a partial proof is "unsolved goals", once for the proof or once
+    for each case left open, and under it the goals as the game would show them.
+    """
     why = refused(typed, after)
     if why:
         return Result(False, why)
     got = _run("\n".join(_statement(context, goal, after) + _body(typed)) + "\n")
     if got is None:
         return _timeout()
-    for _line, kind, text in got[0]:
-        if kind == "error" or "sorry" in text:
-            return Result(False, text.strip())
-    return Result(True, "")
+    wrong = [text.strip() for _line, kind, text in got[0] if kind == "error" or "sorry" in text]
+    if not wrong:
+        return Result(True, "")
+    if all(text.startswith(_UNSOLVED) for text in wrong):
+        return Result(False, "\n\n".join(text[len(_UNSOLVED):].strip() for text in wrong), partial=True)
+    return Result(False, wrong[0])

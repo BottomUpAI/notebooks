@@ -475,6 +475,9 @@ def _type_it_out(kind: Kind, review: Review, read) -> str:
         if not typed.strip():
             continue
         v = review.answer(typed)
+        if v.state == "partial":
+            print(indented(kind.partial_line(v)))
+            continue
         if v.state != "failed":      # passed, or a check that couldn't finish
             return "done"
         print(not_yet(v.message))
@@ -487,7 +490,7 @@ def _relearn(kind: Kind, review: Review, head: str, read) -> str:
         v = kind.check(review.shown, typed)
         if v.state == "undecided":
             raise GraderError(v.message)
-        return v.passed, v.message
+        return v.passed, kind.partial_line(v) if v.state == "partial" else v.message
 
     return explainer.relearn(kind.rules, front, answer, notes, review.last, setup,
                              read=lambda: read_answer(kind, review.shown, read), check=check,
@@ -542,6 +545,9 @@ def input_round(kind: Kind, cards: list, dry_run: bool, tally: dict, *, read=Non
             if v.state == "undecided":
                 print(f"  {undecided_line(v.message)}\n")
                 break
+            if v.state == "partial":
+                print(indented(kind.partial_line(v)))
+                continue
             if v.passed:
                 kind.show_notes(shown, "  Right.")
                 if not kind.same_text(typed, shown):

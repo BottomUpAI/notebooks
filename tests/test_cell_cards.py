@@ -918,3 +918,45 @@ def test_eli5_for_the_passed_card_leaves_the_new_question_on_screen(recorder, mo
     cell_cards.submit_cell("eli5()\n")
     out = capsys.readouterr().out
     assert out.startswith("Explaining the card you just passed") and out.rstrip().endswith("Count the list.")
+
+
+# A Lean proof built a line at a time: a %%submit of lines that run and leave goals shows the
+# goals left, and is neither a miss nor a grade (his call, Dec 7).
+
+def plcard(card_id=6):
+    return lean_cards.LeanCard(card_id, "Prove it.\n\nn : MyNat\n⊢ succ n = n + 1", "proof", "(n : MyNat)",
+                               "succ n = n + 1", [], "rw [one_eq_succ_zero]\nrw [add_succ]\nrw [add_zero]\nrfl",
+                               "add_succ", "", [])
+
+
+@pytest.fixture
+def proof(monkeypatch, recorder):
+    results = []
+    monkeypatch.setattr(lean_check, "check_proof", lambda context, goal, typed, after: results.pop(0))
+    monkeypatch.setattr(lean_check, "available", lambda: True)
+    monkeypatch.setattr(exec_cards, "due_lean_cards", lambda new=0: [plcard()])
+    return results
+
+
+def test_an_unfinished_proof_in_a_cell_shows_the_goals_left_and_is_no_miss(proof, sent, capsys):
+    proof += [lean_check.Result(False, "n : MyNat\n⊢ succ n = n + succ 0", partial=True), lean_check.Result(True, "")]
+    cell_cards.start(kinds=["lean"])
+    capsys.readouterr()
+    cell_cards.submit_cell("rw [one_eq_succ_zero]\n")
+    out = capsys.readouterr().out
+    assert "Runs so far. Goals left:" in out and "⊢ succ n = n + succ 0" in out
+    assert "✗" not in out and "give_up()" in out
+    assert cell_cards.SESSION.misses == 0 and cell_cards.SESSION.pending is None
+    cell_cards.submit_cell("rw [one_eq_succ_zero]\nrw [add_succ]\nrw [add_zero]\nrfl\n")
+    assert "→ Good" in capsys.readouterr().out and sent == [(6, 3)]
+
+
+def test_an_unfinished_proof_while_relearning_asks_for_no_follow_up(proof, sent, monkeypatch, capsys):
+    asked = []
+    monkeypatch.setattr(exec_cards.explainer, "explain", lambda *a: asked.append(a) or "because")
+    proof += [lean_check.Result(False, "⊢ succ n = n + succ 0", partial=True)]
+    cell_cards.start(kinds=["lean"])
+    cell_cards.eli5()
+    cell_cards.submit_cell("rw [one_eq_succ_zero]\n")
+    out = capsys.readouterr().out
+    assert len(asked) == 1 and "Runs so far. Goals left:" in out and "The grade stays Again." in out

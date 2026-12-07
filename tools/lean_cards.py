@@ -3,6 +3,8 @@
 A step card shows a goal and a target; he types one tactic, and any tactic that
 leaves the target passes. A proof card states a lemma; he types the proof over
 several lines (a line with just "." ends it). tools/lean_check.py runs the answer.
+A proof can be built a line at a time, as in the game: lines that run and leave goals
+show the goals left, and are neither a miss nor a grade. A line that fails is a miss.
 Drilled in the input box by tools/exec_cards.py, after the Python code cards, and in
 cells by tools/drill.ipynb.
 """
@@ -188,7 +190,12 @@ class LeanKind(Kind):
         r = check(card.kind, card.context, card.goal, card.targets, answer.strip("\n"), card.after)
         if r.timed_out:
             return Verdict("undecided", "Lean took too long")
+        if r.partial:
+            return Verdict("partial", r.message)
         return Verdict("passed") if r.ok else Verdict("failed", r.message, log="")
+
+    def partial_line(self, v: Verdict) -> str:
+        return "Runs so far. Goals left:\n" + indented(v.message)
 
     def same_text(self, typed: str, card) -> bool:
         return " ".join(typed.split()) == " ".join(card.answer.split())

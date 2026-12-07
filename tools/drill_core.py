@@ -17,6 +17,8 @@ subclass Kind, add its key to REGISTRY, and give it a rule in explainer.KIND_RUL
 
 Every kind is checked: a machine says pass or fail, and he may try again. First pass
 is Good, a pass after a miss is Hard, giving up is Again and a passing answer is owed.
+A kind may also say "partial": the answer runs as far as it goes and isn't finished (a
+Lean proof with goals left). That is neither a miss nor a grade; he goes on from it.
 """
 
 from __future__ import annotations
@@ -59,8 +61,8 @@ class BrokenCard(Exception):
 
 @dataclass
 class Verdict:
-    state: str               # "passed" | "failed" | "undecided"
-    message: str = ""        # failure text, or why it is undecided
+    state: str               # "passed" | "failed" | "undecided" | "partial"
+    message: str = ""        # failure text, why it is undecided, or what a partial answer leaves to do
     detail: object = None    # the kind's own account of a miss (code cards: the steps that ran)
     log: str | None = None   # what a miss is logged as; None means the message
 
@@ -146,6 +148,10 @@ class Kind:
     def miss_line(self, v: Verdict) -> str:
         return v.message
 
+    def partial_line(self, v: Verdict) -> str:
+        """What he sees for an answer that runs so far and isn't finished."""
+        return v.message
+
     def on_miss(self, card, v: Verdict) -> None:
         pass
 
@@ -174,6 +180,8 @@ class Review:
     def answer(self, text: str) -> Verdict:
         self.last = text
         v = self.kind.check(self.shown, text)
+        if v.state == "partial":          # unfinished, not wrong: no miss, no grade, nothing settled
+            return v
         if v.state == "undecided":
             if self.pending is not None:
                 self.owed = False     # the check can't finish, so he isn't held on this card for it

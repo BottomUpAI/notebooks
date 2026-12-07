@@ -379,3 +379,23 @@ def test_the_drill_notebook_starts_every_kind_mixed():
     nb = json.loads((pathlib.Path(__file__).parent.parent / "tools" / "drill.ipynb").read_text())
     code = ["".join(c["source"]) for c in nb["cells"] if c["cell_type"] == "code"]
     assert code[0].startswith("%run bootstrap.py") and "kinds=ALL" in code[1] and code[2].startswith("%%submit")
+
+
+# A proof that runs so far and isn't finished: he sees the goals left and goes on, with no miss.
+
+SO_FAR = lean_check.Result(False, "n : MyNat\n⊢ 0 + succ d = succ d", partial=True)
+
+
+def test_the_kind_reports_a_proof_that_runs_so_far_as_partial(monkeypatch):
+    monkeypatch.setattr(lean_check, "check_proof", lambda *a: SO_FAR)
+    v = lean_cards.LeanKind().check(pcard(), "induction n with d hd")
+    assert v.state == "partial" and "⊢ 0 + succ d = succ d" in v.message
+
+
+def test_an_unfinished_proof_in_the_input_box_shows_the_goals_and_is_no_miss(monkeypatch, capsys):
+    lines = ["induction n with d hd", ".", "induction n with d hd", "rw [add_zero]", "rfl", "."]
+    _, tally, sent, checked = run_round(monkeypatch, [pcard()], lines, [SO_FAR, OK])
+    assert tally[GOOD] == 1 and sent == [(6, GOOD)] and len(checked) == 2
+    out = capsys.readouterr().out
+    assert "Runs so far. Goals left:" in out and "⊢ 0 + succ d = succ d" in out and "Not quite" not in out
+    assert card_times.read()[-1]["misses"] == []
