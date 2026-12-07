@@ -41,7 +41,7 @@ ROOT = paths.REPO
 # Which subject folders (top-level, one per subject on the notebooks site) make up each family row.
 SUBJECTS = {
     "DSA": ("arrays",),
-    "ML": ("cnns", "optimization", "linear-algebra", "tensors"),
+    "ML": ("cnns", "optimization", "linear-algebra", "tensors", "rays"),
     "Shaders": ("shaders",),
     "NES": ("nes",),
     "Lean": ("lean",),

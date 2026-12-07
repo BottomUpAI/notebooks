@@ -36,6 +36,7 @@ NAMES = {
     ROOT / "optimization" / "checks03.py": table("1 with-defaults, 2 group-sgd, 3 decay-groups, 4 update-args, 5 run, 6 log-uniform, 7 sample-config"),
     ROOT / "linear-algebra" / "checks01.py": table("1 cost, 2 one-entry, 3 product, 4 apply, 5 dot, 6 nothing-shared, 7 outer, 8 flip, 9 trace, 10 cross"),
     ROOT / "tensors" / "checks01.py": table("1 shape-from-brackets, 2 one-cell, 3 read-sentence, 4 loop-one-letter, 5 loop-two-letters, 6 column, 7 transpose-loop, 8 offset, 9 at, 10 reshape-rows, 11 strided, 12 transposed, 13 shared-cell, 14 column-order"),
+    ROOT / "rays" / "checks01.py": table("1 point-on-line, 2 along, 3 on-segment, 4 blend, 5 reach-screen, 6 one-ray, 7 one-slot, 8 slot-across, 9 set-x, 10 linspace-ends, 11 fill-y, 12 linspace-out, 13 drop-z, 14 drop-z-any, 15 make-fan, 16 make-fan-from, 17 shape-hint"),
     ROOT / "shaders" / "checks00.py": table("1 one-blue-pixel, 2 green-down, 3 u-of-column, 4 v-of-row, 5 u-v-at-pixel, 6 blue-is-v, 7 red-at-pixel, 8 red-green-at-pixel, 9 white-band-count, 10 distances, 11 disc-size, 12 circle-count, 13 mix-quarter, 14 moved-circle-count, 15 three-circles-count, 16 small-grid-circle-count, 18 ring-count, 19 row-of-circles-count"),
     ROOT / "shaders" / "checks01.py": table("1 teal, 2 repaired, 3 green-down, 4 blue-is-v, 5 white-band, 6 distance-gray, 7 circle, 8 navy-circle, 9 moved-circle, 10 three-circles, 11 two-circles-vectors, 12 small-grid-circle-count, 13 pulsing-circle, 14 ring, 15 row-of-circles"),
     NES / "checks00.py": table("1 read-byte, 3 left-wall, 4 walk-speed-row, 5 turnaround-row, 6 run-speed-row, 7 first-scroll, 9 air-frames, 10 jump-heights, 11 landing-position, 12 backward-scroll-total"),
@@ -47,7 +48,7 @@ ML_FILES = sorted(p for folder in ML for p in folder.glob("checks[0-9][0-9].py")
 
 def test_the_tables_cover_every_checks_file_here():
     assert ML_FILES == sorted(p for p in NAMES if p.parent in ML)
-    assert sum(len(v) for p, v in NAMES.items() if p.parent in ML) == 97
+    assert sum(len(v) for p, v in NAMES.items() if p.parent in ML) == 114
 
 
 @pytest.mark.parametrize("path", NAMES, ids=lambda p: f"{p.parent.name}/{p.name}")
