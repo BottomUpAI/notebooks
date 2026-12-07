@@ -1,6 +1,6 @@
 [
  {
-  "front": "`amounts: (3, 4)`, dish × ingredient. `prices: (4, 2)`, ingredient × store. The (3, 2) table of what each dish costs at each store.",
+  "front": "`amounts: (3, 4)`, dish × ingredient. `prices: (4, 2)`, ingredient × store. The `(3, 2)` table of what each dish costs at each store.",
   "setup": "import torch as t\nfrom einops import einsum\namounts = t.tensor([[1., 0., 4., 0.], [2., 3., 2., 1.], [1., 0., 0., 3.]])\nprices = t.tensor([[5., 4.], [1., 3.], [2., 1.], [1., 2.]])",
   "answer": "amounts @ prices",
   "alts": [
@@ -12,7 +12,7 @@
   "nb": "linear-algebra/01"
  },
  {
-  "front": "`amounts: (3, 4)`, dish × ingredient. `prices: (4, 2)`, ingredient × store. What each dish costs at store 1 alone, shape (3,).",
+  "front": "`amounts: (3, 4)`, dish × ingredient. `prices: (4, 2)`, ingredient × store. What each dish costs at store 1 alone, shape `(3,)`.",
   "setup": "import torch as t\nfrom einops import einsum\namounts = t.tensor([[1., 0., 4., 0.], [2., 3., 2., 1.], [1., 0., 0., 3.]])\nprices = t.tensor([[5., 4.], [1., 3.], [2., 1.], [1., 2.]])",
   "answer": "amounts @ prices[:, 1]",
   "alts": [
@@ -25,7 +25,7 @@
   "nb": "linear-algebra/01"
  },
  {
-  "front": "`amounts: (3, 4)`, dish × ingredient. `by_store: (2, 4)`, store × ingredient. The (3, 2) table of what each dish costs at each store, with `@`.",
+  "front": "`amounts: (3, 4)`, dish × ingredient. `by_store: (2, 4)`, store × ingredient. The `(3, 2)` table of what each dish costs at each store, with `@`.",
   "setup": "import torch as t\nfrom einops import einsum\namounts = t.tensor([[1., 0., 4., 0.], [2., 3., 2., 1.], [1., 0., 0., 3.]])\nprices = t.tensor([[5., 4.], [1., 3.], [2., 1.], [1., 2.]])\nby_store = prices.T.clone()",
   "answer": "amounts @ by_store.T",
   "alts": [
@@ -37,7 +37,7 @@
   "nb": "linear-algebra/01"
  },
  {
-  "front": "`recipe: (4,)`, the amounts for one cake. `orders: (3,)`, a number of cakes in each order. The (3, 4) table of amounts for each order.",
+  "front": "`recipe: (4,)`, the amounts for one cake. `orders: (3,)`, a number of cakes in each order. The `(3, 4)` table of amounts for each order.",
   "setup": "import torch as t\nfrom einops import einsum\nrecipe = t.tensor([2., 3., 2., 1.])\norders = t.tensor([1., 2., 10.])",
   "answer": "t.outer(orders, recipe)",
   "alts": [
@@ -49,7 +49,7 @@
   "nb": "linear-algebra/01"
  },
  {
-  "front": "`moved: (3, 3)`. `moved[i, j]` is the crates that went from kitchen i to kitchen j. The number of crates that stayed where they were.",
+  "front": "`moved: (3, 3)`. `moved[i, j]` is the crates that went from kitchen `i` to kitchen `j`. The number of crates that stayed where they were.",
   "setup": "import torch as t\nfrom einops import einsum\nmoved = t.tensor([[5., 1., 0.], [2., 7., 3.], [0., 4., 6.]])",
   "answer": "t.trace(moved)",
   "alts": [
@@ -62,7 +62,7 @@
   "nb": "linear-algebra/01"
  },
  {
-  "front": "`u: (4,)`, `v: (4,)`. Their inner product, with einsum.",
+  "front": "`u: (4,)`, `v: (4,)`. Their inner product, with `einsum`.",
   "setup": "import torch as t\nfrom einops import einsum\nu = t.tensor([2., 3., 2., 1.])\nv = t.tensor([4., 3., 1., 2.])",
   "answer": "einsum(u, v, \"j, j ->\")",
   "alts": [
@@ -75,7 +75,7 @@
   "nb": "linear-algebra/01"
  },
  {
-  "front": "`a: (3, 4)`, each row a vector. `v: (4,)`. A (3,) tensor of bools: True where the row is orthogonal to `v`.",
+  "front": "`a: (3, 4)`, each row a vector. `v: (4,)`. A `(3,)` tensor of bools: `True` where the row is orthogonal to `v`.",
   "setup": "import torch as t\nfrom einops import einsum\na = t.tensor([[1., 0., 4., 0.], [2., 3., 2., 1.], [1., 0., 0., 3.]])\nv = t.tensor([0., 1., 1., 0.])",
   "answer": "a @ v == 0",
   "alts": [
@@ -87,7 +87,7 @@
   "nb": "linear-algebra/01"
  },
  {
-  "front": "`a: (3, 4)`, `b: (4, 2)`. The same value as `einsum(a, b, \"i j, l k -> i k\")`, without einsum.",
+  "front": "`a: (3, 4)`, `b: (4, 2)`. The same value as `einsum(a, b, \"i j, l k -> i k\")`, without `einsum`.",
   "setup": "import torch as t\nfrom einops import einsum\na = t.tensor([[1., 0., 4., 0.], [2., 3., 2., 1.], [1., 0., 0., 3.]])\nb = t.tensor([[5., 4.], [1., 3.], [2., 1.], [1., 2.]])",
   "answer": "t.outer(a.sum(1), b.sum(0))",
   "alts": [
@@ -98,7 +98,7 @@
   "nb": "linear-algebra/01"
  },
  {
-  "front": "`a: (3, 4)`, `b: (4, 2)`. The same value as `einsum(a, b, \"i j, j k -> j\")`, without einsum.",
+  "front": "`a: (3, 4)`, `b: (4, 2)`. The same value as `einsum(a, b, \"i j, j k -> j\")`, without `einsum`.",
   "setup": "import torch as t\nfrom einops import einsum\na = t.tensor([[1., 0., 4., 0.], [2., 3., 2., 1.], [1., 0., 0., 3.]])\nb = t.tensor([[5., 4.], [1., 3.], [2., 1.], [1., 2.]])",
   "answer": "a.sum(0) * b.sum(1)",
   "alts": [
@@ -109,7 +109,7 @@
   "nb": "linear-algebra/01"
  },
  {
-  "front": "`a: (3, 4)`, each row a vector. The (3, 3) table whose `[i, k]` entry is the dot product of row i with row k.",
+  "front": "`a: (3, 4)`, each row a vector. The `(3, 3)` table whose `[i, k]` entry is the dot product of row `i` with row `k`.",
   "setup": "import torch as t\nfrom einops import einsum\ng = t.Generator().manual_seed(0)\na = t.randint(-3, 4, (3, 4), generator=g).float()\nb = t.randint(-3, 4, (4, 2), generator=g).float()",
   "answer": "a @ a.T",
   "alts": [
@@ -121,7 +121,7 @@
   "nb": "linear-algebra/01"
  },
  {
-  "front": "`signs: (3, 3, 3)`, the table of +1 and −1 for the cross product. `u: (3,)`, `v: (3,)`. The cross product `u × v`, with einsum.",
+  "front": "`signs: (3, 3, 3)`, the table of +1 and −1 for the cross product. `u: (3,)`, `v: (3,)`. The cross product `u × v`, with `einsum`.",
   "setup": "import torch as t\nfrom einops import einsum\nsigns = t.zeros(3, 3, 3)\nfor i, j, k in [(0, 1, 2), (1, 2, 0), (2, 0, 1)]:\n    signs[i, j, k] = 1.\n    signs[i, k, j] = -1.\nu = t.tensor([1., 2., 0.])\nv = t.tensor([0., 1., 3.])",
   "answer": "einsum(signs, u, v, \"i j k, j, k -> i\")",
   "alts": [

@@ -177,7 +177,7 @@
   ]
  },
  {
-  "front": "`flat`: a list of 12 numbers. Cell (2, 1), read with strides (1, 4).",
+  "front": "`flat`: a list of 12 numbers. Cell `(2, 1)`, read with strides `(1, 4)`.",
   "setup": "import torch as t\nflat = list(range(100, 112))",
   "answer": "flat[2 * 1 + 1 * 4]",
   "alts": [
@@ -188,7 +188,7 @@
   "nb": "tensors/01",
   "variants": [
    {
-    "front": "`flat`: a list of 12 numbers. Cell (2, 1), read with strides (4, 1).",
+    "front": "`flat`: a list of 12 numbers. Cell `(2, 1)`, read with strides `(4, 1)`.",
     "setup": "import torch as t\nflat = list(range(100, 112))",
     "answer": "flat[2 * 4 + 1 * 1]",
     "alts": [
@@ -197,7 +197,7 @@
     "compare": ""
    },
    {
-    "front": "`flat`: a list of 12 numbers. Cell (1, 4), read with strides (6, 1).",
+    "front": "`flat`: a list of 12 numbers. Cell `(1, 4)`, read with strides `(6, 1)`.",
     "setup": "import torch as t\nflat = list(range(100, 112))",
     "answer": "flat[1 * 6 + 4 * 1]",
     "alts": [
@@ -233,7 +233,7 @@
   ]
  },
  {
-  "front": "`w: (12,)`. `out[i, j] = w[i * 3 + j]`, shape (4, 3), as one expression.",
+  "front": "`w: (12,)`. `out[i, j] = w[i * 3 + j]`, shape `(4, 3)`, as one expression.",
   "setup": "import torch as t\nw = t.arange(100, 112)",
   "answer": "w.reshape(4, 3)",
   "alts": [
@@ -274,7 +274,7 @@
   "answer": "m[0, 2]",
   "alts": [],
   "compare": "",
-  "notes": "A reshape keeps the reading order: cell (1, 0) of rows of 2 is offset 2, and offset 2 of rows of 3 is cell (0, 2).",
+  "notes": "A reshape keeps the reading order: cell `(1, 0)` of rows of 2 is offset 2, and offset 2 of rows of 3 is cell `(0, 2)`.",
   "nb": "tensors/01",
   "variants": [
    {
@@ -296,12 +296,12 @@
   ]
  },
  {
-  "front": "`m: (3, 4)`; `y = m.T`; then `y[0, 2] = -1`. Which cell of `m` changed? Answer as an (i, j) tuple.",
+  "front": "`m: (3, 4)`; `y = m.T`; then `y[0, 2] = -1`. Which cell of `m` changed? Answer as an `(i, j)` tuple.",
   "setup": "import torch as t\nm = t.arange(100, 112).reshape(3, 4)",
   "answer": "(2, 0)",
   "alts": [],
   "compare": "",
-  "notes": "A transpose is a view: y[i, j] reads the same storage as m[j, i].",
+  "notes": "A transpose is a view: y`[i, j]` reads the same storage as m`[j, i]`.",
   "nb": "tensors/01",
   "variants": [
    {
@@ -314,7 +314,7 @@
     "compare": ""
    },
    {
-    "front": "`m: (3, 4)`; `c = m[:, 1]`; then `c[2] = -1`. Which cell of `m` changed? Answer as an (i, j) tuple.",
+    "front": "`m: (3, 4)`; `c = m[:, 1]`; then `c[2] = -1`. Which cell of `m` changed? Answer as an `(i, j)` tuple.",
     "setup": "import torch as t\nm = t.arange(100, 112).reshape(3, 4)",
     "answer": "(2, 1)",
     "alts": [],
@@ -323,7 +323,7 @@
   ]
  },
  {
-  "front": "`m: (3, 4)`. Does `m.T.reshape(12)` share storage with `m`? Answer True or False.",
+  "front": "`m: (3, 4)`. Does `m.T.reshape(12)` share storage with `m`? Answer `True` or `False`.",
   "setup": "import torch as t\nm = t.arange(100, 112).reshape(3, 4)",
   "answer": "False",
   "alts": [],
@@ -332,14 +332,14 @@
   "nb": "tensors/01",
   "variants": [
    {
-    "front": "`m: (3, 4)`. Does `m.reshape(4, 3)` share storage with `m`? Answer True or False.",
+    "front": "`m: (3, 4)`. Does `m.reshape(4, 3)` share storage with `m`? Answer `True` or `False`.",
     "setup": "import torch as t\nm = t.arange(100, 112).reshape(3, 4)",
     "answer": "True",
     "alts": [],
     "compare": ""
    },
    {
-    "front": "`m: (3, 4)`. Does `m.T` share storage with `m`? Answer True or False.",
+    "front": "`m: (3, 4)`. Does `m.T` share storage with `m`? Answer `True` or `False`.",
     "setup": "import torch as t\nm = t.arange(100, 112).reshape(3, 4)",
     "answer": "True",
     "alts": [],

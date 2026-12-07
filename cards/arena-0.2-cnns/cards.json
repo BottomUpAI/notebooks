@@ -15,7 +15,7 @@
   "nb": "cnns/01"
  },
  {
-  "front": "`x: (2, 3)` float64, possibly on a GPU. Zeros with `x`'s shape, dtype and device.",
+  "front": "`x: (2, 3)` `float64`, possibly on a GPU. Zeros with `x`'s shape, dtype and device.",
   "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nx = t.arange(6, dtype=t.float64).reshape(2, 3)",
   "answer": "t.zeros_like(x)",
   "alts": [
@@ -38,7 +38,7 @@
   "nb": ""
  },
  {
-  "front": "`x: (5, 3)` a batch of inputs, `W: (2, 3)` stored as (out, in), `b: (2,)`. The affine map of each row, (5, 2).",
+  "front": "`x: (5, 3)` a batch of inputs, `W: (2, 3)` stored as `(out, in)`, `b: (2,)`. The affine map of each row, `(5, 2)`.",
   "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nfrom einops import einsum, reduce\nx = t.arange(15.).reshape(5, 3)\nW = t.tensor([[1., 0., -1.], [2., 1., 0.]])\nb = t.tensor([10., 20.])",
   "answer": "x @ W.T + b",
   "alts": [
@@ -89,7 +89,7 @@
   "nb": "cnns/01"
  },
  {
-  "front": "`u: (2, 3)` uniform in [0, 1), from `t.rand`. `k = 0.5`. Rescale `u` to be uniform in [-`k`, `k`).",
+  "front": "`u: (2, 3)` uniform in `[0, 1)`, from `t.rand`. `k = 0.5`. Rescale `u` to be uniform in `[-k, k)`.",
   "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nt.manual_seed(0)\nu = t.rand(2, 3)\nk = 0.5",
   "answer": "(2 * u - 1) * k",
   "alts": [
@@ -198,7 +198,7 @@
   "nb": ""
  },
  {
-  "front": "`x: (7,)`. Every length-3 window of `x`, one per row, (5, 3).",
+  "front": "`x: (7,)`. Every length-3 window of `x`, one per row, `(5, 3)`.",
   "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nx = t.tensor([1., 4., 2., 8., 5., 7., 3.])",
   "answer": "x.unfold(0, 3, 1)",
   "alts": [
@@ -209,7 +209,7 @@
   "nb": "cnns/02"
  },
  {
-  "front": "`x: (7,)`, `k: (3,)`. Slide `k` along `x` and take the dot product at each position, (5,).",
+  "front": "`x: (7,)`, `k: (3,)`. Slide `k` along `x` and take the dot product at each position, `(5,)`.",
   "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nx = t.tensor([1., 4., 2., 8., 5., 7., 3.])\nk = t.tensor([1., 0., -1.])",
   "answer": "x.unfold(0, 3, 1) @ k",
   "alts": [
@@ -245,7 +245,7 @@
   "nb": "cnns/02"
  },
  {
-  "front": "`x: (2, 3, 8, 8)` (batch, channels, height, width), `conv = nn.Conv2d(3, 5, kernel_size=3)`. The shape of `conv(x)`.",
+  "front": "`x: (2, 3, 8, 8)` `(batch, channels, height, width)`, `conv = nn.Conv2d(3, 5, kernel_size=3)`. The shape of `conv(x)`.",
   "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nx = t.arange(2 * 3 * 8 * 8.).reshape(2, 3, 8, 8)\nconv = nn.Conv2d(3, 5, kernel_size=3)",
   "answer": "conv(x).shape",
   "alts": [
@@ -281,7 +281,7 @@
   "nb": "cnns/02"
  },
  {
-  "front": "`x: (1, 3, 8, 8)`, `w: (5, 3, 3, 3)`. Convolve `x` with `w`, halving height and width: (1, 5, 4, 4).",
+  "front": "`x: (1, 3, 8, 8)`, `w: (5, 3, 3, 3)`. Convolve `x` with `w`, halving height and width: `(1, 5, 4, 4)`.",
   "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nt.manual_seed(0)\nx = t.randint(-3, 4, (1, 3, 8, 8)).float()\nw = t.randint(-2, 3, (5, 3, 3, 3)).float()",
   "answer": "F.conv2d(x, w, stride=2, padding=1)",
   "alts": [
@@ -304,7 +304,7 @@
   "nb": "cnns/02"
  },
  {
-  "front": "`x: (2, 3, 4, 4)`, `w: (5, 3, 1, 1)`. A 1×1 convolution, written with einsum, (2, 5, 4, 4).",
+  "front": "`x: (2, 3, 4, 4)`, `w: (5, 3, 1, 1)`. A 1×1 convolution, written with `einsum`, `(2, 5, 4, 4)`.",
   "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nfrom einops import einsum, reduce\nx = t.arange(2 * 3 * 4 * 4.).reshape(2, 3, 4, 4)\nw = t.arange(15.).reshape(5, 3, 1, 1) - 7",
   "answer": "einsum(x, w[:, :, 0, 0], \"b c h w, o c -> b o h w\")",
   "alts": [
@@ -316,7 +316,7 @@
   "nb": "cnns/02"
  },
  {
-  "front": "`img: (1, 1, 6, 6)`. A 3×3 mean blur with `F.conv2d`, (1, 1, 4, 4).",
+  "front": "`img: (1, 1, 6, 6)`. A 3×3 mean blur with `F.conv2d`, `(1, 1, 4, 4)`.",
   "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nimg = t.arange(36.).reshape(1, 1, 6, 6)",
   "answer": "F.conv2d(img, t.ones(1, 1, 3, 3) / 9)",
   "alts": [
@@ -328,7 +328,7 @@
   "nb": "cnns/02"
  },
  {
-  "front": "`x: (2, 3, 8, 8)`. 2×2 max pooling, (2, 3, 4, 4), in torch.",
+  "front": "`x: (2, 3, 8, 8)`. 2×2 max pooling, `(2, 3, 4, 4)`, in torch.",
   "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nfrom einops import einsum, reduce\nx = t.arange(2 * 3 * 8 * 8.).reshape(2, 3, 8, 8)",
   "answer": "F.max_pool2d(x, 2)",
   "alts": [
@@ -340,7 +340,7 @@
   "nb": "cnns/02"
  },
  {
-  "front": "`x: (2, 3, 8, 8)`. Global average pooling: one number per channel per image, (2, 3).",
+  "front": "`x: (2, 3, 8, 8)`. Global average pooling: one number per channel per image, `(2, 3)`.",
   "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nfrom einops import einsum, reduce\nx = t.arange(2 * 3 * 8 * 8.).reshape(2, 3, 8, 8)",
   "answer": "x.mean(dim=(2, 3))",
   "alts": [
@@ -352,7 +352,7 @@
   "nb": "cnns/03"
  },
  {
-  "front": "`x: (4, 3, 2, 2)`. Each channel's mean over the batch and both spatial dims, shaped (1, 3, 1, 1) so it broadcasts against `x`.",
+  "front": "`x: (4, 3, 2, 2)`. Each channel's mean over the batch and both spatial dims, shaped `(1, 3, 1, 1)` so it broadcasts against `x`.",
   "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nfrom einops import einsum, reduce\nx = t.arange(48.).reshape(4, 3, 2, 2) ** 1.5",
   "answer": "x.mean(dim=(0, 2, 3), keepdim=True)",
   "alts": [
@@ -399,7 +399,7 @@
   "nb": "cnns/03"
  },
  {
-  "front": "`bn = nn.BatchNorm2d(3)` is fresh (running_mean all zeros, momentum 0.1). After one training-mode forward pass on `x: (4, 3, 2, 2)`, what is `bn.running_mean`? Write it from `x`.",
+  "front": "`bn = nn.BatchNorm2d(3)` is fresh (`running_mean` all zeros, momentum 0.1). After one training-mode forward pass on `x: (4, 3, 2, 2)`, what is `bn.running_mean`? Write it from `x`.",
   "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nx = t.arange(48.).reshape(4, 3, 2, 2) ** 1.5\nbn = nn.BatchNorm2d(3)",
   "answer": "0.1 * x.mean((0, 2, 3))",
   "alts": [
@@ -411,7 +411,7 @@
   "nb": "cnns/03"
  },
  {
-  "front": "`x: (4, 3, 2, 2)`, running statistics `mu: (3,)` and `var: (3,)`. `x` normalized with them, eps 1e-5: what BatchNorm2d does in eval mode, before its scale and shift.",
+  "front": "`x: (4, 3, 2, 2)`, running statistics `mu: (3,)` and `var: (3,)`. `x` normalized with them, eps 1e-5: what `BatchNorm2d` does in eval mode, before its scale and shift.",
   "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nx = t.arange(48.).reshape(4, 3, 2, 2) ** 1.5\nmu = t.tensor([10., 20., 30.])\nvar = t.tensor([4., 9., 16.])",
   "answer": "(x - mu[:, None, None]) / (var[:, None, None] + 1e-5).sqrt()",
   "alts": [

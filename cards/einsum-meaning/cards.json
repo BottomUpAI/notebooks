@@ -8,7 +8,7 @@
   "notes": "`einsum` multiplies the entries its indices pick out. It has no way to say add."
  },
  {
-  "front": "`x: (5,)`, `y: (3,)`. The same value as `einsum(x, y, \"i, j ->\")`, without einsum.",
+  "front": "`x: (5,)`, `y: (3,)`. The same value as `einsum(x, y, \"i, j ->\")`, without `einsum`.",
   "setup": "import torch as t\nfrom einops import einsum\nx = t.tensor([1., 2., 3., 5., 8.])\ny = t.tensor([10., 20., 40.])",
   "answer": "x.sum() * y.sum()",
   "alts": [
@@ -30,7 +30,7 @@
   "notes": "`i` and `k` are fixed by the output; `j` is missing from it, so `j` is the one that gets summed."
  },
  {
-  "front": "`x: (5,)`, `y: (3,)`. The same value as `t.log(einsum(t.exp(x), t.exp(y), \"i, j -> i j\"))`, without einsum, exp or log.",
+  "front": "`x: (5,)`, `y: (3,)`. The same value as `t.log(einsum(t.exp(x), t.exp(y), \"i, j -> i j\"))`, without `einsum`, `exp` or `log`.",
   "setup": "import torch as t\nfrom einops import einsum\nx = t.tensor([0.1, 0.2, 0.3, 0.5, 0.8])\ny = t.tensor([1., 2., 4.])",
   "answer": "x[:, None] + y",
   "alts": [
@@ -41,7 +41,7 @@
   "notes": "`einsum` can only multiply. Multiplying exps is adding in log space, which is why logits add where probabilities multiply."
  },
  {
-  "front": "`a: (3, 4)`, `v: (4,)`. The same value as `einsum(a, v, \"i j, j -> i j\")`, without einsum.",
+  "front": "`a: (3, 4)`, `v: (4,)`. The same value as `einsum(a, v, \"i j, j -> i j\")`, without `einsum`.",
   "setup": "import torch as t\nfrom einops import einsum\na = t.arange(12.).reshape(3, 4)\nv = t.tensor([1., 10., 100., 1000.])",
   "answer": "a * v",
   "alts": [
@@ -51,7 +51,7 @@
   "notes": "No index is dropped, so nothing is summed: it's plain broadcasting. Each column `j` is scaled by `v[j]`."
  },
  {
-  "front": "`a: (3, 4)`, `v: (3,)`. The same value as `einsum(a, v, \"i j, i -> i j\")`, without einsum.",
+  "front": "`a: (3, 4)`, `v: (3,)`. The same value as `einsum(a, v, \"i j, i -> i j\")`, without `einsum`.",
   "setup": "import torch as t\nfrom einops import einsum\na = t.arange(12.).reshape(3, 4)\nv = t.tensor([1., 10., 100.])",
   "answer": "a * v[:, None]",
   "alts": [
@@ -62,7 +62,7 @@
   "notes": "`v` shares `i`, the first dim, so each row is scaled. Broadcasting lines up from the right, so `v` needs the trailing 1."
  },
  {
-  "front": "`a: (3, 4)`, `b: (3, 4)`. The same value as `einsum(a, b, \"i j, i j ->\")`, without einsum.",
+  "front": "`a: (3, 4)`, `b: (3, 4)`. The same value as `einsum(a, b, \"i j, i j ->\")`, without `einsum`.",
   "setup": "import torch as t\nfrom einops import einsum\na = t.arange(12.).reshape(3, 4)\nb = t.arange(12.).reshape(3, 4).flip(1) + 1",
   "answer": "(a * b).sum()",
   "alts": [
@@ -72,7 +72,7 @@
   "notes": "Same indices on both inputs means elementwise product. An empty output means sum all of it."
  },
  {
-  "front": "`x: (5,)`, `y: (3,)`. The (5, 3) table `out[i, j] = x[i] · y[j]`, without einsum.",
+  "front": "`x: (5,)`, `y: (3,)`. The `(5, 3)` table `out[i, j] = x[i] · y[j]`, without `einsum`.",
   "setup": "import torch as t\nfrom einops import einsum\nx = t.tensor([1., 2., 3., 5., 8.])\ny = t.tensor([10., 20., 40.])",
   "answer": "x[:, None] * y",
   "alts": [
@@ -83,7 +83,7 @@
   "notes": "The grid comes from `(5, 1)` against `(3,)`. The operation is whatever you write between them."
  },
  {
-  "front": "`x: (5,)`, `y: (3,)`. The (5, 3) table `out[i, j] = x[i] − y[j]`.",
+  "front": "`x: (5,)`, `y: (3,)`. The `(5, 3)` table `out[i, j] = x[i] − y[j]`.",
   "setup": "import torch as t\nfrom einops import einsum\nx = t.tensor([1., 2., 3., 5., 8.])\ny = t.tensor([10., 20., 40.])",
   "answer": "x[:, None] - y",
   "alts": [
@@ -94,7 +94,7 @@
   "notes": "Same grid as the outer product, with minus in the middle. `einsum` can't do this one."
  },
  {
-  "front": "`x: (5,)`, `y: (3,)`. The (5, 3) table of bools, `out[i, j] = True` where `x[i] > y[j]`.",
+  "front": "`x: (5,)`, `y: (3,)`. The `(5, 3)` table of bools, `out[i, j] = True` where `x[i] > y[j]`.",
   "setup": "import torch as t\nx = t.tensor([1., 20., 3., 50., 8.])\ny = t.tensor([2., 10., 40.])",
   "answer": "x[:, None] > y",
   "alts": [
@@ -105,7 +105,7 @@
   "notes": "Any elementwise operation works on the grid: +, −, ·, comparisons."
  },
  {
-  "front": "`x: (5,)`, `y: (3,)`. The (3, 5) table `out[j, i] = x[i] + y[j]`.",
+  "front": "`x: (5,)`, `y: (3,)`. The `(3, 5)` table `out[j, i] = x[i] + y[j]`.",
   "setup": "import torch as t\nfrom einops import einsum\nx = t.tensor([1., 2., 3., 5., 8.])\ny = t.tensor([10., 20., 40.])",
   "answer": "y[:, None] + x",
   "alts": [
@@ -116,7 +116,7 @@
   "notes": "Whichever vector indexes the rows gets the trailing 1."
  },
  {
-  "front": "`p: (5, 2)`, `q: (3, 2)`, each row a point. `out[i, j] = p[i] − q[j]`, shape (5, 3, 2).",
+  "front": "`p: (5, 2)`, `q: (3, 2)`, each row a point. `out[i, j] = p[i] − q[j]`, shape `(5, 3, 2)`.",
   "setup": "import torch as t\np = t.arange(10.).reshape(5, 2)\nq = t.tensor([[0., 1.], [3., 3.], [7., 2.]])",
   "answer": "p[:, None] - q",
   "alts": [
@@ -127,7 +127,7 @@
   "notes": "`(5, 1, 2)` against `(3, 2)`: the 1 meets the 3 and the 2s line up."
  },
  {
-  "front": "`p: (5, 2)`, `q: (3, 2)`, each row a point. The (5, 3) table of squared distances from each `p` to each `q`.",
+  "front": "`p: (5, 2)`, `q: (3, 2)`, each row a point. The `(5, 3)` table of squared distances from each `p` to each `q`.",
   "setup": "import torch as t\np = t.arange(10.).reshape(5, 2)\nq = t.tensor([[0., 1.], [3., 3.], [7., 2.]])",
   "answer": "((p[:, None] - q) ** 2).sum(-1)",
   "alts": [

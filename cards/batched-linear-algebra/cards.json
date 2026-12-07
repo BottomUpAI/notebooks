@@ -1,6 +1,6 @@
 [
  {
-  "front": "`tri: (3, 2)`, three points. Fill in the right side so `a`, `b` and `c` are each (5, 2), each point copied 5 times: `a, b, c = ___`",
+  "front": "`tri: (3, 2)`, three points. Fill in the right side so `a`, `b` and `c` are each `(5, 2)`, each point copied 5 times: `a, b, c = ___`",
   "setup": "import torch as t\nfrom einops import repeat\ntri = t.arange(6.).reshape(3, 2)",
   "answer": "repeat(tri, \"p d -> p 5 d\")",
   "alts": [
@@ -20,7 +20,7 @@
   "notes": "Five whole copies of the triangle, not three points. `a, b, c = out` would fail with too many values to unpack."
  },
  {
-  "front": "`u: (5, 3)`, `v: (5, 3)`, each row a vector. The dot product of each row of `u` with the same row of `v`, shape (5,).",
+  "front": "`u: (5, 3)`, `v: (5, 3)`, each row a vector. The dot product of each row of `u` with the same row of `v`, shape `(5,)`.",
   "setup": "import torch as t\nfrom einops import einsum\nu = t.arange(15.).reshape(5, 3)\nv = t.arange(15.).reshape(5, 3).flip(0) + 1",
   "answer": "(u * v).sum(-1)",
   "alts": [
@@ -31,7 +31,7 @@
   "notes": "`u @ v.T` would dot every row with every row, `(5, 5)`. Row with its own row keeps `n` in the output and sums `d`."
  },
  {
-  "front": "`u: (5, 3)`, `v: (5, 3)`, each row a 3D vector. The cross product of each row of `u` with the same row of `v`, shape (5, 3).",
+  "front": "`u: (5, 3)`, `v: (5, 3)`, each row a 3D vector. The cross product of each row of `u` with the same row of `v`, shape `(5, 3)`.",
   "setup": "import torch as t\ng = t.Generator().manual_seed(0)\nu = t.randint(-4, 5, (5, 3), generator=g).float()\nv = t.randint(-4, 5, (5, 3), generator=g).float()",
   "answer": "t.linalg.cross(u, v)",
   "alts": [
@@ -42,7 +42,7 @@
   "notes": "`linalg.cross` works along the last dim by default, so a batch of vectors needs nothing extra."
  },
  {
-  "front": "`u, v, w: (5, 3)`, each row a vector. The (5, 3, 3) batch of matrices where matrix n has `u[n]`, `v[n]` and `w[n]` as its columns.",
+  "front": "`u, v, w: (5, 3)`, each row a vector. The `(5, 3, 3)` batch of matrices where matrix `n` has `u[n]`, `v[n]` and `w[n]` as its columns.",
   "setup": "import torch as t\nu = t.arange(15.).reshape(5, 3)\nv = u + 100\nw = u + 200",
   "answer": "t.stack([u, v, w], dim=-1)",
   "alts": [
@@ -53,7 +53,7 @@
   "notes": "Same rule as the unbatched card: columns means the new dim goes last. The batch dim stays first and untouched."
  },
  {
-  "front": "`u, v, w: (5, 3)`, each row a vector. The (5, 3, 3) batch of matrices where matrix n has `u[n]`, `v[n]` and `w[n]` as its rows.",
+  "front": "`u, v, w: (5, 3)`, each row a vector. The `(5, 3, 3)` batch of matrices where matrix `n` has `u[n]`, `v[n]` and `w[n]` as its rows.",
   "setup": "import torch as t\nu = t.arange(15.).reshape(5, 3)\nv = u + 100\nw = u + 200",
   "answer": "t.stack([u, v, w], dim=1)",
   "alts": [
@@ -64,7 +64,7 @@
   "notes": "`dim=0` would put the three vectors in front of the batch: `(3, 5, 3)`. Rows go right after the batch dim."
  },
  {
-  "front": "`A: (5, 3, 3)`, a batch of matrices. The transpose of each one, shape (5, 3, 3).",
+  "front": "`A: (5, 3, 3)`, a batch of matrices. The transpose of each one, shape `(5, 3, 3)`.",
   "setup": "import torch as t\nA = t.arange(45.).reshape(5, 3, 3)",
   "answer": "A.mT",
   "alts": [
@@ -75,7 +75,7 @@
   "notes": "`.T` reverses every dim, batch included. `.mT` swaps only the last two."
  },
  {
-  "front": "`A: (5, 3, 3)`, `b: (5, 3)`. For each n, the `x` that satisfies `A[n] x = b[n]`, shape (5, 3).",
+  "front": "`A: (5, 3, 3)`, `b: (5, 3)`. For each `n`, the `x` that satisfies `A[n] x = b[n]`, shape `(5, 3)`.",
   "setup": "import torch as t\ng = t.Generator().manual_seed(0)\nA = t.randint(-3, 4, (5, 3, 3), generator=g).float() + 6 * t.eye(3)\nb = t.randint(-3, 4, (5, 3), generator=g).float()",
   "answer": "t.linalg.solve(A, b)",
   "alts": [
@@ -86,7 +86,7 @@
   "notes": "`solve` treats leading dims as batch: one call solves all five systems."
  },
  {
-  "front": "`A: (5, 3, 4)`, `x: (5, 4)`. For each n, the product `A[n] x[n]`, shape (5, 3), with einsum.",
+  "front": "`A: (5, 3, 4)`, `x: (5, 4)`. For each `n`, the product `A[n] x[n]`, shape `(5, 3)`, with `einsum`.",
   "setup": "import torch as t\nfrom einops import einsum\ng = t.Generator().manual_seed(0)\nA = t.randint(-3, 4, (5, 3, 4), generator=g).float()\nx = t.randint(-3, 4, (5, 4), generator=g).float()",
   "answer": "einsum(A, x, \"n i j, n j -> n i\")",
   "alts": [
@@ -97,7 +97,7 @@
   "notes": "Matrix-vector is `\"i j, j -> i\"`. Batching adds the same `n` to both inputs and to the output."
  },
  {
-  "front": "`A: (3, 4)`, one matrix; `x: (5, 4)`, each row a vector. `A` applied to each row of `x`, shape (5, 3).",
+  "front": "`A: (3, 4)`, one matrix; `x: (5, 4)`, each row a vector. `A` applied to each row of `x`, shape `(5, 3)`.",
   "setup": "import torch as t\nfrom einops import einsum\ng = t.Generator().manual_seed(0)\nA = t.randint(-3, 4, (3, 4), generator=g).float()\nx = t.randint(-3, 4, (5, 4), generator=g).float()",
   "answer": "x @ A.T",
   "alts": [
@@ -108,7 +108,7 @@
   "notes": "On paper it's Ax with x a column. Vectors stored as rows flip that to xAᵀ, which is why `nn.Linear` computes `x @ W.T`."
  },
  {
-  "front": "`u: (5, 3)`, `v: (5, 4)`. For each n, the outer product of `u[n]` and `v[n]`, shape (5, 3, 4).",
+  "front": "`u: (5, 3)`, `v: (5, 4)`. For each `n`, the outer product of `u[n]` and `v[n]`, shape `(5, 3, 4)`.",
   "setup": "import torch as t\nfrom einops import einsum\nu = t.arange(15.).reshape(5, 3)\nv = t.arange(20.).reshape(5, 4) + 1",
   "answer": "einsum(u, v, \"n i, n j -> n i j\")",
   "alts": [
@@ -119,7 +119,7 @@
   "notes": "Outer is `\"i, j -> i j\"`. Batching adds the same `n` everywhere."
  },
  {
-  "front": "`o: (5, 3)`, `d: (5, 3)`, `s: (5,)`. For each n, the point `o[n] + s[n]·d[n]`, shape (5, 3).",
+  "front": "`o: (5, 3)`, `d: (5, 3)`, `s: (5,)`. For each `n`, the point `o[n] + s[n]·d[n]`, shape `(5, 3)`.",
   "setup": "import torch as t\nfrom einops import einsum\no = t.arange(15.).reshape(5, 3)\nd = t.arange(15.).reshape(5, 3).flip(1) + 1\ns = t.arange(5.) / 2",
   "answer": "o + s[:, None] * d",
   "alts": [

@@ -1,6 +1,6 @@
 [
  {
-  "front": "`m: (3, 4)`. Its rows, as a tuple of three (4,) tensors.",
+  "front": "`m: (3, 4)`. Its rows, as a tuple of three `(4,)` tensors.",
   "setup": "import torch as t\nm = t.arange(12).reshape(3, 4)",
   "answer": "m.unbind()",
   "alts": ["m.unbind(0)", "t.unbind(m)", "tuple(m)"],
@@ -8,7 +8,7 @@
   "notes": "`unbind` removes one dim and hands back a tuple of the slices along it; dim 0 is the default. Iterating a tensor, or unpacking it, is `unbind(0)`."
  },
  {
-  "front": "`m: (3, 4)`. Its columns, as a tuple of four (3,) tensors.",
+  "front": "`m: (3, 4)`. Its columns, as a tuple of four `(3,)` tensors.",
   "setup": "import torch as t\nm = t.arange(12).reshape(3, 4)",
   "answer": "m.unbind(1)",
   "alts": ["m.unbind(-1)", "m.unbind(dim=1)", "m.T.unbind()", "tuple(m.T)"],
@@ -24,7 +24,7 @@
   "notes": "The count is the size of the dim you unbind; each piece has the shape with that dim deleted."
  },
  {
-  "front": "`pts: (5, 2)`, each row a point (`x`, `y`). Fill in the right side so `x` and `y` are each (5,): `x, y = ___`",
+  "front": "`pts: (5, 2)`, each row a point (`x`, `y`). Fill in the right side so `x` and `y` are each `(5,)`: `x, y = ___`",
   "setup": "import torch as t\npts = t.arange(10.).reshape(5, 2)",
   "answer": "pts.unbind(1)",
   "alts": ["pts.unbind(-1)", "pts.T", "(pts[:, 0], pts[:, 1])"],
@@ -32,7 +32,7 @@
   "notes": "The usual use: split a coordinate dim into named variables in one line. `pts.T` works here too, since unpacking a tensor walks dim 0, but only `unbind` takes any dim on any rank."
  },
  {
-  "front": "`img: (3, 4, 5)`, channels first. Fill in the right side so r, g and b are each (4, 5): `r, g, b = ___`",
+  "front": "`img: (3, 4, 5)`, channels first. Fill in the right side so `r`, `g` and `b` are each `(4, 5)`: `r, g, b = ___`",
   "setup": "import torch as t\nimg = t.arange(60).reshape(3, 4, 5)",
   "answer": "img.unbind(0)",
   "alts": ["img.unbind()", "img", "tuple(img)"],
@@ -40,7 +40,7 @@
   "notes": "When the dim to split is dim 0, plain unpacking already does it: `r, g, b = img`. `unbind(0)` says the same thing out loud."
  },
  {
-  "front": "`img: (4, 5, 3)`, channels last. Fill in the right side so r, g and b are each (4, 5): `r, g, b = ___`",
+  "front": "`img: (4, 5, 3)`, channels last. Fill in the right side so `r`, `g` and `b` are each `(4, 5)`: `r, g, b = ___`",
   "setup": "import torch as t\nimg = t.arange(60).reshape(4, 5, 3)",
   "answer": "img.unbind(-1)",
   "alts": ["img.unbind(2)", "img.permute(2, 0, 1)", "img.movedim(-1, 0)", "(img[..., 0], img[..., 1], img[..., 2])"],
@@ -56,7 +56,7 @@
   "notes": "`stack` and `unbind` undo each other on the same dim: `stack` adds a dim from a sequence, `unbind` removes one into a sequence."
  },
  {
-  "front": "`x: (2, 3)`; `r0, r1 = x.unbind()`; then `r0[0] = 99`. Did `x[0, 0]` change too? Answer True or False.",
+  "front": "`x: (2, 3)`; `r0, r1 = x.unbind()`; then `r0[0] = 99`. Did `x[0, 0]` change too? Answer `True` or `False`.",
   "setup": "import torch as t\nx = t.arange(6).reshape(2, 3)\nr0, r1 = x.unbind()\nr0[0] = 99",
   "answer": "True",
   "alts": ["bool(x[0, 0] == 99)"],
@@ -64,7 +64,7 @@
   "notes": "The pieces are views of `x`, not copies, the same as `x[0]` would be. Nothing is allocated, and writes go through."
  },
  {
-  "front": "`x: (6, 4)`. Its rows in three pieces of two rows each: a tuple of three (2, 4) tensors.",
+  "front": "`x: (6, 4)`. Its rows in three pieces of two rows each: a tuple of three `(2, 4)` tensors.",
   "setup": "import torch as t\nx = t.arange(24).reshape(6, 4)",
   "answer": "x.split(2)",
   "alts": ["x.chunk(3)", "x.tensor_split(3)", "t.split(x, 2)", "(x[:2], x[2:4], x[4:])"],
@@ -72,7 +72,7 @@
   "notes": "`split` takes the size of each piece; `chunk` takes the number of pieces. Both keep the dim (pieces are `(2, 4)`); `unbind` is the size-1 case with the dim dropped."
  },
  {
-  "front": "`x: (4, 6)`. Fill in the right side so `left` and `right` are each (4, 3), the two halves of the columns: `left, right = ___`",
+  "front": "`x: (4, 6)`. Fill in the right side so `left` and `right` are each `(4, 3)`, the two halves of the columns: `left, right = ___`",
   "setup": "import torch as t\nx = t.arange(24).reshape(4, 6)",
   "answer": "x.chunk(2, dim=1)",
   "alts": ["x.chunk(2, 1)", "x.chunk(2, -1)", "x.split(3, dim=1)", "x.tensor_split(2, dim=1)", "(x[:, :3], x[:, 3:])"],
