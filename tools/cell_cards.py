@@ -450,6 +450,17 @@ class Session:
         self._reference()
         print("\nNow write it: fix your cell or type it out, and %%submit until it passes.")
 
+    def means_passed_card(self) -> bool:
+        """Whether eli5() now would be about the card he just passed: straight after a pass,
+        before anything is tried on the new card."""
+        untouched = self.review is None or (not self.review.last and self.review.pending is None)
+        return self._passed is not None and untouched
+
+    def show_again(self) -> None:
+        """The question of the card in front of him, once more."""
+        if self.review is not None:
+            _show(self.review.kind, self.review.shown)
+
     def eli5(self) -> None:
         """Explain the card and its reference.
 
@@ -457,8 +468,8 @@ class Session:
         resubmit gets a follow-up explanation until one passes. After a pass it
         only explains, and the grade stands.
         """
-        held, untouched = self._passed, self.review is None or (not self.review.last and self.review.pending is None)
-        if held is not None and untouched:
+        held = self._passed
+        if self.means_passed_card():
             # Straight after a pass, before anything is tried on the new card: he means the card he passed.
             self._settle()
             self._passed = None
@@ -628,10 +639,21 @@ COMMANDS = {"give_up": give_up, "eli5": eli5, "next_card": next_card, "lower": l
 def submit_cell(cell: str) -> None:
     """A %%submit cell that's just a command (`give_up()`, `eli5()`, ...) runs it; anything else is checked."""
     name = cell.strip().removesuffix("()")
-    if cell.strip().endswith("()") and name in COMMANDS:
-        COMMANDS[name]()
+    command = COMMANDS.get(name) if cell.strip().endswith("()") else None
+    # Running the cell replaces what it showed before, and that is where the question was (it came
+    # under the rule after the last pass). So the output opens with the question this run is about.
+    # The commands that bring up another card show that one themselves; an eli5() for the card
+    # just passed is about that card, so the question in front of him goes after it instead.
+    moves_on = command in (next_card, skip, finish)
+    after = command is eli5 and SESSION.means_passed_card()
+    if not moves_on and not after:
+        SESSION.show_again()
+    if command is not None:
+        command()
     elif not SESSION.aside(cell):
         SESSION.submit(cell)
+    if after:
+        SESSION.show_again()
 
 
 def load_ipython_extension(ip) -> None:

@@ -581,7 +581,8 @@ def test_anki_closing_mid_session_with_a_lean_card(lean, monkeypatch, capsys):
     def down(action, **params):
         raise urllib.error.URLError("refused")
     monkeypatch.setattr(exec_cards, "anki", down)
-    assert capsys.readouterr().out.count("⊢ succ (a + 0) = succ a") == 2    # the first card, then the next one
+    # the first card from start(), the same card again at the top of the cell's output, then the next one
+    assert capsys.readouterr().out.count("⊢ succ (a + 0) = succ a") == 3
     cell_cards.give_up()
     assert "not recorded" in capsys.readouterr().out
 
@@ -619,7 +620,8 @@ def test_a_code_card_passes_in_a_cell_and_the_next_one_is_shown_at_once(code, se
     out = capsys.readouterr().out
     assert sent == []                                         # held, so lower() can still reach it
     assert "→ Good" in out and "The total." in out and "Card's version: xs.sum()" in out
-    assert cell_cards.SESSION.current.card_id == 8 and out.count("Add up `xs`.") == 2
+    # from start(), again at the top of the cell's output, then the next card (it has the same front)
+    assert cell_cards.SESSION.current.card_id == 8 and out.count("Add up `xs`.") == 3
     cell_cards.submit_cell("xs.max()")
     assert sent[0] == (7, 3)                                  # sent with the next submit
 
@@ -865,3 +867,54 @@ def test_waiting_line_lists_notebooks_in_the_order_their_cards_will_come(monkeyp
     sources = {11: "dsa/arrays/09-prefix", 12: "dsa/arrays/03-ranges", 14: "dsa/arrays/09-prefix"}
     monkeypatch.setattr(exec_cards, "anki", _deck_of_new(sources))
     assert cell_cards.waiting_line() == "New DSA cards come in this order: arrays 03 (1) · arrays 09 (2)"
+
+
+# A %%submit cell's output replaces what the cell showed before, and that is where the question was
+# (it came under the rule after the last pass). So each run of the cell shows the question again.
+
+def test_a_miss_in_a_submit_cell_shows_the_question_again(session, monkeypatch, capsys):
+    monkeypatch.setattr(cell_cards, "SESSION", session)
+    capsys.readouterr()
+    cell_cards.submit_cell(WRONG)
+    out = capsys.readouterr().out
+    assert out.startswith("Sum the list.") and "Fix and resubmit" in out
+
+
+def test_a_pass_in_a_submit_cell_shows_its_question_then_the_next(recorder, monkeypatch, capsys):
+    s = cell_cards.Session([card(), cell_cards.CellCard(43, "Count the list.", SETUP, SOLUTION, TESTS, "")])
+    s.next_card()
+    monkeypatch.setattr(cell_cards, "SESSION", s)
+    capsys.readouterr()
+    cell_cards.submit_cell(RIGHT)
+    out = capsys.readouterr().out
+    assert out.startswith("Sum the list.") and out.index("Passed") < out.index("Count the list.")
+    assert out.count("Sum the list.") == 1 and out.count("Count the list.") == 1
+
+
+def test_giving_up_in_a_submit_cell_shows_the_question_again(session, monkeypatch, capsys):
+    monkeypatch.setattr(cell_cards, "SESSION", session)
+    capsys.readouterr()
+    cell_cards.submit_cell("give_up()\n")
+    assert capsys.readouterr().out.startswith("Sum the list.")
+
+
+def test_moving_on_in_a_submit_cell_shows_only_the_next_question(recorder, monkeypatch, capsys):
+    s = cell_cards.Session([card(), cell_cards.CellCard(43, "Count the list.", SETUP, SOLUTION, TESTS, "")])
+    s.next_card()
+    monkeypatch.setattr(cell_cards, "SESSION", s)
+    capsys.readouterr()
+    cell_cards.submit_cell("skip()\n")
+    out = capsys.readouterr().out
+    assert "Sum the list." not in out and "Count the list." in out
+
+
+def test_eli5_for_the_passed_card_leaves_the_new_question_on_screen(recorder, monkeypatch, capsys):
+    monkeypatch.setattr(exec_cards.explainer, "explain", lambda *a: "because")
+    s = cell_cards.Session([card(), cell_cards.CellCard(43, "Count the list.", SETUP, SOLUTION, TESTS, "")])
+    s.next_card()
+    monkeypatch.setattr(cell_cards, "SESSION", s)
+    cell_cards.submit_cell(RIGHT)
+    capsys.readouterr()
+    cell_cards.submit_cell("eli5()\n")
+    out = capsys.readouterr().out
+    assert out.startswith("Explaining the card you just passed") and out.rstrip().endswith("Count the list.")
