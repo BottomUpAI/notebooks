@@ -19,6 +19,9 @@ def _card_times_to_tmp(tmp_path, monkeypatch):
     monkeypatch.setattr(family_log, "LOG", tmp_path / "family-reviews.jsonl")   # nor write the private family log
     import teach
     monkeypatch.setattr(teach, "_attempts_log", lambda: tmp_path / "whole-problems.jsonl")   # nor the private attempts log
+    import ask
+    monkeypatch.setattr(ask, "_log", lambda: tmp_path / "notebook-questions.jsonl")   # nor the private log of questions
+    ask._EARLIER.clear()
     card_times._shown.clear()
     card_times._misses.clear()
 
@@ -42,3 +45,10 @@ def _no_card_counts_from_anki(monkeypatch):
     def closed():
         raise OSError("Anki is not asked in tests")
     monkeypatch.setattr(progress, "_fetch", closed)
+
+
+@pytest.fixture(autouse=True)
+def _no_claude_calls(monkeypatch):
+    """No test reaches the API: without a client of its own, an explanation or an answer finds no key."""
+    import explainer
+    monkeypatch.setattr(explainer, "has_key", lambda: False)
