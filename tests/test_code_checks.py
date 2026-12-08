@@ -98,7 +98,7 @@ def test_against_reports_the_smallest_failing_input():
     gen = "lambda r: ([r.randint(-5, 5) for _ in range(r.randint(0, 8))],)"
     msg = cc.check("", "def mx(xs):\n    return max(xs) if xs else 0",
                    f"against(mx, lambda xs: max(xs, default=None), {gen})")
-    assert "input ([],)" in msg and "got 0, expected None" in msg
+    assert msg == "mx([])\n  got 0, expected None"   # the call that failed, not the case's source
 
 
 def test_against_gives_each_side_its_own_copy():

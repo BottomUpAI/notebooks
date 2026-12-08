@@ -15,6 +15,7 @@ Cases can use these helpers (already in their namespace):
     unchanged(fn, *args)      calls fn(*args); fails if it changed its input
     against(fn, ref, gen, n)  n random inputs gen(rng) -> args tuple, compared
                               with the reference; reports the smallest failing input
+                              as the call that failed, e.g. total([1, 2])
 
 Used by tools/teach.py (%%try), tools/cell_cards.py (%%submit) and
 tools/add_cell_cards.py.
@@ -70,7 +71,12 @@ def _clip(s: str) -> str:
 
 
 class Mismatch(AssertionError):
-    """A helper's failure; its message already says got and expected."""
+    """A helper's failure; its message already says got and expected.
+    `head`, when set, replaces the case's source as the first line of the report."""
+
+    def __init__(self, msg: str, head: str | None = None):
+        super().__init__(msg)
+        self.head = head
 
 
 class TooSlow(BaseException):
@@ -121,15 +127,16 @@ def against(fn, ref, gen, n=200, seed=0):
     rng = random.Random(seed)
     inputs = sorted((gen(rng) for _ in range(n)), key=lambda a: len(repr(a)))
     for args in inputs:
+        call = f"{getattr(fn, '__name__', 'your function')}({', '.join(short(a) for a in args)})"
         want = ref(*copy.deepcopy(args))
         try:
             got = fn(*copy.deepcopy(args))
         except (TooSlow, KeyboardInterrupt):
             raise
         except Exception as e:
-            raise Mismatch(f"input {short(args)}: raised {_why(e)}") from None
+            raise Mismatch(f"raised {_why(e)}", head=call) from None
         if not got == want:
-            raise Mismatch(f"input {short(args)}: got {short(got)}, expected {short(want)}{_diff(got, want)}")
+            raise Mismatch(f"got {short(got)}, expected {short(want)}{_diff(got, want)}", head=call)
 
 
 HELPERS = {"close": close, "same_items": same_items, "unchanged": unchanged, "against": against}
@@ -207,7 +214,7 @@ def run_case(ns: dict, case: str, timeout: float | None = None) -> str | None:
     except KeyboardInterrupt:
         return f"{head}\n  interrupted"
     except Mismatch as e:
-        return f"{head}\n  {e}"
+        return f"{e.head or head}\n  {e}"
     except Exception as e:
         return f"{head}\n  raised {_why(e)}"
     return None
