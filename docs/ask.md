@@ -5,23 +5,43 @@
 ## Using it
 
 ```python
+ask()
+```
+
+A prompt opens under the cell; type the question there. This is the form to prefer: the question is never in a cell.
+
+```python
 ask("why does hi start at len(xs) - 1 here?")
 ```
 
-or, when the question has quotes or code in it:
+and, when the question has quotes or code in it,
 
 ```
 %%ask
 why `hi - 1` and not "hi"?
 ```
 
+work too. See "What stays in the notebook" for the difference.
+
 - DSA notebooks have it already: `%run ../tools/bootstrap.py` loads it.
 - The other families don't run bootstrap. In those, run `%load_ext ask` once (it works wherever a checks module has put `tools/` on the path, which the ML checks do), or `%run ../tools/bootstrap.py`.
 - A follow-up question needs no restating: the last three exchanges in the notebook are sent along. They are forgotten when the kernel restarts.
 
-The first printed line says where it thinks he is, as `(arrays/05-two-pointers · 2. In-place reversal · rev-part)`. If that line is wrong, so is the answer's footing.
+The answer opens with the question and a line saying where it thinks he is, as `(arrays/05-two-pointers · 2. In-place reversal · rev-part)`. If that line is wrong, so is the answer's footing.
 
-**Watch out!** The cell and its answer are saved with the notebook like any other cell, and a listed notebook is published as saved. Delete the cell when the question is settled.
+## What stays in the notebook
+
+A listed notebook is published as saved, so neither the question nor the answer may be in the saved file. Three things keep them out.
+
+1. **The answer is shown in a widget** (an ipywidgets `Output`), with the question and the "where" line. The cell's saved output is then only a pointer to the widget, its id; the text lives in the kernel and the open page. It is gone after a kernel restart or a reload of the page, and the cell then shows an empty or broken widget. Delete the cell.
+2. **The question is taken out of the cell.** When the run ends, `ask` has JupyterLab replace the cell's text with the same text minus the `ask(...)` call (a `%%ask` cell becomes empty).
+3. **`ask()` with no argument takes the question at a prompt** and wipes the prompt's echo from the output before anything else happens.
+
+**Watch out!** With `ask("...")` and `%%ask` the question sits in the cell from the time it is typed until the run ends. JupyterLab saves by itself every two minutes, so a question typed and left unrun can be saved, and then committed. `ask()` at the prompt has no such gap.
+
+**Caution:** point 1 depends on JupyterLab's "Save Widget State Automatically" being off, which is its default (Settings menu). With it on, the answer is saved in the notebook's metadata. `jupyter nbconvert --execute` always saves widget state. A kernel without ipywidgets prints the answer into the cell and says so.
+
+`tests/test_ask.py` fails if any tracked notebook holds an `ask(` or `%%ask` cell, so a stray one is caught by `sh tools/test.sh` before it reaches main by hand. The automatic commit doesn't run the tests.
 
 ## How it knows where he is
 
@@ -60,6 +80,7 @@ Each question is appended to `drill/notebook-questions.jsonl` in the private fol
 
 ## What was checked, and how
 
-- In a real kernel started through a Jupyter server session (jupyter_server 2.21, ipykernel 7.4), with run requests carrying `cellId` as JupyterLab 4.6 sends it: the path, the cell, the section, the DSA recheck, both refusals, and two real answers.
+- In a real JupyterLab window (JupyterLab 4.6 in headless Chrome, driven by a script): a notebook with `ask("...")`, `ask(...)` among other code, `%%ask` and `ask()` at the prompt was run and saved, and the saved file read. None of the four questions and none of the answer text was in it; each ask cell held a widget id and nothing else, and the notebook's metadata held no widget state. The answers were on the page.
+- In a real kernel started through a Jupyter server session (jupyter_server 2.21, ipykernel 7.4), with run requests carrying `cellId` as JupyterLab sends it: the path, the cell, the section, the DSA recheck, both refusals, and two real answers.
 - Under `jupyter nbconvert --execute`, which gives the kernel neither a path nor a cell id: the guess from the working directory, and the refusal under `arena/`.
-- Not checked: a click-through in the JupyterLab window itself, and VS Code.
+- Not checked: VS Code, where neither the widget nor the cell rewrite is known to work.

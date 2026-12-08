@@ -1,12 +1,18 @@
-"""ask("..."): a question from inside a lesson notebook, answered by Claude knowing where he is.
+"""ask(): a question from inside a lesson notebook, answered by Claude knowing where he is.
 
     %run ../tools/bootstrap.py        # DSA notebooks start with this; it loads ask
+    ask()                             # type the question at the prompt that opens
     ask("why does hi start at len(xs) - 1 here?")
 
 or, so the question needs no quoting:
 
     %%ask
     why does `hi` start at len(xs) - 1 and not len(xs)?
+
+A lesson notebook is published as saved, so the question and the answer are kept out of
+the saved file: the answer is shown in a widget (the saved output is only the widget's id),
+the ask(...) call is taken out of the cell when the run ends, and ask() with no argument
+takes the question at a prompt, so it is never in a cell at all. docs/ask.md has the limits.
 
 In a notebook that doesn't run bootstrap, `%load_ext ask` does the same once tools/ is on
 the path (the checks modules of the ML notebooks put it there), and so does
@@ -35,6 +41,7 @@ the questions that repeat show where a notebook's text is thin.
 
 from __future__ import annotations
 
+import ast
 import json
 import os
 import re
@@ -51,9 +58,11 @@ REMEMBERED = 3           # earlier exchanges in this notebook sent along, so a f
 
 ARENA_LINE = "ask() doesn't answer under arena/: those notebooks have no AI inside them. Ask Claude in conversation instead."
 DRILL_LINE = "ask() is for lesson notebooks. In the drill, eli5() explains the card."
-EMPTY_LINE = 'Ask something: ask("why does lo start at 0 here?")'
+EMPTY_LINE = 'Nothing asked. Run ask() and type the question at the prompt.'
+PROMPT = "Your question: "
 WITHHELD = "[A reference solution sits here in the notebook. It is withheld from you.]"
-PUBLIC_LINE = "(This cell and its answer are saved with the notebook, and the notebook is published as saved. Delete the cell when you're done.)"
+SAVED_LINE = "(No ipywidgets in this kernel, so this answer is saved with the notebook, and the notebook is published as saved. Delete the cell.)"
+WIDGET = "application/vnd.jupyter.widget-view+json"
 
 HEADING = re.compile(r"^(#{1,6})\s+(.*\S)")
 TRY = re.compile(r"^%%try\s+(\S+)")
@@ -443,17 +452,98 @@ def _note(w: Where, question: str, answered: bool) -> None:
         pass
 
 
+# ---------- Keeping the question and the answer out of the saved notebook ----------
+
+def without_question(source: str) -> str:
+    """A cell's source with its ask(...) calls (or the whole of a %%ask cell) taken out."""
+    if source.lstrip().startswith("%%ask"):
+        return ""
+    lines = source.splitlines()
+    try:
+        calls = [n for n in ast.parse(source).body if isinstance(n, ast.Expr) and isinstance(n.value, ast.Call)
+                 and isinstance(n.value.func, ast.Name) and n.value.func.id == "ask"]
+        drop = {i for n in calls for i in range(n.lineno - 1, n.end_lineno)}
+    except SyntaxError:      # a cell with magics in it: go by lines
+        drop = {i for i, l in enumerate(lines) if ASKING.match(l)}
+    return "\n".join(l for i, l in enumerate(lines) if i not in drop).strip("\n")
+
+
+def _scrub(ip) -> None:
+    """Take the question out of the cell it was typed in. The kernel can't edit a cell, but it
+    can ask the front end to replace the running cell's text when the run ends (JupyterLab does)."""
+    try:
+        source = ip.history_manager.input_hist_raw[-1]
+        cleaned = without_question(source)
+        if cleaned != source:
+            ip.set_next_input(cleaned, replace=True)
+    except Exception:    # no kernel, or a front end without this; the tests' sweep is the net
+        pass
+
+
+def _widget(ip):
+    """An ipywidgets Output, already displayed in the running cell; None outside a kernel or
+    where ipywidgets is missing. The cell's saved output is then a pointer to the widget (its
+    id), and what the widget shows lives in the kernel and the open page, not in the .ipynb."""
+    if ip is None or not hasattr(ip, "kernel"):
+        return None
+    try:
+        import ipywidgets
+        from IPython.display import display
+        out = ipywidgets.Output()
+        # Our own bundle, so the saved fallback text is empty rather than the widget's repr.
+        display({WIDGET: {"version_major": 2, "version_minor": 0, "model_id": out.model_id}, "text/plain": ""}, raw=True)
+        return out
+    except Exception:
+        return None
+
+
+class Panel:
+    """Where the question and the answer are shown: the widget when there is one, print otherwise."""
+
+    def __init__(self, ip):
+        self.widget, self.printed = _widget(ip), ""
+        self.saved = self.widget is None and ip is not None and hasattr(ip, "kernel")   # printed into a notebook
+
+    def show(self, text: str) -> None:
+        """Show `text` in place of what was shown (each call's text starts with the last one's)."""
+        if self.widget is not None:
+            self.widget.outputs = ({"output_type": "stream", "name": "stdout", "text": text + "\n"},)
+            return
+        print(text[len(self.printed):].lstrip("\n") if text.startswith(self.printed) else text, flush=True)
+        self.printed = text
+
+    def close(self) -> None:
+        if self.saved:
+            print(SAVED_LINE)
+
+
+def _prompt(ip) -> str:
+    """Ask for the question at a prompt, so it is never typed into a cell, then wipe the
+    prompt's echo from the cell's output. Empty where there is no one to type."""
+    try:
+        typed = input(PROMPT)
+    except Exception:     # nbconvert and other runs with no stdin
+        return ""
+    if ip is not None and hasattr(ip, "kernel"):
+        from IPython.display import clear_output
+        clear_output()
+    return typed.strip()
+
+
 # ---------- ask ----------
 
 def ask(question: str = "") -> None:
-    """Print a short answer to `question`, for the section of the notebook he is in."""
+    """Show a short answer to `question`, for the section of the notebook he is in.
+    With no question, it asks for one at a prompt: that way the question is never in a cell."""
     ip = _ip()
+    if ip is not None:
+        _scrub(ip)
     notebook, cwd = notebook_path(ip), Path.cwd()
     no = refusal(notebook, cwd)
     if no:
         print(no)
         return
-    question = str(question).strip()
+    question = str(question).strip() or _prompt(ip)
     if not question:
         print(EMPTY_LINE)
         return
@@ -461,7 +551,9 @@ def ask(question: str = "") -> None:
     if notebook is None or not notebook.is_file():
         notebook = _guess(cwd, inputs)
     w = where(notebook, _cell_id(ip), inputs, ip) if notebook is not None else Where()
-    print(w.line, flush=True)
+    panel = Panel(ip)
+    shown = f"{question}\n{w.line}"
+    panel.show(shown)
 
     import explainer
     from claude_client import GraderError
@@ -469,23 +561,21 @@ def ask(question: str = "") -> None:
     try:
         text = explainer.answer(w.family, w.text, question, tuple(earlier))
     except GraderError as e:
-        print(f"Couldn't answer ({e}).")
+        panel.show(f"{shown}\n\nCouldn't answer ({e}).")
+        panel.close()
         _note(w, question, False)
         return
-    print()
-    for para in text.split("\n\n"):
-        print(textwrap.fill(" ".join(para.split()), width=88))
-        print()
+    paras = [textwrap.fill(" ".join(para.split()), width=88) for para in text.split("\n\n")]
+    panel.show(shown + "\n\n" + "\n\n".join(paras))
+    panel.close()
     earlier.append((question, text))
     del earlier[:-REMEMBERED]
     _note(w, question, True)
-    if notebook is not None and any(notebook.resolve().is_relative_to(r.resolve()) for r in paths.notebook_roots()):
-        print(PUBLIC_LINE)
 
 
 def load_ipython_extension(ip) -> None:
     def ask_magic(line: str, cell: str = "") -> None:
-        ask(f"{line}\n{cell}")
+        ask(f"{line}\n{cell or ''}")
 
     ip.register_magic_function(ask_magic, magic_kind="cell", magic_name="ask")
     ip.push({"ask": ask})

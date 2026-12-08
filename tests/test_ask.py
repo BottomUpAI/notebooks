@@ -61,6 +61,10 @@ class Shell:
         self.user_ns = {"__vsc_ipynb_file__": vsc} if vsc else {}
         self.history_manager = SimpleNamespace(input_hist_raw=["", *inputs])
         self.kernel = SimpleNamespace(get_parent=lambda: {"metadata": {"cellId": cell_id} if cell_id else {}})
+        self.replaced = []
+
+    def set_next_input(self, text, replace=False):
+        self.replaced.append((text, replace))
 
     def transform_cell(self, cell):
         return cell
@@ -72,10 +76,14 @@ def kernel(monkeypatch, tmp_path):
     monkeypatch.delenv("JPY_SESSION_NAME", raising=False)
     monkeypatch.chdir(tmp_path)
 
+    monkeypatch.setattr(ask, "_widget", lambda ip: None)      # tests read what is printed, unless they give a widget
+
     def start(notebook=None, inputs=(), cell_id=None, vsc=None):
         if notebook is not None:
             monkeypatch.setenv("JPY_SESSION_NAME", str(notebook))
-        monkeypatch.setattr(ask, "_ip", lambda: Shell(list(inputs), cell_id, vsc))
+        shell = Shell(list(inputs), cell_id, vsc)
+        monkeypatch.setattr(ask, "_ip", lambda: shell)
+        return shell
     return start
 
 
@@ -402,8 +410,7 @@ def test_ask_prints_where_and_the_answer_and_notes_the_question(notebook, kernel
     kernel(nb, ["import torch", "check.ex1(relu)", 'ask("why zero?")'], cell_id="not-saved")
     assert ask.ask("  why zero?  ") is None
     out = capsys.readouterr().out
-    assert out.startswith("(cnns/01-modules · 1. ReLU · exercise-1)\n\nIt means this.\n\nSee section 1.\n")
-    assert ask.PUBLIC_LINE not in out                                    # a notebook outside the public repository
+    assert out == "why zero?\n(cnns/01-modules · 1. ReLU · exercise-1)\nIt means this.\n\nSee section 1.\n" + ask.SAVED_LINE + "\n"
     (call,) = answered
     assert (call.family, call.question, call.earlier) == ("ml", "why zero?", ())
     assert "The section he is in:" in call.where and "The exercise he is on: `exercise-1`." in call.where
@@ -424,7 +431,7 @@ def test_ask_guesses_the_notebook_when_the_front_end_names_none(notebook, kernel
     kernel(None, ["import torch", "W @ x + b", 'ask("q")'])
     monkeypatch.chdir(nb.parent)
     ask.ask("q")
-    assert capsys.readouterr().out.startswith("(cnns/01-modules · 2. The affine map)")
+    assert capsys.readouterr().out.startswith("q\n(cnns/01-modules · 2. The affine map)")
 
 
 def test_ask_without_a_notebook_still_answers_and_says_so(kernel, answered, capsys):
@@ -434,14 +441,10 @@ def test_ask_without_a_notebook_still_answers_and_says_so(kernel, answered, caps
     assert answered[0].family == "" and "could not be worked out" in answered[0].where
 
 
-def test_ask_in_the_public_repository_says_the_cell_is_published(kernel, answered, capsys, monkeypatch):
-    kernel(ROOT / "arrays" / "05-two-pointers.ipynb", ['ask("q")'])
-    monkeypatch.setattr(paths, "REPO", ROOT)
-    ask.ask("q")
-    assert capsys.readouterr().out.rstrip().endswith(ask.PUBLIC_LINE)
-
-
-def test_an_empty_question_asks_nothing(notebook, kernel, no_call, capsys, tmp_path):
+def test_an_empty_question_asks_nothing(notebook, kernel, no_call, capsys, tmp_path, monkeypatch):
+    def no_stdin(prompt):
+        raise RuntimeError("raw_input was called, but this frontend does not support input requests.")
+    monkeypatch.setattr("builtins.input", no_stdin)
     kernel(notebook(), ["ask()"])
     ask.ask("   ")
     assert capsys.readouterr().out == ask.EMPTY_LINE + "\n" and logged(tmp_path) == []
@@ -480,3 +483,73 @@ def test_the_extension_gives_ask_and_the_cell_magic(notebook, kernel, answered):
 
 def test_bootstrap_loads_ask():
     assert '"load_ext", "ask"' in (ROOT / "tools" / "bootstrap.py").read_text()
+
+
+# ---------- Nothing of the question or the answer stays in the saved notebook ----------
+
+@pytest.mark.parametrize("source, left", [
+    ('ask("why zero?")', ""),
+    ('x = 1\nask("why zero?")\ny = 2', "x = 1\ny = 2"),
+    ('ask("""why\nzero?""")\ny = 2', "y = 2"),
+    ('ask(\n    "why zero?"\n)', ""),
+    ("%%ask\nwhy zero?\nand why here?", ""),
+    ("ask()", ""),
+    ('%time x = 1\nask("why zero?")', "%time x = 1"),          # doesn't parse as Python: by lines
+    ("mask(x)\nprint(task('a'))", "mask(x)\nprint(task('a'))"),
+])
+def test_without_question(source, left):
+    assert ask.without_question(source) == left
+
+
+def test_ask_has_the_front_end_take_the_question_out_of_the_cell(notebook, kernel, answered):
+    shell = kernel(notebook(), ["import torch", 'W2 = 1\nask("why zero?")'])
+    ask.ask("why zero?")
+    assert shell.replaced == [("W2 = 1", True)]
+
+
+def test_the_question_is_taken_out_even_where_ask_refuses(notebook, kernel, no_call):
+    shell = kernel(notebook(name="arena/x.ipynb"), ['ask("what is attention?")'])
+    ask.ask("what is attention?")
+    assert shell.replaced == [("", True)]
+
+
+def test_with_a_widget_nothing_is_printed_into_the_cell(notebook, kernel, answered, capsys, monkeypatch):
+    widget = SimpleNamespace(outputs=())
+    monkeypatch.setattr(ask, "_widget", lambda ip: widget)
+    kernel(notebook(), ["import torch", "check.ex1(relu)", 'ask("why zero?")'])
+    ask.ask("why zero?")
+    assert capsys.readouterr().out == ""
+    (shown,) = widget.outputs
+    assert shown["text"] == "why zero?\n(cnns/01-modules · 1. ReLU · exercise-1)\n\nIt means this.\n\nSee section 1.\n"
+
+
+def test_a_failed_call_is_shown_in_the_widget_too(notebook, kernel, capsys, monkeypatch):
+    widget = SimpleNamespace(outputs=())
+    monkeypatch.setattr(ask, "_widget", lambda ip: widget)
+    kernel(notebook(), ["import torch", 'ask("q")'])
+    ask.ask("q")
+    assert capsys.readouterr().out == "" and "Couldn't answer (no ANTHROPIC_API_KEY" in widget.outputs[0]["text"]
+
+
+def test_ask_with_no_question_takes_it_at_a_prompt_and_wipes_the_echo(notebook, kernel, answered, monkeypatch):
+    import IPython.display
+    wiped = []
+    monkeypatch.setattr(IPython.display, "clear_output", lambda *a, **kw: wiped.append(True))
+    monkeypatch.setattr("builtins.input", lambda prompt: "  why zero?  ")
+    shell = kernel(notebook(), ["import torch", "ask()"])
+    ask.ask()
+    assert answered[0].question == "why zero?" and wiped == [True]
+    assert shell.replaced == [("", True)]
+
+
+CALL = __import__("re").compile(r"^\s*%%ask\b|(?<![\w.])ask\(", __import__("re").M)
+
+
+def test_no_tracked_notebook_holds_an_ask_cell():
+    """The net under the two measures above: a stray ask cell fails here before it reaches main."""
+    tracked = subprocess.run(["git", "ls-files", "*.ipynb"], cwd=ROOT, capture_output=True, text=True).stdout.split()
+    assert tracked
+    stray = [f"{name} (cell {i})" for name in tracked for i, c in enumerate(ask._cells(ROOT / name) or [])
+             if c.get("cell_type") == "code" and CALL.search(ask._source(c))]
+    assert not stray, "ask cells left in notebooks: " + ", ".join(stray)
+    assert CALL.search('x = 1\nask("q")') and CALL.search("%%ask\nq") and not CALL.search("mask(x); t.ask(1)")
