@@ -16,6 +16,9 @@ inductive MyNat where
   | zero : MyNat
   | succ : MyNat → MyNat
 
+/-- The game writes `ℕ` for its numbers. It is this type, not Lean's own `Nat`. -/
+notation (name := MyNatNotation) (priority := 1000000) "ℕ" => MyNat
+
 namespace MyNat
 
 instance : Inhabited MyNat := ⟨zero⟩
@@ -66,32 +69,32 @@ macro_rules
     `(tactic| rewrite (occs := .pos [$n]) $s:rwRuleSeq $[$loc:location]?)
 
 -- @lemma one_eq_succ_zero
-theorem one_eq_succ_zero : (1 : MyNat) = succ 0 := by with_unfolding_all rfl
+theorem one_eq_succ_zero : (1 : ℕ) = succ 0 := by with_unfolding_all rfl
 
 -- @lemma two_eq_succ_one
-theorem two_eq_succ_one : (2 : MyNat) = succ 1 := by with_unfolding_all rfl
+theorem two_eq_succ_one : (2 : ℕ) = succ 1 := by with_unfolding_all rfl
 
 -- @lemma three_eq_succ_two
-theorem three_eq_succ_two : (3 : MyNat) = succ 2 := by with_unfolding_all rfl
+theorem three_eq_succ_two : (3 : ℕ) = succ 2 := by with_unfolding_all rfl
 
 -- @lemma four_eq_succ_three
-theorem four_eq_succ_three : (4 : MyNat) = succ 3 := by with_unfolding_all rfl
+theorem four_eq_succ_three : (4 : ℕ) = succ 3 := by with_unfolding_all rfl
 
 -- @lemma add_zero
-axiom add_zero (a : MyNat) : a + 0 = a
+axiom add_zero (a : ℕ) : a + 0 = a
 
 -- @lemma add_succ
-axiom add_succ (a d : MyNat) : a + succ d = succ (a + d)
+axiom add_succ (a d : ℕ) : a + succ d = succ (a + d)
 
 -- @lemma succ_eq_add_one
-theorem succ_eq_add_one (n : MyNat) : succ n = n + 1 := by
+theorem succ_eq_add_one (n : ℕ) : succ n = n + 1 := by
   rw [one_eq_succ_zero]
   rw [add_succ]
   rw [add_zero]
   rfl
 
 -- @lemma zero_add
-theorem zero_add (n : MyNat) : 0 + n = n := by
+theorem zero_add (n : ℕ) : 0 + n = n := by
   induction n with d hd
   rw [add_zero]
   rfl
@@ -100,7 +103,7 @@ theorem zero_add (n : MyNat) : 0 + n = n := by
   rfl
 
 -- @lemma succ_add
-theorem succ_add (a b : MyNat) : succ a + b = succ (a + b) := by
+theorem succ_add (a b : ℕ) : succ a + b = succ (a + b) := by
   induction b with d hd
   rw [add_zero]
   rw [add_zero]
@@ -111,7 +114,7 @@ theorem succ_add (a b : MyNat) : succ a + b = succ (a + b) := by
   rfl
 
 -- @lemma add_comm
-theorem add_comm (a b : MyNat) : a + b = b + a := by
+theorem add_comm (a b : ℕ) : a + b = b + a := by
   induction b with d hd
   rw [add_zero]
   rw [zero_add]
@@ -122,7 +125,7 @@ theorem add_comm (a b : MyNat) : a + b = b + a := by
   rfl
 
 -- @lemma add_assoc
-theorem add_assoc (a b c : MyNat) : a + b + c = a + (b + c) := by
+theorem add_assoc (a b c : ℕ) : a + b + c = a + (b + c) := by
   induction c with d hd
   rw [add_zero]
   rw [add_zero]
@@ -134,7 +137,7 @@ theorem add_assoc (a b c : MyNat) : a + b + c = a + (b + c) := by
   rfl
 
 -- @lemma add_right_comm
-theorem add_right_comm (a b c : MyNat) : a + b + c = a + c + b := by
+theorem add_right_comm (a b c : ℕ) : a + b + c = a + c + b := by
   rw [add_assoc]
   rw [add_comm b c]
   rw [add_assoc]
@@ -145,36 +148,36 @@ theorem add_right_comm (a b c : MyNat) : a + b + c = a + c + b := by
 -- each one from the lemmas above it, so nothing here is assumed that the game doesn't prove.
 
 -- @lemma mul_zero
-axiom mul_zero (a : MyNat) : a * 0 = 0
+axiom mul_zero (a : ℕ) : a * 0 = 0
 
 -- @lemma mul_succ
-axiom mul_succ (a b : MyNat) : a * succ b = a * b + a
+axiom mul_succ (a b : ℕ) : a * succ b = a * b + a
 
 -- @lemma mul_one
-axiom mul_one (m : MyNat) : m * 1 = m
+axiom mul_one (m : ℕ) : m * 1 = m
 
 -- @lemma zero_mul
-axiom zero_mul (m : MyNat) : 0 * m = 0
+axiom zero_mul (m : ℕ) : 0 * m = 0
 
 -- @lemma succ_mul
-axiom succ_mul (a b : MyNat) : succ a * b = a * b + b
+axiom succ_mul (a b : ℕ) : succ a * b = a * b + b
 
 -- @lemma mul_comm
-axiom mul_comm (a b : MyNat) : a * b = b * a
+axiom mul_comm (a b : ℕ) : a * b = b * a
 
 -- @lemma one_mul
-axiom one_mul (m : MyNat) : 1 * m = m
+axiom one_mul (m : ℕ) : 1 * m = m
 
 -- @lemma two_mul
-axiom two_mul (m : MyNat) : 2 * m = m + m
+axiom two_mul (m : ℕ) : 2 * m = m + m
 
 -- @lemma mul_add
-axiom mul_add (a b c : MyNat) : a * (b + c) = a * b + a * c
+axiom mul_add (a b c : ℕ) : a * (b + c) = a * b + a * c
 
 -- @lemma add_mul
-axiom add_mul (a b c : MyNat) : (a + b) * c = a * c + b * c
+axiom add_mul (a b c : ℕ) : (a + b) * c = a * c + b * c
 
 -- @lemma mul_assoc
-axiom mul_assoc (a b c : MyNat) : a * b * c = a * (b * c)
+axiom mul_assoc (a b c : ℕ) : a * b * c = a * (b * c)
 
 -- @end

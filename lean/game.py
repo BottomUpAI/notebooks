@@ -3,7 +3,7 @@
     import checks03 as check      # the notebook's own checks; importing it adds the two cell magics
 
     %%prove 1                     # exercise 1: the lines under it are the proof
-    %%play (a : MyNat) : a + 0 = a      # any statement: run the lines under it and show the goals
+    %%play (a : ℕ) : a + 0 = a      # any statement: run the lines under it and show the goals
 
 Everything is run by tools/lean_check.py, the checker the Lean cards use, against lean/NNG.lean.
 A check prints and never raises, so "Run All" still gets to the end. Nothing is written anywhere.
@@ -23,15 +23,16 @@ NO_LEAN = "Lean isn't installed here, so this can't be checked. It comes from el
 @dataclass(frozen=True)
 class Level:
     """One level of the game: the lemma it proves, and the last lemma he may already use."""
-    name: str      # the lemma's name in the game, as in lean/NNG.lean
-    context: str   # "(m : MyNat)"
+    name: str      # the lemma's name in the game, as in lean/NNG.lean; "" for a level that names none
+    context: str   # "(m : ℕ)"
     goal: str      # "m * 1 = m"
     after: str     # the lemma just before this level, in the game's order
 
 
 def statement(level: Level) -> str:
     """The level as a Lean theorem line."""
-    return " ".join(f"theorem {level.name} {level.context}".split()) + f" : {level.goal}"
+    head = f"theorem {level.name}" if level.name else "example"
+    return " ".join(f"{head} {level.context}".split()) + f" : {level.goal}"
 
 
 def _blank(proof) -> bool:
@@ -102,7 +103,7 @@ def check(n: int, level: Level, proof=...) -> None:
 
 
 def split_statement(text: str) -> tuple[str, str]:
-    """`(a : MyNat) : a + 0 = a` as (context, goal): the first colon outside brackets divides them."""
+    """`(a : ℕ) : a + 0 = a` as (context, goal): the first colon outside brackets divides them."""
     depth = 0
     for i, ch in enumerate(text):
         depth += ch in "([{"
@@ -110,8 +111,8 @@ def split_statement(text: str) -> tuple[str, str]:
         if ch == ":" and depth == 0 and text[i + 1: i + 2] != "=":
             return text[:i].strip(), text[i + 1:].strip()
     if text.strip():
-        return "", text.strip()   # nothing to introduce: `(2 : MyNat) = succ 1`
-    raise ValueError("write the statement as `(a b : MyNat) : a + b = b + a`")
+        return "", text.strip()   # nothing to introduce: `(2 : ℕ) = succ 1`
+    raise ValueError("write the statement as `(a b : ℕ) : a + b = b + a`")
 
 
 def play(text: str, proof: str, after: str) -> None:
@@ -137,7 +138,7 @@ def magics(exercises: dict, after: str) -> None:
     """Add %%prove and %%play to the running notebook. Outside a notebook this does nothing.
 
     `exercises` maps a number to its check (ex1, ex2, ...); `after` is the lemma %%play may use
-    up to when its line doesn't say (`%%play --after mul_comm (a b : MyNat) : ...`).
+    up to when its line doesn't say (`%%play --after mul_comm (a b : ℕ) : ...`).
     """
     try:
         ip = get_ipython()  # noqa: F821  (defined inside IPython only)

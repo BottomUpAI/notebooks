@@ -25,15 +25,15 @@ EXERCISES = {
 
 # The levels, in the game's order. `after` is the last lemma in lean/NNG.lean the proof may use.
 LEVELS = {
-    1: Level("mul_one", "(m : MyNat)", "m * 1 = m", after="mul_succ"),
-    2: Level("zero_mul", "(m : MyNat)", "0 * m = 0", after="mul_one"),
-    3: Level("succ_mul", "(a b : MyNat)", "succ a * b = a * b + b", after="zero_mul"),
-    4: Level("mul_comm", "(a b : MyNat)", "a * b = b * a", after="succ_mul"),
-    5: Level("one_mul", "(m : MyNat)", "1 * m = m", after="mul_comm"),
-    6: Level("two_mul", "(m : MyNat)", "2 * m = m + m", after="one_mul"),
-    7: Level("mul_add", "(a b c : MyNat)", "a * (b + c) = a * b + a * c", after="two_mul"),
-    8: Level("add_mul", "(a b c : MyNat)", "(a + b) * c = a * c + b * c", after="mul_add"),
-    9: Level("mul_assoc", "(a b c : MyNat)", "a * b * c = a * (b * c)", after="add_mul"),
+    1: Level("mul_one", "(m : ℕ)", "m * 1 = m", after="mul_succ"),
+    2: Level("zero_mul", "(m : ℕ)", "0 * m = 0", after="mul_one"),
+    3: Level("succ_mul", "(a b : ℕ)", "succ a * b = a * b + b", after="zero_mul"),
+    4: Level("mul_comm", "(a b : ℕ)", "a * b = b * a", after="succ_mul"),
+    5: Level("one_mul", "(m : ℕ)", "1 * m = m", after="mul_comm"),
+    6: Level("two_mul", "(m : ℕ)", "2 * m = m + m", after="one_mul"),
+    7: Level("mul_add", "(a b c : ℕ)", "a * (b + c) = a * b + a * c", after="two_mul"),
+    8: Level("add_mul", "(a b c : ℕ)", "(a + b) * c = a * c + b * c", after="mul_add"),
+    9: Level("mul_assoc", "(a b c : ℕ)", "a * b * c = a * (b * c)", after="add_mul"),
 }
 
 

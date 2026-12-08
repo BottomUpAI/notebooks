@@ -119,12 +119,12 @@ def test_validate_catches_a_variant_that_fails():
 
 @needs_lean
 def test_front_for_a_step():
-    assert lean_cards.front_for(step_draft()) == "One tactic.\n\na : MyNat\n⊢ succ (a + 0) = succ a\n\nReach:\nsucc a = succ a"
+    assert lean_cards.front_for(step_draft()) == "One tactic.\n\na : ℕ\n⊢ succ (a + 0) = succ a\n\nReach:\nsucc a = succ a"
 
 
 @needs_lean
 def test_front_for_a_proof_and_a_finishing_step():
-    assert lean_cards.front_for(proof_draft()) == "Prove it.\n\nn : MyNat\n⊢ 0 + n = n"
+    assert lean_cards.front_for(proof_draft()) == "Prove it.\n\nn : ℕ\n⊢ 0 + n = n"
     done = lean_cards.front_for(step_draft(goal="a = a", target=[], answer="rfl"))
     assert done.endswith("Reach:\nno goals left")
 

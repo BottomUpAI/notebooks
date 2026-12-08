@@ -142,7 +142,7 @@ def test_a_later_lemma_is_not_available():
 
 
 def test_goal_text_matches_the_game():
-    assert lc.goal_text("(a b : MyNat) (h : a = b)", "succ a = succ b", "add_succ") == "a b : MyNat\nh : a = b\n⊢ succ a = succ b"
+    assert lc.goal_text("(a b : MyNat) (h : a = b)", "succ a = succ b", "add_succ") == "a b : ℕ\nh : a = b\n⊢ succ a = succ b"
 
 
 def test_goal_text_refuses_a_goal_that_does_not_parse():
@@ -224,7 +224,7 @@ def test_cases_indented_under_induction_without_bullets_still_check():
 
 def test_a_proof_that_runs_so_far_is_partial_and_carries_the_goals_left():
     r = lc.check_proof("(n : MyNat)", "succ n = n + 1", "rw [one_eq_succ_zero]", "add_succ")
-    assert not r.ok and r.partial and r.message == "n : MyNat\n⊢ succ n = n + succ 0"
+    assert not r.ok and r.partial and r.message == "n : ℕ\n⊢ succ n = n + succ 0"
 
 
 def test_a_partial_proof_shows_every_goal_left_with_its_case():
@@ -248,8 +248,8 @@ def test_a_finished_proof_and_a_refused_one_are_not_partial(monkeypatch):
 def test_trace_gives_the_goal_after_each_line_and_the_start():
     t = lc.trace_proof("(a : MyNat)", "succ (a + 0) = succ a", "rw [add_zero]\nrfl", "add_succ")
     assert t.result.ok and t.failed == ""
-    assert t.start == "a : MyNat\n⊢ succ (a + 0) = succ a"
-    assert [(s.line, s.goals) for s in t.steps] == [("rw [add_zero]", "a : MyNat\n⊢ succ a = succ a"), ("rfl", "")]
+    assert t.start == "a : ℕ\n⊢ succ (a + 0) = succ a"
+    assert [(s.line, s.goals) for s in t.steps] == [("rw [add_zero]", "a : ℕ\n⊢ succ a = succ a"), ("rfl", "")]
 
 
 def test_trace_agrees_with_check_proof_on_a_partial_proof():
@@ -292,5 +292,5 @@ def test_multiplication_has_axioms_only_and_no_new_tactic():
 def test_the_last_lemma_can_be_the_cut():
     """The file's opening comment mentions `-- @end` too; the cut is at the real one."""
     text = lc.prelude_upto(lc.ORDER[-1])
-    assert text.rstrip().endswith("axiom mul_assoc (a b c : MyNat) : a * b * c = a * (b * c)")
+    assert text.rstrip().endswith("axiom mul_assoc (a b c : ℕ) : a * b * c = a * (b * c)")
     assert lc.check_proof("(a : MyNat)", "a = a", "rfl", lc.ORDER[-1]).ok
