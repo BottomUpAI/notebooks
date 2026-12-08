@@ -51,19 +51,19 @@ import card_times
 
 DECK = "Boot Camp"
 KINDS = [  # (label, note type, how to drill)
-    ("Code", "exec-python-v1", 'the "code" number in start(new={...}) in tools/drill.ipynb'),
-    ("DSA cells", "exec-cell-v1", 'the "dsa" number in start(new={...}) in tools/drill.ipynb'),
-    ("ML cells", "exec-cell-v1", 'the "ml" number in start(new={...}) in tools/drill.ipynb'),
+    ("Tensors", "exec-python-v1", 'the "tensors" number in start(new={...}) in tools/drill.ipynb'),
+    ("DSA", "exec-cell-v1", 'the "dsa" number in start(new={...}) in tools/drill.ipynb'),
+    ("ML", "exec-cell-v1", 'the "ml" number in start(new={...}) in tools/drill.ipynb'),
     ("Lean", "exec-lean-v1", 'the "lean" number in start(new={...}) in tools/drill.ipynb'),
     ("Shaders", "exec-cell-v1", 'the "shader" number in start(new={...}) in tools/drill.ipynb'),
 ]
 # Kinds that share a note type are told apart by deck; the rest cover all of DECK.
-KIND_DECK = {"DSA cells": "Boot Camp::Interview::Coding", "ML cells": "Boot Camp::ML", "Lean": "Boot Camp::Formal",
+KIND_DECK = {"DSA": "Boot Camp::Interview::Coding", "ML": "Boot Camp::ML", "Lean": "Boot Camp::Formal",
              "Shaders": "Boot Camp::Graphics"}
 BUDGET_MIN = None      # minutes a day for cards, all kinds together; None until Nathan picks one
 ROLLOVER_H = 4         # Anki's day starts at 4am
 AWAY_S = 300           # longer than this on one card means he was doing something else (his rule, Nov 18)
-LOG_KIND = {"code": "Code", "cell": "DSA cells", "ml-cell": "ML cells", "lean": "Lean", "shader": "Shaders"}
+LOG_KIND = {"code": "Tensors", "cell": "DSA", "ml-cell": "ML", "lean": "Lean", "shader": "Shaders"}
 CLEAN_ADD = 0.85       # settled rate at or above this: room to add
 CLEAN_SLOW = 0.70      # below this: settled cards are slipping
 SETTLED_DAYS = 7       # a review counts as settled when the card's interval before it was this long (his point, Nov 19)
@@ -78,7 +78,7 @@ class Review:
     card: int
     ease: int
     kind_of_review: int   # LEARN, REVIEW or RELEARN
-    kind: str             # "Code", "DSA cells", ...
+    kind: str             # "Tensors", "DSA", ...
     last_ivl: int = 0     # the card's interval before this answer, in days (negative: seconds, still in learning)
 
     @property
@@ -469,7 +469,7 @@ def main(argv=None) -> int:
     try:
         counts = {label: fetch_counts(note_type, KIND_DECK.get(label, DECK)) for label, note_type, _ in KINDS}
         reviews = fetch_reviews()
-        ml_cards = set(anki("findCards", query=f'deck:"{KIND_DECK["ML cells"]}" note:exec-cell-v1'))
+        ml_cards = set(anki("findCards", query=f'deck:"{KIND_DECK["ML"]}" note:exec-cell-v1'))
     except (OSError, RuntimeError) as e:
         print(f"Card load: Anki isn't reachable ({e}). Open Anki and run again.")
         return 0
@@ -482,7 +482,7 @@ def main(argv=None) -> int:
     try:
         made, first = fetch_made(), first_seen(reviews)
         extra = flow_lines(made, first, today)
-        sources, shown = fetch_sources(list(made.get("DSA cells", {}))), set(first.get("DSA cells", {}))
+        sources, shown = fetch_sources(list(made.get("DSA", {}))), set(first.get("DSA", {}))
         by_nb = waiting_by_notebook(sources, shown)
         alarm = late(sources, shown, completed_dates(Path(__file__).resolve().parent.parent), today)
     except (OSError, RuntimeError, KeyError):      # the report above stands without this part

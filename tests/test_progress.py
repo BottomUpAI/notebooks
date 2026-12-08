@@ -16,13 +16,14 @@ def test_answers_are_counted_by_anki_day_and_kind_and_a_long_card_counts_as_a_ty
             row("2026-11-01T09:00:00"), {"at": "nonsense"}, row("2026-12-08T09:00:00", "unknown")]
     span, count, minutes = progress.answers(rows, TODAY, days=3)
     assert span == [date(2026, 12, 6), date(2026, 12, 7), TODAY]
-    assert count["Code"] == [0, 0, 1] and count["DSA"] == [0, 0, 2] and count["Lean"] == [0, 1, 0]
+    assert count["Tensors"] == [0, 0, 1] and count["DSA"] == [0, 0, 2] and count["Lean"] == [0, 1, 0]
     assert minutes == [0, 0.5, (30 + 90 + 90) / 60]
 
 
 def test_new_today_reads_the_start_call():
     assert progress.new_today('start(new={"code": 1, "lean": 3, "dsa": 9, "shader": 3}, kinds=ALL, mix=True)') == {
-        "Code": 1, "DSA": 9, "Lean": 3, "ML": 0, "Shaders": 3}
+        "Tensors": 1, "DSA": 9, "Lean": 3, "ML": 0, "Shaders": 3}
+    assert progress.new_today('start(new={"tensors": 4, "dsa": 2})')["Tensors"] == 4
     assert set(progress.new_today("").values()) == {0} and set(progress.new_today("start(new={oops})").values()) == {0}
 
 
@@ -39,9 +40,9 @@ def test_card_counts_are_kept_for_a_day_when_anki_is_closed(tmp_path, monkeypatc
     monkeypatch.setattr(progress.paths, "PRIVATE", tmp_path)
     assert progress.card_counts(TODAY) == ({}, None)                  # Anki closed, nothing kept, no drill folder
     (tmp_path / "drill").mkdir()
-    assert progress.card_counts(TODAY, lambda: {"Code": [3, 5]}) == ({"Code": (3, 5)}, TODAY)
+    assert progress.card_counts(TODAY, lambda: {"Tensors": [3, 5]}) == ({"Tensors": (3, 5)}, TODAY)
     assert json.loads(progress.counts_file().read_text())["on"] == "2026-12-08"
-    assert progress.card_counts(date(2026, 12, 9)) == ({"Code": (3, 5)}, TODAY)
+    assert progress.card_counts(date(2026, 12, 9)) == ({"Tensors": (3, 5)}, TODAY)
 
 
 FILES = [
@@ -99,7 +100,7 @@ def test_the_section_draws_what_it_has_and_is_empty_with_nothing(tmp_path, monke
     (tmp_path / "2026" / "12" / "07.md").write_text(FILES[1][1])
     (tmp_path / "drill").mkdir()
     (tmp_path / "drill" / "card-times.jsonl").write_text(json.dumps(row("2026-12-08T09:00:00")) + "\n")
-    text, images = progress.section(tmp_path, TODAY, 'start(new={"code": 2})', fetch=lambda: {"Code": [3, 5]})
+    text, images = progress.section(tmp_path, TODAY, 'start(new={"code": 2})', fetch=lambda: {"Tensors": [3, 5]})
     assert text.startswith("## Progress\n") and sorted(images) == ["answers.png", "cards.png", "courses.png", "xp.png"]
     assert all(png.startswith(b"\x89PNG") for png in images.values())
     assert "| Full chain | Mathematical Foundations III Apr 2027 · Linear Algebra Oct 2027 · " in text

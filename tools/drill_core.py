@@ -33,6 +33,7 @@ GOOD, HARD, AGAIN = 3, 2, 1
 LABEL = {GOOD: "Good", HARD: "Hard", AGAIN: "Again"}
 
 KEYS = ("code", "lean", "dsa", "ml", "shader")
+ALIAS = {"tensors": "code"}   # the name to type for the one-line cards; "code" is the engine's own key and still works
 REGISTRY = {  # key -> (module, a callable there that takes no arguments and returns the Kind)
     "code": ("exec_cards", "CodeKind"),
     "lean": ("lean_cards", "LeanKind"),
@@ -291,6 +292,7 @@ class Session:
         return f"Done: {t[GOOD]} good, {t[HARD]} hard, {t[AGAIN]} again."
 
 
+SHOWN_KEYS = ("tensors", "lean", "dsa", "ml", "shader")   # the kinds as they are typed in start(new={...})
 SHOWN_AS = {"code": "Tensors", "lean": "Lean", "dsa": "DSA", "ml": "ML", "shader": "Shaders"}   # the day file's names for the kinds
 
 
@@ -318,9 +320,9 @@ def kind(key: str) -> Kind:
 def plan(kinds, new=0, make=kind) -> list:
     """(Kind, how many new cards) for each key, in the order given, each kind once. `new` is a
     number for every kind or a {key: number} mapping; a kind the mapping leaves out gets 0."""
-    keys = list(dict.fromkeys([kinds] if isinstance(kinds, str) else kinds))   # one name, or several; each once
-    wanted = dict(new) if isinstance(new, dict) else {k: new for k in keys}
+    keys = list(dict.fromkeys(ALIAS.get(k, k) for k in ([kinds] if isinstance(kinds, str) else kinds)))   # one name, or several; each once
+    wanted = {ALIAS.get(k, k): n for k, n in new.items()} if isinstance(new, dict) else {k: new for k in keys}
     for k in [*keys, *wanted]:
         if k not in KEYS:
-            raise ValueError(f"No card kind named {k!r}. The kinds are: {', '.join(KEYS)}.")
+            raise ValueError(f"No card kind named {k!r}. The kinds are: {', '.join(SHOWN_KEYS)}.")
     return [(make(k), int(wanted.get(k, 0))) for k in keys]

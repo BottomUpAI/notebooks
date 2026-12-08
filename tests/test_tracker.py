@@ -127,8 +127,8 @@ def test_render_hides_complete_rows_and_counts_them():
 
 
 def test_render_prints_problems_and_due():
-    out = tracker.render([], {"Code": 1, "DSA cells": 3, "Lean": 0}, ["Couldn't read NES: /x is missing."])
-    assert "Cards due: Code 1 · DSA cells 3 · Lean 0" in out
+    out = tracker.render([], {"Tensors": 1, "DSA": 3, "Lean": 0}, ["Couldn't read NES: /x is missing."])
+    assert "Cards due: Tensors 1 · DSA 3 · Lean 0" in out
     assert out.rstrip().endswith("Couldn't read NES: /x is missing.")
     assert "Nothing open" in out
 

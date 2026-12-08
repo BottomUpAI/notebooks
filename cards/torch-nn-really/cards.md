@@ -1,6 +1,6 @@
 # Cards: *What is torch.nn really?* (ARENA 0.0)
 
-All in `Boot Camp::ML` on `exec-python-v1`, tagged `exec::python` `topic::torch` `use::interview` `how::requested` `src::arena::0.0`. Drawn only from Nathan's notebook (`~/Projects/BottomUpLabs/notebooks/arena-preparation/torch-nn-really`). Pushed 2026-11-07; every answer and one alternative per card was run after reading it back from Anki.
+All in `Boot Camp::Tensors` (moved from `Boot Camp::ML` on Dec 8, 2026) on `exec-python-v1`, tagged `exec::python` `topic::torch` `use::interview` `how::requested` `src::arena::0.0`. Drawn only from Nathan's notebook (`~/Projects/BottomUpLabs/notebooks/arena-preparation/torch-nn-really`). Pushed 2026-11-07; every answer and one alternative per card was run after reading it back from Anki.
 
 1. Log-softmax by hand: `x - x.exp().sum(-1).log().unsqueeze(-1)` (allclose).
 2. NLL by hand: `-logp[range(y.shape[0]), y].mean()` (allclose).

@@ -7,7 +7,7 @@ T = ["dsa", "arrays", "ranges", "atom::half-open"]
 
 
 def rev(card, ease, last_ivl=10, kind_of_review=REVIEW):
-    return Review(datetime(2026, 12, 1, 9), card, ease, kind_of_review, "DSA cells", last_ivl)
+    return Review(datetime(2026, 12, 1, 9), card, ease, kind_of_review, "DSA", last_ivl)
 
 
 def rows(reviews, tags, **kw):

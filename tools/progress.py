@@ -39,10 +39,10 @@ from pathlib import Path
 import paths
 
 # One color per kind of card, in a fixed order (a kind keeps its color wherever it appears).
-KINDS = ("Code", "DSA", "Lean", "ML", "Shaders")
-COLOR = {"Code": "#257de0", "DSA": "#f47230", "Lean": "#00b894", "ML": "#f2a600", "Shaders": "#ee7fac"}
-LOG_KIND = {"code": "Code", "cell": "DSA", "ml-cell": "ML", "lean": "Lean", "shader": "Shaders"}
-START_KEY = {"Code": "code", "DSA": "dsa", "Lean": "lean", "ML": "ml", "Shaders": "shader"}
+KINDS = ("Tensors", "DSA", "Lean", "ML", "Shaders")
+COLOR = {"Tensors": "#257de0", "DSA": "#f47230", "Lean": "#00b894", "ML": "#f2a600", "Shaders": "#ee7fac"}
+LOG_KIND = {"code": "Tensors", "cell": "DSA", "ml-cell": "ML", "lean": "Lean", "shader": "Shaders"}
+START_KEY = {"Tensors": "tensors", "DSA": "dsa", "Lean": "lean", "ML": "ml", "Shaders": "shader"}
 INK, QUIET, GRID, TRACK = "#191919", "#666666", "#e6e6e6", "#e3e3e3"
 ROLLOVER_H = 4      # Anki's day starts at 4am
 AWAY_S = 300        # longer than this on one card means he was elsewhere; counted at the median
@@ -112,6 +112,8 @@ def new_today(start: str) -> dict[str, int]:
         numbers = json.loads(found.group(1)) if found else {}
     except ValueError:
         numbers = {}
+    if "code" in numbers:      # the older name for the one-line cards
+        numbers.setdefault("tensors", numbers["code"])
     return {kind: int(numbers.get(key, 0) or 0) for kind, key in START_KEY.items()}
 
 
@@ -148,14 +150,13 @@ def card_counts(today: date, fetch=None) -> tuple[dict[str, tuple[int, int]], da
 def _fetch() -> dict[str, list[int]]:
     import card_load
 
-    label = {"Code": "Code", "DSA cells": "DSA", "ML cells": "ML", "Lean": "Lean", "Shaders": "Shaders"}
     out = {}
     for name, note_type, _ in card_load.KINDS:
         deck = card_load.KIND_DECK.get(name, card_load.DECK)
         query = f'deck:"{deck}" note:{note_type} -is:suspended'
         total = len(card_load.anki("findCards", query=query))
         new = len(card_load.anki("findCards", query=query + " is:new"))
-        out[label[name]] = [total - new, total]
+        out[name] = [total - new, total]
     return out
 
 
@@ -343,7 +344,7 @@ def chart_notebooks(fams) -> bytes:
     most = max(f[2] for f in fams)
     for y, (name, done, total, finished, books) in enumerate(fams):
         ax.barh(y, total, height=0.5, color=TRACK)
-        ax.barh(y, done, height=0.5, color=COLOR["Code"])
+        ax.barh(y, done, height=0.5, color=NOW_COLOR)
         ax.text(total + most * 0.015, y, f"{done} of {total} exercises, {finished} of {books} notebooks finished", va="center", fontsize=8.5, color=INK)
     ax.set_yticks(range(len(fams)))
     ax.set_yticklabels([f[0] for f in fams], fontsize=9, color=INK)
@@ -358,7 +359,7 @@ def chart_notebooks(fams) -> bytes:
 def chart_xp(span, xp) -> bytes:
     fig, ax = _figure(8, 2.3)
     xs = range(len(span))
-    ax.bar(xs, xp, width=0.62, color=COLOR["Code"])
+    ax.bar(xs, xp, width=0.62, color=NOW_COLOR)
     for x, n in zip(xs, xp):
         if n:
             ax.text(x, n + 1.5, str(n), ha="center", va="bottom", fontsize=7, color=INK)

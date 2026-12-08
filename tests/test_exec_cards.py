@@ -345,7 +345,7 @@ def test_an_unknown_kind_is_one_line(asked_for, capsys):
     ec.drill(kinds=["leen"])
     ec.drill(new={"leen": 2})
     out = capsys.readouterr().out.strip().splitlines()
-    assert len(out) == 2 and all("leen" in line and "code, lean, dsa, ml" in line for line in out)
+    assert len(out) == 2 and all("leen" in line and "tensors, lean, dsa, ml" in line for line in out)
     assert asked_for == {}
 
 

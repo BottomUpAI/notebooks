@@ -177,8 +177,14 @@ def test_plan_takes_a_number_or_a_mapping():
     assert dc.plan(["code", "lean"], {"lean": 2}, make=made) == [("code", 0), ("lean", 2)]
 
 
+def test_tensors_is_the_name_to_type_for_the_one_line_cards_and_code_still_works():
+    assert dc.plan(["tensors", "lean"], {"tensors": 3, "lean": 1}, make=lambda k: k) == [("code", 3), ("lean", 1)]
+    assert dc.plan(["code", "tensors"], {"code": 2}, make=lambda k: k) == [("code", 2)]
+    assert dc.plan("tensors", 4, make=lambda k: k) == [("code", 4)]
+
+
 def test_plan_refuses_an_unknown_key():
-    with pytest.raises(ValueError, match="code, lean, dsa, ml"):
+    with pytest.raises(ValueError, match="tensors, lean, dsa, ml"):
         dc.plan(["leen"], 0, make=lambda k: k)
     with pytest.raises(ValueError, match="leen"):
         dc.plan(["lean"], {"leen": 2}, make=lambda k: k)

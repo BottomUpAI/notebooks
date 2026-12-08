@@ -1,6 +1,6 @@
 """Add approved one-line code cards to Anki from a JSON file.
 
-Run: uv run tools/add_code_cards.py tensors/cards01.json [--deck "Boot Camp::ML"] [--dry-run]
+Run: uv run tools/add_code_cards.py tensors/cards01.json [--deck "Boot Camp::Tensors"] [--dry-run]
 
 The file is a list of {front, setup, answer, alts, compare, notes, nb}, plus optional
 `tags`, `source` and `variants` ([{front, setup, answer, alts, compare}], rewordings with
@@ -29,7 +29,7 @@ import exec_cards
 from code_checks import encode
 from exec_cards import MODEL, TAG
 
-DECK = "Boot Camp::ML"   # where the one-line code cards live
+DECK = "Boot Camp::Tensors"   # where the one-line cards live (moved out of Boot Camp::ML on Dec 8, 2026)
 ADD_FIELD = 'Anki > Tools > Manage Note Types > exec-python-v1 > Fields > Add "Variants"'
 VARIANT_KEYS = ("front", "setup", "answer", "alts", "compare")
 

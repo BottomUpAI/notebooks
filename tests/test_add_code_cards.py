@@ -66,8 +66,8 @@ def run(tmp_path, cards, *args):
 def test_a_card_is_added_with_its_fields_encoded_and_its_tags(tmp_path, anki, capsys):
     assert run(tmp_path, [draft(tags=["topic::indexing"], source="A <a href='x'>source</a>.")]) == 0
     (note,) = anki.added
-    assert note["modelName"] == "exec-python-v1" and note["deckName"] == "Boot Camp::ML"
-    assert anki.decks == ["Boot Camp::ML"]
+    assert note["modelName"] == "exec-python-v1" and note["deckName"] == "Boot Camp::Tensors"
+    assert anki.decks == ["Boot Camp::Tensors"]
     assert note["fields"] == {
         "Front": "<code>xs: (3,)</code>. Entries <b>below</b> 2, as a mask.",
         "Setup": "import numpy as np<br>xs = np.arange(3)",
@@ -152,7 +152,7 @@ def test_dry_run_prints_a_line_per_card_and_touches_nothing(tmp_path, anki, caps
     assert len(out) == 3
     assert "tensors/01" in out[0] and "xs: (3,). Entries below 2, as a mask." in out[0] and "1 alt" in out[0]
     assert "2 variants" in out[1]
-    assert "Dry run" in out[2] and "2 of 2" in out[2] and "Boot Camp::ML" in out[2]
+    assert "Dry run" in out[2] and "2 of 2" in out[2] and "Boot Camp::Tensors" in out[2]
     assert run(tmp_path, [draft(nb="")], "--dry-run") != 0
 
 
@@ -165,8 +165,8 @@ def test_a_front_already_in_the_deck_is_skipped_so_a_file_can_be_run_again(tmp_p
     assert run(tmp_path, cards) == 0
     out = capsys.readouterr().out
     assert [n["fields"]["Answer"] for n in anki.added[2:]] == ["xs.max()"]
-    assert "already in Boot Camp::ML" in out and "Entries below 2" in out and "Added 1 of 2" in out
-    assert anki.queries[-1] == '"deck:Boot Camp::ML" note:exec-python-v1'
+    assert "already in Boot Camp::Tensors" in out and "Entries below 2" in out and "Added 1 of 2" in out
+    assert anki.queries[-1] == '"deck:Boot Camp::Tensors" note:exec-python-v1'
     anki.fronts.append(anki.added[1]["fields"]["Front"])
     assert run(tmp_path, cards) == 0 and len(anki.added) == 3        # nothing left to add
     assert "Added 0 of 2" in capsys.readouterr().out
@@ -178,9 +178,9 @@ def test_two_cards_with_one_front_in_a_file_are_refused(tmp_path, anki, capsys):
 
 
 def test_the_deck_can_be_chosen(tmp_path, anki):
-    assert run(tmp_path, [draft()], "--deck", "Boot Camp::Tensors") == 0
-    assert anki.decks == ["Boot Camp::Tensors"] and anki.added[0]["deckName"] == "Boot Camp::Tensors"
-    assert anki.queries == ['"deck:Boot Camp::Tensors" note:exec-python-v1']
+    assert run(tmp_path, [draft()], "--deck", "Boot Camp::Elsewhere") == 0
+    assert anki.decks == ["Boot Camp::Elsewhere"] and anki.added[0]["deckName"] == "Boot Camp::Elsewhere"
+    assert anki.queries == ['"deck:Boot Camp::Elsewhere" note:exec-python-v1']
 
 
 def test_anki_closed_is_one_line(tmp_path, monkeypatch, capsys):

@@ -1,6 +1,6 @@
 # Cards: einops basics (tutorial part 1) and ARENA 0.0 einops exercises
 
-All in `Boot Camp::ML`, tagged `topic::einops` `use::interview` `how::requested`, plus `src::einops::basics` (tutorial) and/or `src::arena::0.0` (ARENA). Drawn only from work Nathan had already done: the tutorial notebook in `~/Projects/BottomUpLabs/notebooks/einops-basics` and his filled-in `answers.py` in ARENA_materials. Each back carries a source footer. Pushed 2026-11-05.
+All in `Boot Camp::Tensors` (moved from `Boot Camp::ML` on Dec 8, 2026), tagged `topic::einops` `use::interview` `how::requested`, plus `src::einops::basics` (tutorial) and/or `src::arena::0.0` (ARENA). Drawn only from work Nathan had already done: the tutorial notebook in `~/Projects/BottomUpLabs/notebooks/einops-basics` and his filled-in `answers.py` in ARENA_materials. Each back carries a source footer. Pushed 2026-11-05.
 
 1. Tutorial `ims` (6, 96, 96, 3): `b h w c`, channels last. (basics)
 2. ARENA `numbers.npy` (6, 3, 150, 150): `b c h w`, channels first. (arena)

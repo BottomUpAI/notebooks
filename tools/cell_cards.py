@@ -23,7 +23,7 @@ In a notebook:
     start(deck=ML_DECK)            # ML cards (the same as kinds=["ml"])
     start(kinds=["lean"])          # Lean cards
     start(new={"dsa": 5, "lean": 2}, kinds=["dsa", "lean"])
-    start(new={"code": 3, "lean": 2, "dsa": 3}, kinds=ALL, mix=True)   # every kind, shuffled together
+    start(new={"tensors": 3, "lean": 2, "dsa": 3}, kinds=ALL, mix=True)   # every kind, shuffled together
 
     %%submit
     def solve(...):      # your answer; checked against the hidden tests, or by lean

@@ -1,6 +1,6 @@
 # Cards: Bourke 00 *PyTorch Fundamentals*
 
-All in `Boot Camp::ML` on `exec-python-v1`, tagged `exec::python` `topic::torch` `topic::indexing` `use::interview` `how::requested` `src::bourke::00`. Full fields in [`cards.json`](cards.json).
+All in `Boot Camp::Tensors` (moved from `Boot Camp::ML` on Dec 8, 2026) on `exec-python-v1`, tagged `exec::python` `topic::torch` `topic::indexing` `use::interview` `how::requested` `src::bourke::00`. Full fields in [`cards.json`](cards.json).
 
 ## Indexing (requested Nov 12)
 

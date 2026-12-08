@@ -1,6 +1,6 @@
 # Cards: ARENA 0.0 tensor exercises (broadcasting, indexing, einsum)
 
-All in `Boot Camp::ML` on `exec-python-v1`, tagged `exec::python` `topic::torch` `use::interview` `how::requested` `src::arena::0.0`. Building blocks for the einops-and-broadcasting and einsum exercises, done and not yet done: each card is one piece a step below an exercise, posed differently (another axis, 1D instead of batched), so the exercise itself stays Nathan's to compose. Drafted from the exercise docstrings, never their solutions. Full fields in [`cards.json`](cards.json). Pushed 2026-11-10; each answer and its alternatives were run after reading it back from Anki.
+All in `Boot Camp::Tensors` (moved from `Boot Camp::ML` on Dec 8, 2026) on `exec-python-v1`, tagged `exec::python` `topic::torch` `use::interview` `how::requested` `src::arena::0.0`. Building blocks for the einops-and-broadcasting and einsum exercises, done and not yet done: each card is one piece a step below an exercise, posed differently (another axis, 1D instead of batched), so the exercise itself stays Nathan's to compose. Drafted from the exercise docstrings, never their solutions. Full fields in [`cards.json`](cards.json). Pushed 2026-11-10; each answer and its alternatives were run after reading it back from Anki.
 
 1. `m: (4, 3)`. Divide each row by its L2 norm. `m / m.norm(dim=1, keepdim=True)` (allclose).
 2. `m: (4, 3)`. Divide each column by its L2 norm. `m / m.norm(dim=0, keepdim=True)` (allclose).

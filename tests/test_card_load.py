@@ -9,7 +9,7 @@ import card_load as cl  # noqa: E402
 TODAY = date(2026, 11, 18)
 
 
-def rev(day, hms, card, ease=cl.GOOD, how=cl.REVIEW, kind="Code", last_ivl=0):
+def rev(day, hms, card, ease=cl.GOOD, how=cl.REVIEW, kind="Tensors", last_ivl=0):
     h, m, s = hms
     return cl.Review(datetime(2026, 11, day, h, m, s), card, ease, how, kind, last_ivl)
 
@@ -49,9 +49,9 @@ def test_activity_counts_new_cards_clean_rate_and_minutes():
 
 def test_activity_for_one_kind_ignores_the_others():
     rs = [rev(16, (9, 0, 0), 1), rev(16, (9, 1, 0), 2, kind="Lean", ease=cl.AGAIN)]
-    assert cl.activity(rs, TODAY, 7, "Code").clean == 1.0
+    assert cl.activity(rs, TODAY, 7, "Tensors").clean == 1.0
     assert cl.activity(rs, TODAY, 7, "Lean").clean == 0.0
-    assert cl.activity(rs, TODAY, 7, "ML cells") == cl.Activity()
+    assert cl.activity(rs, TODAY, 7, "ML") == cl.Activity()
 
 
 def act(**kw):
@@ -104,20 +104,20 @@ def test_too_few_reviews_gives_no_verdict():
 
 
 def test_split_follows_the_weights_and_never_exceeds_what_is_waiting():
-    assert cl.split(10, {"Code": 3, "DSA cells": 1, "Lean": 0}, {"Code": 90, "DSA cells": 110, "Lean": 5}) == {"Code": 8, "DSA cells": 2, "Lean": 0}
-    assert cl.split(10, {"Code": 3, "DSA cells": 1}, {"Code": 2, "DSA cells": 50}) == {"Code": 2, "DSA cells": 8}
-    assert cl.split(10, {"Code": 1}, {"Code": 4}) == {"Code": 4}
-    assert cl.split(0, {"Code": 1}, {"Code": 4}) == {"Code": 0}
+    assert cl.split(10, {"Tensors": 3, "DSA": 1, "Lean": 0}, {"Tensors": 90, "DSA": 110, "Lean": 5}) == {"Tensors": 8, "DSA": 2, "Lean": 0}
+    assert cl.split(10, {"Tensors": 3, "DSA": 1}, {"Tensors": 2, "DSA": 50}) == {"Tensors": 2, "DSA": 8}
+    assert cl.split(10, {"Tensors": 1}, {"Tensors": 4}) == {"Tensors": 4}
+    assert cl.split(0, {"Tensors": 1}, {"Tensors": 4}) == {"Tensors": 0}
 
 
 def test_render_marks_overdue_and_lists_the_week():
     c = {label: cl.Counts() for label, _, _ in cl.KINDS}
-    c["Code"] = counts(overdue=3)
+    c["Tensors"] = counts(overdue=3)
     a = {label: cl.Activity() for label, _, _ in cl.KINDS}
-    a["Code"] = act()
+    a["Tensors"] = act()
     out = cl.render(c, a, act(), 45)
     assert "40 (3!)" in out and "Catch up" in out
-    assert "ML cells" not in out        # empty kinds are left out
+    assert "ML" not in out        # empty kinds are left out
     assert "30 30 30 30 30 30 30" in out
 
 
@@ -189,21 +189,21 @@ def test_cell_cards_are_counted_per_deck(monkeypatch):
 
     monkeypatch.setattr(cl, "anki", fake)
     counts = {label: cl.fetch_counts(note_type, cl.KIND_DECK.get(label, cl.DECK)) for label, note_type, _ in cl.KINDS}
-    assert counts["DSA cells"].total == 1 and counts["ML cells"].total == 1
+    assert counts["DSA"].total == 1 and counts["ML"].total == 1
     how = {label: how for label, _, how in cl.KINDS}
-    assert how["ML cells"] == 'the "ml" number in start(new={...}) in tools/drill.ipynb'
+    assert how["ML"] == 'the "ml" number in start(new={...}) in tools/drill.ipynb'
 
 
 def test_logged_ml_drill_time_counts_under_ml_cells_not_dsa():
     times = [log(17, (9, 0, 0), 1, 20, kind="cell"), log(17, (9, 5, 0), 2, 40, kind="cell")]
     secs, _ = cl.logged_seconds(cl.relabel(times, ml_cards={2}))
     by_kind = {kind: s for (_day, kind), s in secs.items()}
-    assert by_kind == {"DSA cells": 20, "ML cells": 40}
+    assert by_kind == {"DSA": 20, "ML": 40}
 
 
 def test_lean_cards_have_a_row():
     how = {label: how for label, _, how in cl.KINDS}
-    assert how["Lean"].replace("lean", "code") == how["Code"] == 'the "code" number in start(new={...}) in tools/drill.ipynb'
+    assert how["Lean"].replace("lean", "tensors") == how["Tensors"] == 'the "tensors" number in start(new={...}) in tools/drill.ipynb'
     assert "Prose" not in how and "Design" not in how and "prose" not in cl.LOG_KIND and "design" not in cl.LOG_KIND
     assert ("Lean", "exec-lean-v1", how["Lean"]) in cl.KINDS
     assert cl.KIND_DECK["Lean"] == "Boot Camp::Formal" and cl.LOG_KIND["lean"] == "Lean"
@@ -216,23 +216,23 @@ def test_lean_cards_have_a_row():
 
 def test_first_seen_is_the_day_of_each_cards_first_answer():
     rs = [rev(10, (9, 0, 0), 1), rev(12, (9, 0, 0), 1), rev(11, (3, 0, 0), 2, kind="Lean")]
-    assert cl.first_seen(rs) == {"Code": {1: date(2026, 11, 10)}, "Lean": {2: date(2026, 11, 10)}}
+    assert cl.first_seen(rs) == {"Tensors": {1: date(2026, 11, 10)}, "Lean": {2: date(2026, 11, 10)}}
 
 
 def test_flow_counts_cards_in_and_out_by_week():
     # TODAY is Wed Nov 18; weeks run Monday to Sunday, the last one unfinished.
-    made = {"Code": {1: date(2026, 11, 3), 2: date(2026, 11, 10), 3: date(2026, 11, 10), 4: date(2026, 11, 17)}}
-    first = {"Code": {1: date(2026, 11, 11), 2: date(2026, 11, 16)}}
+    made = {"Tensors": {1: date(2026, 11, 3), 2: date(2026, 11, 10), 3: date(2026, 11, 10), 4: date(2026, 11, 17)}}
+    first = {"Tensors": {1: date(2026, 11, 11), 2: date(2026, 11, 16)}}
     rows = cl.flow(made, first, TODAY, weeks=3)
-    assert rows == {"Code": ([(1, 0), (2, 1), (1, 1)], 2)}           # (added, first shown) per week, then waiting now
+    assert rows == {"Tensors": ([(1, 0), (2, 1), (1, 1)], 2)}           # (added, first shown) per week, then waiting now
 
 
 def test_flow_lines_show_each_kind_with_cards_and_skip_the_rest():
-    made = {"Code": {1: date(2026, 11, 10)}, "Lean": {}}
-    out = "\n".join(cl.flow_lines(made, {"Code": {}}, TODAY, weeks=2))
+    made = {"Tensors": {1: date(2026, 11, 10)}, "Lean": {}}
+    out = "\n".join(cl.flow_lines(made, {"Tensors": {}}, TODAY, weeks=2))
     assert "Nov 9" in out and "Nov 16" in out
     assert "+1 −0" in out and "Lean" not in out
-    assert cl.flow_lines({"Code": {}}, {}, TODAY) == []
+    assert cl.flow_lines({"Tensors": {}}, {}, TODAY) == []
 
 
 def test_waiting_by_notebook_counts_unseen_of_total_in_order():

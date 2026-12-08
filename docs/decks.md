@@ -7,7 +7,8 @@ Cards are organized by subject, not by source. The old Anki decks stay as they w
 ```
 Boot Camp
 ├── Systems        (storage, replication, partitioning, consistency, streams, APIs, scaling)
-├── ML             (math, deep learning, RL, training and evaluation, ML systems)
+├── Tensors        (one-line tensor and array expressions: einops, torch, NumPy)
+├── ML             (math, deep learning, RL, training and evaluation, ML systems; the ML component cards)
 ├── AI Safety      (alignment, interpretability, evals, multi-agent, governance)
 ├── Research       (methods, statistics, experiment design, writing)
 ├── Formal         (Lean, proof)
@@ -17,6 +18,8 @@ Boot Camp
     ├── Coding
     └── Behavioral
 ```
+
+The kinds of card are named for their subject in every tool and report: **Tensors**, **DSA**, **ML**, **Lean**, **Shaders** (Dec 8, 2026). Whether a kind is answered in one line (Tensors), in several (DSA, ML, Shaders) or either (Lean) belongs to the kind, not to its name. The one-line cards moved from `Boot Camp::ML` to `Boot Camp::Tensors` that day, so `Boot Camp::ML` holds only the ML component cards. The NumPy one-liners from Shaders 00 are Tensors cards that live in `Boot Camp::Graphics`.
 
 In Anki: `Boot Camp::Systems`, `Boot Camp::Interview::System design`, and so on.
 
@@ -75,7 +78,7 @@ To drill them: `tools/drill.ipynb` (with plots on a miss), or `uv run tools/exec
 
 | Cards | Notes | Unseen | Conforms? | Why not, and the fix |
 |---|---|---|---|---|
-| DSA cells | 235 | 134 | Yes | Drafted from the `arrays` notebooks, section by section. |
+| DSA | 235 | 134 | Yes | Drafted from the `arrays` notebooks, section by section. |
 | Code, ARENA 0.2 set | 38 | 32 | 31 now linked | Written straight to cards on Nov 18, before the atom notebooks existed. Linked Dec 5: 11 to `cnns/01` (finished), 12 to `02`, 8 to `03`. Seven have no exercise behind them and wait for a rung: `zeros_like`, moving a tensor to a device, the ln 10 starting loss, entropy, cross-entropy and KL between two distributions, a model's device. |
 | Code, ARENA 0.0 | 98 | 0 | No | Drafted from ARENA's einops, einsum and indexing exercises, in a working copy that was deleted Dec 5. Fix: a tensor-basics notebook family that covers them. |
 | Code, ARENA 0.1 | 44 | 0 | No | Same, from Ray Tracing. Fix: the 0.1 preparation notebooks (the first capstone) cover them. |
@@ -93,19 +96,19 @@ All 230 seen code cards outside the 0.2 set stay in review as they are. The note
 
 One engine runs every checked card (design: `docs/superpowers/specs/2026-11-30-one-drill-engine-design.md` in the private boot-camp folder). `tools/drill_core.py` holds the rules of a review; each kind of card is a small plug-in beside its cards; and there are two ways to answer, which share those rules.
 
-**The daily drill is one notebook, `tools/drill.ipynb`** (since Dec 5, 2026): every kind that is due, shuffled together, answered in one `%%submit` cell. `start(new={"code": 3, "lean": 2, "dsa": 3, "ml": 0, "shader": 2}, kinds=ALL, mix=True)`. Due cards always come up; `new` sets only how many new cards each kind adds, and standup sets it. A pass on any kind shows the reference and then the next card (since Dec 5, 2026); the passed card's grade is held until the next thing he does, so `lower()` still reaches it, and its time stops at the pass. On one-line code cards `i` and `= expr` work in the cell. After each grade the drill brings today's day file up to date (`tools/card_ticks.py`): each kind's line under `Anki review` (`  - [ ] Tensors: 15 + 3`; Tensors are the one-line code cards) gets how many different cards were done and is ticked when the plan is met or the drill runs out of that kind.
+**The daily drill is one notebook, `tools/drill.ipynb`** (since Dec 5, 2026): every kind that is due, shuffled together, answered in one `%%submit` cell. `start(new={"tensors": 3, "lean": 2, "dsa": 3, "ml": 0, "shader": 2}, kinds=ALL, mix=True)`. Due cards always come up; `new` sets only how many new cards each kind adds, and standup sets it. A pass on any kind shows the reference and then the next card (since Dec 5, 2026); the passed card's grade is held until the next thing he does, so `lower()` still reaches it, and its time stops at the pass. On one-line code cards `i` and `= expr` work in the cell. After each grade the drill brings today's day file up to date (`tools/card_ticks.py`): each kind's line under `Anki review` (`  - [ ] Tensors: 15 + 3`; Tensors are the one-line code cards) gets how many different cards were done and is ticked when the plan is met or the drill runs out of that kind.
 
 | Kind | Cards | Input box | Cells |
 |---|---|---|---|
-| `code` | one-line Python (`exec-python-v1`) | the terminal | `tools/drill.ipynb` |
+| `tensors` (the older name `code` still works) | one-line Python (`exec-python-v1`), deck `Boot Camp::Tensors` | the terminal | `tools/drill.ipynb` |
 | `lean` | Natural Number Game (`exec-lean-v1`) | the terminal | `tools/drill.ipynb` |
 | `dsa` | multi-line code (`exec-cell-v1`) | | `tools/drill.ipynb` |
 | `ml` | the same note type, deck `Boot Camp::ML` | | `tools/drill.ipynb` |
 | `shader` | WGSL shaders: the same note type, tag `exec::wgsl`, deck `Boot Camp::Graphics` | | `tools/drill.ipynb` |
 
-- **Input box:** `drill(new=5, kinds=["code", "lean"])` in a notebook, or `uv run tools/exec_cards.py --new 5` in a terminal. A grade is sent as soon as it is decided. `?` gives up, `??` explains, `s` skips, `q` quits; on code cards `i` shows the inputs and `= expr` tries an expression without answering.
+- **Input box:** `drill(new=5, kinds=["tensors", "lean"])` in a notebook, or `uv run tools/exec_cards.py --new 5` in a terminal. A grade is sent as soon as it is decided. `?` gives up, `??` explains, `s` skips, `q` quits; on code cards `i` shows the inputs and `= expr` tries an expression without answering.
 - **Cells:** `start(new=5)`, `start(deck=ML_DECK)` or `start(kinds=["lean"])`, then a `%%submit` cell per answer. `give_up()`, `eli5()`, `lower()`, `skip()`, `next_card()`. A pass moves on by itself; `next_card()` is for leaving a card without passing it.
-- **New cards:** `new=5` means up to five of each kind in that drill. `new={"code": 5, "lean": 2}` (terminal: `--new lean=2,code=5`) sets them separately.
+- **New cards:** `new=5` means up to five of each kind in that drill. `new={"tensors": 5, "lean": 2}` (terminal: `--new lean=2,tensors=5`) sets them separately.
 
 The rules, the same everywhere:
 
