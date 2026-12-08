@@ -11,6 +11,7 @@ Boot Camp
 ├── AI Safety      (alignment, interpretability, evals, multi-agent, governance)
 ├── Research       (methods, statistics, experiment design, writing)
 ├── Formal         (Lean, proof)
+├── Graphics       (shaders)
 └── Interview
     ├── System design
     ├── Coding
@@ -38,11 +39,11 @@ Use as many as are useful. Every card gets at least `src::` and one `topic::`.
 
 (Add each new topic tag here the first time it's used.)
 
-- `topic::tai`, `topic::alignment-definitions`, `topic::multi-agent`, `topic::inner-outer-alignment`, `topic::evals`, `topic::spec-gaming`, `topic::data-filtering`, `topic::rlhf`, `topic::scalable-oversight`, `topic::governance`, `topic::misalignment`, `topic::situational-awareness`, `topic::einops`, `topic::torch`, `topic::interpretability`, `topic::arrays`, `topic::indexing`, `topic::tensor-creation`, `topic::linear-algebra`, `topic::debugging`, `topic::devices`, `topic::linear-layer`, `topic::loss`, `topic::convolution`, `topic::pooling`, `topic::batch-norm`, `topic::modules`, `topic::learning`, `topic::ideonomy`, `topic::lean`, `topic::proof`
+- `topic::tai`, `topic::alignment-definitions`, `topic::multi-agent`, `topic::inner-outer-alignment`, `topic::evals`, `topic::spec-gaming`, `topic::data-filtering`, `topic::rlhf`, `topic::scalable-oversight`, `topic::governance`, `topic::misalignment`, `topic::situational-awareness`, `topic::einops`, `topic::torch`, `topic::interpretability`, `topic::arrays`, `topic::indexing`, `topic::tensor-creation`, `topic::linear-algebra`, `topic::debugging`, `topic::devices`, `topic::linear-layer`, `topic::loss`, `topic::convolution`, `topic::pooling`, `topic::batch-norm`, `topic::modules`, `topic::learning`, `topic::ideonomy`, `topic::lean`, `topic::proof`, `topic::shaders`
 
 ## Exec cards (`exec-python-v1`)
 
-A note type for programming cards that the exec-cards drill notebook can run and check. Created 2026-11-05. Use it for one-liners with a single right *value* (einops patterns, tensor idioms, NumPy-100), and tag every one `exec::python`. **Since 2026-11-07 every card is checked:** Nathan finds Anki worth it only when his answer is actually checked, so regular and cloze cards are out. Cards are code cards (here), cell cards and Lean cards (below). The drill compares values, not text, so spacing, quote style, other axis names and other methods all pass; set `Compare` to `allclose` whenever the math can be done another way in floats.
+A note type for programming cards that the exec-cards drill notebook can run and check. Created 2026-11-05. Use it for one-liners with a single right *value* (einops patterns, tensor idioms, NumPy-100), and tag every one `exec::python`. **Since 2026-11-07 every card is checked:** Nathan finds Anki worth it only when his answer is actually checked, so regular and cloze cards are out. Cards are code cards (here), cell cards, Lean cards and shader cards (below). The drill compares values, not text, so spacing, quote style, other axis names and other methods all pass; set `Compare` to `allclose` whenever the math can be done another way in floats.
 
 | Field | What goes in it | Shown in Anki? |
 |---|---|---|
@@ -92,7 +93,7 @@ All 230 seen code cards outside the 0.2 set stay in review as they are. The note
 
 One engine runs every checked card (design: `docs/superpowers/specs/2026-11-30-one-drill-engine-design.md` in the private boot-camp folder). `tools/drill_core.py` holds the rules of a review; each kind of card is a small plug-in beside its cards; and there are two ways to answer, which share those rules.
 
-**The daily drill is one notebook, `tools/drill.ipynb`** (since Dec 5, 2026): every kind that is due, shuffled together, answered in one `%%submit` cell. `start(new={"code": 3, "lean": 2, "dsa": 3, "ml": 0}, kinds=ALL, mix=True)`. Due cards always come up; `new` sets only how many new cards each kind adds, and standup sets it. A pass on any kind shows the reference and then the next card (since Dec 5, 2026); the passed card's grade is held until the next thing he does, so `lower()` still reaches it, and its time stops at the pass. On one-line code cards `i` and `= expr` work in the cell. After each grade the drill brings today's day file up to date (`tools/card_ticks.py`): each kind's line under `Anki review` (`  - [ ] Tensors: 15 + 3`; Tensors are the one-line code cards) gets how many different cards were done and is ticked when the plan is met or the drill runs out of that kind.
+**The daily drill is one notebook, `tools/drill.ipynb`** (since Dec 5, 2026): every kind that is due, shuffled together, answered in one `%%submit` cell. `start(new={"code": 3, "lean": 2, "dsa": 3, "ml": 0, "shader": 2}, kinds=ALL, mix=True)`. Due cards always come up; `new` sets only how many new cards each kind adds, and standup sets it. A pass on any kind shows the reference and then the next card (since Dec 5, 2026); the passed card's grade is held until the next thing he does, so `lower()` still reaches it, and its time stops at the pass. On one-line code cards `i` and `= expr` work in the cell. After each grade the drill brings today's day file up to date (`tools/card_ticks.py`): each kind's line under `Anki review` (`  - [ ] Tensors: 15 + 3`; Tensors are the one-line code cards) gets how many different cards were done and is ticked when the plan is met or the drill runs out of that kind.
 
 | Kind | Cards | Input box | Cells |
 |---|---|---|---|
@@ -100,6 +101,7 @@ One engine runs every checked card (design: `docs/superpowers/specs/2026-11-30-o
 | `lean` | Natural Number Game (`exec-lean-v1`) | the terminal | `tools/drill.ipynb` |
 | `dsa` | multi-line code (`exec-cell-v1`) | | `tools/drill.ipynb` |
 | `ml` | the same note type, deck `Boot Camp::ML` | | `tools/drill.ipynb` |
+| `shader` | WGSL shaders: the same note type, tag `exec::wgsl`, deck `Boot Camp::Graphics` | | `tools/drill.ipynb` |
 
 - **Input box:** `drill(new=5, kinds=["code", "lean"])` in a notebook, or `uv run tools/exec_cards.py --new 5` in a terminal. A grade is sent as soon as it is decided. `?` gives up, `??` explains, `s` skips, `q` quits; on code cards `i` shows the inputs and `= expr` tries an expression without answering.
 - **Cells:** `start(new=5)`, `start(deck=ML_DECK)` or `start(kinds=["lean"])`, then a `%%submit` cell per answer. `give_up()`, `eli5()`, `lower()`, `skip()`, `next_card()`. A pass moves on by itself; `next_card()` is for leaving a card without passing it.
@@ -107,12 +109,12 @@ One engine runs every checked card (design: `docs/superpowers/specs/2026-11-30-o
 
 The rules, the same everywhere:
 
-- A machine-checked card (`code`, `lean`, `dsa`, `ml`): right first try → Good, right after a miss → Again, gave up → Again. Right after a miss is Hard only when every miss was a typing slip (code that didn't parse, or a wrong name), since Hard still lengthens the card's interval and a real miss shouldn't (Dec 6). After `?` or `give_up()` a passing answer is owed before the card moves on, unless the check can't finish or he quits. After `??` or `eli5()` nothing is owed; he relearns it from memory.
+- A machine-checked card (`code`, `lean`, `dsa`, `ml`, `shader`): right first try → Good, right after a miss → Again, gave up → Again. Right after a miss is Hard only when every miss was a typing slip (code that didn't parse, a wrong name, or a shader that didn't compile), since Hard still lengthens the card's interval and a real miss shouldn't (Dec 6). After `?` or `give_up()` a passing answer is owed before the card moves on, unless the check can't finish or he quits. After `??` or `eli5()` nothing is owed; he relearns it from memory.
 - Explaining before a grade is Again; after a grade it only explains.
 - Skipping leaves the card due and logs nothing. It is refused once the card has a grade. In the input box, `s`, `?` and `:commands` are commands at a card's first prompt; while retyping an answer ("Now type it", or from memory after `??`) they are checked as answers.
 - A check that couldn't finish (Lean timed out) leaves the card due.
 
-**Adding a kind** (shaders, say): subclass `Kind` in a module beside its cards, add its key to `REGISTRY` in `tools/drill_core.py`, and add its rule to `KIND_RULES` in `tools/explainer.py`. **Adding a way to answer:** anything that can hand a string to a `Review` is a front end; it holds no rules.
+**Adding a kind:** subclass `Kind` in a module beside its cards, add its key to `KEYS` and `REGISTRY` in `tools/drill_core.py` and to `ALL` in `tools/cell_cards.py`, and add its rule to `KIND_RULES` in `tools/explainer.py`. A kind with its own line in the day file and its own row in the load report also goes in `SHOWN_AS` (`tools/drill_core.py`), `LABEL` and `LINE` (`tools/card_ticks.py`), `CARD` (`tools/today.py`) and `KINDS`, `KIND_DECK` and `LOG_KIND` (`tools/card_load.py`). `tools/shader_cards.py` (Dec 7) is the smallest whole example. **Adding a way to answer:** anything that can hand a string to a `Review` is a front end; it holds no rules.
 
 ## Cell cards (`exec-cell-v1`)
 
@@ -159,6 +161,25 @@ Only the game's tactics up to that level are accepted (`rfl`, `rw`, `nth_rewrite
 **Grading**, as for code cards: right first try → Good, right after a miss → Again (Hard after typing slips only), `?` → Again (it shows the answer and has him type it), `??` → Again plus an explanation. On a miss he sees Lean's message, or "That gives: … The card wants: …" when the tactic ran but landed somewhere else. An unfinished proof is not a miss (since Dec 7): a proof finished without a failed line is Good however many submits it took. A check that takes over 30 seconds leaves the card due. They drill in the terminal's input box (`uv run tools/exec_cards.py`, after the code cards) or in cells (`tools/drill.ipynb`), where a proof gets an editor.
 
 **Adding.** Each new world's cards are drafted after he finishes it, never before. Claude drafts `lean/cardsNN.json` (a list of `{kind, ask, context, goal, target, answer, after, notes, source, tags, variants}`); give every non-trivial card two variants. Check with `uv run tools/add_lean_cards.py <file> --dry-run`; after Nathan approves, run it without `--dry-run`. A draft whose reference answer fails is never added. The note type is created once by `uv run tools/make_lean_model.py`. A new world needs its lemmas (with `-- @lemma` markers, in the game's order) in `lean/NNG.lean` and its tactics in `WORLD_TACTICS` in `tools/lean_check.py` first. Drill them with the others: `uv run tools/exec_cards.py`. They come after the code cards; `--no-lean` skips them. Lean itself comes from [elan](https://github.com/leanprover/elan); if `lean` isn't on the path the drill leaves the cards due and says so.
+
+## Shader cards (`exec::wgsl`)
+
+Cards for the shader notebooks in `shaders/`, added 2026-12-07. He writes WGSL in a `%%submit` cell, as he does in the notebooks: `fn shade(pos: vec2f) -> vec3f`, with `size` and `time` there to read. The check is the notebooks' check: the shader is rendered on the GPU (`shaders/gpu.py`) and the picture is compared with the picture the card's own shader draws, at each size and time the card names. Any shader that draws the same picture passes. Two colors within 1.5/255 are the same color, and one pixel in a thousand may differ, since a hard edge can land a pixel differently.
+
+The cards use the cell cards' note type, `exec-cell-v1`, with the tag `exec::wgsl` and the deck `Boot Camp::Graphics`, so nothing new is needed in Anki. The `dsa` and `ml` kinds select by `exec::cell` and never show them.
+
+| Field | What goes in it |
+|---|---|
+| `Front` | The task, in words: the shape, its numbers and its colors. A picture of any shape must come out right, so say when something has to be round. |
+| `Setup` | WGSL the card gives him, or nothing: a helper such as `inside_circle` when the card is about using it, or the `shade` that calls the helper when the card is about writing it. It is shown under the question and put before his answer and before the reference. |
+| `Solution` | The reference shader. |
+| `Tests` | The renders to compare, one per line: `height width`, or `height width time`. Give two shapes (`120 200` and `60 40`) wherever the shader should read `size`, and several times wherever it reads `time`. |
+| `Notes` | One line: what the function or the idiom does. |
+| `Variants` | Optional JSON list of `{front, setup, solution, tests}`: other instances (another radius, center or color), each with its own reference, one shown at random per review. |
+
+**Grading** is the engine's, as for every checked card. A shader that doesn't compile is a miss of the typing-slip sort (logged as `SyntaxError`), and the message gives wgpu's reason with the line and column counted in his own shader, not from the top of what the card gives. A shader that runs and draws another picture gets "N of M pixels differ", and in the notebook his picture is drawn beside the card's. If the GPU can't be reached, the cards are skipped and left due.
+
+**Adding.** Claude drafts `shaders/cardsNN.json` from a finished notebook: a list of `{front, setup, solution, tests, notes, source, tags, nb}` plus optional `rating` and `variants`. Check with `uv run tools/add_shader_cards.py <file> --dry-run`; after Nathan approves, run it without `--dry-run`. It refuses the whole file if a card has no `nb`, if a reference doesn't render, if a reference's picture is all black (a shader that draws nothing would pass), or if a variant draws the card's own picture. A card whose `Front` is already in the deck is skipped. `tests/test_shader_cards.py` runs the same validation over every shader draft in the repository. Notebook 00 is NumPy, so its cards are one-line code cards (`shaders/cards00.json`, added with `tools/add_code_cards.py`).
 
 ## Prose cards and design cards (removed)
 

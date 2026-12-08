@@ -81,9 +81,9 @@ def test_family_that_owes_nothing_is_complete_when_finished(tmp_path):
 
 def test_finished_notebook_with_no_draft_is_owed(tmp_path):
     finished(tmp_path / "shaders" / "00-pixel.ipynb")
-    [row] = tracker.check_rows("Shaders", tmp_path / "shaders", True, Counter(), note="no WGSL card kind yet")
+    [row] = tracker.check_rows("Shaders", tmp_path / "shaders", True, Counter(), note="say why")
     assert row.owed and not row.complete
-    assert row.cards == "owed: none drafted (no WGSL card kind yet)"
+    assert row.cards == "owed: none drafted (say why)"
 
 
 def test_unfinished_notebook_owes_nothing_yet(tmp_path):
@@ -202,7 +202,7 @@ def test_collect_reads_every_family(tmp_path):
     rows, problems = tracker.collect(root, Counter(), Counter(), Counter({"tutorial": 2, "addition": 1}))
     assert problems == []
     assert [(r.family, r.owed) for r in rows] == [("ML", True), ("Shaders", True), ("NES", False), ("Lean", False)]
-    assert "no WGSL card kind yet" in rows[1].cards
+    assert rows[1].cards == "owed: none drafted"
 
 
 def test_missing_folder_is_reported_and_others_print(tmp_path):

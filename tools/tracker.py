@@ -7,7 +7,7 @@ are counted on one line. What a finished notebook owes, per family:
 
   DSA      a card in Anki for every section (the rules are dsa_coverage.py's)
   ML       cards drafted from it (cardsNN*.json beside it), then added to Anki
-  Shaders  the same, as WGSL cards
+  Shaders  the same: code cards for the NumPy notebook, WGSL cards (tools/shader_cards.py) after it
   NES      nothing
   Lean     the cards drafted for each finished world, added to Anki
 
@@ -194,7 +194,7 @@ def collect(root: Path, dsa_anki: Counter | None, nb_anki: Counter | None,
     readers = {  # family -> how to read one of its subject folders
         "DSA": lambda d: dsa_rows(dsa_coverage.notebooks([d]), dsa_anki),
         "ML": lambda d: check_rows("ML", d, True, nb_anki, elsewhere=elsewhere(root)),
-        "Shaders": lambda d: check_rows("Shaders", d, True, nb_anki, "no WGSL card kind yet"),
+        "Shaders": lambda d: check_rows("Shaders", d, True, nb_anki),
         "NES": lambda d: check_rows("NES", d, False, nb_anki),
         "Lean": lambda d: lean_rows(d, lean_anki),
     }

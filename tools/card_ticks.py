@@ -24,8 +24,8 @@ import card_times
 import paths
 
 ROOT = paths.day_file_root()   # the private folder (tools/paths.py)
-LABEL = {"code": "Tensors", "lean": "Lean", "cell": "DSA", "ml-cell": "ML"}   # log kind -> the line's label
-LINE = re.compile(r"^  - \[[ xX]\] (Tensors|Lean|DSA|ML):(.*)$")
+LABEL = {"code": "Tensors", "lean": "Lean", "cell": "DSA", "ml-cell": "ML", "shader": "Shaders"}   # log kind -> the line's label
+LINE = re.compile(r"^  - \[[ xX]\] (Tensors|Lean|DSA|ML|Shaders):(.*)$")
 PLAN = re.compile(r"^\s*(\d+)\s*\+\s*(\d+)")
 DONE = re.compile(r",?\s*\d+ done\s*$")
 PARENT = "- [ ] Anki review"
@@ -80,7 +80,7 @@ def ticked(text: str, done: dict[str, int], exhausted=()) -> str:
 
 
 def update(exhausted=(), day: date | None = None) -> None:
-    """Bring today's day file up to date. `exhausted` takes log kinds (code, lean, cell, ml-cell)."""
+    """Bring today's day file up to date. `exhausted` takes log kinds (code, lean, cell, ml-cell, shader)."""
     day = day or date.today()
     path = day_file(day)
     try:

@@ -65,7 +65,7 @@ def forget(card_id: int) -> None:
 
 def graded(card, ease: int, kind: str, clock=time.monotonic, path: Path | None = None) -> None:
     """Write the line for a graded card. `kind` is the drill kind's log name (code, cell,
-    ml-cell, lean). Only the first grade after `shown` has a time."""
+    ml-cell, lean, shader). Only the first grade after `shown` has a time."""
     card_id = getattr(card, "card_id", None)
     start = _shown.pop(card_id, None)
     end = _stopped.pop(card_id, None)

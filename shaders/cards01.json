@@ -1,0 +1,449 @@
+[
+ {
+  "front": "Write `shade`: every pixel the color (0.0, 0.5, 0.5).",
+  "setup": "",
+  "solution": "fn shade(pos: vec2f) -> vec3f {\n    return vec3f(0.0, 0.5, 0.5);\n}",
+  "tests": "3 5",
+  "notes": "A shader is a function for one pixel that returns its color: `fn shade(pos: vec2f) -> vec3f`.",
+  "source": "shaders/01-the-same-shaders-in-wgsl",
+  "tags": [
+   "topic::shaders",
+   "src::notebook::shaders-01"
+  ],
+  "nb": "shaders/01",
+  "variants": [
+   {
+    "front": "Write `shade`: every pixel the color (0.2, 0.4, 0.6).",
+    "setup": "",
+    "solution": "fn shade(pos: vec2f) -> vec3f {\n    return vec3f(0.2, 0.4, 0.6);\n}",
+    "tests": "3 5"
+   },
+   {
+    "front": "Write `shade`: every pixel the color (1.0, 0.0, 0.5).",
+    "setup": "",
+    "solution": "fn shade(pos: vec2f) -> vec3f {\n    return vec3f(1.0, 0.0, 0.5);\n}",
+    "tests": "3 5"
+   }
+  ]
+ },
+ {
+  "front": "This shader has one mistake. Write it repaired.\n\n```wgsl\nfn shade(pos: vec2f) -> vec3f {\n    return vec3f(0.2, 0.4 0.6);\n}\n```",
+  "setup": "",
+  "solution": "fn shade(pos: vec2f) -> vec3f {\n    return vec3f(0.2, 0.4, 0.6);\n}",
+  "tests": "3 5",
+  "notes": "The whole shader is checked before it runs for any pixel, and the error names the line and the column.",
+  "source": "shaders/01-the-same-shaders-in-wgsl",
+  "tags": [
+   "topic::shaders",
+   "src::notebook::shaders-01"
+  ],
+  "nb": "shaders/01",
+  "variants": [
+   {
+    "front": "This shader has one mistake. Write it repaired.\n\n```wgsl\nfn shade(pos: vec2f) -> vec3f {\n    return vec3f(0.9, 0.3, 0.3)\n}\n```",
+    "setup": "",
+    "solution": "fn shade(pos: vec2f) -> vec3f {\n    return vec3f(0.9, 0.3, 0.3);\n}",
+    "tests": "3 5"
+   },
+   {
+    "front": "This shader has one mistake. Write it repaired.\n\n```wgsl\nfn shade(pos: vec2f) -> vec3f {\n    let v = pos.y / size.y\n    return vec3f(0.0, v, v);\n}\n```",
+    "setup": "",
+    "solution": "fn shade(pos: vec2f) -> vec3f {\n    let v = pos.y / size.y;\n    return vec3f(0.0, v, v);\n}",
+    "tests": "3 5"
+   }
+  ]
+ },
+ {
+  "front": "Write `shade`: green is `pos.y / 3.0`, and red and blue are 0. (Compared on a picture 3 tall and 5 wide.)",
+  "setup": "",
+  "solution": "fn shade(pos: vec2f) -> vec3f {\n    return vec3f(0.0, pos.y / 3.0, 0.0);\n}",
+  "tests": "3 5",
+  "notes": "`pos` is the pixel's center, in pixels from the top-left: row 0 has `pos.y` 0.5.",
+  "source": "shaders/01-the-same-shaders-in-wgsl",
+  "tags": [
+   "topic::shaders",
+   "src::notebook::shaders-01"
+  ],
+  "nb": "shaders/01",
+  "variants": [
+   {
+    "front": "Write `shade`: red is `pos.x / 5.0`, and green and blue are 0. (Compared on a picture 3 tall and 5 wide.)",
+    "setup": "",
+    "solution": "fn shade(pos: vec2f) -> vec3f {\n    return vec3f(pos.x / 5.0, 0.0, 0.0);\n}",
+    "tests": "3 5"
+   },
+   {
+    "front": "Write `shade`: blue is `pos.x / 10.0`, green is `pos.y / 10.0`, and red is 0. (Compared on a picture 3 tall and 5 wide.)",
+    "setup": "",
+    "solution": "fn shade(pos: vec2f) -> vec3f {\n    return vec3f(0.0, pos.y / 10.0, pos.x / 10.0);\n}",
+    "tests": "3 5"
+   }
+  ]
+ },
+ {
+  "front": "Write `shade`: blue is v, how far down the picture the pixel is, from 0 to 1. Red and green are 0.",
+  "setup": "",
+  "solution": "fn shade(pos: vec2f) -> vec3f {\n    let v = pos.y / size.y;\n    return vec3f(0.0, 0.0, v);\n}",
+  "tests": "120 200\n60 40",
+  "notes": "`size` is the picture's (width, height) in pixels, so `u = pos.x / size.x` and `v = pos.y / size.y`.",
+  "source": "shaders/01-the-same-shaders-in-wgsl",
+  "tags": [
+   "topic::shaders",
+   "src::notebook::shaders-01"
+  ],
+  "nb": "shaders/01",
+  "variants": [
+   {
+    "front": "Write `shade`: red is u, how far across the picture the pixel is, from 0 to 1. Green and blue are 0.",
+    "setup": "",
+    "solution": "fn shade(pos: vec2f) -> vec3f {\n    let u = pos.x / size.x;\n    return vec3f(u, 0.0, 0.0);\n}",
+    "tests": "120 200\n60 40"
+   },
+   {
+    "front": "Write `shade`: red is u and green is v, how far across and how far down the picture the pixel is, each from 0 to 1. Blue is 0.",
+    "setup": "",
+    "solution": "fn shade(pos: vec2f) -> vec3f {\n    let u = pos.x / size.x;\n    let v = pos.y / size.y;\n    return vec3f(u, v, 0.0);\n}",
+    "tests": "120 200\n60 40"
+   }
+  ]
+ },
+ {
+  "front": "Write `shade`: black where v is below 0.25, and white everywhere else.",
+  "setup": "",
+  "solution": "fn shade(pos: vec2f) -> vec3f {\n    let v = pos.y / size.y;\n    let t = step(0.25, v);\n    return vec3f(t);\n}",
+  "tests": "120 200\n60 40",
+  "notes": "`step(edge, x)` is 0 where x is below the edge and 1 from the edge onward; `vec3f(t)` is the gray (t, t, t).",
+  "source": "shaders/01-the-same-shaders-in-wgsl",
+  "tags": [
+   "topic::shaders",
+   "src::notebook::shaders-01"
+  ],
+  "nb": "shaders/01",
+  "variants": [
+   {
+    "front": "Write `shade`: black where u is below 0.5, and white everywhere else.",
+    "setup": "",
+    "solution": "fn shade(pos: vec2f) -> vec3f {\n    let u = pos.x / size.x;\n    let t = step(0.5, u);\n    return vec3f(t);\n}",
+    "tests": "120 200\n60 40"
+   },
+   {
+    "front": "Write `shade`: white where v is below 0.75, and black everywhere else.",
+    "setup": "",
+    "solution": "fn shade(pos: vec2f) -> vec3f {\n    let v = pos.y / size.y;\n    let t = 1.0 - step(0.75, v);\n    return vec3f(t);\n}",
+    "tests": "120 200\n60 40"
+   }
+  ]
+ },
+ {
+  "front": "Write `shade`: a gray equal to the pixel's distance from the point (0, 0.5), measured in u and v.",
+  "setup": "",
+  "solution": "fn shade(pos: vec2f) -> vec3f {\n    let u = pos.x / size.x;\n    let v = pos.y / size.y;\n    let du = u - 0.0;\n    let dv = v - 0.5;\n    let d = sqrt(du * du + dv * dv);\n    return vec3f(d);\n}",
+  "tests": "120 200\n60 40",
+  "notes": "WGSL has `sqrt` and no `**`: a square is written as a multiplication.",
+  "source": "shaders/01-the-same-shaders-in-wgsl",
+  "tags": [
+   "topic::shaders",
+   "src::notebook::shaders-01"
+  ],
+  "nb": "shaders/01",
+  "variants": [
+   {
+    "front": "Write `shade`: a gray equal to the pixel's distance from the middle of the picture, (0.5, 0.5), measured in u and v.",
+    "setup": "",
+    "solution": "fn shade(pos: vec2f) -> vec3f {\n    let u = pos.x / size.x;\n    let v = pos.y / size.y;\n    let du = u - 0.5;\n    let dv = v - 0.5;\n    let d = sqrt(du * du + dv * dv);\n    return vec3f(d);\n}",
+    "tests": "120 200\n60 40"
+   },
+   {
+    "front": "Write `shade`: a gray equal to the pixel's distance from the top-right corner, (1, 0), measured in u and v.",
+    "setup": "",
+    "solution": "fn shade(pos: vec2f) -> vec3f {\n    let u = pos.x / size.x;\n    let v = pos.y / size.y;\n    let du = u - 1.0;\n    let dv = v - 0.0;\n    let d = sqrt(du * du + dv * dv);\n    return vec3f(d);\n}",
+    "tests": "120 200\n60 40"
+   }
+  ]
+ },
+ {
+  "front": "Write `shade`: a black circle of radius 0.5 around the middle of the picture, on white. It has to be round on a picture of any shape: measure x and y from the middle, in units of the picture's height.",
+  "setup": "",
+  "solution": "fn shade(pos: vec2f) -> vec3f {\n    let x = (pos.x - size.x / 2.0) / size.y;\n    let y = (pos.y - size.y / 2.0) / size.y;\n    let d = sqrt(x * x + y * y);\n    let t = step(0.5, d);\n    return vec3f(t);\n}",
+  "tests": "120 200\n60 40",
+  "notes": "`x = (pos.x - size.x / 2.0) / size.y`, and y the same way: both divided by the height, so a unit is as many pixels across as down.",
+  "source": "shaders/01-the-same-shaders-in-wgsl",
+  "tags": [
+   "topic::shaders",
+   "src::notebook::shaders-01"
+  ],
+  "nb": "shaders/01",
+  "variants": [
+   {
+    "front": "Write `shade`: a white circle of radius 0.3 around the middle of the picture, on black. It has to be round on a picture of any shape: measure x and y from the middle, in units of the picture's height.",
+    "setup": "",
+    "solution": "fn shade(pos: vec2f) -> vec3f {\n    let x = (pos.x - size.x / 2.0) / size.y;\n    let y = (pos.y - size.y / 2.0) / size.y;\n    let d = sqrt(x * x + y * y);\n    let t = 1.0 - step(0.3, d);\n    return vec3f(t);\n}",
+    "tests": "120 200\n60 40"
+   },
+   {
+    "front": "Write `shade`: a black circle of radius 0.2 around the middle of the picture, on white. It has to be round on a picture of any shape: measure x and y from the middle, in units of the picture's height.",
+    "setup": "",
+    "solution": "fn shade(pos: vec2f) -> vec3f {\n    let x = (pos.x - size.x / 2.0) / size.y;\n    let y = (pos.y - size.y / 2.0) / size.y;\n    let d = sqrt(x * x + y * y);\n    let t = step(0.2, d);\n    return vec3f(t);\n}",
+    "tests": "120 200\n60 40"
+   }
+  ]
+ },
+ {
+  "front": "Write `shade`: a navy circle, (0.1, 0.1, 0.3), of radius 0.3 around the middle, on orange, (1.0, 0.6, 0.1). Blend the two colors with `mix`.",
+  "setup": "",
+  "solution": "fn shade(pos: vec2f) -> vec3f {\n    let x = (pos.x - size.x / 2.0) / size.y;\n    let y = (pos.y - size.y / 2.0) / size.y;\n    let d = sqrt(x * x + y * y);\n    let t = step(0.3, d);\n    let inside = vec3f(0.1, 0.1, 0.3);\n    let outside = vec3f(1.0, 0.6, 0.1);\n    return mix(inside, outside, t);\n}",
+  "tests": "120 200\n60 40",
+  "notes": "`mix(a, b, t)` is a where t is 0 and b where t is 1.",
+  "source": "shaders/01-the-same-shaders-in-wgsl",
+  "tags": [
+   "topic::shaders",
+   "src::notebook::shaders-01"
+  ],
+  "nb": "shaders/01",
+  "variants": [
+   {
+    "front": "Write `shade`: an orange circle, (1.0, 0.6, 0.1), of radius 0.3 around the middle, on navy, (0.1, 0.1, 0.3). Blend the two colors with `mix`.",
+    "setup": "",
+    "solution": "fn shade(pos: vec2f) -> vec3f {\n    let x = (pos.x - size.x / 2.0) / size.y;\n    let y = (pos.y - size.y / 2.0) / size.y;\n    let d = sqrt(x * x + y * y);\n    let t = step(0.3, d);\n    let inside = vec3f(1.0, 0.6, 0.1);\n    let outside = vec3f(0.1, 0.1, 0.3);\n    return mix(inside, outside, t);\n}",
+    "tests": "120 200\n60 40"
+   },
+   {
+    "front": "Write `shade`: a teal circle, (0.0, 0.5, 0.5), of radius 0.4 around the middle, on white. Blend the two colors with `mix`.",
+    "setup": "",
+    "solution": "fn shade(pos: vec2f) -> vec3f {\n    let x = (pos.x - size.x / 2.0) / size.y;\n    let y = (pos.y - size.y / 2.0) / size.y;\n    let d = sqrt(x * x + y * y);\n    let t = step(0.4, d);\n    let inside = vec3f(0.0, 0.5, 0.5);\n    let outside = vec3f(1.0, 1.0, 1.0);\n    return mix(inside, outside, t);\n}",
+    "tests": "120 200\n60 40"
+   }
+  ]
+ },
+ {
+  "front": "Write `inside_circle(x: f32, y: f32, cx: f32, cy: f32, radius: f32) -> f32`: 1.0 for a pixel inside the circle with center (cx, cy), and 0.0 outside it.",
+  "setup": "fn shade(pos: vec2f) -> vec3f {\n    let x = (pos.x - size.x / 2.0) / size.y;\n    let y = (pos.y - size.y / 2.0) / size.y;\n    let t = inside_circle(x, y, -0.4, 0.1, 0.25);\n    let inside = vec3f(1.0, 0.6, 0.1);\n    let outside = vec3f(0.1, 0.1, 0.3);\n    return mix(outside, inside, t);\n}",
+  "solution": "fn inside_circle(x: f32, y: f32, cx: f32, cy: f32, radius: f32) -> f32 {\n    let dx = x - cx;\n    let dy = y - cy;\n    let d = sqrt(dx * dx + dy * dy);\n    return 1.0 - step(radius, d);\n}",
+  "tests": "120 200\n60 40",
+  "notes": "Each argument is written with its type, and `-> f32` is the type returned; `step` is 0 inside, so it is taken from 1.",
+  "source": "shaders/01-the-same-shaders-in-wgsl",
+  "tags": [
+   "topic::shaders",
+   "src::notebook::shaders-01"
+  ],
+  "nb": "shaders/01",
+  "variants": [
+   {
+    "front": "Write `inside_circle(x: f32, y: f32, cx: f32, cy: f32, radius: f32) -> f32`: 1.0 for a pixel inside the circle with center (cx, cy), and 0.0 outside it.",
+    "setup": "fn shade(pos: vec2f) -> vec3f {\n    let x = (pos.x - size.x / 2.0) / size.y;\n    let y = (pos.y - size.y / 2.0) / size.y;\n    let t = inside_circle(x, y, 0.3, -0.2, 0.15);\n    let inside = vec3f(1.0, 0.6, 0.1);\n    let outside = vec3f(0.1, 0.1, 0.3);\n    return mix(outside, inside, t);\n}",
+    "solution": "fn inside_circle(x: f32, y: f32, cx: f32, cy: f32, radius: f32) -> f32 {\n    let dx = x - cx;\n    let dy = y - cy;\n    let d = sqrt(dx * dx + dy * dy);\n    return 1.0 - step(radius, d);\n}",
+    "tests": "120 200\n60 40"
+   }
+  ]
+ },
+ {
+  "front": "Write `shade`: an orange circle, (1.0, 0.6, 0.1), of radius 0.25 at (−0.4, 0.1), on navy, (0.1, 0.1, 0.3).",
+  "setup": "fn inside_circle(x: f32, y: f32, cx: f32, cy: f32, radius: f32) -> f32 {\n    let dx = x - cx;\n    let dy = y - cy;\n    let d = sqrt(dx * dx + dy * dy);\n    return 1.0 - step(radius, d);\n}",
+  "solution": "fn shade(pos: vec2f) -> vec3f {\n    let x = (pos.x - size.x / 2.0) / size.y;\n    let y = (pos.y - size.y / 2.0) / size.y;\n    let t = inside_circle(x, y, -0.4, 0.1, 0.25);\n    let inside = vec3f(1.0, 0.6, 0.1);\n    let outside = vec3f(0.1, 0.1, 0.3);\n    return mix(outside, inside, t);\n}",
+  "tests": "120 200\n60 40",
+  "notes": "The center is where the distance is measured from; y grows downward, so 0.1 is below the middle.",
+  "source": "shaders/01-the-same-shaders-in-wgsl",
+  "tags": [
+   "topic::shaders",
+   "src::notebook::shaders-01"
+  ],
+  "nb": "shaders/01",
+  "variants": [
+   {
+    "front": "Write `shade`: an orange circle, (1.0, 0.6, 0.1), of radius 0.2 at (0.4, 0), on navy, (0.1, 0.1, 0.3).",
+    "setup": "fn inside_circle(x: f32, y: f32, cx: f32, cy: f32, radius: f32) -> f32 {\n    let dx = x - cx;\n    let dy = y - cy;\n    let d = sqrt(dx * dx + dy * dy);\n    return 1.0 - step(radius, d);\n}",
+    "solution": "fn shade(pos: vec2f) -> vec3f {\n    let x = (pos.x - size.x / 2.0) / size.y;\n    let y = (pos.y - size.y / 2.0) / size.y;\n    let t = inside_circle(x, y, 0.4, 0.0, 0.2);\n    let inside = vec3f(1.0, 0.6, 0.1);\n    let outside = vec3f(0.1, 0.1, 0.3);\n    return mix(outside, inside, t);\n}",
+    "tests": "120 200\n60 40"
+   },
+   {
+    "front": "Write `shade`: an orange circle, (1.0, 0.6, 0.1), of radius 0.15 at (0, −0.3), on navy, (0.1, 0.1, 0.3).",
+    "setup": "fn inside_circle(x: f32, y: f32, cx: f32, cy: f32, radius: f32) -> f32 {\n    let dx = x - cx;\n    let dy = y - cy;\n    let d = sqrt(dx * dx + dy * dy);\n    return 1.0 - step(radius, d);\n}",
+    "solution": "fn shade(pos: vec2f) -> vec3f {\n    let x = (pos.x - size.x / 2.0) / size.y;\n    let y = (pos.y - size.y / 2.0) / size.y;\n    let t = inside_circle(x, y, 0.0, -0.3, 0.15);\n    let inside = vec3f(1.0, 0.6, 0.1);\n    let outside = vec3f(0.1, 0.1, 0.3);\n    return mix(outside, inside, t);\n}",
+    "tests": "120 200\n60 40"
+   }
+  ]
+ },
+ {
+  "front": "Write `shade`: three orange circles, (1.0, 0.6, 0.1), on navy, (0.1, 0.1, 0.3), drawn as one shape: radius 0.3 at (−0.15, 0), radius 0.3 at (0.15, 0), and radius 0.15 at (0, −0.3).",
+  "setup": "fn inside_circle(x: f32, y: f32, cx: f32, cy: f32, radius: f32) -> f32 {\n    let dx = x - cx;\n    let dy = y - cy;\n    let d = sqrt(dx * dx + dy * dy);\n    return 1.0 - step(radius, d);\n}",
+  "solution": "fn shade(pos: vec2f) -> vec3f {\n    let x = (pos.x - size.x / 2.0) / size.y;\n    let y = (pos.y - size.y / 2.0) / size.y;\n    let c0 = inside_circle(x, y, -0.15, 0.0, 0.3);\n    let c1 = inside_circle(x, y, 0.15, 0.0, 0.3);\n    let c2 = inside_circle(x, y, 0.0, -0.3, 0.15);\n    let t = max(max(c0, c1), c2);\n    let inside = vec3f(1.0, 0.6, 0.1);\n    let outside = vec3f(0.1, 0.1, 0.3);\n    return mix(outside, inside, t);\n}",
+  "tests": "120 200\n60 40",
+  "notes": "`max` takes two numbers: a pixel is in either circle when the larger of its two numbers is 1.",
+  "source": "shaders/01-the-same-shaders-in-wgsl",
+  "tags": [
+   "topic::shaders",
+   "src::notebook::shaders-01"
+  ],
+  "nb": "shaders/01",
+  "variants": [
+   {
+    "front": "Write `shade`: two orange circles, (1.0, 0.6, 0.1), on navy, (0.1, 0.1, 0.3), drawn as one shape: radius 0.3 at (−0.15, 0) and radius 0.3 at (0.15, 0).",
+    "setup": "fn inside_circle(x: f32, y: f32, cx: f32, cy: f32, radius: f32) -> f32 {\n    let dx = x - cx;\n    let dy = y - cy;\n    let d = sqrt(dx * dx + dy * dy);\n    return 1.0 - step(radius, d);\n}",
+    "solution": "fn shade(pos: vec2f) -> vec3f {\n    let x = (pos.x - size.x / 2.0) / size.y;\n    let y = (pos.y - size.y / 2.0) / size.y;\n    let c0 = inside_circle(x, y, -0.15, 0.0, 0.3);\n    let c1 = inside_circle(x, y, 0.15, 0.0, 0.3);\n    let t = max(c0, c1);\n    let inside = vec3f(1.0, 0.6, 0.1);\n    let outside = vec3f(0.1, 0.1, 0.3);\n    return mix(outside, inside, t);\n}",
+    "tests": "120 200\n60 40"
+   },
+   {
+    "front": "Write `shade`: two orange circles, (1.0, 0.6, 0.1), on navy, (0.1, 0.1, 0.3): radius 0.2 at (−0.3, 0.1) and radius 0.1 at (0.3, −0.1).",
+    "setup": "fn inside_circle(x: f32, y: f32, cx: f32, cy: f32, radius: f32) -> f32 {\n    let dx = x - cx;\n    let dy = y - cy;\n    let d = sqrt(dx * dx + dy * dy);\n    return 1.0 - step(radius, d);\n}",
+    "solution": "fn shade(pos: vec2f) -> vec3f {\n    let x = (pos.x - size.x / 2.0) / size.y;\n    let y = (pos.y - size.y / 2.0) / size.y;\n    let c0 = inside_circle(x, y, -0.3, 0.1, 0.2);\n    let c1 = inside_circle(x, y, 0.3, -0.1, 0.1);\n    let t = max(c0, c1);\n    let inside = vec3f(1.0, 0.6, 0.1);\n    let outside = vec3f(0.1, 0.1, 0.3);\n    return mix(outside, inside, t);\n}",
+    "tests": "120 200\n60 40"
+   }
+  ]
+ },
+ {
+  "front": "Write `inside_circle(p: vec2f, center: vec2f, radius: f32) -> f32`: 1.0 for a pixel at `p` inside the circle, and 0.0 outside it.",
+  "setup": "fn shade(pos: vec2f) -> vec3f {\n    let p = (pos - size / 2.0) / size.y;\n    let t = inside_circle(p, vec2f(-0.4, 0.1), 0.25);\n    let inside = vec3f(1.0, 0.6, 0.1);\n    let outside = vec3f(0.1, 0.1, 0.3);\n    return mix(outside, inside, t);\n}",
+  "solution": "fn inside_circle(p: vec2f, center: vec2f, radius: f32) -> f32 {\n    return 1.0 - step(radius, length(p - center));\n}",
+  "tests": "120 200\n60 40",
+  "notes": "Arithmetic on a `vec2f` is done to both numbers at once, and `length(p - center)` is the distance between the two points.",
+  "source": "shaders/01-the-same-shaders-in-wgsl",
+  "tags": [
+   "topic::shaders",
+   "src::notebook::shaders-01"
+  ],
+  "nb": "shaders/01",
+  "variants": [
+   {
+    "front": "Write `inside_circle(p: vec2f, center: vec2f, radius: f32) -> f32`: 1.0 for a pixel at `p` inside the circle, and 0.0 outside it.",
+    "setup": "fn shade(pos: vec2f) -> vec3f {\n    let p = (pos - size / 2.0) / size.y;\n    let t = inside_circle(p, vec2f(0.3, -0.2), 0.15);\n    let inside = vec3f(1.0, 0.6, 0.1);\n    let outside = vec3f(0.1, 0.1, 0.3);\n    return mix(outside, inside, t);\n}",
+    "solution": "fn inside_circle(p: vec2f, center: vec2f, radius: f32) -> f32 {\n    return 1.0 - step(radius, length(p - center));\n}",
+    "tests": "120 200\n60 40"
+   }
+  ]
+ },
+ {
+  "front": "Write `shade`: two orange circles, (1.0, 0.6, 0.1), on navy, (0.1, 0.1, 0.3), drawn as one shape: radius 0.3 at (−0.15, 0) and radius 0.3 at (0.15, 0). Work out the pixel's place as one `vec2f`, `p`, measured from the middle in units of the height.",
+  "setup": "fn inside_circle(p: vec2f, center: vec2f, radius: f32) -> f32 {\n    return 1.0 - step(radius, length(p - center));\n}",
+  "solution": "fn shade(pos: vec2f) -> vec3f {\n    let p = (pos - size / 2.0) / size.y;\n    let c0 = inside_circle(p, vec2f(-0.15, 0.0), 0.3);\n    let c1 = inside_circle(p, vec2f(0.15, 0.0), 0.3);\n    let t = max(c0, c1);\n    let inside = vec3f(1.0, 0.6, 0.1);\n    let outside = vec3f(0.1, 0.1, 0.3);\n    return mix(outside, inside, t);\n}",
+  "tests": "120 200\n60 40",
+  "notes": "`(pos - size / 2.0) / size.y` is x and y in one line.",
+  "source": "shaders/01-the-same-shaders-in-wgsl",
+  "tags": [
+   "topic::shaders",
+   "src::notebook::shaders-01"
+  ],
+  "nb": "shaders/01",
+  "variants": [
+   {
+    "front": "Write `shade`: an orange circle, (1.0, 0.6, 0.1), of radius 0.25 at (0.2, −0.1), on navy, (0.1, 0.1, 0.3). Work out the pixel's place as one `vec2f`, `p`, measured from the middle in units of the height.",
+    "setup": "fn inside_circle(p: vec2f, center: vec2f, radius: f32) -> f32 {\n    return 1.0 - step(radius, length(p - center));\n}",
+    "solution": "fn shade(pos: vec2f) -> vec3f {\n    let p = (pos - size / 2.0) / size.y;\n    let t = inside_circle(p, vec2f(0.2, -0.1), 0.25);\n    let inside = vec3f(1.0, 0.6, 0.1);\n    let outside = vec3f(0.1, 0.1, 0.3);\n    return mix(outside, inside, t);\n}",
+    "tests": "120 200\n60 40"
+   },
+   {
+    "front": "Write `shade`: two orange circles, (1.0, 0.6, 0.1), on navy, (0.1, 0.1, 0.3): radius 0.15 at (−0.4, −0.2) and radius 0.25 at (0.3, 0.1). Work out the pixel's place as one `vec2f`, `p`, measured from the middle in units of the height.",
+    "setup": "fn inside_circle(p: vec2f, center: vec2f, radius: f32) -> f32 {\n    return 1.0 - step(radius, length(p - center));\n}",
+    "solution": "fn shade(pos: vec2f) -> vec3f {\n    let p = (pos - size / 2.0) / size.y;\n    let c0 = inside_circle(p, vec2f(-0.4, -0.2), 0.15);\n    let c1 = inside_circle(p, vec2f(0.3, 0.1), 0.25);\n    let t = max(c0, c1);\n    let inside = vec3f(1.0, 0.6, 0.1);\n    let outside = vec3f(0.1, 0.1, 0.3);\n    return mix(outside, inside, t);\n}",
+    "tests": "120 200\n60 40"
+   }
+  ]
+ },
+ {
+  "front": "Write `shade`: an orange circle, (1.0, 0.6, 0.1), on navy, (0.1, 0.1, 0.3), around the middle, whose radius is `0.2 + 0.1 * sin(time)`.",
+  "setup": "fn inside_circle(p: vec2f, center: vec2f, radius: f32) -> f32 {\n    return 1.0 - step(radius, length(p - center));\n}",
+  "solution": "fn shade(pos: vec2f) -> vec3f {\n    let p = (pos - size / 2.0) / size.y;\n    let t = inside_circle(p, vec2f(0.0, 0.0), 0.2 + 0.1 * sin(time));\n    let inside = vec3f(1.0, 0.6, 0.1);\n    let outside = vec3f(0.1, 0.1, 0.3);\n    return mix(outside, inside, t);\n}",
+  "tests": "120 200\n120 200 1.5708\n120 200 4.7124",
+  "notes": "`time` is seconds since the shader started, the same for every pixel, like `size`.",
+  "source": "shaders/01-the-same-shaders-in-wgsl",
+  "tags": [
+   "topic::shaders",
+   "src::notebook::shaders-01"
+  ],
+  "nb": "shaders/01",
+  "variants": [
+   {
+    "front": "Write `shade`: an orange circle, (1.0, 0.6, 0.1), of radius 0.3 on navy, (0.1, 0.1, 0.3), whose center is at x = `0.4 * sin(time)`, y = 0.",
+    "setup": "fn inside_circle(p: vec2f, center: vec2f, radius: f32) -> f32 {\n    return 1.0 - step(radius, length(p - center));\n}",
+    "solution": "fn shade(pos: vec2f) -> vec3f {\n    let p = (pos - size / 2.0) / size.y;\n    let t = inside_circle(p, vec2f(0.4 * sin(time), 0.0), 0.3);\n    let inside = vec3f(1.0, 0.6, 0.1);\n    let outside = vec3f(0.1, 0.1, 0.3);\n    return mix(outside, inside, t);\n}",
+    "tests": "120 200\n120 200 1.5708\n120 200 4.7124"
+   },
+   {
+    "front": "Write `shade`: an orange circle, (1.0, 0.6, 0.1), of radius 0.15 on navy, (0.1, 0.1, 0.3), whose center is at x = 0, y = `0.3 * sin(time)`.",
+    "setup": "fn inside_circle(p: vec2f, center: vec2f, radius: f32) -> f32 {\n    return 1.0 - step(radius, length(p - center));\n}",
+    "solution": "fn shade(pos: vec2f) -> vec3f {\n    let p = (pos - size / 2.0) / size.y;\n    let t = inside_circle(p, vec2f(0.0, 0.3 * sin(time)), 0.15);\n    let inside = vec3f(1.0, 0.6, 0.1);\n    let outside = vec3f(0.1, 0.1, 0.3);\n    return mix(outside, inside, t);\n}",
+    "tests": "120 200\n120 200 1.5708\n120 200 4.7124"
+   }
+  ]
+ },
+ {
+  "front": "Write `shade`: an orange ring, (1.0, 0.6, 0.1), on navy, (0.1, 0.1, 0.3), around the middle: every pixel inside radius 0.4 and not inside radius 0.3.",
+  "setup": "fn inside_circle(p: vec2f, center: vec2f, radius: f32) -> f32 {\n    return 1.0 - step(radius, length(p - center));\n}",
+  "solution": "fn shade(pos: vec2f) -> vec3f {\n    let p = (pos - size / 2.0) / size.y;\n    let center = vec2f(0.0, 0.0);\n    let t = inside_circle(p, center, 0.4) - inside_circle(p, center, 0.3);\n    let inside = vec3f(1.0, 0.6, 0.1);\n    let outside = vec3f(0.1, 0.1, 0.3);\n    return mix(outside, inside, t);\n}",
+  "tests": "120 200\n60 40",
+  "notes": "Inside the large circle minus inside the small one: 1 − 1 where both hold, 1 − 0 in the ring.",
+  "source": "shaders/01-the-same-shaders-in-wgsl",
+  "tags": [
+   "topic::shaders",
+   "src::notebook::shaders-01"
+  ],
+  "nb": "shaders/01",
+  "variants": [
+   {
+    "front": "Write `shade`: an orange ring, (1.0, 0.6, 0.1), on navy, (0.1, 0.1, 0.3), with its center at (0.3, 0): every pixel inside radius 0.25 and not inside radius 0.2.",
+    "setup": "fn inside_circle(p: vec2f, center: vec2f, radius: f32) -> f32 {\n    return 1.0 - step(radius, length(p - center));\n}",
+    "solution": "fn shade(pos: vec2f) -> vec3f {\n    let p = (pos - size / 2.0) / size.y;\n    let center = vec2f(0.3, 0.0);\n    let t = inside_circle(p, center, 0.25) - inside_circle(p, center, 0.2);\n    let inside = vec3f(1.0, 0.6, 0.1);\n    let outside = vec3f(0.1, 0.1, 0.3);\n    return mix(outside, inside, t);\n}",
+    "tests": "120 200\n60 40"
+   },
+   {
+    "front": "Write `shade`: an orange ring, (1.0, 0.6, 0.1), on navy, (0.1, 0.1, 0.3), around the middle: every pixel inside radius 0.2 and not inside radius 0.1.",
+    "setup": "fn inside_circle(p: vec2f, center: vec2f, radius: f32) -> f32 {\n    return 1.0 - step(radius, length(p - center));\n}",
+    "solution": "fn shade(pos: vec2f) -> vec3f {\n    let p = (pos - size / 2.0) / size.y;\n    let center = vec2f(0.0, 0.0);\n    let t = inside_circle(p, center, 0.2) - inside_circle(p, center, 0.1);\n    let inside = vec3f(1.0, 0.6, 0.1);\n    let outside = vec3f(0.1, 0.1, 0.3);\n    return mix(outside, inside, t);\n}",
+    "tests": "120 200\n60 40"
+   }
+  ]
+ },
+ {
+  "front": "Write `shade`: a row of five orange circles, (1.0, 0.6, 0.1), of radius 0.1 on navy, (0.1, 0.1, 0.3), with centers at x = −0.6, −0.3, 0, 0.3 and 0.6, all at y = 0. Use a loop.",
+  "setup": "fn inside_circle(p: vec2f, center: vec2f, radius: f32) -> f32 {\n    return 1.0 - step(radius, length(p - center));\n}",
+  "solution": "fn shade(pos: vec2f) -> vec3f {\n    let p = (pos - size / 2.0) / size.y;\n    var t = 0.0;\n    for (var i = 0; i < 5; i++) {\n        let center = vec2f(-0.6 + 0.3 * f32(i), 0.0);\n        t = max(t, inside_circle(p, center, 0.1));\n    }\n    let inside = vec3f(1.0, 0.6, 0.1);\n    let outside = vec3f(0.1, 0.1, 0.3);\n    return mix(outside, inside, t);\n}",
+  "tests": "120 200\n60 40",
+  "notes": "`var` makes a name that can be assigned again, and `f32(i)` turns the loop's whole number into the kind of number x is.",
+  "source": "shaders/01-the-same-shaders-in-wgsl",
+  "tags": [
+   "topic::shaders",
+   "src::notebook::shaders-01"
+  ],
+  "nb": "shaders/01",
+  "variants": [
+   {
+    "front": "Write `shade`: a row of three orange circles, (1.0, 0.6, 0.1), of radius 0.15 on navy, (0.1, 0.1, 0.3), with centers at x = −0.4, 0 and 0.4, all at y = 0. Use a loop.",
+    "setup": "fn inside_circle(p: vec2f, center: vec2f, radius: f32) -> f32 {\n    return 1.0 - step(radius, length(p - center));\n}",
+    "solution": "fn shade(pos: vec2f) -> vec3f {\n    let p = (pos - size / 2.0) / size.y;\n    var t = 0.0;\n    for (var i = 0; i < 3; i++) {\n        let center = vec2f(-0.4 + 0.4 * f32(i), 0.0);\n        t = max(t, inside_circle(p, center, 0.15));\n    }\n    let inside = vec3f(1.0, 0.6, 0.1);\n    let outside = vec3f(0.1, 0.1, 0.3);\n    return mix(outside, inside, t);\n}",
+    "tests": "120 200\n60 40"
+   },
+   {
+    "front": "Write `shade`: a column of four orange circles, (1.0, 0.6, 0.1), of radius 0.08 on navy, (0.1, 0.1, 0.3), with centers at y = −0.3, −0.1, 0.1 and 0.3, all at x = 0. Use a loop.",
+    "setup": "fn inside_circle(p: vec2f, center: vec2f, radius: f32) -> f32 {\n    return 1.0 - step(radius, length(p - center));\n}",
+    "solution": "fn shade(pos: vec2f) -> vec3f {\n    let p = (pos - size / 2.0) / size.y;\n    var t = 0.0;\n    for (var i = 0; i < 4; i++) {\n        let center = vec2f(0.0, -0.3 + 0.2 * f32(i));\n        t = max(t, inside_circle(p, center, 0.08));\n    }\n    let inside = vec3f(1.0, 0.6, 0.1);\n    let outside = vec3f(0.1, 0.1, 0.3);\n    return mix(outside, inside, t);\n}",
+    "tests": "120 200\n60 40"
+   }
+  ]
+ },
+ {
+  "front": "Write `shade`: a background that goes from navy, (0.1, 0.1, 0.3), at the top of the picture to orange, (1.0, 0.6, 0.1), at the bottom, with a white circle of radius 0.12 at (0.3, −0.2) on it.",
+  "setup": "fn inside_circle(p: vec2f, center: vec2f, radius: f32) -> f32 {\n    return 1.0 - step(radius, length(p - center));\n}",
+  "solution": "fn shade(pos: vec2f) -> vec3f {\n    let p = (pos - size / 2.0) / size.y;\n    let top = vec3f(0.1, 0.1, 0.3);\n    let bottom = vec3f(1.0, 0.6, 0.1);\n    let sky = mix(top, bottom, p.y + 0.5);\n    let moon = inside_circle(p, vec2f(0.3, -0.2), 0.12);\n    return mix(sky, vec3f(1.0), moon);\n}",
+  "tests": "120 200\n60 40",
+  "notes": "`mix` takes any t from 0 to 1, and `p.y + 0.5` runs from 0 at the top edge to 1 at the bottom.",
+  "source": "shaders/01-the-same-shaders-in-wgsl",
+  "tags": [
+   "topic::shaders",
+   "src::notebook::shaders-01"
+  ],
+  "nb": "shaders/01",
+  "variants": [
+   {
+    "front": "Write `shade`: a background that goes from orange, (1.0, 0.6, 0.1), at the top of the picture to navy, (0.1, 0.1, 0.3), at the bottom, with a white circle of radius 0.1 at (−0.3, −0.1) on it.",
+    "setup": "fn inside_circle(p: vec2f, center: vec2f, radius: f32) -> f32 {\n    return 1.0 - step(radius, length(p - center));\n}",
+    "solution": "fn shade(pos: vec2f) -> vec3f {\n    let p = (pos - size / 2.0) / size.y;\n    let top = vec3f(1.0, 0.6, 0.1);\n    let bottom = vec3f(0.1, 0.1, 0.3);\n    let sky = mix(top, bottom, p.y + 0.5);\n    let moon = inside_circle(p, vec2f(-0.3, -0.1), 0.1);\n    return mix(sky, vec3f(1.0), moon);\n}",
+    "tests": "120 200\n60 40"
+   },
+   {
+    "front": "Write `shade`: a background that goes from navy, (0.1, 0.1, 0.3), at the top of the picture to orange, (1.0, 0.6, 0.1), at the bottom, with nothing on it.",
+    "setup": "fn inside_circle(p: vec2f, center: vec2f, radius: f32) -> f32 {\n    return 1.0 - step(radius, length(p - center));\n}",
+    "solution": "fn shade(pos: vec2f) -> vec3f {\n    let p = (pos - size / 2.0) / size.y;\n    let top = vec3f(0.1, 0.1, 0.3);\n    let bottom = vec3f(1.0, 0.6, 0.1);\n    return mix(top, bottom, p.y + 0.5);\n}",
+    "tests": "120 200\n60 40"
+   }
+  ]
+ }
+]

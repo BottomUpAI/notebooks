@@ -4,7 +4,7 @@ Three layers (docs/superpowers/specs/2026-11-30-one-drill-engine-design.md):
 
   Kind      what is specific to one sort of card: where its due cards come from, how
             a card is shown, how an answer is checked, what the reference is.
-            Kinds live beside their cards (exec_cards, lean_cards, cell_cards)
+            Kinds live beside their cards (exec_cards, lean_cards, cell_cards, shader_cards)
             and are looked up here by key.
   Review    one card being reviewed. Every rule lives here: how a grade is decided,
             what giving up and explaining do, what a miss is, when a card is left
@@ -32,12 +32,13 @@ import card_times
 GOOD, HARD, AGAIN = 3, 2, 1
 LABEL = {GOOD: "Good", HARD: "Hard", AGAIN: "Again"}
 
-KEYS = ("code", "lean", "dsa", "ml")
+KEYS = ("code", "lean", "dsa", "ml", "shader")
 REGISTRY = {  # key -> (module, a callable there that takes no arguments and returns the Kind)
     "code": ("exec_cards", "CodeKind"),
     "lean": ("lean_cards", "LeanKind"),
     "dsa": ("cell_cards", "dsa_kind"),
     "ml": ("cell_cards", "ml_kind"),
+    "shader": ("shader_cards", "ShaderKind"),
 }
 
 
@@ -72,7 +73,7 @@ class Verdict:
 
 
 class Kind:
-    key = ""            # what he types to choose it: code, lean, dsa, ml
+    key = ""            # what he types to choose it: code, lean, dsa, ml, shader
     log_name = ""       # the kind in drill/card-times.jsonl
     rules = ""          # the entry of explainer.KIND_RULES that explains it
     preformatted = False  # the front is shown as typed, not as Markdown
@@ -290,7 +291,7 @@ class Session:
         return f"Done: {t[GOOD]} good, {t[HARD]} hard, {t[AGAIN]} again."
 
 
-SHOWN_AS = {"code": "Tensors", "lean": "Lean", "dsa": "DSA", "ml": "ML"}   # the day file's names for the kinds
+SHOWN_AS = {"code": "Tensors", "lean": "Lean", "dsa": "DSA", "ml": "ML", "shader": "Shaders"}   # the day file's names for the kinds
 
 
 def unseen_line(kinds) -> str:

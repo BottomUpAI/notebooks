@@ -14,6 +14,8 @@ It runs every kind (CELL_KINDS), one at a time or all mixed together (tools/dril
            (blank-line-separated cases; see tools/code_checks.py).
     ml     the same note type in the deck Boot Camp::ML.
     lean   Natural Number Game steps and proofs (tools/lean_cards.py).
+    shader WGSL shaders, rendered on the GPU and compared with the card's picture
+           (tools/shader_cards.py).
 
 In a notebook:
     %run bootstrap.py
@@ -272,7 +274,7 @@ def ml_kind() -> CellKind:
     return CellKind("ml", "ml", ML_DECK)
 
 
-CELL_KINDS = ALL = ("code", "lean", "dsa", "ml")   # the kinds the cell drill runs: all of them
+CELL_KINDS = ALL = ("code", "lean", "dsa", "ml", "shader")   # the kinds the cell drill runs: all of them
 ONE_LINE = ("code",)   # these show their own reference after a pass: the note, and the card's version if his differs
 
 

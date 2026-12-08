@@ -1,0 +1,404 @@
+[
+ {
+  "front": "`mine: (2, 3, 3)`, a picture 2 tall and 3 wide. The color of its top-right pixel.",
+  "setup": "import numpy as np\nmine = np.arange(18).reshape(2, 3, 3) / 20",
+  "answer": "mine[0, 2]",
+  "alts": [
+   "mine[0, -1]"
+  ],
+  "compare": "allclose",
+  "notes": "A picture is indexed `[row, col]`, and what is there is the pixel's color: three numbers.",
+  "nb": "shaders/00",
+  "source": "shaders/00-one-pixel-at-a-time",
+  "tags": [
+   "topic::shaders",
+   "src::notebook::shaders-00"
+  ],
+  "variants": [
+   {
+    "front": "`mine: (2, 3, 3)`, a picture 2 tall and 3 wide. The color of its bottom-left pixel.",
+    "setup": "import numpy as np\nmine = np.arange(18).reshape(2, 3, 3) / 20",
+    "answer": "mine[1, 0]",
+    "alts": [
+     "mine[-1, 0]"
+    ],
+    "compare": "allclose"
+   },
+   {
+    "front": "`mine: (4, 6, 3)`, a picture 4 tall and 6 wide. The green of the pixel in row 2, column 5.",
+    "setup": "import numpy as np\nmine = np.arange(72).reshape(4, 6, 3) / 80",
+    "answer": "mine[2, 5, 1]",
+    "alts": [
+     "mine[2, -1, 1]"
+    ],
+    "compare": "allclose"
+   }
+  ]
+ },
+ {
+  "front": "`col`, `width`: one column of a picture `width` pixels wide. Its u: how far across the picture its center is, from 0 to 1.",
+  "setup": "col, width = 4, 5",
+  "answer": "(col + 0.5) / width",
+  "alts": [],
+  "compare": "allclose",
+  "notes": "u is measured to the pixel's center: the column plus a half, over the width.",
+  "nb": "shaders/00",
+  "source": "shaders/00-one-pixel-at-a-time",
+  "tags": [
+   "topic::shaders",
+   "src::notebook::shaders-00"
+  ],
+  "variants": [
+   {
+    "front": "`row`, `height`: one row of a picture `height` pixels tall. Its v: how far down the picture its center is, from 0 to 1.",
+    "setup": "row, height = 119, 120",
+    "answer": "(row + 0.5) / height",
+    "alts": [],
+    "compare": "allclose"
+   },
+   {
+    "front": "`width`: the width of a picture, in pixels. The u of every column, as an array of `width` numbers.",
+    "setup": "import numpy as np\nwidth = 5",
+    "answer": "(np.arange(width) + 0.5) / width",
+    "alts": [],
+    "compare": "allclose"
+   }
+  ]
+ },
+ {
+  "front": "`u`, `v`: every pixel's u and v, each `(3, 5)`. With `rgb(r, g, b)`: the picture whose blue is v, with red and green 0.",
+  "setup": "import numpy as np\ndef rgb(r, g, b):\n    r, g, b = np.broadcast_arrays(r, g, b)\n    return np.stack([r, g, b], axis=-1).astype(float)\nu, v = np.meshgrid((np.arange(5) + 0.5) / 5, (np.arange(3) + 0.5) / 3)\n",
+  "answer": "rgb(0, 0, v)",
+  "alts": [],
+  "compare": "allclose",
+  "notes": "`rgb` stacks three grids into a picture, and a plain number is repeated for every pixel.",
+  "nb": "shaders/00",
+  "source": "shaders/00-one-pixel-at-a-time",
+  "tags": [
+   "topic::shaders",
+   "src::notebook::shaders-00"
+  ],
+  "variants": [
+   {
+    "front": "`u`, `v`: every pixel's u and v, each `(3, 5)`. With `rgb(r, g, b)`: the picture whose red is u, with green and blue 0.",
+    "setup": "import numpy as np\ndef rgb(r, g, b):\n    r, g, b = np.broadcast_arrays(r, g, b)\n    return np.stack([r, g, b], axis=-1).astype(float)\nu, v = np.meshgrid((np.arange(5) + 0.5) / 5, (np.arange(3) + 0.5) / 3)\n",
+    "answer": "rgb(u, 0, 0)",
+    "alts": [],
+    "compare": "allclose"
+   },
+   {
+    "front": "`u`, `v`: every pixel's u and v, each `(4, 6)`. With `rgb(r, g, b)`: the picture whose red is u and green is v, with blue 0.",
+    "setup": "import numpy as np\ndef rgb(r, g, b):\n    r, g, b = np.broadcast_arrays(r, g, b)\n    return np.stack([r, g, b], axis=-1).astype(float)\nu, v = np.meshgrid((np.arange(6) + 0.5) / 6, (np.arange(4) + 0.5) / 4)\n",
+    "answer": "rgb(u, v, 0)",
+    "alts": [],
+    "compare": "allclose"
+   }
+  ]
+ },
+ {
+  "front": "`v`: every pixel's v, `(12, 20)`. With `step(edge, x)`: the grid that is 0 where v is below 0.25 and 1 everywhere else.",
+  "setup": "import numpy as np\ndef step(edge, x):\n    return np.where(x < edge, 0.0, 1.0)\nu, v = np.meshgrid((np.arange(20) + 0.5) / 20, (np.arange(12) + 0.5) / 12)\n",
+  "answer": "step(0.25, v)",
+  "alts": [],
+  "compare": "allclose",
+  "notes": "`step(edge, x)`: 0 below the edge, 1 from the edge onward. The edge comes first.",
+  "nb": "shaders/00",
+  "source": "shaders/00-one-pixel-at-a-time",
+  "tags": [
+   "topic::shaders",
+   "src::notebook::shaders-00"
+  ],
+  "variants": [
+   {
+    "front": "`u`: every pixel's u, `(12, 20)`. With `step(edge, x)`: the grid that is 0 where u is below 0.5 and 1 everywhere else.",
+    "setup": "import numpy as np\ndef step(edge, x):\n    return np.where(x < edge, 0.0, 1.0)\nu, v = np.meshgrid((np.arange(20) + 0.5) / 20, (np.arange(12) + 0.5) / 12)\n",
+    "answer": "step(0.5, u)",
+    "alts": [],
+    "compare": "allclose"
+   },
+   {
+    "front": "`v`: every pixel's v, `(12, 20)`. With `step(edge, x)`: how many pixels have v of 0.25 or more.",
+    "setup": "import numpy as np\ndef step(edge, x):\n    return np.where(x < edge, 0.0, 1.0)\nu, v = np.meshgrid((np.arange(20) + 0.5) / 20, (np.arange(12) + 0.5) / 12)\n",
+    "answer": "step(0.25, v).sum()",
+    "alts": [],
+    "compare": "allclose"
+   }
+  ]
+ },
+ {
+  "front": "`edge`: a number; `x`: an array. Without `step`: 0.0 where `x` is below `edge`, and 1.0 everywhere else.",
+  "setup": "import numpy as np\nedge = 0.5\nx = np.array([0.1, 0.3, 0.5, 0.7, 0.9])",
+  "answer": "np.where(x < edge, 0.0, 1.0)",
+  "alts": [
+   "(x >= edge).astype(float)",
+   "(x >= edge) * 1.0"
+  ],
+  "compare": "allclose",
+  "notes": "`step` is a `where` on a comparison: 0.0 where x is below the edge, 1.0 elsewhere.",
+  "nb": "shaders/00",
+  "source": "shaders/00-one-pixel-at-a-time",
+  "tags": [
+   "topic::shaders",
+   "src::notebook::shaders-00"
+  ],
+  "variants": [
+   {
+    "front": "`edge`: a number; `x`: a grid `(3, 5)`. Without `step`: 0.0 where `x` is below `edge`, and 1.0 everywhere else.",
+    "setup": "import numpy as np\nedge = 0.4\nx = (np.arange(15).reshape(3, 5) + 0.5) / 15",
+    "answer": "np.where(x < edge, 0.0, 1.0)",
+    "alts": [
+     "(x >= edge).astype(float)"
+    ],
+    "compare": "allclose"
+   }
+  ]
+ },
+ {
+  "front": "`u`, `v`: every pixel's u and v, each `(3, 5)`. Every pixel's distance from the middle of the picture, the point (0.5, 0.5).",
+  "setup": "import numpy as np\nu, v = np.meshgrid((np.arange(5) + 0.5) / 5, (np.arange(3) + 0.5) / 3)\n",
+  "answer": "np.sqrt((u - 0.5) ** 2 + (v - 0.5) ** 2)",
+  "alts": [
+   "np.hypot(u - 0.5, v - 0.5)"
+  ],
+  "compare": "allclose",
+  "notes": "The distance is the square root of across squared plus down squared, each measured from the point.",
+  "nb": "shaders/00",
+  "source": "shaders/00-one-pixel-at-a-time",
+  "tags": [
+   "topic::shaders",
+   "src::notebook::shaders-00"
+  ],
+  "variants": [
+   {
+    "front": "`u`, `v`: every pixel's u and v, each `(3, 5)`. Every pixel's distance from the top-left corner, the point (0, 0).",
+    "setup": "import numpy as np\nu, v = np.meshgrid((np.arange(5) + 0.5) / 5, (np.arange(3) + 0.5) / 3)\n",
+    "answer": "np.sqrt(u ** 2 + v ** 2)",
+    "alts": [
+     "np.hypot(u, v)"
+    ],
+    "compare": "allclose"
+   },
+   {
+    "front": "`u`, `v`: every pixel's u and v, each `(4, 6)`. Every pixel's distance from the middle of the left edge, the point (0, 0.5).",
+    "setup": "import numpy as np\nu, v = np.meshgrid((np.arange(6) + 0.5) / 6, (np.arange(4) + 0.5) / 4)\n",
+    "answer": "np.sqrt(u ** 2 + (v - 0.5) ** 2)",
+    "alts": [
+     "np.hypot(u, v - 0.5)"
+    ],
+    "compare": "allclose"
+   }
+  ]
+ },
+ {
+  "front": "`d`: every pixel's distance from the middle, `(12, 20)`. With `step(edge, x)`: 1 for the pixels closer than 0.3, and 0 for the rest.",
+  "setup": "import numpy as np\ndef step(edge, x):\n    return np.where(x < edge, 0.0, 1.0)\nu, v = np.meshgrid((np.arange(20) + 0.5) / 20, (np.arange(12) + 0.5) / 12)\nd = np.sqrt((u - 0.5) ** 2 + (v - 0.5) ** 2)",
+  "answer": "1 - step(0.3, d)",
+  "alts": [],
+  "compare": "allclose",
+  "notes": "`step(0.3, d)` is 0 inside the circle, so inside is 1 minus it.",
+  "nb": "shaders/00",
+  "source": "shaders/00-one-pixel-at-a-time",
+  "tags": [
+   "topic::shaders",
+   "src::notebook::shaders-00"
+  ],
+  "variants": [
+   {
+    "front": "`d`: every pixel's distance from the middle, `(12, 20)`. With `step(edge, x)`: how many pixels are closer than 0.25.",
+    "setup": "import numpy as np\ndef step(edge, x):\n    return np.where(x < edge, 0.0, 1.0)\nu, v = np.meshgrid((np.arange(20) + 0.5) / 20, (np.arange(12) + 0.5) / 12)\nd = np.sqrt((u - 0.5) ** 2 + (v - 0.5) ** 2)",
+    "answer": "(1 - step(0.25, d)).sum()",
+    "alts": [],
+    "compare": "allclose"
+   }
+  ]
+ },
+ {
+  "front": "`width`, `height`: a picture's size in pixels. The x of every column: how far its center is from the middle of the picture, in units of the height.",
+  "setup": "import numpy as np\nwidth, height = 5, 3",
+  "answer": "(np.arange(width) + 0.5 - width / 2) / height",
+  "alts": [],
+  "compare": "allclose",
+  "notes": "x and y measure from the middle, and both are divided by the height, so a circle comes out round.",
+  "nb": "shaders/00",
+  "source": "shaders/00-one-pixel-at-a-time",
+  "tags": [
+   "topic::shaders",
+   "src::notebook::shaders-00"
+  ],
+  "variants": [
+   {
+    "front": "`width`, `height`: a picture's size in pixels. The y of every row: how far its center is from the middle of the picture, in units of the height.",
+    "setup": "import numpy as np\nwidth, height = 5, 3",
+    "answer": "(np.arange(height) + 0.5 - height / 2) / height",
+    "alts": [],
+    "compare": "allclose"
+   },
+   {
+    "front": "`col`, `width`, `height`: one column of a picture. Its x: how far its center is from the middle of the picture, in units of the height.",
+    "setup": "col, width, height = 4, 5, 3",
+    "answer": "(col + 0.5 - width / 2) / height",
+    "alts": [],
+    "compare": "allclose"
+   }
+  ]
+ },
+ {
+  "front": "`a`, `b`: two colors; `t`: a number from 0 to 1. Without `mix`: the color `t` of the way from `a` to `b`.",
+  "setup": "import numpy as np\na = np.array([0.1, 0.1, 0.3])\nb = np.array([1.0, 0.6, 0.1])\nt = 0.25",
+  "answer": "a * (1 - t) + b * t",
+  "alts": [
+   "a + (b - a) * t"
+  ],
+  "compare": "allclose",
+  "notes": "`mix(a, b, t)` is a · (1 − t) + b · t: a when t is 0, b when t is 1.",
+  "nb": "shaders/00",
+  "source": "shaders/00-one-pixel-at-a-time",
+  "tags": [
+   "topic::shaders",
+   "src::notebook::shaders-00"
+  ],
+  "variants": [
+   {
+    "front": "`navy`, `orange`: two colors. With `mix(a, b, t)`: the color a quarter of the way from `navy` to `orange`.",
+    "setup": "import numpy as np\ndef mix(a, b, t):\n    t = np.asarray(t)[..., None]\n    return np.asarray(a) * (1 - t) + np.asarray(b) * t\nnavy = np.array([0.1, 0.1, 0.3])\norange = np.array([1.0, 0.6, 0.1])\n",
+    "answer": "mix(navy, orange, 0.25)",
+    "alts": [],
+    "compare": "allclose"
+   },
+   {
+    "front": "`navy`, `orange`: two colors. With `mix(a, b, t)`: the color three quarters of the way from `orange` to `navy`.",
+    "setup": "import numpy as np\ndef mix(a, b, t):\n    t = np.asarray(t)[..., None]\n    return np.asarray(a) * (1 - t) + np.asarray(b) * t\nnavy = np.array([0.1, 0.1, 0.3])\norange = np.array([1.0, 0.6, 0.1])\n",
+    "answer": "mix(orange, navy, 0.75)",
+    "alts": [
+     "mix(navy, orange, 0.25)"
+    ],
+    "compare": "allclose"
+   }
+  ]
+ },
+ {
+  "front": "`x`, `y`: every pixel's x and y, each `(12, 20)`. With `step(edge, x)`: 1 for the pixels inside the circle of radius 0.25 at (−0.4, 0.1), and 0 for the rest.",
+  "setup": "import numpy as np\ndef step(edge, x):\n    return np.where(x < edge, 0.0, 1.0)\nx, y = np.meshgrid((np.arange(20) + 0.5 - 20 / 2) / 12, (np.arange(12) + 0.5 - 12 / 2) / 12)\n",
+  "answer": "1 - step(0.25, np.sqrt((x + 0.4) ** 2 + (y - 0.1) ** 2))",
+  "alts": [
+   "1 - step(0.25, np.hypot(x + 0.4, y - 0.1))",
+   "1 - step(0.25, np.sqrt((x - -0.4) ** 2 + (y - 0.1) ** 2))"
+  ],
+  "compare": "allclose",
+  "notes": "To move a circle, measure the distance to its center: across is x − cx and down is y − cy.",
+  "nb": "shaders/00",
+  "source": "shaders/00-one-pixel-at-a-time",
+  "tags": [
+   "topic::shaders",
+   "src::notebook::shaders-00"
+  ],
+  "variants": [
+   {
+    "front": "`x`, `y`: every pixel's x and y, each `(12, 20)`. With `step(edge, x)`: 1 for the pixels inside the circle of radius 0.3 at (0.4, 0), and 0 for the rest.",
+    "setup": "import numpy as np\ndef step(edge, x):\n    return np.where(x < edge, 0.0, 1.0)\nx, y = np.meshgrid((np.arange(20) + 0.5 - 20 / 2) / 12, (np.arange(12) + 0.5 - 12 / 2) / 12)\n",
+    "answer": "1 - step(0.3, np.sqrt((x - 0.4) ** 2 + y ** 2))",
+    "alts": [
+     "1 - step(0.3, np.hypot(x - 0.4, y))"
+    ],
+    "compare": "allclose"
+   },
+   {
+    "front": "`x`, `y`: every pixel's x and y, each `(12, 20)`. With `inside_circle(x, y, cx, cy, radius)`: how many pixels are inside the circle of radius 0.25 at (−0.4, 0.1).",
+    "setup": "import numpy as np\ndef step(edge, x):\n    return np.where(x < edge, 0.0, 1.0)\ndef inside_circle(x, y, cx, cy, radius):\n    return 1 - step(radius, np.sqrt((x - cx) ** 2 + (y - cy) ** 2))\nx, y = np.meshgrid((np.arange(20) + 0.5 - 20 / 2) / 12, (np.arange(12) + 0.5 - 12 / 2) / 12)\n",
+    "answer": "inside_circle(x, y, -0.4, 0.1, 0.25).sum()",
+    "alts": [],
+    "compare": "allclose"
+   }
+  ]
+ },
+ {
+  "front": "`left`, `right`: two circles, each a grid of 0s and 1s. The grid that is 1 for the pixels inside at least one of them.",
+  "setup": "import numpy as np\ndef step(edge, x):\n    return np.where(x < edge, 0.0, 1.0)\ndef inside_circle(x, y, cx, cy, radius):\n    return 1 - step(radius, np.sqrt((x - cx) ** 2 + (y - cy) ** 2))\nx, y = np.meshgrid((np.arange(20) + 0.5 - 20 / 2) / 12, (np.arange(12) + 0.5 - 12 / 2) / 12)\nleft = inside_circle(x, y, -0.15, 0, 0.3)\nright = inside_circle(x, y, 0.15, 0, 0.3)",
+  "answer": "np.maximum(left, right)",
+  "alts": [],
+  "compare": "allclose",
+  "notes": "A pixel is in one circle or the other when the larger of its two numbers is 1.",
+  "nb": "shaders/00",
+  "source": "shaders/00-one-pixel-at-a-time",
+  "tags": [
+   "topic::shaders",
+   "src::notebook::shaders-00"
+  ],
+  "variants": [
+   {
+    "front": "`left`, `right`, `top`: three circles, each a grid of 0s and 1s. The grid that is 1 for the pixels inside at least one of them.",
+    "setup": "import numpy as np\ndef step(edge, x):\n    return np.where(x < edge, 0.0, 1.0)\ndef inside_circle(x, y, cx, cy, radius):\n    return 1 - step(radius, np.sqrt((x - cx) ** 2 + (y - cy) ** 2))\nx, y = np.meshgrid((np.arange(20) + 0.5 - 20 / 2) / 12, (np.arange(12) + 0.5 - 12 / 2) / 12)\nleft = inside_circle(x, y, -0.15, 0, 0.3)\nright = inside_circle(x, y, 0.15, 0, 0.3)\ntop = inside_circle(x, y, 0, -0.3, 0.15)",
+    "answer": "np.maximum(np.maximum(left, right), top)",
+    "alts": [
+     "np.maximum.reduce([left, right, top])"
+    ],
+    "compare": "allclose"
+   },
+   {
+    "front": "`left`, `right`: two circles, each a grid of 0s and 1s. How many pixels are inside at least one of them.",
+    "setup": "import numpy as np\ndef step(edge, x):\n    return np.where(x < edge, 0.0, 1.0)\ndef inside_circle(x, y, cx, cy, radius):\n    return 1 - step(radius, np.sqrt((x - cx) ** 2 + (y - cy) ** 2))\nx, y = np.meshgrid((np.arange(20) + 0.5 - 20 / 2) / 12, (np.arange(12) + 0.5 - 12 / 2) / 12)\nleft = inside_circle(x, y, -0.3, 0, 0.3)\nright = inside_circle(x, y, 0.2, 0.1, 0.2)",
+    "answer": "np.maximum(left, right).sum()",
+    "alts": [],
+    "compare": "allclose"
+   }
+  ]
+ },
+ {
+  "front": "`x`, `y`: every pixel's x and y, each `(24, 40)`. With `inside_circle(x, y, cx, cy, radius)`: 1 for the pixels of the ring around the middle, inside radius 0.4 and not inside radius 0.3.",
+  "setup": "import numpy as np\ndef step(edge, x):\n    return np.where(x < edge, 0.0, 1.0)\ndef inside_circle(x, y, cx, cy, radius):\n    return 1 - step(radius, np.sqrt((x - cx) ** 2 + (y - cy) ** 2))\nx, y = np.meshgrid((np.arange(40) + 0.5 - 40 / 2) / 24, (np.arange(24) + 0.5 - 24 / 2) / 24)\n",
+  "answer": "inside_circle(x, y, 0, 0, 0.4) - inside_circle(x, y, 0, 0, 0.3)",
+  "alts": [],
+  "compare": "allclose",
+  "notes": "The ring is the large circle with the small one taken out: 1 − 1 where both hold, 1 − 0 between.",
+  "nb": "shaders/00",
+  "source": "shaders/00-one-pixel-at-a-time",
+  "tags": [
+   "topic::shaders",
+   "src::notebook::shaders-00"
+  ],
+  "variants": [
+   {
+    "front": "`x`, `y`: every pixel's x and y, each `(24, 40)`. With `inside_circle(x, y, cx, cy, radius)`: 1 for the pixels of the ring with its center at (0.3, 0), inside radius 0.25 and not inside radius 0.15.",
+    "setup": "import numpy as np\ndef step(edge, x):\n    return np.where(x < edge, 0.0, 1.0)\ndef inside_circle(x, y, cx, cy, radius):\n    return 1 - step(radius, np.sqrt((x - cx) ** 2 + (y - cy) ** 2))\nx, y = np.meshgrid((np.arange(40) + 0.5 - 40 / 2) / 24, (np.arange(24) + 0.5 - 24 / 2) / 24)\n",
+    "answer": "inside_circle(x, y, 0.3, 0, 0.25) - inside_circle(x, y, 0.3, 0, 0.15)",
+    "alts": [],
+    "compare": "allclose"
+   }
+  ]
+ },
+ {
+  "front": "`y`: every pixel's y, `(12, 20)`, from −0.5 at the top edge to 0.5 at the bottom. With `mix(a, b, t)`: the picture that goes from `navy` at the top to `orange` at the bottom.",
+  "setup": "import numpy as np\ndef mix(a, b, t):\n    t = np.asarray(t)[..., None]\n    return np.asarray(a) * (1 - t) + np.asarray(b) * t\nnavy = np.array([0.1, 0.1, 0.3])\norange = np.array([1.0, 0.6, 0.1])\nx, y = np.meshgrid((np.arange(20) + 0.5 - 20 / 2) / 12, (np.arange(12) + 0.5 - 12 / 2) / 12)\n",
+  "answer": "mix(navy, orange, y + 0.5)",
+  "alts": [],
+  "compare": "allclose",
+  "notes": "`mix` takes any t from 0 to 1, and its first color can be a whole picture.",
+  "nb": "shaders/00",
+  "source": "shaders/00-one-pixel-at-a-time",
+  "tags": [
+   "topic::shaders",
+   "src::notebook::shaders-00"
+  ],
+  "variants": [
+   {
+    "front": "`sky`: a picture `(12, 20, 3)`; `moon`: a circle, a grid of 0s and 1s. With `mix(a, b, t)`: `sky` with the circle painted white on it.",
+    "setup": "import numpy as np\ndef step(edge, x):\n    return np.where(x < edge, 0.0, 1.0)\ndef mix(a, b, t):\n    t = np.asarray(t)[..., None]\n    return np.asarray(a) * (1 - t) + np.asarray(b) * t\ndef inside_circle(x, y, cx, cy, radius):\n    return 1 - step(radius, np.sqrt((x - cx) ** 2 + (y - cy) ** 2))\nnavy = np.array([0.1, 0.1, 0.3])\norange = np.array([1.0, 0.6, 0.1])\nx, y = np.meshgrid((np.arange(20) + 0.5 - 20 / 2) / 12, (np.arange(12) + 0.5 - 12 / 2) / 12)\nsky = mix(navy, orange, y + 0.5)\nmoon = inside_circle(x, y, 0.3, -0.2, 0.12)",
+    "answer": "mix(sky, (1, 1, 1), moon)",
+    "alts": [
+     "mix(sky, np.ones(3), moon)",
+     "mix(sky, [1, 1, 1], moon)"
+    ],
+    "compare": "allclose"
+   },
+   {
+    "front": "`y`: every pixel's y, `(12, 20)`, from −0.5 at the top edge to 0.5 at the bottom. With `mix(a, b, t)`: the picture that goes from `orange` at the top to `navy` at the bottom.",
+    "setup": "import numpy as np\ndef mix(a, b, t):\n    t = np.asarray(t)[..., None]\n    return np.asarray(a) * (1 - t) + np.asarray(b) * t\nnavy = np.array([0.1, 0.1, 0.3])\norange = np.array([1.0, 0.6, 0.1])\nx, y = np.meshgrid((np.arange(20) + 0.5 - 20 / 2) / 12, (np.arange(12) + 0.5 - 12 / 2) / 12)\n",
+    "answer": "mix(orange, navy, y + 0.5)",
+    "alts": [
+     "mix(navy, orange, 0.5 - y)"
+    ],
+    "compare": "allclose"
+   }
+  ]
+ }
+]
