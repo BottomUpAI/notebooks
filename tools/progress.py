@@ -17,11 +17,13 @@ topics. The pace comes from two readings of the course's percent in the day file
 an indented line under the MathAcademy given:
 
       - Course: Mathematical Foundations III, 61%
-      - Course: Mathematical Foundations III, 61%, MathAcademy's estimate: April 2027
+      - Course: Mathematical Foundations III, 61%, 11.1 topics a week (156 lessons, Sep 1 to Dec 7), MathAcademy's estimate: April 2027
 
-Until there are two readings a week apart, the pace is the one MathAcademy's own estimate
-implies. Topics already known from an earlier course are not credited, so the dates run late
-rather than early.
+The pace is taken from two readings a week apart when there are two; before that, from the
+pace the line states (lessons counted in MathAcademy's activity log); failing both, from the
+one MathAcademy's own estimate implies. That estimate also gives a slower lane when it is
+slower. Several orders of courses are drawn (PATHS). Topics already known from an earlier
+course are not credited, so the dates run late rather than early.
 """
 
 from __future__ import annotations
@@ -56,12 +58,23 @@ TOPICS = {
     "Discrete Mathematics": 143,
     "Differential Equations": 159,
 }
-# The courses after the current one, in order. Each one's prerequisite is the one before it.
-PATH = ("Linear Algebra", "Multivariable Calculus", "Probability & Statistics", "Methods of Proof")
-COURSE_COLOR = ("#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17")
+# Orders of courses after the current one. In each, a course comes after its prerequisites
+# (mathacademy.com/courses). The first is the one the slow and every-day lanes use.
+PATHS = {
+    "Full chain": ("Linear Algebra", "Multivariable Calculus", "Probability & Statistics", "Methods of Proof", "Discrete Mathematics"),
+    "Proofs early": ("Linear Algebra", "Methods of Proof", "Multivariable Calculus", "Probability & Statistics", "Discrete Mathematics"),
+    "ML course first": ("Mathematics for Machine Learning", "Methods of Proof", "Discrete Mathematics"),
+}
+PATH = PATHS["Full chain"]
+# A course keeps its color in every lane. The current course takes the first.
+COURSE_COLOR = {"Linear Algebra": "#f47230", "Multivariable Calculus": "#00b894", "Probability & Statistics": "#f2a600",
+                "Methods of Proof": "#ee7fac", "Discrete Mathematics": "#008a17", "Mathematics for Machine Learning": "#6a4ce2",
+                "Differential Equations": "#ec4647"}
+NOW_COLOR = "#257de0"
 XP_LINE = re.compile(r"^- \[[xX]\] MathAcademy:.*?(\d+) XP", re.M)
 DONE_LINE = re.compile(r"^- \[[xX]\] MathAcademy:", re.M)
-COURSE_LINE = re.compile(r"^\s+- Course: (.+?), (\d+(?:\.\d+)?)%(?:, MathAcademy's estimate: (\w+) (\d{4}))?\s*$", re.M)
+COURSE_LINE = re.compile(r"^\s+- Course: (.+?), (\d+(?:\.\d+)?)%(?:, (\d+(?:\.\d+)?) topics a week(?: \(([^)]*)\))?)?"
+                         r"(?:, MathAcademy's estimate: (\w+) (\d{4}))?\s*$", re.M)
 MONTHS = {m: i for i, m in enumerate(("January", "February", "March", "April", "May", "June", "July", "August",
                                       "September", "October", "November", "December"), 1)}
 MARKS = ((date(2028, 6, 21), "summer 2028"), (date(2028, 9, 22), "fall 2028"))
@@ -173,21 +186,33 @@ def xp_by_day(files: list[tuple[date, str]], today: date, days: int = 28) -> tup
     return span, xp, done
 
 
-def readings(files: list[tuple[date, str]]) -> list[tuple[date, str, float, date | None]]:
-    """Every `Course:` line: (day, course, percent, MathAcademy's own estimate if the line gives one)."""
+def readings(files: list[tuple[date, str]]) -> list[tuple]:
+    """Every `Course:` line: (day, course, percent, MathAcademy's own estimate if the line gives one,
+    (topics a week, where that was counted) if the line states a pace)."""
     out = []
     for day, text in files:
-        for course, percent, month, year in COURSE_LINE.findall(text):
+        for course, percent, weekly, counted, month, year in COURSE_LINE.findall(text):
             estimate = date(int(year), MONTHS[month], 15) if month in MONTHS else None
-            out.append((day, course, float(percent), estimate))
+            out.append((day, course, float(percent), estimate, (float(weekly), counted) if weekly else None))
     return out
 
 
-def pace(seen: list[tuple[date, str, float, date | None]]) -> tuple[str, float, float, str] | None:
+def estimate_pace(seen: list[tuple]) -> tuple[float, date] | None:
+    """(topics a day, the date) that MathAcademy's own estimate for the current course implies."""
+    if not seen:
+        return None
+    day, course, percent = seen[-1][:3]
+    estimate = next((r[3] for r in reversed(seen) if r[1] == course and r[3]), None)
+    if not estimate or estimate <= day or course not in TOPICS:
+        return None
+    return (100 - percent) / 100 * TOPICS[course] / (estimate - day).days, estimate
+
+
+def pace(seen: list[tuple]) -> tuple[str, float, float, str] | None:
     """(course, percent now, topics a day, where the pace came from), from the latest readings."""
     if not seen:
         return None
-    day, course, percent, _ = seen[-1]
+    day, course, percent = seen[-1][:3]
     topics = TOPICS.get(course)
     if not topics:
         return None
@@ -196,10 +221,12 @@ def pace(seen: list[tuple[date, str, float, date | None]]) -> tuple[str, float, 
     if first:
         rate = (percent - first[2]) / 100 * topics / (day - first[0]).days
         return course, percent, rate, f"your readings of {first[0]:%b} {first[0].day} and {day:%b} {day.day}"
-    estimate = next((r[3] for r in reversed(same) if r[3]), None)
-    if estimate and estimate > day:
-        rate = (100 - percent) / 100 * topics / (estimate - day).days
-        return course, percent, rate, f"MathAcademy's own estimate ({estimate:%B %Y})"
+    stated = next((r[4] for r in reversed(same) if len(r) > 4 and r[4]), None)
+    if stated:
+        return course, percent, stated[0] / 7, stated[1] or "the pace in the day file"
+    implied = estimate_pace(seen)
+    if implied:
+        return course, percent, implied[0], f"MathAcademy's own estimate ({implied[1]:%B %Y})"
     return None
 
 
@@ -347,7 +374,8 @@ def chart_timeline(lanes: list[tuple[str, list]], today: date) -> bytes:
     import matplotlib.dates as mdates
 
     fig, ax = _figure(8, 0.9 + 0.62 * len(lanes))
-    courses = [name for name, _, _ in lanes[0][1]]
+    now = lanes[0][1][0][0]
+    drawn = set()
     last = max(max(end for _, _, end in spans) for _, spans in lanes)
     right = min(max(last, date(2028, 12, 31)), date(2030, 12, 31))
     for y, (_, spans) in enumerate(lanes):
@@ -355,9 +383,10 @@ def chart_timeline(lanes: list[tuple[str, list]], today: date) -> bytes:
             if start >= right:
                 continue
             a, b = mdates.date2num(start), mdates.date2num(min(end, right))
-            ax.barh(y, b - a - 4, left=a + 2, height=0.5, color=COURSE_COLOR[courses.index(name) % len(COURSE_COLOR)],
-                    label=name if y == 0 else None)
-            if end <= right:
+            ax.barh(y, b - a - 4, left=a + 2, height=0.5, color=NOW_COLOR if name == now else COURSE_COLOR.get(name, QUIET),
+                    label=None if name in drawn else name)
+            drawn.add(name)
+            if end <= right and b - a > 0.085 * (mdates.date2num(right) - mdates.date2num(today)):   # room for the words
                 ax.text(b - 6, y + 0.36, f"{end:%b} {end.year}", ha="right", va="top", fontsize=7, color=QUIET)
     for n, (day, words) in enumerate(MARKS):
         if today < day < right:      # the first label sits left of its line and the next right, so they never meet
@@ -372,7 +401,7 @@ def chart_timeline(lanes: list[tuple[str, list]], today: date) -> bytes:
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%b %Y"))
     ax.xaxis.grid(True, color=GRID, linewidth=0.8)
     ax.set_title("MathAcademy: when each course would end", loc="left", fontsize=10, fontweight="bold", pad=22)
-    ax.legend(frameon=False, ncols=3, loc="upper left", bbox_to_anchor=(0, -0.28), fontsize=8, handlelength=1, columnspacing=1.2)
+    ax.legend(frameon=False, ncols=3, loc="upper left", bbox_to_anchor=(0, -0.55 / (0.3 + 0.62 * len(lanes))), fontsize=8, handlelength=1, columnspacing=1.2)
     return _png(fig)
 
 
@@ -393,18 +422,27 @@ def math_part(files, today: date) -> tuple[list[str], dict[str, bytes]]:
                 "`  - Course: Mathematical Foundations III, 61%` under the MathAcademy given.", ""]
         return out, images
     course, percent, rate, source = found
-    lanes = [("At the measured pace", timeline(course, percent, rate, today))]
-    if 0 < done < len(span):
-        lanes.append(("If every day were a done day", timeline(course, percent, rate * len(span) / done, today)))
+    lanes = lanes_for(course, percent, rate, today, estimate_pace(readings(files)), done / len(span))
     images["courses.png"] = chart_timeline(lanes, today)
-    out += ["![When each MathAcademy course would end](attachment:courses.png)", "",
-            "| Course | Topics | " + " | ".join(name for name, _ in lanes) + " |", "|---|---|" + "---|" * len(lanes)]
-    for i, (name, _, _) in enumerate(lanes[0][1]):
-        ends = " | ".join(f"{spans[i][2]:%b} {spans[i][2].year}" for _, spans in lanes)
-        out.append(f"| {name}{f' (the {100 - percent:.0f}% left)' if i == 0 else ''} | {TOPICS[name]} | {ends} |")
-    out += ["", f"The pace is {rate * 7:.1f} topics a week, from {source}. A course is counted in topics, and topics "
+    out += ["![When each MathAcademy course would end, for several orders of courses](attachment:courses.png)", "",
+            "| Order and pace | Each course and the month it would end |", "|---|---|"]
+    for name, spans in lanes:
+        out.append(f"| {name} | " + " · ".join(f"{c} {end:%b} {end.year}" for c, _, end in spans) + " |")
+    out += ["", f"The measured pace is {rate * 7:.1f} topics a week, from {source}. A course is counted in topics, and topics "
             "you already know from an earlier course are not credited, so these run late rather than early.", ""]
     return out, images
+
+
+def lanes_for(course: str, percent: float, rate: float, today: date, implied=None, done_share: float = 0) -> list[tuple[str, list]]:
+    """The lanes of the timeline: each order of courses at the measured pace, then the first order
+    at the slower pace MathAcademy's estimate implies, and at the pace of doing it every day."""
+    first = next(iter(PATHS))
+    lanes = [(name, timeline(course, percent, rate, today, path)) for name, path in PATHS.items()]
+    if implied and implied[0] < rate * 0.95:
+        lanes.append((f"{first}, at MathAcademy's estimate", timeline(course, percent, implied[0], today)))
+    if 0 < done_share < 1:
+        lanes.append((f"{first}, done every day", timeline(course, percent, rate / done_share, today)))
+    return lanes
 
 
 def section(root: Path, today: date, start: str = "", rows=(), fetch=None) -> tuple[str, dict[str, bytes]]:

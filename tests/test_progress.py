@@ -59,15 +59,31 @@ def test_xp_and_done_days_come_from_the_ticked_mathacademy_line():
 
 def test_pace_prefers_two_readings_a_week_apart_and_falls_back_to_the_sites_estimate():
     seen = progress.readings(FILES)
-    assert seen == [(date(2026, 11, 28), "Mathematical Foundations III", 55.0, None),
-                    (TODAY, "Mathematical Foundations III", 61.0, date(2027, 4, 15))]
+    assert seen == [(date(2026, 11, 28), "Mathematical Foundations III", 55.0, None, None),
+                    (TODAY, "Mathematical Foundations III", 61.0, date(2027, 4, 15), None)]
     course, percent, rate, source = progress.pace(seen)
     assert (course, percent) == ("Mathematical Foundations III", 61.0)
     assert abs(rate - 0.06 * 323 / 10) < 1e-9 and source == "your readings of Nov 28 and Dec 8"
     course, percent, rate, source = progress.pace(seen[1:])
     assert abs(rate - 0.39 * 323 / 128) < 1e-9 and source == "MathAcademy's own estimate (April 2027)"
-    assert progress.pace([]) is None and progress.pace([(TODAY, "Mathematical Foundations III", 61.0, None)]) is None
-    assert progress.pace([(TODAY, "A course not in the table", 10.0, date(2027, 4, 15))]) is None
+    assert progress.pace([]) is None and progress.pace([(TODAY, "Mathematical Foundations III", 61.0, None, None)]) is None
+    assert progress.pace([(TODAY, "A course not in the table", 10.0, date(2027, 4, 15), None)]) is None
+
+
+def test_a_pace_stated_on_the_course_line_beats_the_sites_estimate_which_becomes_the_slow_lane():
+    line = "  - Course: Mathematical Foundations III, 61%, 11.2 topics a week (156 lessons, Sep 1 to Dec 7), MathAcademy's estimate: April 2027\n"
+    seen = progress.readings([(TODAY, line)])
+    course, percent, rate, source = progress.pace(seen)
+    assert abs(rate - 1.6) < 1e-9 and source == "156 lessons, Sep 1 to Dec 7"
+    implied = progress.estimate_pace(seen)
+    assert abs(implied[0] - 0.39 * 323 / 128) < 1e-9 and implied[1] == date(2027, 4, 15)
+    lanes = progress.lanes_for(course, percent, rate, TODAY, implied, done_share=0.5)
+    assert [name for name, _ in lanes] == ["Full chain", "Proofs early", "ML course first",
+                                           "Full chain, at MathAcademy's estimate", "Full chain, done every day"]
+    ends = {name: spans[-1][2] for name, spans in lanes}
+    assert ends["Full chain"] == ends["Proofs early"]                      # the same courses in another order
+    assert ends["Full chain, done every day"] < ends["Full chain"] < ends["Full chain, at MathAcademy's estimate"]
+    assert all(spans[0][0] == "Mathematical Foundations III" for _, spans in lanes)
 
 
 def test_the_timeline_runs_the_rest_of_this_course_and_then_the_path_end_to_end():
@@ -86,5 +102,5 @@ def test_the_section_draws_what_it_has_and_is_empty_with_nothing(tmp_path, monke
     text, images = progress.section(tmp_path, TODAY, 'start(new={"code": 2})', fetch=lambda: {"Code": [3, 5]})
     assert text.startswith("## Progress\n") and sorted(images) == ["answers.png", "cards.png", "courses.png", "xp.png"]
     assert all(png.startswith(b"\x89PNG") for png in images.values())
-    assert "| Mathematical Foundations III (the 39% left) | 323 | Apr 2027 | " in text
+    assert "| Full chain | Mathematical Foundations III Apr 2027 · Linear Algebra Oct 2027 · " in text
     assert "### Notebooks" not in text
