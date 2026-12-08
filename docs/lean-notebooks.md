@@ -1,22 +1,28 @@
 # Lean lesson notebooks: the Natural Number Game, a world to a notebook
 
-Status: a design for Nathan to approve, with one world built so it is concrete (`lean/03-multiplication-world.ipynb`, branch `lean-game-notebooks`). Written Dec 8, 2026. Nothing here is on `main`, and no `index.yaml` was added or changed.
+Status, Dec 8, 2026: five worlds are built on the branch `lean-game-notebooks` (Tutorial, Addition, Multiplication, Power, Implication). Four are not (Advanced Addition, ≤, Advanced Multiplication, Algorithm). Nothing here is on `main`, and no `index.yaml` was added or changed.
 
-The idea: each world of the [Natural Number Game](https://adam.math.hhu.de/#/g/leanprover-community/nng4) becomes a lesson notebook. He types a proof in a cell, Lean checks it on this machine with the checker the Lean cards already use, and the cell shows the goal after each line. One place to work, and a place where a question can be asked.
+The idea: each world of the [Natural Number Game](https://adam.math.hhu.de/#/g/leanprover-community/nng4) becomes a lesson notebook. He types a proof in a cell, Lean checks it on this machine with the checker the Lean cards use, and the cell shows the goal after each line. One place to work, and a place where a question can be asked. The aim is the game's coverage and then well past it, not a replica of the game.
 
-## Decisions for Nathan
+## What Nathan decided (Dec 8)
 
-These are open. Each has what was done on the branch in the meantime, so the prototype could be built.
+| Question | Decision |
+| --- | --- |
+| Are a game's statements, lemma names and level order "copies of other people's problem statements"? | No. The rule in `CLAUDE.md` is about the prose that surrounds a problem: introductions, hints, explanations. Statements, names and order may be taken, with credit. Prose is always written fresh. |
+| Mathlib | Yes. It is installed, outside the repository (see "Mathlib"). |
+| Tutorial and Addition, which he has done in the browser | Built as notebooks 01 and 02, with the most care, so every existing card has a notebook. |
+| `ℕ` or `MyNat` | Goals show `ℕ`. Notebook 01 says once that it is the game's own type, named `MyNat` in the Lean file, and why. |
+| Strict replication of any game | Not wanted. Nothing is copied from the GPL Set Theory Game, so its license question does not arise. Go deeper where a game is thin. |
+| Axioms in `NNG.lean` with the proofs in the tests | Kept. |
+| A copy of the Apache license in `lean/` | Not added. |
+| The tracker reading `%%prove N` cells | Kept. |
 
-1. **Do the game's theorem statements count as "other people's problem statements"?** `CLAUDE.md` says copies of those are not kept here. `lean/NNG.lean` and `lean/cards01.json` already carry the game's statements, names and order, with attribution, so the prototype follows that practice: statements, names, level order and unlock order are taken; every sentence of prose is written fresh. If the rule is meant to cover the statements too, the whole approach (and the existing cards) needs rethinking. See "License and text".
-2. **Should a copy of the Apache 2.0 license sit in `lean/`?** `lean/NNG.lean` follows the game's Lean closely enough that it may be a derivative work, and Apache 2.0 section 4 asks that recipients of a derivative work get a copy of the license and a note of what changed. The file's header names the source and the license, and no license file was added. Suggested: add `lean/NNG4-LICENSE`, as `arena-preparation/einops-basics/` does. I am not sure it is required; it costs nothing.
-3. **A world's lemmas as axioms.** From Multiplication World on, `lean/NNG.lean` states each level's lemma as an `axiom`, and `tests/test_lean_worlds.py` proves each one from the lemmas before it. That keeps the answers out of the file beside the notebook. The earlier worlds keep their proofs in `NNG.lean`, as they were. The other way is to keep writing proofs into `NNG.lean`, where he could read them.
-4. **`%%prove N` cells.** The proof is typed under a cell magic, not inside a Python string, and `tools/tracker.py` now reads `%%prove N` as well as `check.exN(`. The plain form `check.ex1("rw [...]")` works too. If he would sooner keep the tracker untouched, the notebooks can use the plain form and the magic can go.
-5. **`MyNat` or `ℕ`.** The game writes `ℕ`; `NNG.lean`, the cards and this notebook write `MyNat`. Adding the notation is one line, but it changes how every goal prints, including the fronts of the 25 cards the next time they are added. Left as `MyNat`.
-6. **Mathlib.** Not installed, and nothing was downloaded. Seven of the nine worlds can be done in plain Lean. Advanced Multiplication World and Algorithm World use `tauto` and `contrapose`, which plain Lean 4.36.0 does not have (tried: "unknown tactic"). Every other game on the server requires Mathlib in its lakefile. Mathlib is a large download and brings a different, slower way to run a check (how much slower was not measured). It is his call whether and when.
-7. **Tutorial and Addition.** He has finished both in the browser and has cards for them. Building notebooks 01 and 02 anyway would give those 25 cards the notebook that `docs/decks.md` says every card has (its table lists Lean as "Decide"). Suggested: yes, after Power World, since they need nothing new.
-8. **Where the other games go.** Suggested: a subject folder for each game, added to `tracker.SUBJECTS["Lean"]`. Not built.
-9. **Stricter `rfl`.** The game's own `rfl` and `rw` files compile in plain Lean (see "Fidelity"). Copying the game's `Rfl.lean` into the repo would make `rfl` exactly the game's, at the price of keeping a file of someone else's code here under its license. Not done; on the cases tried, the two behave the same.
+## Open questions
+
+1. **Tagging the cards in Anki.** The dry run is below ("Cards"). Writing the tags makes six cards that have never been shown wait until notebooks 01 and 02 are finished. He has done both worlds in the browser, so he may want those six sooner; then finish the notebooks first, or leave the tags off until he has.
+2. **`succ_inj` and `zero_ne_succ`.** The game gives these two to the player. Here they are proved in `NNG.lean` in ordinary Lean, outside the game's tactics. The game has him re-prove `succ_inj` later, in Algorithm World, with `pred`. Fine for now; it matters when that world is built.
+3. **Where Algorithm World goes.** The game lists it last, but its level files are imported by Advanced Addition, so in the game's own dependency order it comes before worlds 06 to 08. Number it 06 (dependency order) or 09 (the listing's order)? The table in section 4 uses the listing's order.
+4. **The four worlds not built**, and the series proposed in section 6: which first.
 
 ## 1. License and text
 
@@ -38,79 +44,66 @@ Licenses were read from each repository's `LICENSE` file and from what GitHub re
 | Hilbert Geometry Game | `mmasdeu/geometry` | 4 / 36 | MIT text, "Copyright 2023 Jon Eugster" | 4.7.0 | yes |
 | Vector Calculus in Lean | `andrewpringle/LEAN-Server-Vector-Calculus-Game` | 16 / 96 | MIT text, "Copyright 2023 Jon Eugster" | 4.36.0 | yes |
 
-The engine itself, `leanprover-community/lean4game`, is GPL-3.0. Nothing of it is used.
+The engine itself, `leanprover-community/lean4game`, is GPL-3.0. Nothing of it is used. "Needs Mathlib" means the lakefile requires it; whether every level truly uses it was not checked.
 
-"Needs Mathlib" means the lakefile requires it. Whether every level of a game truly uses it was not checked.
+Five of the MIT files name only Jon Eugster, the author of the template the games start from. Credit for those games should name the authors from the game's own credits page, not from `LICENSE`.
 
-Things to know about this table:
-
-- **Five of the MIT files name only Jon Eugster**, the author of the template the games start from. The game's own authors did not add their names. The license still covers the repository, but the copyright line is the template's, so credit for those games should name the authors from the game's own credits page, not from `LICENSE`.
-- **Set Theory Game is GPL.** Copying its Lean source (definitions, custom tactics) into this repository would put those files under the GPL. Theorem statements alone are a different matter, and I am not sure where the line falls. Ask before building that game.
-- **None of these licenses forbids copying the prose**, with attribution. The line below is stricter than the licenses, because the repository's own rule is.
-
-### The proposed line
+### The line
 
 | Taken from the game | Written fresh |
 | --- | --- |
-| Each level's theorem statement, as Lean (`theorem mul_one (m : MyNat) : m * 1 = m`) | Every sentence of prose: meanings, worked instances, cautions, section headings |
+| Each level's theorem statement, as Lean (`theorem mul_one (m : ℕ) : m * 1 = m`) | Every sentence of prose: meanings, worked instances, cautions, section headings |
 | The lemma names (`mul_one`, `zero_mul`) and the world's name | The worked examples, which use statements that are not the levels' |
-| The order of the levels, and which lemma and tactic is available at each | The exercise prompts ("multiplying by 1 changes nothing") |
-| The definitions' shape: a number type with `zero` and `succ`, addition and multiplication as two axioms each | The reference proofs, written for the tests and checked by Lean |
+| The order of the levels, and which lemma and tactic is available at each | The exercise prompts |
+| The definitions' shape: a number type with `zero` and `succ`; `+`, `*` and `^` as two axioms each | The reference proofs, written for the tests and checked by Lean |
+| | Extra exercises between the game's levels (four in notebook 01, two in notebook 02) |
 
-Not taken: level introductions, hints, conclusions, tactic and theorem documentation, level titles where they are sentences, images. To write the prototype, the level files were read for their `Statement`, `NewTactic` and `NewTheorem` lines only, with a script that prints nothing else.
+Not taken: level introductions, hints, conclusions, tactic and theorem documentation, images. The level files were read for their `Statement`, `NewTactic` and `NewTheorem` lines only, with a script that prints nothing else.
 
-**Attribution each notebook carries**, in its first cell: the game's name and link, its creators as the game credits them, the repository and its license, and one sentence saying the statements, names and order are the game's and the text is not. The checks file and `NNG.lean` say the same in their headers. The existing cards carry a `source` line already.
-
-**Unsure, for him to decide:** whether statements-plus-order is "a copy of other people's problem statements" under the repository's rule (decision 1); whether a license file is owed (decision 2); and the GPL game.
+**Attribution each notebook carries**, in its first cell: the game's name and link, its creators as the game credits them, the repository and its license, which exercises are the game's levels, and one sentence saying the statements, names and order are the game's and the text is not. The checks files and `NNG.lean` say the same in their headers.
 
 ## 2. Fidelity to the game's Lean
 
-### What `lean/NNG.lean` does today
+`lean/NNG.lean` is a plain Lean file, no imports, that rebuilds what the game's player sees:
 
-It is a plain Lean file, no imports, that rebuilds what the game's player sees:
+- its own `MyNat`, written and printed `ℕ`, with `zero` and `succ`, and numerals through a sealed `ofNat`, so `rfl` cannot unfold `2`;
+- `+`, `*` and `^` as `opaque` functions known only through the game's two axioms each;
+- `rw` redefined to rewrite and stop; `induction n with d hd` as the game's one-line form; `nth_rewrite`;
+- one `-- @world` line per world and one `-- @lemma` line per lemma, in the game's order.
 
-- its own `MyNat` with `zero` and `succ`, and numerals through a sealed `ofNat`, so `rfl` cannot unfold `2`;
-- `add` and (new on this branch) `mul` as `opaque` functions known only through the game's two axioms each, so `rfl` cannot compute with them;
-- `rw` redefined to rewrite and stop, without the `rfl` that Lean's own `rw` tries afterward;
-- `induction n with d hd` as the game's one-line form, leaving goals about `0` and `succ d`;
-- `nth_rewrite`, and field notation off so goals print `succ d`, not `d.succ`.
+`tools/lean_check.py` does the rest before Lean runs.
 
-`tools/lean_check.py` does the rest before Lean runs: it cuts the file after the last lemma the level may use, and it refuses any tactic the game has not unlocked by that level, and any form the game does not use.
+**What a level sees.** A level sees its own world's lemmas so far and every lemma of the worlds its world stands on (`DEPENDS`), and nothing else. Implication World stands on Addition only, so `mul_comm` is an unknown name there, as in the game. The table so far, from the imports of the game's level files: Tutorial → Addition → Multiplication → Power, and Addition → Implication. The map the game draws is computed by its engine and was not compared with this.
 
-### Where it differs from the game
+**What a level may type.** Each world unlocks tactics (`WORLD_TACTICS`), and each tactic has a shape. `rfl`, `rw`, `nth_rewrite`, `repeat` and `induction` are held to the game's exact forms. From Implication World on, `exact`, `apply`, `intro` and `symm` take terms, so they are held to this: a term is names, numerals, brackets and the arithmetic signs. No dots, so no `Nat.rec` and no `h.symm`; and `by`, `fun`, `show`, `from` and `sorry` are refused anywhere in an answer. A name from Lean's own library with no dot in it (`absurd`, `congrArg`) is not refused. Such a proof is still a proof, but it is not the game's.
 
-| | The game | Here | Matters when |
-| --- | --- | --- | --- |
-| The type's name | `ℕ` | `MyNat` | always, on screen (decision 5) |
-| Induction's goals | tagged `zero` and `succ` | tagged `base` and `step` | on screen only |
-| `rfl` | a version limited to what is plainly equal | Lean's own, held back by the sealed numerals and opaque operations | tested the same on six goals (below); not proved the same in general |
-| What is unlocked | by level, following the map of worlds | by level, in one line through the file | from Implication World on, where the map branches |
-| Automatic names | every hypothesis reachable (`tactic.hygienic false`) | Lean's default | from Implication World on (`intro`, `cases`) |
-| Later tactics | `exact`, `apply`, `intro`, `symm`, `cases … with`, `use`, `left`, `right`, `have`, `tauto`, `simp`, `simp_add`, `trivial`, `contrapose`, `decide` | none yet | Implication World on |
+**Where it still differs from the game.**
 
-Tested on this branch with `rfl`: it closes `a = a`, and refuses `2 = succ 1`, `0 + 0 = 0`, `a * 0 = 0`, `2 * 2 = 4` and `0 = zero`. The game's own `Rfl.lean`, run here, also refused `2 = succ 1` and `a + 0 = a`; for the other four the game's answer is my reading of that file, and the game itself was not run.
+| | The game | Here |
+| --- | --- | --- |
+| Induction's goals | tagged `zero` and `succ` | tagged `base` and `step` |
+| `rfl` | a version limited to what is plainly equal | Lean's own, held back by the sealed numerals and opaque operations. Tested the same on six goals; not proved the same in general. |
+| Unlocking | level by level | tactics by world, lemmas by level. Three levels are a little looser: the first two of Tutorial World may use `one_eq_succ_zero`, and the tactics of a world are all there from its first level. |
+| Automatic names | every hypothesis reachable | Lean's default. It has not mattered yet. |
+| `succ_inj`, `zero_ne_succ` | proved from `pred` and `is_zero` | proved from how the type is built (open question 2) |
+| Power World, level 10 | a joke level with a pretend tactic | left out |
 
-### Can the game's own package be used?
+**The game's own package** was not built, and is no longer needed: the plain prelude plus single Mathlib tactic files does what the worlds so far need. Earlier findings stand: the game's `Rfl.lean` compiles in plain Lean, and `Rw.lean` does once one unused Mathlib import is removed.
 
-Tried, as far as was allowed without downloading Mathlib:
+## Mathlib
 
-- **Worked:** the installed Lean is 4.36.0, which is the game's toolchain. The game's `Game/Tactic/Rfl.lean` compiles unchanged with plain `lean`. Its `Game/Tactic/Rw.lean` compiles once its one Mathlib import line is removed (nothing in the file uses it). With both loaded, `rw [add_zero]` left `succ a = succ a` open, and `rfl` refused `2 = succ 1` and `a + 0 = a`, as `NNG.lean` does.
-- **Did not work without Mathlib:** the game's `MyNat` itself (`Game/MyNat/Definition.lean` imports a Mathlib file for one attribute), its `induction` (Batteries and `Mathlib.Tactic.Cases`), and `use`, `tauto`, `contrapose`, `nth_rewrite`, `apply … at` and `have`, which are Mathlib's.
-- **Not tried:** building the whole package. It needs Mathlib at v4.36.0, the game server library and the nine other packages its manifest lists. Mathlib is not on this machine at that version (another project has v4.33.1), and fetching it was outside what this task allowed. So whether the package works as a local dependency, and how long a check that imports it takes, are unknown.
-
-**Recommendation:** keep `NNG.lean` growing by hand through Power, Implication, Advanced Addition and ≤ World. Their tactics exist in plain Lean or have a short stand-in (`cases h with a b` and `use` need a small macro each; none is written yet). Decide about Mathlib before Advanced Multiplication and Algorithm, which need `tauto` and `contrapose`.
-
-Two things the checker needs before Implication World, and does not have:
-
-1. **The map of worlds.** The level files' imports give: Tutorial → Addition → Multiplication → Power; Addition → Implication → Algorithm → Advanced Addition → ≤ → Advanced Multiplication (which also needs Multiplication). The map the game draws is computed by its engine and may differ; check it against the browser. `NNG.lean` is one line of lemmas, so a level in one branch could use a lemma from another. The fix is a `-- @world` marker and a table of which worlds each world stands on.
-2. **Tactics that take terms.** `refused` knows the exact shapes of `rfl`, `rw`, `nth_rewrite`, `repeat` and `induction`. `exact`, `apply` and `intro` take arbitrary terms, so the rule "only these shapes" has to become "only these tactic names, and no escape words", which is a real change to how answers are screened.
+- **Where:** `~/Projects/BottomUpLabs/lean-mathlib/`, a small Lake project beside the repository. It is in no git repository. `$LEAN_MATHLIB_HOME` moves it.
+- **How big:** 7.3 GB, of which Mathlib is 6.9 GB. Lake's shared download cache, `~/.cache/mathlib`, grew from 440 MB to 897 MB.
+- **How:** `sh tools/lean_mathlib.sh`, which writes a `lakefile.toml` pinned to the commit NNG4's manifest pins (`fc4f59e577…`, the tag `v4.36.0`) and Lean 4.36.0, then runs `lake update` and `lake exe cache get`. Nothing was compiled. It fetched `leanprover-community/mathlib4` and what Mathlib itself requires: `plausible`, `LeanSearchClient`, `import-graph`, `ProofWidgets4`, `aesop`, `quote4` and `batteries` from `leanprover-community`, and `leanprover/lean4-cli`. Nothing else was needed.
+- **How it is used:** a world that needs a Mathlib tactic names the file in `WORLD_IMPORTS` (Implication: `Mathlib.Tactic.ApplyAt`, for `apply … at h`). The checker puts the import at the top of the file it runs and puts Mathlib's built files on `LEAN_PATH`. `NNG.lean` itself stays plain Lean, and worlds 01 to 04 and the cards run without Mathlib.
+- **If it is missing:** a check in a world that needs it prints the line to run. The tests that need it are skipped.
 
 ## 3. The notebook's shape
 
-One world to a notebook. `lean/03-multiplication-world.ipynb` is the model:
+One world to a notebook:
 
 - a first cell with what the world proves, the attribution, **Stands on** and **Not here**;
-- sections, one idea each: the meaning in a sentence, one instance worked in numbers, the same instance run in Lean in a `%%play` cell with its output, the likely wrong move run too, so Lean's own complaint is on the page;
+- sections, one idea each: the meaning in a sentence, one instance worked, the same instance run in Lean in a `%%play` cell with its output, and the likely wrong move run too, so Lean's own complaint is on the page;
 - after a section, its exercises: one sentence of meaning, the statement in a Lean block, and a `%%prove N` cell that ships holding only a comment.
 
 ```
@@ -130,106 +123,172 @@ Goals now:
   ⊢ 0 = 0
 
   case step
-  d : MyNat
+  d : ℕ
   hd : 0 * d = 0
   ⊢ 0 * succ d = 0
 ```
 
-What a cell prints:
-
 | He typed | It prints |
 | --- | --- |
-| nothing | the goal the proof starts from |
+| only a comment | the goal the proof starts from |
 | lines that all run, goals left | each line with the goal it left, then every goal still open, hypotheses included |
+| a line that changes a hypothesis (`rw … at h`, `intro h`, `apply … at h`) | beside that line, the hypothesis as it now reads |
 | a line that fails | the lines before it with their goals, the line Lean stopped at, Lean's message, and the goal before that line |
 | a finished proof | `Exercise N: correct.` and each line with its goal |
 | a tactic the game has not unlocked | that it isn't in the game yet; Lean is not run |
 
 `%%play <statement>` runs lines against any statement and prints the same, without counting. `%%play --after mul_comm …` lets it use lemmas up to the one named.
 
-### How the goals are read
+**How the goals are read.** `lean_check.trace_proof` is `check_proof` with a `trace_state` placed after each of his lines. Lean is run with `--json`, which gives every message its line, so each printed goal is matched to the line above it. It is the same checker as the cards'.
 
-`lean_check.trace_proof` (new) is `check_proof` with a `trace_state` placed after each of his lines. Lean is run with `--json`, which gives every message its line, so each printed goal is matched to the line above it. Lean stops at the first failing line, and what was printed before it survives, which is what makes "the goal at the point of failure" possible. It is the same checker as the cards': one Lean run on the same cut of `NNG.lean`, the same refusals.
+Limits, as built: the goal is shown after each *line*, so a list `rw [a, b, c]` on one line shows only where it ends; lines after a failed line are not shown; with several goals open, each line shows the first goal and a count. A cell must hold at least a comment, because Jupyter refuses a cell magic with nothing under it.
 
-Limits, as built:
+**How fast.** On this machine (Apple M1 Max): 0.51 to 0.64 s a check in the worlds that need no Mathlib (27 checks, median 0.59 s), and 0.93 to 1.01 s in Implication World, which imports one Mathlib file (11 checks). Lean itself takes 0.45 s to start.
 
-- The goal is shown after each *line*. A list `rw [a, b, c]` on one line shows only where it ends. To see the middle, he puts the rewrites on separate lines.
-- Lines after a failed line are not run.
-- With several goals open, each line shows the first goal and a count; the full list is printed once, at the end.
-
-### How fast
-
-Measured on this machine (Apple M1 Max), 27 checks of the nine reference proofs through `check.exN`, tracing included: **0.51 s fastest, 0.59 s median, 0.64 s slowest**. A blank cell, which asks Lean for the starting goal, took 0.59 s. Lean takes 0.45 s to start on a one-line file, so nearly all of it is startup, and the growing prelude costs little so far.
-
-### How it reports
-
-`lean/checks03.py` declares its exercises in an `EXERCISES` table and has `ex1` … `ex9`, the form `tools/lesson.py` gives for checks that print their own lines (as the shader and NES checks do). `lean/game.py`, beside the notebooks, holds what every world shares: printing, `%%prove` and `%%play`. The names (`mul-one`, `zero-mul`, …) are recorded in `tests/test_lesson_files.py`. `uv run tools/tracker.py` shows the notebook as `lean/03-multiplication-world 0/9`, and `tools/today.py` lists it, because the Lean family now reads notebooks as well as card files.
-
-Nothing is logged. A check writes one temporary file for Lean and removes it.
+**How it reports.** Each `lean/checksNN.py` declares its exercises in an `EXERCISES` table and has `ex1` … `exN`, the form `tools/lesson.py` gives for checks that print their own lines. `lean/game.py` holds what every world shares. The names are recorded in `tests/test_lesson_files.py`. `uv run tools/tracker.py` shows each notebook (`lean/01-tutorial-world 0/12`), and `tools/today.py` lists them. Nothing is logged.
 
 ## 4. Scope and order
 
-The game's worlds, in the order its `Game.lean` lists them. Level counts are counted from the level files and add up to the 79 the server reports.
+| # | World | Game levels | Exercises here | New tactics | Status |
+| --- | --- | --- | --- | --- | --- |
+| 01 | Tutorial | 8 | 12 | `rfl`, `rw`, `repeat`, `nth_rewrite` | built |
+| 02 | Addition | 5 | 7 | `induction` | built |
+| 03 | Multiplication | 9 | 9 | none | built |
+| 04 | Power | 10 | 9 (the joke level is left out) | none | built |
+| 05 | Implication | 11 | 11 | `exact`, `apply`, `intro`, `symm`, and `rw … at` | built; needs Mathlib |
+| 06 | Advanced Addition | 6 | | `cases` | not built |
+| 07 | ≤ | 11 | | `use`, `left`, `right` | not built |
+| 08 | Advanced Multiplication | 10 | | `tauto`, `have` | not built |
+| 09 | Algorithm | 9 | | `simp`, `simp_add`, `trivial`, `contrapose`, `decide` | not built |
 
-| # | World | Levels | New tactics | New facts and definitions |
-| --- | --- | --- | --- | --- |
-| 01 | Tutorial | 8 | `rfl`, `rw` (and `repeat`, `nth_rewrite`, unlocked quietly) | numerals, `add_zero`, `add_succ` |
-| 02 | Addition | 5 | `induction` | none |
-| 03 | Multiplication | 9 | none | `mul_zero`, `mul_succ` |
-| 04 | Power | 10 | none | `pow_zero`, `pow_succ`; the last level is a joke about Fermat with a pretend tactic |
-| 05 | Implication | 11 | `exact`, `apply`, `intro`, `symm` | `succ_inj`, `zero_ne_succ`, `≠` |
-| 06 | Advanced Addition | 6 | `cases` | none |
-| 07 | ≤ | 11 | `use`, `left`, `right` | `≤` |
-| 08 | Advanced Multiplication | 10 | `tauto`, `have` | none |
-| 09 | Algorithm | 9 | `simp`, `simp_add`, `trivial`, `contrapose`, `decide` | `pred_succ`, `is_zero_zero`, `is_zero_succ` |
+Notebooks 01 and 02 have more exercises than the game has levels, on purpose: the first proofs are where he had trouble, so the steps are smaller. In 01, a second hypothesis, a deeper numeral, `repeat`, and using a lemma just proved each get an exercise of their own. In 02, the two goals of the first induction are each proved alone before the whole proof is asked for.
 
-His cards cover Tutorial and Addition, and `NNG.lean` stopped at the end of Addition, so **Multiplication is the first world his cards do not show**. That is why it is the prototype: it is new to him, and it needs no new tactic, so the design could be tested without also inventing tactic stand-ins.
+**What the remaining four need.** `cases h with a b` in the game's form and `use` (a short stand-in each, or Mathlib's); `left`, `right`, `have`, `trivial`, `decide` (plain Lean); `tauto` and `contrapose` (Mathlib: one import each); `simp` held to the game's use of it, and the game's own `simp_add`; the definition of `≤`; `pred` and `is_zero` for Algorithm World; and shapes in the checker for each. Goals with "there is" and "or" in them also need the display looked at. I would not put a size on these before trying one.
 
-**Proposed order:** 03 Multiplication (built), 04 Power, then 01 and 02 as a backfill (decision 7), then 05 Implication, 06 Advanced Addition, 07 ≤, and 08 and 09 once Mathlib is decided.
+**What one world costs.** Multiplication and Power each took: about a dozen statements in `NNG.lean`, a table of levels, nine reference proofs, eight or nine sections of text with about a dozen worked cells, and tests. Implication took that and the checker changes for a branch of the map, for term-taking tactics and for Mathlib. The text is the part that needs his eye.
 
-**What one world costs.** Multiplication took: eleven statements in `NNG.lean`; a nine-row table and nine three-line functions in `checks03.py`; nine reference proofs; nine sections of text with twelve worked cells; one line changed in the checker for the world itself (a rewrite may now take a product as an argument); and tests. `trace_proof`, `game.py` and the tracker change were built once and serve every world. For a world with no new tactic (Power, and the Tutorial and Addition backfill) I expect about one working session of Claude's, plus his read of the text, since the text is the part that needs his eye. That is an estimate from one world, not a measurement. A world with new tactics costs more by the stand-ins and the screening rules for each, and Implication also carries the two checker changes named in section 2; I would not put a number on those before trying one.
-
-**The other games.** All twelve require Mathlib, on six different Lean versions from 4.7.0 to 4.36.0. They cannot be checked the way this one is (a single `lean` run on a file with no imports, 0.6 s). Each would need a Lake project pinned to its toolchain, with Mathlib, and a check that imports it; none of that was tried. If he wants more after this game, the smaller ones are the place to start: Hilbert Geometry (36 levels), Linear Algebra (43), Program Verification (48), Set Theory (51, GPL), Knights and Knaves (59), Number Theory (64), A Lean Intro to Logic (88). Robo (157), Reintroduction to Proofs (158) and Real Analysis (139 levels in 44 worlds) are each about twice the size of the Natural Number Game.
+**The other games.** All twelve require Mathlib, on six Lean versions from 4.7.0 to 4.36.0. Since nothing is to be replicated strictly, they matter as lists of what a subject should cover, not as things to port. Section 6 takes it from there.
 
 ## 5. Where it lives
 
-`lean/`, which exists and is not on the site:
-
 ```
 lean/
-  NNG.lean                          the prelude: the game's numbers, facts and tactics, in order
+  NNG.lean                          the prelude: the game's numbers, facts and tactics, world by world
   game.py                           what every world's checks share
-  03-multiplication-world.ipynb     one world
-  checks03.py                       its exercises: names, levels, ex1 … ex9
-  cards01.json                      as before
+  01-tutorial-world.ipynb           checks01.py   cards01.json (12 cards)
+  02-addition-world.ipynb           checks02.py   cards02.json (13 cards)
+  03-multiplication-world.ipynb     checks03.py
+  04-power-world.ipynb              checks04.py
+  05-implication-world.ipynb        checks05.py
   zero-to-qed/                      untouched
+tools/lean_check.py                 the checker (cards and notebooks)
+tools/lean_mathlib.sh               sets up Mathlib beside the repository
+tools/tag_lean_notebooks.py         gives the cards in Anki their notebook's tag (a dry run unless --write)
+tests/test_lean_worlds.py           the reference proofs
 ```
 
-Reference proofs are in `tests/test_lean_worlds.py`. A new world adds `NN-<world>.ipynb`, `checksNN.py`, its statements in `NNG.lean`, its entry in `WORLD_TACTICS`, and its proofs and names in the tests.
+A new world adds `NN-<world>.ipynb`, `checksNN.py`, its statements under a `-- @world` line in `NNG.lean`, its entries in `WORLD_TACTICS` and `DEPENDS` (and `WORLD_IMPORTS` if it needs Mathlib), and its proofs and names in the tests. A level's `after` is the lemma just above it in `NNG.lean`; for a world's first level that is the last lemma of the world before it in the file.
 
-**`index.yaml`: not added.** What I would propose when he wants it on the site: title "Lean: the Natural Number Game", each notebook `by: nathan-and-claude`, listed as `draft` until he starts it. A listed notebook is shown as saved, so his proofs would be public, as his code is in the other subjects. The attribution is in each notebook's first cell, so it shows on the page.
+**`index.yaml`: not added.** What I would propose: title "Lean: the Natural Number Game", each notebook `by: nathan-and-claude`, listed as `draft` until he starts it. A listed notebook is shown as saved, so his proofs would be public, as his code is in the other subjects.
 
-**Other games:** a subject folder each (`lean-logic/`, `lean-sets/`, …), since each has its own prelude and `checksNN.py` is numbered within a folder; each added to `tracker.SUBJECTS["Lean"]`.
+**Docs to update on approval, not done here:** the Lean row of the table in `docs/decks.md` ("Decide"), its "Adding" paragraph (one cards file per notebook now), and the list of family docs in `CLAUDE.md`.
 
-**Cards.** Unchanged. A finished world's cards are drafted as `lean/cardsNN.json`, as `docs/decks.md` says. They should carry `nb::lean/NN` beside `src::nng::<world>` from now on, so the tracker can tie cards to the notebook; today the Lean rows count cards by world tag, and that still works.
+### Cards
 
-**Docs to update on approval, not done here:** the Lean row of the table in `docs/decks.md` ("Decide"), and the list of family docs in `CLAUDE.md`.
+`lean/cards01.json` held both worlds' cards. It is now two files, one per notebook: `cards01.json` (the 12 Tutorial World cards) and `cards02.json` (the 13 Addition World cards). Every card carries `nb::lean/01` or `nb::lean/02` beside its `src::nng::<world>` tag, as the other families' cards carry their notebook. All 25 reference answers still pass a dry run of the adder. Nothing about a card's content changed.
+
+Anki was not written to. `uv run tools/tag_lean_notebooks.py` is a dry run, and on Dec 8 it printed:
+
+```
+25 Lean notes in Anki; 0 already name a notebook.
+  nb::lean/01: 12 notes (1 never shown: they will wait for the notebook)
+  nb::lean/02: 13 notes (5 never shown: they will wait for the notebook)
+Dry run: nothing changed. Add --write to tag them.
+```
+
+So `--write` would add one tag to each of 25 notes and change nothing else. Its one effect on the drill: by the rule in `tools/card_hold.py`, a card that has never been shown waits until its notebook is finished, so six cards would wait for notebooks 01 and 02 (open question 1). The 19 already in review are not held.
+
+Two smaller things. The fronts stored in Anki say `MyNat` where the checker now prints `ℕ`; a front is only rewritten if a card is added again. And the tracker still counts Lean cards by world tag, a row per cards file, which goes on working; moving the Lean family to the `nb::` count the other families use is a small change for after the tags are written.
+
+## 6. Further series, beyond the games
+
+He asked for ideas, with `~/Projects/bitwitco` as the list of subjects (forty have cards there) and a liking for lambda calculus and combinators. These are recommendations in order, not a survey. Nothing from bitwit's cards or explanations is used; its subject and topic names were read as a table of contents.
+
+What makes a subject fit a checked Lean notebook: its atoms are single rewrites or single rule applications, so one line of proof is one step and the goal after it is worth looking at. What makes it fit a Python notebook instead: the answer is a value, a function or a machine, and running it is the check.
+
+### As Lean notebooks
+
+**1. Logic by natural deduction: propositional, then predicate.** The direct continuation of Implication World, and the base every later proof stands on.
+Atoms: one connective at a time, and for each, the tactic that proves it and the tactic that uses it: `→` (`intro`, `apply`), `∧` (`constructor`, `cases`), `∨` (`left` and `right`, `cases`), `¬` and `False`, `↔`, then `∀` (`intro`, `specialize`) and `∃` (`use`, `cases`), and last the classical moves (`by_contra`), marked as such.
+Size: about 7 notebooks (4 propositional, 3 predicate). Covers bitwit's propositional, predicate and constructive logic, and the ground of the Logic game and of the first half of Reintroduction to Proofs.
+Needs: shapes in the checker for the new tactics; a prelude of its own with plain `Prop` variables; nothing else. No Mathlib.
+
+**2. Combinator calculus, as equations.** The one he named that fits best, and it fits today's checker almost as it stands.
+The idea is to treat combinators the way the game treats `+`: an opaque "apply", and each combinator given by one equation, `K x y = x` and `S x y z = x z (y z)`. Then a reduction is a `rw`, one step a line, and the goal after each line is the term so far. Proving `S K K x = x` is two rewrites and `rfl`.
+Atoms: application and its brackets (left-grouped, like `a + b + c`); `K`; `S`; deriving `I`, then `B`, `C`, `W` and the rest of the usual set; "find a combinator that does this", stated as "there is a `c` with `c x y = …`" and answered with `use`; bracket abstraction by hand, rule by rule; Church booleans and numerals as combinators; a fixed-point combinator, where `rw` runs forever unless aimed, which is its own lesson.
+Size: 5 to 6 notebooks.
+Needs: `use` (already on the list for ≤ World); a prelude file of its own. What it cannot do in this form is tell reduction from equality: "this term has no normal form" is not sayable with `=`. That part belongs to the Lean file he already has (`CombinatorCalculusPlayground`, where terms are data and a step is a relation), and would be a seventh notebook of a different kind, needing item 6's "define it" exercises.
+
+**3. Algebra from axioms: groups, then rings and Boolean algebras.** Rewriting puzzles of exactly the game's kind, on a subject where the game stops.
+Atoms: a group given by three equations; each standard consequence as one exercise (the other-sided identity and inverse, cancellation, uniqueness of the identity and of inverses, the inverse of a product, of an inverse); then the same for a ring (`0 * a = 0`, signs); then a Boolean algebra, where the laws of bitwit's boolean logic become things proved.
+Size: 4 to 5 notebooks. Covers the start of bitwit's abstract algebra and algebraic foundations.
+Needs: nothing new but a prelude file. It can be started before the game's last four worlds.
+
+**4. Past the game on its own numbers: even and odd, divisibility, strong induction, primes.** These are the worlds NNG4 lists as unfinished. Building them is going "well past" the game on its home ground.
+Atoms: `∃` in a definition (`even n` means there is a `k` with `n = k + k`); divisibility and its order-like laws; strong induction as a second induction principle; a prime as a statement about divisors.
+Size: 4 notebooks. Covers the start of bitwit's number theory.
+Needs: worlds 06 to 08 first (`cases`, `use`, `have`).
+
+**5. Sets, with Mathlib.** The coverage of the Set Theory Game, written fresh.
+Atoms: membership; subset as "for every `x`"; intersection as "and", union as "or", complement as "not"; equality of sets by two inclusions; families of sets.
+Size: 5 notebooks. Each proof is predicate logic under another name, so it comes after series 1.
+Needs: Mathlib's sets. A check that imports them took 1.1 s here once warm, 4.4 s the first time.
+
+**6. Proofs as programs (Curry–Howard), in term mode.** The same statements as series 1, proved by writing the term (`fun h => …`) and not by tactics. This is where Lean is the subject and not the tool, and it is the bridge to lambda calculus.
+Size: 3 to 4 notebooks, covering the core of bitwit's type theory and the start of dependent types.
+Needs: a second kind of exercise, where he writes a definition or a term and the check is that it has the stated type. That is new work in the checker (the present one screens tactic lines), so it ranks below what needs none.
+
+### Better as Python notebooks in this system
+
+The check is "run it and compare", which `tools/lesson.py` already does.
+
+- **Lambda calculus.** His other named wish, and my recommendation is Python for most of it. Its atoms are operations on terms: free and bound variables, substitution and capture, one beta step, normal order against applicative order, Church booleans, numerals and pairs, de Bruijn indices, closures and an abstract machine. Each is a small function he writes, or a term he writes that a reducer runs. In Lean the same work is mostly fighting binders. About 8 notebooks, covering bitwit's lambda calculus and lambda implementation. Needs: one reducer module with a parser and printer for terms, written once. Where it meets Lean: bracket abstraction joins it to series 2, and typing joins it to series 6.
+- **Automata and computability.** Machines as tables; the check runs them on strings. About 6 notebooks.
+- **Rewriting systems.** Normal forms, critical pairs, completion on small systems, computed. About 4.
+- **Lisp, as an interpreter built in steps.** About 5.
+- **Logic programming.** Unification and resolution as functions. About 3.
+- **Combinatorics, probability, information theory.** Counts and numbers; a check compares a value. He has MathAcademy for much of this; only what it lacks.
+- **Game theory, mechanism design, combinatorial games.** Equilibria and nim-values computed on small games. About 4.
+- **Graph theory and database theory.** These overlap the DSA notebooks; fold in, not a series.
+
+### Would not fit
+
+- **Organizational dynamics, adversarial organizational dynamics.** Judgment, with no answer a program can check. The rule here is that every exercise is checked by running it.
+- **Complexity theory, communication complexity, descriptive complexity, circuit-style lower bounds.** The content is proofs about all algorithms. Formalizing them in Lean is research-level, and in Python there is nothing to run.
+- **Topology, category theory, modal logic.** Possible in Lean with Mathlib, but the first notebook would be weeks of definitions before a proof he could type. Not now.
+- **Limits, differential calculus, trigonometry.** Real analysis in Lean is steep (the Real Analysis game is 139 levels), and MathAcademy already covers the ground.
+- **Distributed systems, concurrency.** They want a model checker, which is a different tool from either kind of notebook.
+
+### If only one is started
+
+Series 3 (algebra) or series 2 (combinators): both run on the checker as it is today, need no Mathlib and none of the unbuilt worlds, and each could have a first notebook in a session. Series 1 (logic) is the most valuable but shares its new tactics with worlds 06 and 07, so it is best built with them.
 
 ## What was run, and what was not
 
 Run on the branch:
 
-- `sh tools/test.sh`: passes. The new tests prove all nine levels through the notebook's own checks.
-- `node ../site/sites/notebooks/scripts/check-content.mjs <worktree>`: exits 0; `lean` is among its ignored folders, since it has no `index.yaml`.
-- The notebook was executed top to bottom in a Jupyter kernel; the saved outputs of its worked cells are from that run. Its nine proof cells hold no proof.
-- `uv run tools/add_lean_cards.py lean/cards01.json --dry-run`: all 25 existing cards still pass against the longer prelude.
-- `uv run tools/tracker.py` counts the notebook, and `today.unfinished` lists it.
+- `sh tools/test.sh` and `node ../site/sites/notebooks/scripts/check-content.mjs <worktree>` before the commits; the last full run is in the report. `lean` is among the content check's ignored folders, since it has no `index.yaml`.
+- Every level of the five worlds is proved in the tests through the notebook's own checks: 48 reference proofs.
+- Each notebook was executed top to bottom in a Jupyter kernel; the saved outputs of the worked cells are from those runs. No proof cell holds a proof.
+- The adder's dry run on both card files, and the tagger's dry run against Anki (which only read).
+- Mathlib: `apply … at` from `Mathlib.Tactic.ApplyAt` in every Implication World check; one timing of `Mathlib.Data.Set.Basic`.
 
-Found on the way and fixed: `lean_check.prelude_upto` could not cut at the last lemma in the file, because the file's opening comment also contains the text `-- @end`. No card used the last lemma, so it had not shown.
+Found on the way and fixed: `lean_check.prelude_upto` could not cut at the last lemma in the file; and a line Lean recovers from (a wrong term given to `exact`) was shown as if it had run.
 
 Not run, or not known:
 
-- Nobody has typed a proof into the notebook in JupyterLab by hand. The magics ran in a kernel, not in the browser.
-- The game's own package was not built (section 2).
-- How the notebook reads on the site: it is not listed, so nothing renders it.
+- Nobody has typed a proof into a notebook in JupyterLab by hand. The magics ran in a kernel, not in the browser.
+- How the notebooks read on the site: none is listed, so nothing renders them.
+- The game itself was never run, so "as in the game" rests on reading its level files.
+- `tools/tag_lean_notebooks.py --write` has only been run against a stand-in for Anki, in the tests.
 - The teaching text follows the summary of the house rules in `CLAUDE.md`; the full rules are in the private folder and were not read from here.
