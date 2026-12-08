@@ -63,8 +63,26 @@ PROOFS03 = {
     8: "rw [mul_comm, mul_add, mul_comm c a, mul_comm c b]\nrfl",
     9: "induction c with d hd\nrw [mul_zero, mul_zero, mul_zero]\nrfl\nrw [mul_succ, mul_succ, hd, mul_add]\nrfl",
 }
+# Power World (lean/04-power-world.ipynb).
+PROOFS04 = {
+    1: "rw [pow_zero]\nrfl",
+    2: "rw [pow_succ]\nrw [mul_zero]\nrfl",
+    3: "rw [one_eq_succ_zero]\nrw [pow_succ]\nrw [pow_zero]\nrw [one_mul]\nrfl",
+    4: "induction m with d hd\nrw [pow_zero]\nrfl\nrw [pow_succ]\nrw [hd]\nrw [mul_one]\nrfl",
+    5: "rw [two_eq_succ_one]\nrw [pow_succ]\nrw [pow_one]\nrfl",
+    6: ("induction n with d hd\nrw [add_zero, pow_zero, mul_one]\nrfl\n"
+        "rw [add_succ, pow_succ, pow_succ, hd, mul_assoc]\nrfl"),
+    7: ("induction n with d hd\nrw [pow_zero, pow_zero, pow_zero, mul_one]\nrfl\n"
+        "rw [pow_succ, pow_succ, pow_succ, hd]\nrw [mul_assoc (a ^ d) (b ^ d) (a * b)]\n"
+        "rw [← mul_assoc (b ^ d) a b]\nrw [mul_comm (b ^ d) a]\nrw [mul_assoc a (b ^ d) b]\n"
+        "rw [← mul_assoc (a ^ d) a (b ^ d * b)]\nrfl"),
+    8: "induction n with d hd\nrw [mul_zero, pow_zero, pow_zero]\nrfl\nrw [pow_succ, hd, mul_succ, pow_add]\nrfl",
+    9: ("rw [pow_two, pow_two, pow_two]\nrw [mul_add, add_mul, add_mul]\nrw [two_mul, add_mul]\nrw [mul_comm b a]\n"
+        "rw [← add_assoc, ← add_assoc]\nrw [add_right_comm (a * a + a * b) (a * b) (b * b)]\n"
+        "rw [add_right_comm (a * a) (a * b) (b * b)]\nrfl"),
+}
 WORLDS = {"01": ("01-tutorial-world", PROOFS01), "02": ("02-addition-world", PROOFS02),
-          "03": ("03-multiplication-world", PROOFS03)}
+          "03": ("03-multiplication-world", PROOFS03), "04": ("04-power-world", PROOFS04)}
 
 
 def checks(nn, monkeypatch):
@@ -99,7 +117,8 @@ def test_each_level_is_stated_as_the_prelude_states_it(nn, monkeypatch):
         if not level.name:
             continue
         kind = "axiom" if nn >= "03" else "theorem"   # the first two worlds keep their proofs in the prelude
-        assert f"{kind} {level.name} {level.context} : {level.goal} " in prelude, level.name
+        said = " ".join(f"{kind} {level.name} {level.context} : {level.goal} ".split()) + " "
+        assert said in prelude, level.name
         i = lc.ORDER.index(level.name)
         assert lc.ORDER[i - 1] == level.after, f"{level.name} may use lemmas only up to the one before it"
 

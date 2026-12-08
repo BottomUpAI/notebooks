@@ -6,7 +6,9 @@ Apache 2.0): https://adam.math.hhu.de/#/g/leanprover-community/nng4
 
 tools/lean_check.py cuts this file after a `-- @lemma <name>` block, so a card
 can only use what the game had unlocked by then. Keep one marker per lemma, in
-the game's order, and keep `-- @end` last. The namespace is left open on
+the game's order, and keep `-- @end` last. A `-- @world <name>` line opens each
+world; a level sees the worlds its own world stands on (DEPENDS in lean_check.py),
+not every world above it in this file. The namespace is left open on
 purpose: a check appends its `example` to the cut file.
 -/
 set_option pp.fieldNotation false
@@ -42,6 +44,13 @@ opaque mul : MyNat → MyNat → MyNat
 
 instance : Mul MyNat := ⟨mul⟩
 
+/-- Powers, the same way: two axioms, in Power World. The exponent is one of these numbers too. -/
+opaque pow : MyNat → MyNat → MyNat
+
+instance : Pow MyNat MyNat := ⟨pow⟩
+
+macro_rules | `($x ^ $y) => `(HPow.hPow ($x : MyNat) ($y : MyNat))
+
 /-- Induction the game's way: the cases are about `0` and `succ d`. -/
 @[induction_eliminator]
 theorem induction_on {motive : MyNat → Prop} (base : motive 0)
@@ -68,6 +77,8 @@ macro_rules
   | `(tactic| nth_rewrite $n:num $s:rwRuleSeq $[$loc:location]?) =>
     `(tactic| rewrite (occs := .pos [$n]) $s:rwRuleSeq $[$loc:location]?)
 
+-- @world tutorial
+
 -- @lemma one_eq_succ_zero
 theorem one_eq_succ_zero : (1 : ℕ) = succ 0 := by with_unfolding_all rfl
 
@@ -92,6 +103,8 @@ theorem succ_eq_add_one (n : ℕ) : succ n = n + 1 := by
   rw [add_succ]
   rw [add_zero]
   rfl
+
+-- @world addition
 
 -- @lemma zero_add
 theorem zero_add (n : ℕ) : 0 + n = n := by
@@ -143,9 +156,10 @@ theorem add_right_comm (a b c : ℕ) : a + b + c = a + c + b := by
   rw [add_assoc]
   rfl
 
--- Multiplication World. From here on a level's lemma is stated as an axiom: the proof is
--- the exercise (lean/03-multiplication-world.ipynb), and tests/test_lean_worlds.py proves
--- each one from the lemmas above it, so nothing here is assumed that the game doesn't prove.
+-- @world multiplication
+-- From here on a level's lemma is stated as an axiom: the proof is the exercise (the world's
+-- notebook, lean/NN-<world>.ipynb), and tests/test_lean_worlds.py proves each one from the
+-- lemmas its level may use, so nothing here is assumed that the game doesn't prove.
 
 -- @lemma mul_zero
 axiom mul_zero (a : ℕ) : a * 0 = 0
@@ -179,5 +193,40 @@ axiom add_mul (a b c : ℕ) : (a + b) * c = a * c + b * c
 
 -- @lemma mul_assoc
 axiom mul_assoc (a b c : ℕ) : a * b * c = a * (b * c)
+
+-- @world power
+
+-- @lemma pow_zero
+axiom pow_zero (m : ℕ) : m ^ 0 = 1
+
+-- @lemma pow_succ
+axiom pow_succ (m n : ℕ) : m ^ succ n = m ^ n * m
+
+-- @lemma zero_pow_zero
+axiom zero_pow_zero : (0 : ℕ) ^ 0 = 1
+
+-- @lemma zero_pow_succ
+axiom zero_pow_succ (m : ℕ) : (0 : ℕ) ^ succ m = 0
+
+-- @lemma pow_one
+axiom pow_one (a : ℕ) : a ^ 1 = a
+
+-- @lemma one_pow
+axiom one_pow (m : ℕ) : (1 : ℕ) ^ m = 1
+
+-- @lemma pow_two
+axiom pow_two (a : ℕ) : a ^ 2 = a * a
+
+-- @lemma pow_add
+axiom pow_add (a m n : ℕ) : a ^ (m + n) = a ^ m * a ^ n
+
+-- @lemma mul_pow
+axiom mul_pow (a b n : ℕ) : (a * b) ^ n = a ^ n * b ^ n
+
+-- @lemma pow_pow
+axiom pow_pow (a m n : ℕ) : (a ^ m) ^ n = a ^ (m * n)
+
+-- @lemma add_sq
+axiom add_sq (a b : ℕ) : (a + b) ^ 2 = a ^ 2 + b ^ 2 + 2 * a * b
 
 -- @end

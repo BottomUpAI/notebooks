@@ -22,6 +22,8 @@ PRELUDE = Path(__file__).resolve().parent.parent / "lean" / "NNG.lean"
 TIMEOUT = 30  # seconds for one lean run
 _MARK = re.compile(r"^-- @lemma (\S+)\s*$", re.M)
 
+_WORLD_MARK = re.compile(r"^-- @world (\S+)\s*$", re.M)
+
 ORDER: list[str] = _MARK.findall(PRELUDE.read_text())
 
 # Tactics each world unlocks, from the game's level files.
@@ -29,21 +31,54 @@ WORLD_TACTICS: dict[str, set[str]] = {
     "tutorial": {"rfl", "rw", "nth_rewrite", "repeat"},
     "addition": {"induction"},
     "multiplication": set(),
+    "power": set(),
 }
-WORLDS = ["tutorial", "addition", "multiplication"]
-_FIRST = {"tutorial": "one_eq_succ_zero", "addition": "zero_add", "multiplication": "mul_zero"}
-WORLD_OF: dict[str, str] = {}
-_w = "tutorial"
-for _name in ORDER:
-    _w = next((w for w, first in _FIRST.items() if first == _name), _w)
-    WORLD_OF[_name] = _w
+# The worlds each world stands on directly, from the imports of the game's level files. A level
+# sees its own world's lemmas so far and every lemma of the worlds below it, and nothing else.
+DEPENDS: dict[str, tuple[str, ...]] = {
+    "tutorial": (),
+    "addition": ("tutorial",),
+    "multiplication": ("addition",),
+    "power": ("multiplication",),
+}
+
+
+def _blocks(text: str) -> tuple[str, dict[str, str]]:
+    """The file's header, and each world's text by name, in the file's order."""
+    parts = _WORLD_MARK.split(text[: text.rindex("-- @end")])   # header, name, block, name, block, ...
+    return parts[0], dict(zip(parts[1::2], parts[2::2]))
+
+
+WORLDS: list[str] = list(_blocks(PRELUDE.read_text())[1])
+WORLD_OF: dict[str, str] = {name: w for w, block in _blocks(PRELUDE.read_text())[1].items() for name in _MARK.findall(block)}
+
+
+def below(world: str) -> list[str]:
+    """Every world `world` stands on, directly or not, in the file's order."""
+    seen: set[str] = set()
+    todo = list(DEPENDS[world])
+    while todo:
+        w = todo.pop()
+        if w not in seen:
+            seen.add(w)
+            todo += DEPENDS[w]
+    return [w for w in WORLDS if w in seen]
+
+
+def playing(after: str) -> str:
+    """The world of the level played once `after` is the last lemma above it in the file."""
+    if after not in ORDER:
+        raise ValueError(f"unknown lemma: {after}")
+    i = ORDER.index(after)
+    return WORLD_OF[ORDER[min(i + 1, len(ORDER) - 1)]]
+
 
 # Never part of a game answer, wherever they appear (`rw [by simp]`).
 _NEVER = {"by", "fun", "show", "from", "sorry", "sorryAx", "λ"}
 _WORD = re.compile(r"[A-Za-z_λ][A-Za-z_0-9']*")
 _NAME = r"[A-Za-z_][A-Za-z_0-9']*"
-# An argument to a lemma: a name, a numeral, or a bracketed sum or product of those (`(succ d)`, `(a * b + 0)`).
-_ATOM = rf"(?:{_NAME}|\d+|\([A-Za-z_0-9'+*\s()]*\))"
+# An argument to a lemma: a name, a numeral, or a bracketed sum or product of those (`(succ d)`, `(a * b + 0)`, `(a ^ d)`).
+_ATOM = rf"(?:{_NAME}|\d+|\([A-Za-z_0-9'+*^\s()]*\))"
 _RULE = re.compile(rf"(?:←\s*)?({_NAME})((?:\s+{_ATOM})*)")
 _AT = rf"(?:\s+at\s+{_NAME}(?:\s+{_NAME})*(?:\s+⊢)?)?"
 _REWRITE = re.compile(rf"(?:rw|nth_rewrite\s+\d+)\s*\[(.*)\]{_AT}")
@@ -63,23 +98,28 @@ def available() -> bool:
 
 
 def prelude_upto(after: str) -> str:
-    """The header and every lemma through `after`."""
-    if after not in ORDER:
-        raise ValueError(f"unknown lemma: {after}")
-    text = PRELUDE.read_text()
-    i = ORDER.index(after)
-    end = f"-- @lemma {ORDER[i + 1]}\n" if i + 1 < len(ORDER) else "-- @end"
-    return text[: text.rindex(end)]   # the last one: the file's opening comment also names `-- @end`
+    """What a level sees: the header, the worlds its world stands on, and its own world through `after`.
+
+    `after` is the lemma just above the level in the file. For a world's first level that is the
+    last lemma of the world before it in the file, which the level sees only if its world stands
+    on that one.
+    """
+    world = playing(after)
+    header, blocks = _blocks(PRELUDE.read_text())
+    out = header + "".join(f"-- @world {w}\n{blocks[w]}" for w in below(world))
+    if WORLD_OF[after] == world:
+        own = blocks[world]
+        start = own.index(f"-- @lemma {after}\n")
+        end = own.find("-- @lemma ", start + 1)
+        out += f"-- @world {world}\n" + (own if end < 0 else own[:end])
+    return out
 
 
 def allowed_tactics(after: str) -> set[str]:
     """Tactics unlocked on the level that comes after `after` (the one being played)."""
-    if after not in ORDER:
-        raise ValueError(f"unknown lemma: {after}")
-    i = ORDER.index(after)
-    playing = ORDER[min(i + 1, len(ORDER) - 1)]
+    world = playing(after)
     out: set[str] = set()
-    for w in WORLDS[: WORLDS.index(WORLD_OF[playing]) + 1]:
+    for w in [*below(world), world]:
         out |= WORLD_TACTICS[w]
     return out
 

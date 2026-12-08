@@ -50,7 +50,8 @@ import lean_check as lc  # noqa: E402
 def test_order_comes_from_the_prelude():
     assert lc.ORDER[:5] == ["one_eq_succ_zero", "two_eq_succ_one", "three_eq_succ_two", "four_eq_succ_three", "add_zero"]
     assert lc.ORDER[lc.ORDER.index("mul_zero") - 1] == "add_right_comm"
-    assert lc.ORDER[-1] == "mul_assoc"
+    assert lc.ORDER[lc.ORDER.index("pow_zero") - 1] == "mul_assoc"
+    assert lc.ORDER[-1] == "add_sq"
 
 
 def test_prelude_upto_cuts_after_the_named_lemma():
@@ -292,5 +293,39 @@ def test_multiplication_has_axioms_only_and_no_new_tactic():
 def test_the_last_lemma_can_be_the_cut():
     """The file's opening comment mentions `-- @end` too; the cut is at the real one."""
     text = lc.prelude_upto(lc.ORDER[-1])
-    assert text.rstrip().endswith("axiom mul_assoc (a b c : ℕ) : a * b * c = a * (b * c)")
+    assert text.rstrip().endswith("axiom add_sq (a b : ℕ) : (a + b) ^ 2 = a ^ 2 + b ^ 2 + 2 * a * b")
     assert lc.check_proof("(a : MyNat)", "a = a", "rfl", lc.ORDER[-1]).ok
+
+
+# ---------- worlds: a level sees the worlds its own world stands on ----------
+
+
+def test_worlds_come_from_the_prelude_and_each_has_its_rules():
+    assert lc.WORLDS[:4] == ["tutorial", "addition", "multiplication", "power"]
+    assert set(lc.WORLDS) == set(lc.DEPENDS) == set(lc.WORLD_TACTICS)
+    assert set(lc.WORLD_OF) == set(lc.ORDER)
+    for world, on in lc.DEPENDS.items():   # a world stands only on worlds above it in the file
+        assert all(lc.WORLDS.index(w) < lc.WORLDS.index(world) for w in on)
+
+
+def test_below_follows_the_map_and_not_the_file(monkeypatch):
+    assert lc.below("power") == ["tutorial", "addition", "multiplication"]
+    monkeypatch.setitem(lc.DEPENDS, "power", ("addition",))   # as a branch would be
+    assert lc.below("power") == ["tutorial", "addition"]
+    text = lc.prelude_upto("pow_succ")
+    assert "axiom pow_succ" in text and "theorem add_comm" in text and "axiom mul_comm" not in text
+    text = lc.prelude_upto("mul_assoc")   # the branch's first level: the lemma above it is another world's
+    assert "theorem add_comm" in text and "axiom mul_assoc" not in text and "pow_zero" not in text
+
+
+def test_a_level_plays_in_the_world_of_the_next_lemma():
+    assert lc.playing("succ_eq_add_one") == "addition" and lc.playing("zero_add") == "addition"
+    assert lc.playing("mul_assoc") == "power" and lc.playing(lc.ORDER[-1]) == lc.WORLD_OF[lc.ORDER[-1]]
+    with pytest.raises(ValueError):
+        lc.playing("nope")
+
+
+def test_powers_take_the_games_numbers_as_exponents_and_rewrites_take_powers():
+    assert lc.check_proof("(a : ℕ)", "a ^ succ 0 = a", "rw [pow_succ, pow_zero, one_mul]\nrfl", "pow_succ").ok
+    assert lc.check_proof("(a b : ℕ)", "a ^ 2 * b = b * a ^ 2", "rw [mul_comm (a ^ 2) b]\nrfl", "pow_succ").ok
+    assert not lc.check_proof("(a : ℕ)", "a ^ 0 = 1", "rfl", "pow_succ").ok
