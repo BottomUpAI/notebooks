@@ -43,6 +43,8 @@ NAMES = {
     NES / "checks00.py": table("1 read-byte, 3 left-wall, 4 walk-speed-row, 5 turnaround-row, 6 run-speed-row, 7 first-scroll, 9 air-frames, 10 jump-heights, 11 landing-position, 12 backward-scroll-total"),
     NES / "checks01.py": table("1 neuron, 2 best-cut, 3 cut-per-session, 4 false-air-count, 5 neuron2, 6 line-by-hand"),
     NES / "checks02.py": table("1 spots-and-ceiling, 2 neuron-any-inputs, 3 totals, 4 chosen-line, 5 line-as-rule, 6 line-and-hidden-cost"),
+    ROOT / "lean" / "checks01.py": table("1 rfl, 2 rw, 3 two-hypotheses, 4 two-is-succ-succ-zero, 5 three-is-three-succs, 6 rewrite-backward, 7 add-zero, 8 repeat-add-zero, 9 add-zero-precise, 10 succ-eq-add-one, 11 use-succ-eq-add-one, 12 two-add-two"),
+    ROOT / "lean" / "checks02.py": table("1 zero-add-base, 2 zero-add-step, 3 zero-add, 4 succ-add, 5 add-comm, 6 add-assoc, 7 add-right-comm"),
     ROOT / "lean" / "checks03.py": table("1 mul-one, 2 zero-mul, 3 succ-mul, 4 mul-comm, 5 one-mul, 6 two-mul, 7 mul-add, 8 add-mul, 9 mul-assoc"),
 }
 ML_FILES = sorted(p for folder in ML for p in folder.glob("checks[0-9][0-9].py"))

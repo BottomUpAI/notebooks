@@ -22,7 +22,34 @@ import lesson  # noqa: E402
 
 needs_lean = pytest.mark.skipif(shutil.which("lean") is None, reason="lean not installed")
 
-# Multiplication World (lean/03-multiplication-world.ipynb), by exercise number.
+# Tutorial World (lean/01-tutorial-world.ipynb), by exercise number.
+PROOFS01 = {
+    1: "rfl",
+    2: "rw [h]\nrfl",
+    3: "rw [h1]\nrw [h2]\nrfl",
+    4: "rw [two_eq_succ_one]\nrw [one_eq_succ_zero]\nrfl",
+    5: "rw [three_eq_succ_two, two_eq_succ_one, one_eq_succ_zero]\nrfl",
+    6: "rw [← one_eq_succ_zero]\nrw [← two_eq_succ_one]\nrfl",
+    7: "rw [add_zero]\nrw [add_zero]\nrfl",
+    8: "repeat rw [add_zero]\nrfl",
+    9: "rw [add_zero c]\nrw [add_zero b]\nrfl",
+    10: "rw [one_eq_succ_zero]\nrw [add_succ]\nrw [add_zero]\nrfl",
+    11: "rw [succ_eq_add_one]\nrfl",
+    12: ("nth_rewrite 2 [two_eq_succ_one]\nrw [add_succ]\nrw [one_eq_succ_zero]\nrw [add_succ]\nrw [add_zero]\n"
+         "rw [four_eq_succ_three]\nrw [three_eq_succ_two]\nrfl"),
+}
+# Addition World (lean/02-addition-world.ipynb).
+PROOFS02 = {
+    1: "rw [add_zero]\nrfl",
+    2: "rw [add_succ]\nrw [hd]\nrfl",
+    3: "induction n with d hd\nrw [add_zero]\nrfl\nrw [add_succ]\nrw [hd]\nrfl",
+    4: "induction b with d hd\nrw [add_zero]\nrw [add_zero]\nrfl\nrw [add_succ]\nrw [hd]\nrw [add_succ]\nrfl",
+    5: "induction b with d hd\nrw [add_zero]\nrw [zero_add]\nrfl\nrw [add_succ]\nrw [hd]\nrw [succ_add]\nrfl",
+    6: ("induction c with d hd\nrw [add_zero]\nrw [add_zero]\nrfl\n"
+        "rw [add_succ]\nrw [hd]\nrw [add_succ]\nrw [add_succ]\nrfl"),
+    7: "rw [add_assoc]\nrw [add_comm b c]\nrw [add_assoc]\nrfl",
+}
+# Multiplication World (lean/03-multiplication-world.ipynb).
 PROOFS03 = {
     1: "rw [one_eq_succ_zero]\nrw [mul_succ]\nrw [mul_zero]\nrw [zero_add]\nrfl",
     2: "induction m with d hd\nrw [mul_zero]\nrfl\nrw [mul_succ]\nrw [hd]\nrw [add_zero]\nrfl",
@@ -36,7 +63,8 @@ PROOFS03 = {
     8: "rw [mul_comm, mul_add, mul_comm c a, mul_comm c b]\nrfl",
     9: "induction c with d hd\nrw [mul_zero, mul_zero, mul_zero]\nrfl\nrw [mul_succ, mul_succ, hd, mul_add]\nrfl",
 }
-WORLDS = {"03": ("03-multiplication-world", PROOFS03)}
+WORLDS = {"01": ("01-tutorial-world", PROOFS01), "02": ("02-addition-world", PROOFS02),
+          "03": ("03-multiplication-world", PROOFS03)}
 
 
 def checks(nn, monkeypatch):
@@ -56,17 +84,22 @@ def test_names_levels_and_proofs_cover_the_same_exercises(nn, monkeypatch):
     check = checks(nn, monkeypatch)
     numbers = [n for n, _ in lesson.exercises(LEAN / f"checks{nn}.py")]
     assert numbers == sorted(check.LEVELS) == sorted(WORLDS[nn][1])
-    assert [name.replace("-", "_") for _, name in lesson.exercises(LEAN / f"checks{nn}.py")] == \
-        [check.LEVELS[n].name for n in numbers]
+    for n, name in lesson.exercises(LEAN / f"checks{nn}.py"):   # a level that proves a lemma is named for it
+        if check.LEVELS[n].name:
+            assert name.replace("-", "_") == check.LEVELS[n].name
 
 
 @pytest.mark.parametrize("nn", WORLDS)
 def test_each_level_is_stated_as_the_prelude_states_it(nn, monkeypatch):
-    """A level's statement and the axiom later levels use must be the same sentence."""
+    """A level's statement and the lemma later levels use must be the same sentence."""
     check = checks(nn, monkeypatch)
     prelude = " ".join(lc.PRELUDE.read_text().split())
     for n, level in check.LEVELS.items():
-        assert f"axiom {level.name} {level.context} : {level.goal} " in prelude, level.name
+        assert level.after in lc.ORDER
+        if not level.name:
+            continue
+        kind = "axiom" if nn >= "03" else "theorem"   # the first two worlds keep their proofs in the prelude
+        assert f"{kind} {level.name} {level.context} : {level.goal} " in prelude, level.name
         i = lc.ORDER.index(level.name)
         assert lc.ORDER[i - 1] == level.after, f"{level.name} may use lemmas only up to the one before it"
 
@@ -86,7 +119,7 @@ def test_a_blank_cell_shows_the_goal(monkeypatch, capsys):
     for blank in [(), (...,), ("",), ("-- your proof, one tactic to a line\n",)]:
         out = said(capsys, check.ex1, *blank)
         assert out.startswith("Exercise 1: type your proof under the %%prove line")
-        assert "m : MyNat" in out and "⊢ m * 1 = m" in out
+        assert "m : ℕ" in out and "⊢ m * 1 = m" in out
         assert "correct" not in out
 
 
@@ -109,7 +142,7 @@ def test_a_failed_line_is_named_with_leans_message(monkeypatch, capsys):
     assert "rw [mul_zero]           ⊢ 0 + m = m" in out and "?a + 0" in out
     assert ".lean" not in out and "/tmp" not in out and "/var" not in out
     out = said(capsys, check.ex1, "rw [one_eq_succ_zero]\nrw [nope]")
-    assert "Unknown identifier `nope`" in out and "Goals before that line:\n  m : MyNat\n  ⊢ m * succ 0 = m" in out
+    assert "Unknown identifier `nope`" in out and "Goals before that line:\n  m : ℕ\n  ⊢ m * succ 0 = m" in out
 
 
 @needs_lean
@@ -125,11 +158,11 @@ def test_a_level_cannot_use_itself_a_later_lemma_or_a_tactic_not_unlocked(monkey
 def test_play_runs_any_statement_and_counts_for_nothing(monkeypatch, capsys):
     check = checks("03", monkeypatch)
     game = sys.modules["game"]
-    out = said(capsys, game.play, "(3 : MyNat) * succ 1 = 3 * 1 + 3", "rw [mul_succ]\nrfl", "mul_succ")
+    out = said(capsys, game.play, "(3 : ℕ) * succ 1 = 3 * 1 + 3", "rw [mul_succ]\nrfl", "mul_succ")
     assert out.startswith("Proved.") and "Exercise" not in out
-    out = said(capsys, game.play, "(n : MyNat) : 0 + n = n", "induction n with d hd", "mul_succ")
+    out = said(capsys, game.play, "(n : ℕ) : 0 + n = n", "induction n with d hd", "mul_succ")
     assert out.startswith("Every line ran, and 2 goals are left.") and "case step" in out
-    assert "⊢ 0 * a = 0" in said(capsys, game.play, "(a : MyNat) : 0 * a = 0", "", "mul_succ")
+    assert "⊢ 0 * a = 0" in said(capsys, game.play, "(a : ℕ) : 0 * a = 0", "", "mul_succ")
     assert said(capsys, game.play, "", "rfl", "mul_succ").startswith("That didn't run")
     assert check.EXERCISES   # the checks module is what the notebook imports
 
@@ -137,9 +170,9 @@ def test_play_runs_any_statement_and_counts_for_nothing(monkeypatch, capsys):
 def test_split_statement(monkeypatch):
     checks("03", monkeypatch)
     split = sys.modules["game"].split_statement
-    assert split("(a b : MyNat) (h : a = b) : a + 0 = b") == ("(a b : MyNat) (h : a = b)", "a + 0 = b")
-    assert split("(2 : MyNat) = succ 1") == ("", "(2 : MyNat) = succ 1")
-    assert split(": (2 : MyNat) = succ 1") == ("", "(2 : MyNat) = succ 1")
+    assert split("(a b : ℕ) (h : a = b) : a + 0 = b") == ("(a b : ℕ) (h : a = b)", "a + 0 = b")
+    assert split("(2 : ℕ) = succ 1") == ("", "(2 : ℕ) = succ 1")
+    assert split(": (2 : ℕ) = succ 1") == ("", "(2 : ℕ) = succ 1")
 
 
 def test_without_lean_a_check_says_so(monkeypatch, capsys):
