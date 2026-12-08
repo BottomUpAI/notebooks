@@ -6,6 +6,8 @@
 The page is a list of links, in the order to take them: the drill, then the notebooks today's
 day file names (the DSA given, then Deep, Medium and Light), then every notebook that is
 started and not finished, so nothing drops out of sight. A link opens in the same JupyterLab.
+Below the lists comes the progress section (tools/progress.py): charts of the cards, the
+notebooks and MathAcademy. The lists stay on top so they can be read at a glance.
 
 The day file is private (tools/paths.py) and so is the page: today.ipynb is git-ignored.
 """
@@ -101,14 +103,15 @@ def find(root: Path, key: str) -> Path | None:
     return None
 
 
-def unfinished(root: Path) -> tuple[list, list]:
+def unfinished(root: Path, rows=None) -> tuple[list, list]:
     """(started, not started): every notebook that isn't finished, as (path, title, how far).
 
     A notebook with checked exercises is measured by them. One without is started when its
     index.yaml says in-progress, and finished when it says complete."""
-    import tracker
+    if rows is None:
+        import tracker
 
-    rows, _ = tracker.collect(root, None, None, None)
+        rows, _ = tracker.collect(root, None, None, None)
     counted = {r.name: r for r in rows if r.total}
     started, waiting = [], []
     for key in sorted(set(counted) | set(statuses(root))):
@@ -151,8 +154,13 @@ def page(day: date, plan: dict, started: list, waiting: list, root: Path) -> str
     return "\n".join(out) + "\n"
 
 
-def write(path: Path, markdown: str) -> None:
-    nb = {"cells": [{"cell_type": "markdown", "metadata": {}, "source": markdown.splitlines(keepends=True)}],
+def write(path: Path, markdown: str, images: dict[str, bytes] | None = None) -> None:
+    import base64
+
+    cell = {"cell_type": "markdown", "metadata": {}, "source": markdown.splitlines(keepends=True)}
+    if images:
+        cell["attachments"] = {name: {"image/png": base64.b64encode(png).decode()} for name, png in images.items()}
+    nb = {"cells": [cell],
           "metadata": {"kernelspec": {"display_name": "Python 3 (ipykernel)", "language": "python", "name": "python3"}},
           "nbformat": 4, "nbformat_minor": 5}
     path.write_text(json.dumps(nb, indent=1) + "\n")
@@ -162,8 +170,13 @@ def build(day: date | None = None, root: Path | None = None) -> Path:
     day, root = day or date.today(), root or paths.REPO
     day_file = paths.day_file_root() / f"{day.year}" / f"{day.month:02d}" / f"{day.day:02d}.md"
     plan = day_plan(day_file.read_text() if day_file.exists() else "")
-    started, waiting = unfinished(root)
-    write(root / PAGE, page(day, plan, started, waiting, root))
+    import progress
+    import tracker
+
+    rows, _ = tracker.collect(root, None, None, None)
+    started, waiting = unfinished(root, rows)
+    charts, images = progress.section(root, day, plan["start"], rows)
+    write(root / PAGE, page(day, plan, started, waiting, root) + ("\n" + charts + "\n" if charts else ""), images)
     return root / PAGE
 
 

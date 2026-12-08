@@ -32,3 +32,13 @@ def _no_lean_cards_from_anki(monkeypatch):
         return
     monkeypatch.setattr(exec_cards, "_interval", lambda card: None)   # nor ask Anki when a graded card is next due
     monkeypatch.setattr(exec_cards, "due_lean_cards", lambda new=0: [], raising=False)
+
+
+@pytest.fixture(autouse=True)
+def _no_card_counts_from_anki(monkeypatch):
+    """The today page asks Anki for card counts; tests that want some pass their own `fetch`."""
+    import progress
+
+    def closed():
+        raise OSError("Anki is not asked in tests")
+    monkeypatch.setattr(progress, "_fetch", closed)
