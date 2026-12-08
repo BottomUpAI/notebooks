@@ -9,10 +9,11 @@ are counted on one line. What a finished notebook owes, per family:
   ML       cards drafted from it (cardsNN*.json beside it), then added to Anki
   Shaders  the same: code cards for the NumPy notebook, WGSL cards (tools/shader_cards.py) after it
   NES      nothing
-  Lean     the cards drafted for each finished world, added to Anki
+  Lean     the cards drafted for each finished world, added to Anki (a row per cards file);
+           a world's notebook has a row of its own for its exercises
 
-Nothing is run. For ML, shaders and NES, progress is read from the saved output
-of each `check.exN(...)` cell ("Exercise N: correct."), so a notebook must be
+Nothing is run. For ML, shaders, NES and Lean, progress is read from the saved output
+of each `check.exN(...)` cell, or `%%prove N` cell in a Lean notebook ("Exercise N: correct."), so a notebook must be
 saved to count, and a cell edited after its check passed still counts as done.
 Which exercises a notebook has, and their names, come from checksNN.py beside it
 (tools/lesson.py); a notebook with three or fewer left shows their names.
@@ -49,7 +50,7 @@ SUBJECTS = {
 
 NB_PREFIX = "nb::"
 LEAN_PREFIX = "src::nng::"
-CHECK = re.compile(r"check\.ex(\d+)\(")
+CHECK = re.compile(r"check\.ex(\d+)\(|^%%prove[ \t]+(\d+)[ \t]*$", re.M)   # a Lean cell is `%%prove N` and the proof
 CODE = re.compile(r"""("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|#.*""")   # a one-line string, or a comment
 
 
@@ -82,7 +83,7 @@ def _scan(nb_path: Path) -> tuple[set, set]:
         if cell["cell_type"] != "code":
             continue
         code = CODE.sub(lambda m: m.group(1) or "", "".join(cell["source"]))   # comments out, strings kept
-        here = set(CHECK.findall(code))
+        here = {a or b for a, b in CHECK.findall(code)}
         asked |= here
         printed = "".join("".join(o.get("text", "")) for o in cell.get("outputs", []) if o.get("output_type") == "stream")
         done |= {n for n in here if f"Exercise {n}: correct." in printed}
@@ -196,7 +197,7 @@ def collect(root: Path, dsa_anki: Counter | None, nb_anki: Counter | None,
         "ML": lambda d: check_rows("ML", d, True, nb_anki, elsewhere=elsewhere(root)),
         "Shaders": lambda d: check_rows("Shaders", d, True, nb_anki),
         "NES": lambda d: check_rows("NES", d, False, nb_anki),
-        "Lean": lambda d: lean_rows(d, lean_anki),
+        "Lean": lambda d: check_rows("Lean", d, False, nb_anki) + lean_rows(d, lean_anki),
     }
     rows, problems = [], []
     for name, subjects in SUBJECTS.items():
