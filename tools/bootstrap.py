@@ -1,6 +1,6 @@
 # First cell of every DSA notebook:  %run ../tools/bootstrap.py  (or %run bootstrap.py in tools/)
 # Puts tools/ and the repository root on the path (so `arrays.ex01_traversal` imports) and
-# loads %%try (teach) and %%submit (cell_cards).
+# loads %%try (teach), %%submit (cell_cards) and ask() with %%ask (ask).
 import sys
 from pathlib import Path
 
@@ -15,4 +15,5 @@ sys.path.insert(0, str(_tools))
 _ip = get_ipython()  # noqa: F821 (defined by IPython's %run)
 _ip.run_line_magic("load_ext", "teach")
 _ip.run_line_magic("load_ext", "cell_cards")
+_ip.run_line_magic("load_ext", "ask")
 _ip.run_line_magic("matplotlib", "inline")

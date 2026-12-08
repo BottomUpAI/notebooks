@@ -1,4 +1,5 @@
 """The `??` command: an extended, plain-language explanation of a card and its answer.
+Also the prompt for `ask()`, a question from inside a lesson notebook (tools/ask.py).
 
 One Claude call per request; the key comes from the environment or the private folder's .env
 (tools/claude_client.py).
@@ -19,7 +20,10 @@ from claude_client import GraderError, has_key
 
 DEFAULT_MODEL = "claude-sonnet-5-5"
 
-SYSTEM = """You explain one spaced-repetition card to the learner who just drilled it. He is an experienced systems and infrastructure engineer (fourteen years: C and pointers, SQL, web services, deploys, incident work) who is newer to linear algebra, calculus and PyTorch. Explain with the tools he has: when an idea has a close relative in what he already knows (a tensor as one flat block of memory walked with strides, an index as arithmetic on offsets, a join followed by a group-and-sum, a function you can pass around), use that, and say where the comparison stops holding. Don't use childlike analogies (wagons, puppies, cookies); he then has to translate them back before he can use them. Plain words and short sentences all the same. Write to him as "you". About 150-250 words of plain text, no Markdown headings or bullet lists; short paragraphs are fine, and code identifiers may appear inline.
+# Who he is and how to talk to him: shared by the card explainer and by ask() in lesson notebooks.
+LEARNER = """He is an experienced systems and infrastructure engineer (fourteen years: C and pointers, SQL, web services, deploys, incident work) who is newer to linear algebra, calculus and PyTorch. Explain with the tools he has: when an idea has a close relative in what he already knows (a tensor as one flat block of memory walked with strides, an index as arithmetic on offsets, a join followed by a group-and-sum, a function you can pass around), use that, and say where the comparison stops holding. Don't use childlike analogies (wagons, puppies, cookies); he then has to translate them back before he can use them. Plain words and short sentences all the same. Write to him as "you"."""
+
+SYSTEM = """You explain one spaced-repetition card to the learner who just drilled it. """ + LEARNER + """ About 150-250 words of plain text, no Markdown headings or bullet lists; short paragraphs are fine, and code identifiers may appear inline.
 
 When he asks for this, the usual trouble is the card itself: the question is terse, leans on jargon, or assumes something he was never shown. So start there. Say in full what the question is asking, unpacking each compressed phrase and each term of art. If the answer uses a function, method or argument he may not have met (`chunk`, `gather`, `unfold`, a `dim=` he has to choose), say what it does in one or two sentences with its smallest possible example, as the documentation would, before using it.
 
@@ -62,21 +66,25 @@ def _messages(kind, front, answer, notes, attempt, setup, followups) -> list[dic
 def explain(kind: str, front: str, answer: str, notes: str = "", attempt: str = "", setup: str = "",
             followups: tuple = (), *, client=None, model: str | None = None) -> str:
     """followups: (earlier explanation, new attempt, what the check found) per miss since the first."""
+    system = SYSTEM + "\n\n" + KIND_RULES.get(kind, "")
+    return complete(system, _messages(kind, front, answer, notes, attempt, setup, followups), client=client, model=model)
+
+
+def complete(system: str, messages: list[dict], *, client=None, model: str | None = None) -> str:
+    """One Claude call: the reply's text, or GraderError saying why there is none."""
     try:
         import anthropic
     except ImportError:
         raise GraderError("the anthropic package isn't installed in this Python (or Jupyter kernel)") from None
 
     model = model or os.environ.get("EXPLAIN_MODEL", DEFAULT_MODEL)
-    system = SYSTEM + "\n\n" + KIND_RULES.get(kind, "")
     try:
         if client is None:
             if not has_key():
                 raise GraderError("no ANTHROPIC_API_KEY (set it in the shell or the private folder's .env)")
             client = anthropic.Anthropic()
         r = client.messages.create(
-            model=model, max_tokens=2048, system=system,
-            messages=_messages(kind, front, answer, notes, attempt, setup, followups),
+            model=model, max_tokens=2048, system=system, messages=messages,
             output_config={"effort": "low"},
         )
     except anthropic.APIError as e:
@@ -87,6 +95,42 @@ def explain(kind: str, front: str, answer: str, notes: str = "", attempt: str = 
     if not text:
         raise GraderError(f"empty reply ({r.stop_reason})")
     return text
+
+
+# ---------- ask(): a question from inside a lesson notebook (tools/ask.py) ----------
+
+ASK_SYSTEM = """You answer one question from a learner who is partway through a lesson notebook and stuck. """ + LEARNER + """
+
+You are given where he is: the notebook, its outline, the section he is in with its prose and cells, the exercise nearest to him if there is one, and his question. Answer that question, for that place in the notebook. Use the section's own names, variables and example rather than new ones.
+
+Keep it short: about 60-150 words of plain text, no Markdown headings or bullet lists; code identifiers may appear inline. Open with the meaning in one plain sentence. If an instance helps, give one small concrete instance before the general statement. If a likely wrong move sits behind his question, name it. No encouragement, no motivation, no history, and no offer of more help.
+
+Explain and point; don't do his exercise. Never write the answer to the exercise he is on, or to any other exercise in the section: no finished function, expression, shader or tactic, nothing to paste in place of the `...`, no corrected version of his code, and no near-answer with one piece left out. The notebook's reference solutions were withheld from you on purpose; don't rebuild them. If what he asks for is the answer itself, say so in one sentence, name the idea the exercise turns on, and point to where the notebook works that idea (the section's number and name, or the line of its text). When the notebook's own text already answers his question, say where as well as answering.
+
+Cell outputs are shown as the notebook was last saved and may be older than his code. If what you were given doesn't settle the question, say what is missing in one sentence rather than guessing."""
+
+FAMILY_RULES = {
+    "dsa": "This is a DSA notebook: each exercise is a whole function, checked by hidden tests. Explain with the contract (what the function takes, what it returns or changes) and the meaning line of each index or pointer (what is true of it every time the loop test is reached), and why the loop's start, step and exit keep that meaning true. Never trace code step by step, never walk an example's values through the iterations, and never give a table of values over time; this holds even when he asks for a trace: say what the index means at that point instead. A concrete instance here is one state (for a list of five items, `hi` starts at 4, the last index), never a run. Never hand over the solution to the exercise he is on, as code or as a line-by-line description of the code.",
+    "ml": "This is an ML notebook (PyTorch, NumPy, einops): he writes one small piece of a network or one tensor expression at a time. Say what the piece is for, what goes in and what comes out, and name what each axis of each tensor means, with shapes in words as well as symbols. Don't trace code line by line.",
+    "shader": "This is a shader notebook: he writes WGSL fragment shaders, `fn shade(pos: vec2f) -> vec3f`, run once for every pixel and returning that pixel's color; `pos` is the pixel's center in pixels from the top-left and `size` is the picture's (width, height). Say what a line works out for one pixel and what the whole picture then looks like; where NumPy has the same function on a whole grid (step, mix, maximum), say so. Don't trace it pixel by pixel.",
+    "nes": "This is an NES notebook: NumPy on recorded sessions of a game, one row of memory per frame, and small models that read it. Name what each array's axes mean (frames, addresses) and what a number stands for in the game.",
+    "lean": "This is a Lean notebook. `⊢` marks what is to be proved. Say what the goal means in plain words, what a tactic does to the goal, and what a lemma says.",
+}
+
+
+def answer(family: str, where: str, question: str, earlier: tuple = (), *, client=None, model: str | None = None) -> str:
+    """A short answer to a question asked from a lesson notebook.
+
+    family: a key of FAMILY_RULES, or anything else for a notebook of no known family.
+    where: the notebook, section and cells, already rendered as text (tools/ask.py).
+    earlier: (question, answer) pairs already exchanged in this notebook, oldest first.
+    """
+    system = ASK_SYSTEM + ("\n\n" + FAMILY_RULES[family] if family in FAMILY_RULES else "")
+    messages = []
+    for q, a in earlier:
+        messages += [{"role": "user", "content": f"His question: {q}"}, {"role": "assistant", "content": a}]
+    messages.append({"role": "user", "content": f"{where}\n\nHis question: {question}"})
+    return complete(system, messages, client=client, model=model)
 
 
 READY = "  Enter when you're ready to answer from memory: "

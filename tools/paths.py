@@ -33,6 +33,11 @@ def attempts_log() -> Path:
     return PRIVATE / "drill" / "whole-problems.jsonl"
 
 
+def questions_log() -> Path:
+    """What he asked from inside a lesson notebook with ask(), and where he was, one line per question."""
+    return PRIVATE / "drill" / "notebook-questions.jsonl"
+
+
 def env_file() -> Path:
     return PRIVATE / ".env"
 
