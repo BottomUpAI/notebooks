@@ -139,6 +139,8 @@ New cards come one notebook at a time, the earliest notebook first (`cell_cards.
 
 ## Lean cards (`exec-lean-v1`)
 
+Each Lean card has a notebook since Dec 8, 2026: the Natural Number Game is nine notebooks, `lean/01-tutorial-world.ipynb` to `lean/09-advanced-multiplication-world.ipynb` (design and credits in [`lean-notebooks.md`](lean-notebooks.md)), and the cards carry `nb::lean/01` and `nb::lean/02` (`tools/tag_lean_notebooks.py`). The Lean drill does not hold a card by its notebook yet.
+
 Cards for the [Natural Number Game](https://adam.math.hhu.de/#/g/leanprover-community/nng4), added 2026-11-30 (design: `docs/superpowers/specs/2026-11-28-lean-cards-design.md` in the private boot-camp folder). The game is where Nathan learns; the cards keep what he has beaten. Every answer is run through `lean` (`tools/lean_check.py`) against `lean/NNG.lean`, a small plain-Lean copy of the game's numbers, lemma names and tactics. Deck `Boot Camp::Formal`; tag every one `exec::lean`, plus `src::nng::<world>`, `topic::lean` and `topic::proof`.
 
 Two kinds, as a ladder:
