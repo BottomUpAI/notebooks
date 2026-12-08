@@ -51,6 +51,21 @@ def _first(goals: str) -> tuple[list[str], str]:
     return hyps, "⊢ " + " ".join(target.split())
 
 
+def _named(hyps: list[str]) -> dict[str, str]:
+    """Each name above the `⊢` with what it is: `a b : ℕ` gives a and b; a wrapped line joins the one above."""
+    joined: list[str] = []
+    for ln in hyps:
+        if " : " in ln or not joined:
+            joined.append(ln)
+        else:
+            joined[-1] += " " + ln
+    out = {}
+    for ln in joined:
+        names, _, kind = ln.partition(" : ")
+        out.update({name: kind for name in names.split()})
+    return out
+
+
 def _target(goals: str, before: str = "") -> str:
     """One line for the goals after a step: the first goal's `⊢` line, and how many more there are.
 
@@ -62,8 +77,12 @@ def _target(goals: str, before: str = "") -> str:
         return "no goals"
     more = sum("⊢" in b for b in goals.split("\n\n")) - 1
     was_hyps, was_target = _first(before)
-    new = [h for h in hyps if h not in was_hyps]
-    new = new if before else []
+    was = _named(was_hyps)
+    fresh: dict[str, list[str]] = {}   # what each new or changed name is, grouped as Lean prints them
+    for name, kind in _named(hyps).items():
+        if was.get(name) != kind:
+            fresh.setdefault(kind, []).append(name)
+    new = [f"{' '.join(names)} : {kind}" for kind, names in fresh.items()] if before else []
     shown = "   ".join([*new, *([target] if target != was_target or not new else [])])
     return shown + (f"   (and {more} more goal{'s' if more > 1 else ''})" if more else "")
 

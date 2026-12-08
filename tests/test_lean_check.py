@@ -52,7 +52,8 @@ def test_order_comes_from_the_prelude():
     assert lc.ORDER[lc.ORDER.index("mul_zero") - 1] == "add_right_comm"
     assert lc.ORDER[lc.ORDER.index("pow_zero") - 1] == "mul_assoc"
     assert lc.ORDER[lc.ORDER.index("succ_inj") - 1] == "add_sq"
-    assert lc.ORDER[-1] == "one_ne_zero"
+    assert lc.ORDER[lc.ORDER.index("add_left_comm") - 1] == "one_ne_zero"
+    assert lc.ORDER[-1] == "mul_right_eq_self"
 
 
 def test_prelude_upto_cuts_after_the_named_lemma():
@@ -294,7 +295,7 @@ def test_multiplication_has_axioms_only_and_no_new_tactic():
 def test_the_last_lemma_can_be_the_cut():
     """The file's opening comment mentions `-- @end` too; the cut is at the real one."""
     text = lc.prelude_upto(lc.ORDER[-1])
-    assert text.rstrip().endswith("axiom one_ne_zero : (1 : ℕ) ≠ 0")
+    assert text.rstrip().endswith("axiom mul_right_eq_self (a b : ℕ) (ha : a ≠ 0) (h : a * b = a) : b = 1")
     assert lc.check_proof("(a : ℕ)", "a = a", "rfl", "add_sq").ok or not lc._lean_path()
 
 
@@ -302,7 +303,11 @@ def test_the_last_lemma_can_be_the_cut():
 
 
 def test_worlds_come_from_the_prelude_and_each_has_its_rules():
-    assert lc.WORLDS[:5] == ["tutorial", "addition", "multiplication", "power", "implication"]
+    assert lc.WORLDS == ["tutorial", "addition", "multiplication", "power", "implication", "algorithm",
+                         "advanced_addition", "le", "advanced_multiplication"]
+    assert set(lc.DEPENDS) == set(lc.WORLD_TACTICS) == set(lc.WORLDS)
+    for world, on in lc.DEPENDS.items():   # a world stands only on worlds above it in the file
+        assert all(lc.WORLDS.index(w) < lc.WORLDS.index(world) for w in on), world
     assert set(lc.WORLD_IMPORTS) <= set(lc.WORLDS)
     assert set(lc.WORLDS) == set(lc.DEPENDS) == set(lc.WORLD_TACTICS)
     assert set(lc.WORLD_OF) == set(lc.ORDER)
@@ -389,3 +394,80 @@ def test_without_mathlib_the_world_is_refused_with_how_to_get_it(monkeypatch):
     assert lc.refused("rfl", "mul_succ") == ""
     with pytest.raises(ValueError, match="Mathlib"):
         lc.goal_text("(a : ℕ)", "a = a", "succ_inj")
+
+
+# ---------- the last four worlds ----------
+
+def test_the_last_four_worlds_stand_where_the_games_imports_put_them():
+    assert lc.below("algorithm") == ["tutorial", "addition", "implication"]
+    assert lc.below("advanced_addition") == ["tutorial", "addition", "implication", "algorithm"]
+    assert lc.below("le") == ["tutorial", "addition", "implication", "algorithm", "advanced_addition"]
+    assert lc.below("advanced_multiplication") == [w for w in lc.WORLDS if w not in ("power", "advanced_multiplication")]
+    assert lc.playing("one_ne_zero") == "algorithm" and lc.playing("succ_ne_succ") == "advanced_addition"
+    assert lc.playing("add_left_eq_zero") == "le" and lc.playing("le_two") == "advanced_multiplication"
+    assert lc.imports_for("le_refl") == ["Mathlib.Tactic.ApplyAt", "Mathlib.Tactic.Contrapose"]
+    assert lc.imports_for("le_two")[-2:] == ["Mathlib.Tactic.Tauto", "Mathlib.Tactic.Have"]
+
+
+def test_a_worlds_first_level_sees_what_the_world_opens_with():
+    text = lc.prelude_upto("add_left_eq_zero")   # ≤ World's first level
+    own = text.split("-- @world le\n")[1]
+    assert "def le (a b : ℕ)" in own and '"use " term' in own and "-- @lemma" not in own
+    assert "axiom mul_comm" not in text and "tauto" not in text
+    text = lc.prelude_upto("le_two")   # Advanced Multiplication's first level sees `*` and `≤`
+    assert "axiom mul_comm" in text and "axiom le_total" in text and "axiom add_sq" not in text
+    assert "generalizing" in text.split("-- @world advanced_multiplication\n")[1]
+
+
+def test_the_later_tactics_are_held_to_the_games_shapes():
+    if not lc._lean_path():
+        pytest.skip("Mathlib isn't set up, so nothing in these worlds gets as far as the shapes")
+    last = "mul_left_cancel"
+    ok = ["simp only [add_assoc, add_left_comm, add_comm]", "simp_add", "trivial", "decide", "contrapose! h",
+          "cases b with d", "cases h with c hc", "cases h", "use a + b", "use succ c", "left", "right", "tauto",
+          "have h2 : x * y ≠ 0", "have h2 := mul_ne_zero a b", "have h : ∃ n, a = succ n", "have h : a ≤ b ∨ b ≤ a",
+          "induction b with d hd generalizing c", "exact succ_ne_zero _", "apply mul_le_mul_right 1 b a at h"]
+    for answer in ok:
+        assert lc.refused(answer, last) == "", answer
+    bad = ["simp", "simp [add_comm]", "simp only [add_comm] at h", "simp only [Nat.add_comm]", "simp_all", "decide +kernel",
+           "contrapose h", "contrapose!", "cases h with ⟨a, b⟩", "cases h with a b c", "rcases h with a | b", "obtain ⟨a, b⟩ := h",
+           "use by rfl", "use", "left; simp", "tauto!", "have h2 : x = 1 := by rfl", "have := h", "have h : x.succ = 1",
+           "induction b with d hd generalizing", "trivial h", "omega", "exfalso", "constructor", "exists 0"]
+    for answer in bad:
+        assert lc.refused(answer, last) != "", answer
+    assert lc.refused("induction b with d hd generalizing c", "le_trans") != ""   # not before the last world
+    assert lc.refused("cases h with a b", "add_left_comm") == "`cases` isn't in the game yet."
+    assert lc.refused("use 0", "add_right_cancel") == "`use` isn't in the game yet."
+    assert lc.refused("rfl x", "add_zero") != "" and lc.refused("rfl", "add_zero") == ""
+
+
+needs_lean_and_mathlib = pytest.mark.skipif(not (lc.available() and lc._lean_path()), reason="needs lean and Mathlib")
+
+
+@needs_lean_and_mathlib
+def test_decide_settles_numerals_and_nothing_else():
+    assert lc.check_proof("", "(7 : ℕ) + 5 = 12", "decide", "succ_ne_succ").ok
+    assert lc.check_proof("", "(7 : ℕ) + 5 ≠ 13", "decide", "succ_ne_succ").ok
+    assert lc.check_proof("", "succ 2 + 1 = 4", "decide", "succ_ne_succ").ok
+    assert not lc.check_proof("", "(7 : ℕ) + 5 = 13", "decide", "succ_ne_succ").ok
+    assert not lc.check_proof("", "(7 : ℕ) + 5 ≠ 12", "decide", "succ_ne_succ").ok
+    assert not lc.check_proof("(a : ℕ)", "a + 0 = a", "decide", "succ_ne_succ").ok
+
+
+@needs_lean_and_mathlib
+def test_cases_reads_the_kind_of_thing_it_is_given():
+    exists = lc.trace_proof("(x y : ℕ) (h : x ≤ y)", "x ≤ y", "cases h with c hc", "le_refl")
+    assert exists.steps[0].goals == "x y c : ℕ\nhc : y = x + c\n⊢ x ≤ y"
+    either = lc.trace_proof("(x : ℕ) (h : x = 0 ∨ x = 1)", "x = x", "cases h with h0 h1", "le_refl")
+    assert either.steps[0].goals.count("⊢") == 2 and "h0 : x = 0" in either.steps[0].goals
+    number = lc.trace_proof("(x : ℕ)", "x = x", "cases x with y", "le_refl")
+    assert "⊢ 0 = 0" in number.steps[0].goals and "⊢ succ y = succ y" in number.steps[0].goals
+    false = lc.check_proof("(a b : ℕ) (h : succ a = 0)", "a = b", "apply succ_ne_zero at h\ncases h", "le_refl")
+    assert false.ok
+
+
+@needs_lean_and_mathlib
+def test_le_is_not_seen_through_by_rfl_or_decide():
+    assert not lc.check_proof("(x : ℕ)", "x ≤ x", "rfl", "le_two").ok
+    assert not lc.check_proof("", "(1 : ℕ) ≤ 2", "decide", "le_two").ok
+    assert lc.check_proof("", "(1 : ℕ) ≤ 2", "use 1\ndecide", "le_two").ok

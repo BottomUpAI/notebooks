@@ -34,11 +34,17 @@ WORLD_TACTICS: dict[str, set[str]] = {
     "multiplication": set(),
     "power": set(),
     "implication": {"exact", "apply", "intro", "symm"},
+    "algorithm": {"simp", "simp_add", "trivial", "contrapose", "decide"},
+    "advanced_addition": {"cases"},
+    "le": {"use", "left", "right"},
+    "advanced_multiplication": {"tauto", "have"},
 }
 # What a world's file must import, beyond plain Lean. These come from Mathlib, which lives
 # outside this repository (tools/lean_mathlib.sh); the worlds with no entry run without it.
 WORLD_IMPORTS: dict[str, tuple[str, ...]] = {
     "implication": ("Mathlib.Tactic.ApplyAt",),
+    "algorithm": ("Mathlib.Tactic.Contrapose",),
+    "advanced_multiplication": ("Mathlib.Tactic.Tauto", "Mathlib.Tactic.Have"),
 }
 NO_MATHLIB = "This world needs Mathlib, which isn't set up here. Run: sh tools/lean_mathlib.sh"
 # The worlds each world stands on directly, from the imports of the game's level files. A level
@@ -49,6 +55,10 @@ DEPENDS: dict[str, tuple[str, ...]] = {
     "multiplication": ("addition",),
     "power": ("multiplication",),
     "implication": ("addition",),
+    "algorithm": ("implication",),
+    "advanced_addition": ("algorithm",),
+    "le": ("advanced_addition",),
+    "advanced_multiplication": ("le", "multiplication"),
 }
 
 
@@ -92,6 +102,7 @@ _RULE = re.compile(rf"(?:←\s*)?({_NAME})((?:\s+{_ATOM})*)")
 _AT = rf"(?:\s+at\s+{_NAME}(?:\s+{_NAME})*(?:\s+⊢)?)?"
 _REWRITE = re.compile(rf"(?:rw|nth_rewrite\s+\d+)\s*\[(.*)\]{_AT}")
 _INDUCTION = re.compile(rf"induction\s+{_NAME}\s+with\s+{_NAME}\s+{_NAME}")
+_GENERALIZING = re.compile(rf"induction\s+{_NAME}\s+with\s+{_NAME}\s+{_NAME}\s+generalizing\s+{_NAME}")
 
 
 @dataclass
@@ -145,6 +156,8 @@ def prelude_upto(after: str) -> str:
         start = own.index(f"-- @lemma {after}\n")
         end = own.find("-- @lemma ", start + 1)
         out += f"-- @world {world}\n" + (own if end < 0 else own[:end])
+    else:   # the world's first level: what the world opens with (its definitions and tactics)
+        out += f"-- @world {world}\n" + blocks[world][: blocks[world].index("-- @lemma ")]
     return out
 
 
@@ -167,7 +180,21 @@ _TERM_TACTICS = {
     "intro": re.compile(rf"intro(?:\s+{_NAME})*"),
     "symm": re.compile(rf"symm(?:\s+at\s+{_NAME})?"),
 }
-_FORM = {"exact": "exact h", "apply": "apply h` or `apply h at h2", "intro": "intro h", "symm": "symm` or `symm at h"}
+# A statement, for `have h : ...`: a term, with the signs of the later worlds.
+_PROP = r"[A-Za-z_0-9'()+*^=≠≤∨∧∃¬→,\s]+?"
+_TERM_TACTICS |= {
+    "use": re.compile(rf"use\s+{_TERM}"),
+    "cases": re.compile(rf"cases\s+{_NAME}(?:\s+with\s+{_NAME}(?:\s+{_NAME})?)?"),
+    "have": re.compile(rf"have\s+{_NAME}\s*(?::\s*{_PROP}|:=\s*{_TERM})"),
+    "simp": re.compile(rf"simp\s+only\s*\[\s*{_NAME}(?:\s*,\s*{_NAME})*\s*\]"),
+    "contrapose": re.compile(rf"contrapose!\s+{_NAME}"),
+}
+_FORM = {"exact": "exact h", "apply": "apply h` or `apply h at h2", "intro": "intro h", "symm": "symm` or `symm at h",
+         "use": "use c", "cases": "cases n with d`, `cases h with a b` or `cases h",
+         "have": "have h : statement` or `have h := lemma a b", "simp": "simp only [lemma, lemma]",
+         "contrapose": "contrapose! h"}
+# Tactics typed as one word and nothing else.
+_BARE = {"rfl", "trivial", "decide", "left", "right", "tauto", "simp_add"}
 
 
 def _segments(typed: str) -> list[str]:
@@ -192,14 +219,16 @@ def _refused_tactic(seg: str, allowed: set[str]) -> str:
     if word not in allowed:
         return f"`{word}` isn't in the game yet."
     odd = f"`{seg}` isn't a form the game uses."
-    if word == "rfl":
-        return "" if seg == "rfl" else odd
+    if word in _BARE:
+        return "" if seg == word else odd + f" It is typed alone: `{word}`."
     if word == "repeat":
         rest = seg[len(word):].strip()
         return _refused_tactic(rest, allowed) if rest else odd
     if word in _TERM_TACTICS:
         return "" if _TERM_TACTICS[word].fullmatch(seg) else odd + f" The game's form is `{_FORM[word]}`."
     if word == "induction":
+        if "have" in allowed and _GENERALIZING.fullmatch(seg):   # Advanced Multiplication World on
+            return ""
         return "" if _INDUCTION.fullmatch(seg) else odd + " The game's form is `induction n with d hd`."
     m = _REWRITE.fullmatch(seg)
     if not m:

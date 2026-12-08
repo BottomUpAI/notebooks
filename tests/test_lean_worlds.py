@@ -96,10 +96,71 @@ PROOFS05 = {
     11: ("intro h\nrw [add_succ, add_succ, add_zero] at h\nrepeat apply succ_inj at h\n"
          "apply zero_ne_succ at h\nexact h"),
 }
+def N(*lines):
+    return "\n".join(lines)
+
+
+# Algorithm World (lean/06-algorithm-world.ipynb).
+PROOFS06 = {
+    1: N("rw [← add_assoc]", "rw [add_comm a b]", "rw [add_assoc]", "rfl"),
+    2: N("rw [add_assoc a b]", "rw [add_left_comm b c]", "rw [add_comm b d]", "rw [← add_assoc]", "rw [← add_assoc]", "rfl"),
+    3: N("simp only [add_assoc, add_left_comm, add_comm]"),
+    4: N("simp_add"),
+    5: N("rw [← pred_succ a]", "rw [h]", "rw [pred_succ]", "rfl"),
+    6: N("intro h", "rw [← is_zero_succ a]", "rw [h]", "rw [is_zero_zero]", "trivial"),
+    7: N("contrapose! h", "apply succ_inj at h", "exact h"),
+    8: N("decide"),
+    9: N("decide"),
+}
+# Advanced Addition World (lean/07-advanced-addition-world.ipynb).
+PROOFS07 = {
+    1: N("induction n with d hd", "intro h", "rw [add_zero, add_zero] at h", "exact h", "intro h", "rw [add_succ, add_succ] at h", "apply succ_inj at h", "apply hd at h", "exact h"),
+    2: N("intro h", "rw [add_comm n a, add_comm n b] at h", "apply add_right_cancel at h", "exact h"),
+    3: N("intro h", "nth_rewrite 2 [← zero_add y] at h", "apply add_right_cancel at h", "exact h"),
+    4: N("intro h", "rw [add_comm] at h", "apply add_left_eq_self at h", "exact h"),
+    5: N("apply succ_ne_zero at h", "cases h"),
+    6: N("cases b with d", "intro h", "rw [add_zero] at h", "exact h", "intro h", "rw [add_succ] at h", "apply succ_ne_zero at h", "cases h"),
+    7: N("intro h", "rw [add_comm] at h", "apply add_right_eq_zero at h", "exact h"),
+}
+# ≤ World (lean/08-le-world.ipynb).
+PROOFS08 = {
+    1: N("use 3", "rfl"),
+    2: N("use 0", "rw [add_zero]", "rfl"),
+    3: N("use x", "rw [zero_add]", "rfl"),
+    4: N("use 1", "rw [succ_eq_add_one]", "rfl"),
+    5: N("cases h with c hc", "use succ c", "rw [hc, add_succ]", "rfl"),
+    6: N("cases hxy with a ha", "cases hyz with b hb", "use a + b", "rw [hb, ha, add_assoc]", "rfl"),
+    7: N("cases hx with y hy", "symm at hy", "apply add_right_eq_zero at hy", "exact hy"),
+    8: N("cases hxy with a ha", "cases hyx with b hb", "rw [ha] at hb", "rw [add_assoc] at hb", "symm at hb", "apply add_right_eq_self at hb", "apply add_right_eq_zero at hb", "rw [hb, add_zero] at ha", "symm at ha", "exact ha"),
+    9: N("right", "exact h"),
+    10: N("cases h with hx hy", "right", "exact hx", "left", "exact hy"),
+    11: N("induction y with d hd", "right", "exact zero_le x", "cases hd with h1 h2", "left", "cases h1 with e he", "use e + 1", "rw [he, succ_eq_add_one, add_assoc]", "rfl", "cases h2 with e he", "cases e with f", "rw [add_zero] at he", "left", "rw [he]", "exact le_succ_self d", "right", "use f", "rw [he, add_succ, succ_add]", "rfl"),
+    12: N("cases hx with d hd", "use d", "rw [succ_add] at hd", "apply succ_inj at hd", "exact hd"),
+    13: N("cases x with y", "left", "rfl", "right", "rw [one_eq_succ_zero] at hx", "apply le_of_succ_le_succ at hx", "apply le_zero at hx", "rw [hx, one_eq_succ_zero]", "rfl"),
+    14: N("cases x with y", "left", "rfl", "cases y with z", "right", "left", "rw [one_eq_succ_zero]", "rfl", "right", "right", "rw [two_eq_succ_one] at hx", "apply le_of_succ_le_succ at hx", "rw [one_eq_succ_zero] at hx", "apply le_of_succ_le_succ at hx", "apply le_zero at hx", "rw [hx, two_eq_succ_one, one_eq_succ_zero]", "rfl"),
+}
+# Advanced Multiplication World (lean/09-advanced-multiplication-world.ipynb).
+PROOFS09 = {
+    1: N("cases h with d hd", "use d * t", "rw [hd, add_mul]", "rfl"),
+    2: N("intro hb", "apply h", "rw [hb, mul_zero]", "rfl"),
+    3: N("tauto"),
+    4: N("cases a with d", "tauto", "use d", "rfl"),
+    5: N("apply eq_succ_of_ne_zero at ha", "cases ha with n hn", "use n", "rw [hn, succ_eq_add_one, add_comm]", "rfl"),
+    6: N("apply mul_left_ne_zero at h", "apply one_le_of_ne_zero at h", "apply mul_le_mul_right 1 b a at h", "rw [one_mul, mul_comm] at h", "exact h"),
+    7: N("rw [h]", "exact one_ne_zero"),
+    8: N("have h2 : x * y ≠ 0", "rw [h]", "exact one_ne_zero", "apply le_mul_right at h2", "rw [h] at h2", "apply le_one at h2", "cases h2 with h0 h1", "rw [h0, zero_mul] at h", "apply zero_ne_one at h", "cases h", "exact h1"),
+    9: N("apply eq_succ_of_ne_zero at ha", "apply eq_succ_of_ne_zero at hb", "cases ha with c hc", "cases hb with d hd", "rw [hc, hd, mul_succ, add_succ]", "apply succ_ne_zero"),
+    10: N("have h2 := mul_ne_zero a b", "tauto"),
+    11: N("rw [mul_zero] at h", "symm at h", "apply mul_eq_zero at h", "cases h with h1 h2", "tauto", "rw [h2]", "rfl"),
+    12: N("induction b with d hd generalizing c", "rw [mul_zero] at h", "symm at h", "apply mul_eq_zero at h", "cases h with h1 h2", "tauto", "rw [h2]", "rfl", "cases c with e", "rw [mul_succ, mul_zero] at h", "apply add_left_eq_zero at h", "tauto", "rw [mul_succ, mul_succ] at h", "apply add_right_cancel at h", "apply hd at h", "rw [h]", "rfl"),
+    13: N("nth_rewrite 2 [← mul_one a] at h", "exact mul_left_cancel a b 1 ha h"),
+}
 WORLDS = {"01": ("01-tutorial-world", PROOFS01), "02": ("02-addition-world", PROOFS02),
           "03": ("03-multiplication-world", PROOFS03), "04": ("04-power-world", PROOFS04),
-          "05": ("05-implication-world", PROOFS05)}
-NEEDS_MATHLIB = {"05"}
+          "05": ("05-implication-world", PROOFS05), "06": ("06-algorithm-world", PROOFS06),
+          "07": ("07-advanced-addition-world", PROOFS07), "08": ("08-le-world", PROOFS08),
+          "09": ("09-advanced-multiplication-world", PROOFS09)}
+NEEDS_MATHLIB = {"05", "06", "07", "08", "09"}
 needs_mathlib = pytest.mark.skipif(not lc._lean_path(), reason="Mathlib isn't set up (tools/lean_mathlib.sh)")
 
 
@@ -244,6 +305,31 @@ def test_a_world_that_needs_mathlib_says_so_when_it_is_missing(monkeypatch, caps
     assert lc.NO_MATHLIB in said(capsys, check.ex1)
     check03 = checks("03", monkeypatch)   # the worlds below need nothing
     assert said(capsys, check03.ex5, "rw [mul_comm, mul_one]\nrfl").startswith("Exercise 5: correct.")
+
+
+@needs_lean
+@needs_mathlib
+def test_the_later_worlds_show_what_a_split_and_a_have_leave(monkeypatch, capsys):
+    le = checks("08", monkeypatch)
+    out = said(capsys, le.ex6, "cases hxy with a ha")
+    assert "cases hxy with a ha   a : ℕ   ha : y = x + a" in out and "hxy" not in out.split("Goals now:")[1]
+    out = said(capsys, le.ex10, "cases h with hx hy")
+    assert "2 goals are left" in out and "case first" in out and "case second" in out
+    assert "cases x with y   hx : 0 ≤ 1   ⊢ 0 = 0 ∨ 0 = 1   (and 1 more goal)" in said(capsys, le.ex13, "cases x with y")
+    assert "Unknown identifier `mul_comm`" in said(capsys, le.ex2, "exact mul_comm x x")   # ≤ World has no `*`
+    assert "`tauto` isn't in the game yet." in said(capsys, le.ex2, "tauto")
+    am = checks("09", monkeypatch)
+    out = said(capsys, am.ex8, "have h2 : x * y ≠ 0")
+    assert "have h2 : x * y ≠ 0   ⊢ x * y ≠ 0   (and 1 more goal)" in out
+    out = said(capsys, am.ex12, "induction b with d hd generalizing c")
+    assert "hd : ∀ (c : ℕ), a * d = a * c → d = c" in out
+    aa = checks("07", monkeypatch)
+    out = said(capsys, aa.ex6, "cases b with d\nintro h")   # the next line is not read as a second name
+    assert "cases b with d   ⊢ a + 0 = 0 → a = 0   (and 1 more goal)" in out
+    al = checks("06", monkeypatch)
+    assert said(capsys, al.ex8, "decide").startswith("Exercise 8: correct.")
+    assert "not yet" in said(capsys, al.ex8, "rfl")
+    assert "`cases` isn't in the game yet." in said(capsys, al.ex6, "cases a with d")
 
 
 # ---------- the notebook as shipped ----------

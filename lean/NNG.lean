@@ -249,4 +249,201 @@ axiom zero_ne_one : (0 : ℕ) ≠ 1
 -- @lemma one_ne_zero
 axiom one_ne_zero : (1 : ℕ) ≠ 0
 
+-- @world algorithm
+-- The game lists this world last. Its level files are what Advanced Addition World imports, so
+-- in the order the worlds stand on each other it comes here. `contrapose!` is Mathlib's.
+
+set_option linter.unusedSimpArgs false
+
+/-- The game's `simp_add`, and the `simp only [...]` it stands for, put a sum in one fixed order. -/
+syntax (name := gameSimpAdd) "simp_add" : tactic
+
+-- @lemma add_left_comm
+axiom add_left_comm (a b c : ℕ) : a + (b + c) = b + (a + c)
+
+macro_rules
+  | `(tactic| simp_add) => `(tactic| simp only [add_assoc, add_left_comm, add_comm])
+
+/-- The number before. `pred 0` has to be something; the game picks 37. -/
+def pred : ℕ → ℕ
+  | zero => 37
+  | succ n => n
+
+-- @lemma pred_succ
+theorem pred_succ (n : ℕ) : pred (succ n) = n := rfl
+
+/-- "Is zero", as a statement: true of `0`, false of every `succ n`. -/
+def is_zero : ℕ → Prop
+  | zero => True
+  | succ _ => False
+
+-- @lemma is_zero_zero
+theorem is_zero_zero : is_zero 0 = True := by with_unfolding_all rfl
+
+-- @lemma is_zero_succ
+theorem is_zero_succ (n : ℕ) : is_zero (succ n) = False := rfl
+
+-- @lemma succ_ne_zero
+axiom succ_ne_zero (a : ℕ) : succ a ≠ 0
+
+-- @lemma succ_ne_succ
+axiom succ_ne_succ (m n : ℕ) (h : m ≠ n) : succ m ≠ succ n
+
+-- `decide`, for statements about written-out numbers. The game builds a procedure that decides
+-- equality from the lemmas of this world and lets Lean run it. Here `+` has no definition to run,
+-- so the same answer is reached another way: each numeral is carried over to Lean's own numbers
+-- with the lemmas below, and Lean decides the statement there.
+def toNat : MyNat → Nat
+  | zero => 0
+  | succ n => toNat n + 1
+
+theorem ofNat_lit (n : Nat) : (OfNat.ofNat n : MyNat) = ofNat n := rfl
+
+theorem ofNat_zero' : ofNat 0 = (0 : MyNat) := rfl
+
+theorem ofNat_succ' (n : Nat) : succ (ofNat n) = ofNat (n + 1) := by with_unfolding_all rfl
+
+theorem toNat_ofNat (n : Nat) : toNat (ofNat n) = n := by
+  induction n with
+  | zero => with_unfolding_all rfl
+  | succ k ih => rewrite [← ofNat_succ']; show toNat (ofNat k) + 1 = k + 1; rewrite [ih]; rfl
+
+theorem ofNat_inj' (m n : Nat) : (ofNat m = ofNat n) = (m = n) :=
+  propext ⟨fun h => by have := congrArg toNat h; rewrite [toNat_ofNat, toNat_ofNat] at this; exact this,
+           fun h => by rewrite [h]; rfl⟩
+
+theorem ofNat_add' (m n : Nat) : ofNat m + ofNat n = ofNat (m + n) := by
+  induction n with
+  | zero => rewrite [ofNat_zero', add_zero]; rfl
+  | succ k ih => rewrite [← ofNat_succ', add_succ, ih, ofNat_succ']; rfl
+
+macro_rules
+  | `(tactic| decide) =>
+    `(tactic| (simp only [ofNat_lit, ofNat_succ', ofNat_add', ofNat_inj', ne_eq]; first | done | decide +kernel))
+
+-- @world advanced_addition
+
+@[cases_eliminator]
+theorem cases_on {motive : MyNat → Prop} (base : motive 0)
+    (step : ∀ d : MyNat, motive (succ d)) (n : MyNat) : motive n := by
+  cases n with
+  | zero => with_unfolding_all exact base
+  | succ d => exact step d
+
+/-- `cases n with d`, the game's form for a number: it is `0`, or it is `succ d`.
+`cases h with a b`, its form for a hypothesis in two parts: "there is" and "and" give one goal
+with both parts, "or" gives two goals with one part each. The second name is on the same line. -/
+syntax (name := gameCases) "cases " term " with " ident (colGt ident)? : tactic
+macro_rules
+  | `(tactic| cases $n:term with $d:ident) =>
+    `(tactic| cases $n:term with
+      | base => ?_
+      | step $d => ?_)
+  | `(tactic| cases $h:term with $a:ident $b:ident) =>
+    `(tactic| first
+      | (refine Exists.elim $h (fun $a $b => ?_); try clear $h)
+      | (refine Or.elim $h (fun $a => ?first) (fun $b => ?second) <;> try clear $h)
+      | (refine And.elim (fun $a $b => ?_) $h; try clear $h))
+
+-- @lemma add_right_cancel
+axiom add_right_cancel (a b n : ℕ) : a + n = b + n → a = b
+
+-- @lemma add_left_cancel
+axiom add_left_cancel (a b n : ℕ) : n + a = n + b → a = b
+
+-- @lemma add_left_eq_self
+axiom add_left_eq_self (x y : ℕ) : x + y = y → x = 0
+
+-- @lemma add_right_eq_self
+axiom add_right_eq_self (x y : ℕ) : x + y = x → y = 0
+
+-- @lemma add_right_eq_zero
+axiom add_right_eq_zero (a b : ℕ) : a + b = 0 → a = 0
+
+-- @lemma add_left_eq_zero
+axiom add_left_eq_zero (a b : ℕ) : a + b = 0 → b = 0
+
+-- @world le
+
+/-- `a ≤ b` means: there is a number `c` with `b = a + c`. -/
+def le (a b : ℕ) := ∃ c : ℕ, b = a + c
+
+instance : LE MyNat := ⟨le⟩
+
+/-- `use c`: the number that a "there is" goal asks for. The goal becomes the statement about `c`. -/
+syntax (name := gameUse) "use " term : tactic
+macro_rules
+  | `(tactic| use $t:term) => `(tactic| refine Exists.intro $t ?_)
+
+-- @lemma le_refl
+axiom le_refl (x : ℕ) : x ≤ x
+
+-- @lemma zero_le
+axiom zero_le (x : ℕ) : 0 ≤ x
+
+-- @lemma le_succ_self
+axiom le_succ_self (x : ℕ) : x ≤ succ x
+
+-- @lemma le_trans
+axiom le_trans (x y z : ℕ) (hxy : x ≤ y) (hyz : y ≤ z) : x ≤ z
+
+-- @lemma le_zero
+axiom le_zero (x : ℕ) (hx : x ≤ 0) : x = 0
+
+-- @lemma le_antisymm
+axiom le_antisymm (x y : ℕ) (hxy : x ≤ y) (hyx : y ≤ x) : x = y
+
+-- @lemma le_total
+axiom le_total (x y : ℕ) : x ≤ y ∨ y ≤ x
+
+-- @lemma le_of_succ_le_succ
+axiom le_of_succ_le_succ (x y : ℕ) (hx : succ x ≤ succ y) : x ≤ y
+
+-- @lemma le_one
+axiom le_one (x : ℕ) (hx : x ≤ 1) : x = 0 ∨ x = 1
+
+-- @lemma le_two
+axiom le_two (x : ℕ) (hx : x ≤ 2) : x = 0 ∨ x = 1 ∨ x = 2
+
+-- @world advanced_multiplication
+-- `tauto` and the goal-opening `have h : P` are Mathlib's.
+
+/-- `induction b with d hd generalizing c`: the hypothesis `hd` then holds for every `c`. -/
+syntax (name := gameInductionGen) "induction " term " with " ident ident " generalizing " ident : tactic
+macro_rules
+  | `(tactic| induction $n:term with $d:ident $hd:ident generalizing $c:ident) =>
+    `(tactic| induction $n:term generalizing $c:ident with
+      | base => ?_
+      | step $d $hd => ?_)
+
+-- @lemma mul_le_mul_right
+axiom mul_le_mul_right (a b t : ℕ) (h : a ≤ b) : a * t ≤ b * t
+
+-- @lemma mul_left_ne_zero
+axiom mul_left_ne_zero (a b : ℕ) (h : a * b ≠ 0) : b ≠ 0
+
+-- @lemma eq_succ_of_ne_zero
+axiom eq_succ_of_ne_zero (a : ℕ) (ha : a ≠ 0) : ∃ n, a = succ n
+
+-- @lemma one_le_of_ne_zero
+axiom one_le_of_ne_zero (a : ℕ) (ha : a ≠ 0) : 1 ≤ a
+
+-- @lemma le_mul_right
+axiom le_mul_right (a b : ℕ) (h : a * b ≠ 0) : a ≤ a * b
+
+-- @lemma mul_right_eq_one
+axiom mul_right_eq_one (x y : ℕ) (h : x * y = 1) : x = 1
+
+-- @lemma mul_ne_zero
+axiom mul_ne_zero (a b : ℕ) (ha : a ≠ 0) (hb : b ≠ 0) : a * b ≠ 0
+
+-- @lemma mul_eq_zero
+axiom mul_eq_zero (a b : ℕ) (h : a * b = 0) : a = 0 ∨ b = 0
+
+-- @lemma mul_left_cancel
+axiom mul_left_cancel (a b c : ℕ) (ha : a ≠ 0) (h : a * b = a * c) : b = c
+
+-- @lemma mul_right_eq_self
+axiom mul_right_eq_self (a b : ℕ) (ha : a ≠ 0) (h : a * b = a) : b = 1
+
 -- @end
