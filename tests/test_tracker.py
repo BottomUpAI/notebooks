@@ -183,6 +183,30 @@ def test_lean_drafted_more_than_anki_is_owed(tmp_path):
     assert row.cards == "3 drafted" and not row.owed
 
 
+def test_a_lean_notebook_counts_its_prove_cells(tmp_path):
+    nb = notebook(tmp_path / "lean" / "03-multiplication-world.ipynb",
+                  cell("%%prove 1\nrw [mul_succ]  -- h' and a \"quote\"\nrfl\n", "Exercise 1: correct.\n\n  rfl   no goals\n"),
+                  cell("%%prove 2\n-- your proof\n", "Exercise 2: type your proof under the %%prove line.\n"),
+                  cell("%%prove 3\ninduction b with d hd\n", "Exercise 3: not yet. Every line ran, and 2 goals are left.\n"),
+                  cell("%%play (a : MyNat) : a * 0 = 0\nrw [mul_zero]\nrfl\n", "Proved.\n"),
+                  {"cell_type": "markdown", "source": ["%%prove 9 in prose"]})
+    assert tracker.exercises(nb) == (1, 3)
+    (nb.parent / "checks03.py").write_text('EXERCISES = {1: "mul-one", 2: "zero-mul", 3: "succ-mul"}\n'
+                                           + "".join(f"def ex{n}(proof=...): pass\n" for n in (1, 2, 3)))
+    [row] = tracker.check_rows("Lean", nb.parent, False, None)
+    assert (row.name, row.done, row.total, row.left) == ("lean/03-multiplication-world", 1, 3, ("zero-mul", "succ-mul"))
+    assert not row.complete and not row.owed
+
+
+def test_the_lean_family_lists_notebooks_and_card_files(tmp_path):
+    root = tree(tmp_path)
+    notebook(root / "lean" / "03-mul.ipynb", cell("%%prove 1\nrfl\n", "Exercise 1: not yet. Lean stopped at `rfl`.\n"))
+    (root / "lean" / "checks03.py").write_text('EXERCISES = {1: "mul-one"}\ndef ex1(proof=...): pass\n')
+    rows, problems = tracker.collect(root, Counter(), Counter(), Counter({"tutorial": 2, "addition": 1}))
+    lean = [(r.name, r.done, r.total) for r in rows if r.family == "Lean"]
+    assert lean == [("lean/03-mul", 0, 1), ("Tutorial, Addition", None, None)] and not problems
+
+
 # --- collect ---
 
 def tree(tmp_path):

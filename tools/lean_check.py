@@ -4,11 +4,13 @@ Pure: no Anki and no printing. Each check writes one small file (the prelude
 lean/NNG.lean, cut off after the last lemma the card allows, then the answer)
 and runs `lean` on it. A step passes when the goals left read exactly as the
 card's targets; a proof passes when Lean has no complaint. A proof whose lines all
-run and leave goals is partial: unfinished, not wrong.
+run and leave goals is partial: unfinished, not wrong. `trace_proof` is `check_proof`
+that also returns the goals after each line, for the lesson notebooks.
 """
 
 from __future__ import annotations
 
+import json
 import re
 import shutil
 import subprocess
@@ -26,9 +28,10 @@ ORDER: list[str] = _MARK.findall(PRELUDE.read_text())
 WORLD_TACTICS: dict[str, set[str]] = {
     "tutorial": {"rfl", "rw", "nth_rewrite", "repeat"},
     "addition": {"induction"},
+    "multiplication": set(),
 }
-WORLDS = ["tutorial", "addition"]
-_FIRST = {"tutorial": "one_eq_succ_zero", "addition": "zero_add"}
+WORLDS = ["tutorial", "addition", "multiplication"]
+_FIRST = {"tutorial": "one_eq_succ_zero", "addition": "zero_add", "multiplication": "mul_zero"}
 WORLD_OF: dict[str, str] = {}
 _w = "tutorial"
 for _name in ORDER:
@@ -39,8 +42,8 @@ for _name in ORDER:
 _NEVER = {"by", "fun", "show", "from", "sorry", "sorryAx", "λ"}
 _WORD = re.compile(r"[A-Za-z_λ][A-Za-z_0-9']*")
 _NAME = r"[A-Za-z_][A-Za-z_0-9']*"
-# An argument to a lemma: a name, a numeral, or a bracketed sum of those (`(succ d)`, `(a + 0)`).
-_ATOM = rf"(?:{_NAME}|\d+|\([A-Za-z_0-9'+\s()]*\))"
+# An argument to a lemma: a name, a numeral, or a bracketed sum or product of those (`(succ d)`, `(a * b + 0)`).
+_ATOM = rf"(?:{_NAME}|\d+|\([A-Za-z_0-9'+*\s()]*\))"
 _RULE = re.compile(rf"(?:←\s*)?({_NAME})((?:\s+{_ATOM})*)")
 _AT = rf"(?:\s+at\s+{_NAME}(?:\s+{_NAME})*(?:\s+⊢)?)?"
 _REWRITE = re.compile(rf"(?:rw|nth_rewrite\s+\d+)\s*\[(.*)\]{_AT}")
@@ -66,7 +69,7 @@ def prelude_upto(after: str) -> str:
     text = PRELUDE.read_text()
     i = ORDER.index(after)
     end = f"-- @lemma {ORDER[i + 1]}\n" if i + 1 < len(ORDER) else "-- @end"
-    return text[: text.index(end)]
+    return text[: text.rindex(end)]   # the last one: the file's opening comment also names `-- @end`
 
 
 def allowed_tactics(after: str) -> set[str]:
@@ -278,3 +281,96 @@ def check_proof(context: str, goal: str, typed: str, after: str) -> Result:
     if all(text.startswith(_UNSOLVED) for text in wrong):
         return Result(False, "\n\n".join(text[len(_UNSOLVED):].strip() for text in wrong), partial=True)
     return Result(False, wrong[0])
+
+
+# ---------- A proof with the goals after each line (the lesson notebooks) ----------
+
+
+@dataclass
+class Step:
+    line: str   # his line, as typed
+    goals: str  # the goals after it, as Lean prints them; "" when none are left
+
+
+@dataclass
+class Trace:
+    result: Result     # as check_proof gives it
+    steps: list[Step]  # the lines that ran, in order
+    failed: str = ""   # the line Lean stopped at, when one failed
+    start: str = ""    # the goal before his first line
+
+
+def _run_json(source: str) -> list[dict] | None:
+    """Run lean --json; its messages in the order printed. None on timeout."""
+    with tempfile.TemporaryDirectory() as d:
+        f = Path(d) / "check.lean"
+        f.write_text(source)
+        try:
+            p = subprocess.run(["lean", "--json", str(f)], capture_output=True, text=True, timeout=TIMEOUT)
+        except subprocess.TimeoutExpired:
+            return None
+        raw = (p.stdout + p.stderr).replace(str(f), "check").replace(d, "")
+    out = []
+    for ln in raw.splitlines():
+        try:
+            msg = json.loads(ln)
+        except ValueError:
+            continue
+        if isinstance(msg, dict) and "severity" in msg:
+            out.append(msg)
+    return out
+
+
+def trace_proof(context: str, goal: str, typed: str, after: str) -> Trace:
+    """check_proof, and the goals after each of his lines.
+
+    A `trace_state` goes in after every line that ends a tactic (not inside a rewrite list
+    that runs over several lines), in that line's own column, so it changes nothing. Lean
+    stops at the first line that fails; the lines before it still report.
+    """
+    why = refused(typed, after)
+    if why:
+        return Trace(Result(False, why), [])
+    head = _statement(context, goal, after)
+    source, at, lines = list(head), {}, []   # at: source line of a trace_state -> index into lines
+    pending, depth = [], 0
+    source.append("  trace_state")
+    at[len(source)] = -1   # the goal he starts from
+    for ln in _body(typed):
+        source.append(ln)
+        code = ln.split("--", 1)[0]
+        if not code.strip().lstrip("·").strip():   # a comment, or a bullet alone on its line
+            continue
+        pending.append(code.strip())
+        depth += code.count("[") - code.count("]")
+        if depth > 0:   # inside a rewrite list that runs on to the next line
+            continue
+        lines.append("\n".join(pending))
+        pending, depth = [], 0
+        source.append(" " * (len(ln) - len(ln.lstrip(" ·"))) + "trace_state")
+        at[len(source)] = len(lines) - 1
+    got = _run_json("\n".join(source) + "\n")
+    if got is None:
+        return Trace(_timeout(), [])
+    goals: dict[int, str] = {}
+    wrong: list[tuple[int, str]] = []
+    for msg in got:
+        line, text = msg.get("pos", {}).get("line", 0), msg.get("data", "")
+        if msg["severity"] == "error" or "sorry" in text:
+            wrong.append((line, text.strip()))
+        elif line in at:
+            goals[at[line]] = text.strip()
+    start = goals.pop(-1, "")
+    steps = [Step(lines[i], goals[i]) for i in sorted(goals)]
+    if not wrong:
+        return Trace(Result(True, ""), steps, start=start)
+    if all(text.startswith(_UNSOLVED) for _, text in wrong):
+        left = "\n\n".join(text[len(_UNSOLVED):].strip() for _, text in wrong)
+        return Trace(Result(False, left, partial=True), steps, start=start)
+    line, text = next((w for w in wrong if not w[1].startswith(_UNSOLVED)), wrong[0])
+    failed = ""
+    for src, i in sorted(at.items()):   # the trace_state after a line sits just below it
+        if i >= 0 and line < src:
+            failed = lines[i]
+            break
+    return Trace(Result(False, text), steps, failed, start)

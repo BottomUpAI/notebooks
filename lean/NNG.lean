@@ -1,5 +1,5 @@
 /-
-The Natural Number Game, in plain Lean: just enough of it to check cards.
+The Natural Number Game, in plain Lean: just enough of it to check cards and lesson notebooks.
 
 Names, statements and order follow the game (leanprover-community/NNG4,
 Apache 2.0): https://adam.math.hhu.de/#/g/leanprover-community/nng4
@@ -33,6 +33,11 @@ attribute [irreducible] ofNat
 opaque add : MyNat → MyNat → MyNat
 
 instance : Add MyNat := ⟨add⟩
+
+/-- Multiplication, the same way: its two axioms come with Multiplication World. -/
+opaque mul : MyNat → MyNat → MyNat
+
+instance : Mul MyNat := ⟨mul⟩
 
 /-- Induction the game's way: the cases are about `0` and `succ d`. -/
 @[induction_eliminator]
@@ -134,5 +139,42 @@ theorem add_right_comm (a b c : MyNat) : a + b + c = a + c + b := by
   rw [add_comm b c]
   rw [add_assoc]
   rfl
+
+-- Multiplication World. From here on a level's lemma is stated as an axiom: the proof is
+-- the exercise (lean/03-multiplication-world.ipynb), and tests/test_lean_worlds.py proves
+-- each one from the lemmas above it, so nothing here is assumed that the game doesn't prove.
+
+-- @lemma mul_zero
+axiom mul_zero (a : MyNat) : a * 0 = 0
+
+-- @lemma mul_succ
+axiom mul_succ (a b : MyNat) : a * succ b = a * b + a
+
+-- @lemma mul_one
+axiom mul_one (m : MyNat) : m * 1 = m
+
+-- @lemma zero_mul
+axiom zero_mul (m : MyNat) : 0 * m = 0
+
+-- @lemma succ_mul
+axiom succ_mul (a b : MyNat) : succ a * b = a * b + b
+
+-- @lemma mul_comm
+axiom mul_comm (a b : MyNat) : a * b = b * a
+
+-- @lemma one_mul
+axiom one_mul (m : MyNat) : 1 * m = m
+
+-- @lemma two_mul
+axiom two_mul (m : MyNat) : 2 * m = m + m
+
+-- @lemma mul_add
+axiom mul_add (a b c : MyNat) : a * (b + c) = a * b + a * c
+
+-- @lemma add_mul
+axiom add_mul (a b c : MyNat) : (a + b) * c = a * c + b * c
+
+-- @lemma mul_assoc
+axiom mul_assoc (a b c : MyNat) : a * b * c = a * (b * c)
 
 -- @end

@@ -49,7 +49,8 @@ import lean_check as lc  # noqa: E402
 
 def test_order_comes_from_the_prelude():
     assert lc.ORDER[:5] == ["one_eq_succ_zero", "two_eq_succ_one", "three_eq_succ_two", "four_eq_succ_three", "add_zero"]
-    assert lc.ORDER[-1] == "add_right_comm"
+    assert lc.ORDER[lc.ORDER.index("mul_zero") - 1] == "add_right_comm"
+    assert lc.ORDER[-1] == "mul_assoc"
 
 
 def test_prelude_upto_cuts_after_the_named_lemma():
@@ -239,3 +240,57 @@ def test_a_tactic_that_fails_is_not_partial():
 def test_a_finished_proof_and_a_refused_one_are_not_partial(monkeypatch):
     assert not lc.check_proof("(n : MyNat)", "succ n = n + 1", "rw [one_eq_succ_zero, add_succ, add_zero]\nrfl", "add_succ").partial
     assert not lc.check_proof("(a : MyNat)", "a + 0 = a", "simp", "add_succ").partial
+
+
+# ---------- trace_proof: a proof with the goals after each line ----------
+
+
+def test_trace_gives_the_goal_after_each_line_and_the_start():
+    t = lc.trace_proof("(a : MyNat)", "succ (a + 0) = succ a", "rw [add_zero]\nrfl", "add_succ")
+    assert t.result.ok and t.failed == ""
+    assert t.start == "a : MyNat\n⊢ succ (a + 0) = succ a"
+    assert [(s.line, s.goals) for s in t.steps] == [("rw [add_zero]", "a : MyNat\n⊢ succ a = succ a"), ("rfl", "")]
+
+
+def test_trace_agrees_with_check_proof_on_a_partial_proof():
+    args = ("(n : MyNat)", "0 + n = n", "induction n with d hd\nrw [add_zero]", "succ_eq_add_one")
+    t, r = lc.trace_proof(*args), lc.check_proof(*args)
+    assert t.result.partial and r.partial and t.result.message == r.message
+    assert [s.line for s in t.steps] == ["induction n with d hd", "rw [add_zero]"]
+    assert "case step" in t.steps[0].goals and "0 + succ d = succ d" in t.steps[0].goals
+
+
+def test_trace_stops_at_the_failed_line_and_keeps_the_lines_before_it():
+    t = lc.trace_proof("(a : MyNat)", "succ (a + 0) = succ a", "rw [add_zero]\nrw [add_succ]\nrfl", "add_succ")
+    assert not t.result.ok and not t.result.partial and t.failed == "rw [add_succ]"
+    assert [s.line for s in t.steps] == ["rw [add_zero]"]
+    assert ".lean" not in t.result.message and "/var" not in t.result.message
+
+
+def test_trace_keeps_a_rewrite_list_over_two_lines_as_one_step_and_handles_bullets():
+    t = lc.trace_proof("(a : MyNat)", "succ (a + 0) = succ a", "rw [add_zero, -- first\n  ← add_zero a]\n-- a note\nrw [add_zero]\nrfl", "add_succ")
+    assert t.result.ok and [s.line for s in t.steps] == ["rw [add_zero,\n← add_zero a]", "rw [add_zero]", "rfl"]
+    t = lc.trace_proof("(n : MyNat)", "0 + n = n", "induction n with d hd\n· rw [add_zero]\n  rfl\n· rw [add_succ]\n  rw [hd]\n  rfl", "succ_eq_add_one")
+    assert t.result.ok and len(t.steps) == 6 and t.steps[2].goals == "" and t.steps[-1].goals == ""
+
+
+def test_trace_refuses_what_check_proof_refuses():
+    t = lc.trace_proof("(a : MyNat)", "a + 0 = a", "simp", "add_succ")
+    assert not t.result.ok and t.result.message == "`simp` isn't in the game yet." and t.steps == []
+
+
+def test_a_rewrite_takes_a_product_as_an_argument():
+    assert lc.check_proof("(a b c : MyNat)", "a * b + c = c + a * b", "rw [add_comm (a * b) c]\nrfl", "mul_succ").ok
+
+
+def test_multiplication_has_axioms_only_and_no_new_tactic():
+    assert lc.WORLD_OF["mul_zero"] == lc.WORLD_OF["mul_assoc"] == "multiplication"
+    assert lc.allowed_tactics("mul_succ") == lc.allowed_tactics("add_assoc")
+    assert not lc.check_proof("(a : MyNat)", "a * 0 = 0", "rfl", "add_right_comm").ok   # nothing to compute with
+
+
+def test_the_last_lemma_can_be_the_cut():
+    """The file's opening comment mentions `-- @end` too; the cut is at the real one."""
+    text = lc.prelude_upto(lc.ORDER[-1])
+    assert text.rstrip().endswith("axiom mul_assoc (a b c : MyNat) : a * b * c = a * (b * c)")
+    assert lc.check_proof("(a : MyNat)", "a = a", "rfl", lc.ORDER[-1]).ok
