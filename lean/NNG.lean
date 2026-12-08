@@ -229,4 +229,24 @@ axiom pow_pow (a m n : ℕ) : (a ^ m) ^ n = a ^ (m * n)
 -- @lemma add_sq
 axiom add_sq (a b : ℕ) : (a + b) ^ 2 = a ^ 2 + b ^ 2 + 2 * a * b
 
+-- @world implication
+-- This world's proofs use `apply ... at h`, which is Mathlib's: tools/lean_check.py puts the
+-- import at the top of the file it runs (WORLD_IMPORTS), so this file itself stays plain Lean.
+-- The first two are the game's last two Peano axioms. Here they are proved from how MyNat is
+-- built, outside the game's tactics; they are given to the player, not asked of him.
+
+-- @lemma succ_inj
+theorem succ_inj (a b : ℕ) (h : succ a = succ b) : a = b := MyNat.succ.inj h
+
+-- @lemma zero_ne_succ
+theorem zero_ne_succ (a : ℕ) : 0 ≠ succ a := by
+  intro h
+  with_unfolding_all cases h
+
+-- @lemma zero_ne_one
+axiom zero_ne_one : (0 : ℕ) ≠ 1
+
+-- @lemma one_ne_zero
+axiom one_ne_zero : (1 : ℕ) ≠ 0
+
 -- @end

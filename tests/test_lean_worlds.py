@@ -81,8 +81,26 @@ PROOFS04 = {
         "rw [← add_assoc, ← add_assoc]\nrw [add_right_comm (a * a + a * b) (a * b) (b * b)]\n"
         "rw [add_right_comm (a * a) (a * b) (b * b)]\nrfl"),
 }
+# Implication World (lean/05-implication-world.ipynb). It needs Mathlib for `apply ... at`.
+PROOFS05 = {
+    1: "exact h1",
+    2: "rw [zero_add] at h\nrw [zero_add] at h\nexact h",
+    3: "apply h2 at h1\nexact h1",
+    4: "rw [four_eq_succ_three] at h\nrw [← succ_eq_add_one] at h\napply succ_inj at h\nexact h",
+    5: "apply succ_inj\nrw [succ_eq_add_one]\nrw [← four_eq_succ_three]\nexact h",
+    6: "intro h\nexact h",
+    7: "intro h\nrw [← succ_eq_add_one] at h\nrw [← succ_eq_add_one] at h\napply succ_inj at h\nexact h",
+    8: "apply h2 at h1\nexact h1",
+    9: "intro h\nrw [one_eq_succ_zero] at h\napply zero_ne_succ at h\nexact h",
+    10: "symm\nexact zero_ne_one",
+    11: ("intro h\nrw [add_succ, add_succ, add_zero] at h\nrepeat apply succ_inj at h\n"
+         "apply zero_ne_succ at h\nexact h"),
+}
 WORLDS = {"01": ("01-tutorial-world", PROOFS01), "02": ("02-addition-world", PROOFS02),
-          "03": ("03-multiplication-world", PROOFS03), "04": ("04-power-world", PROOFS04)}
+          "03": ("03-multiplication-world", PROOFS03), "04": ("04-power-world", PROOFS04),
+          "05": ("05-implication-world", PROOFS05)}
+NEEDS_MATHLIB = {"05"}
+needs_mathlib = pytest.mark.skipif(not lc._lean_path(), reason="Mathlib isn't set up (tools/lean_mathlib.sh)")
 
 
 def checks(nn, monkeypatch):
@@ -117,6 +135,7 @@ def test_each_level_is_stated_as_the_prelude_states_it(nn, monkeypatch):
         if not level.name:
             continue
         kind = "axiom" if nn >= "03" else "theorem"   # the first two worlds keep their proofs in the prelude
+        assert lc.playing(level.after) == lc.WORLD_OF[level.name]
         said = " ".join(f"{kind} {level.name} {level.context} : {level.goal} ".split()) + " "
         assert said in prelude, level.name
         i = lc.ORDER.index(level.name)
@@ -126,6 +145,8 @@ def test_each_level_is_stated_as_the_prelude_states_it(nn, monkeypatch):
 @needs_lean
 @pytest.mark.parametrize("nn,n", [(nn, n) for nn, (_, proofs) in WORLDS.items() for n in proofs])
 def test_the_reference_proof_passes(nn, n, monkeypatch, capsys):
+    if nn in NEEDS_MATHLIB and not lc._lean_path():
+        pytest.skip("Mathlib isn't set up (tools/lean_mathlib.sh)")
     check = checks(nn, monkeypatch)
     out = said(capsys, getattr(check, f"ex{n}"), WORLDS[nn][1][n])
     assert out.startswith(f"Exercise {n}: correct.\n"), out
@@ -199,6 +220,30 @@ def test_without_lean_a_check_says_so(monkeypatch, capsys):
     monkeypatch.setattr(lc, "available", lambda: False)
     out = said(capsys, check.ex1, "rfl")
     assert out.startswith("Exercise 1: Lean isn't installed here") and "correct" not in out
+
+
+@needs_lean
+@needs_mathlib
+def test_implication_shows_a_changed_hypothesis_and_sees_only_its_own_branch(monkeypatch, capsys):
+    check = checks("05", monkeypatch)
+    out = said(capsys, check.ex7, "intro h\nrw [← succ_eq_add_one] at h")
+    assert "intro h                       h : x + 1 = y + 1   ⊢ x = y" in out
+    assert "rw [← succ_eq_add_one] at h   h : succ x = y + 1" in out
+    assert "Unknown identifier `mul_comm`" in said(capsys, check.ex1, "exact mul_comm x x")   # another branch's lemma
+    assert "Unknown identifier `succ_inj`" in said(capsys, check.ex3, "apply succ_inj at h1")   # a later level's
+    out = said(capsys, check.ex1, "exact h2")
+    assert out.startswith("Exercise 1: not yet. Lean stopped at `exact h2`.") and "no goals" not in out
+
+
+def test_a_world_that_needs_mathlib_says_so_when_it_is_missing(monkeypatch, capsys):
+    check = checks("05", monkeypatch)
+    monkeypatch.setenv("LEAN_MATHLIB_HOME", "/nowhere")
+    if shutil.which("lean") is None:
+        pytest.skip("lean not installed")
+    assert said(capsys, check.ex1, "exact h1") == f"Exercise 1: not yet. {lc.NO_MATHLIB}\n"
+    assert lc.NO_MATHLIB in said(capsys, check.ex1)
+    check03 = checks("03", monkeypatch)   # the worlds below need nothing
+    assert said(capsys, check03.ex5, "rw [mul_comm, mul_one]\nrfl").startswith("Exercise 5: correct.")
 
 
 # ---------- the notebook as shipped ----------

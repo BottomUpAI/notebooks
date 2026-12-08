@@ -41,14 +41,31 @@ def _blank(proof) -> bool:
     return not any(ln.split("--", 1)[0].strip() for ln in proof.split("\n"))
 
 
-def _target(goals: str) -> str:
-    """One line for the goals after a step: the first goal's `⊢` line, and how many more there are."""
+def _first(goals: str) -> tuple[list[str], str]:
+    """The first goal as (its hypothesis lines, its `⊢` line); ([], "") when no goal is left."""
     blocks = [b for b in goals.split("\n\n") if "⊢" in b]
     if not blocks:
+        return [], ""
+    above, target = blocks[0].split("⊢", 1)
+    hyps = [ln.strip() for ln in above.split("\n") if ln.strip() and not ln.startswith("case ")]
+    return hyps, "⊢ " + " ".join(target.split())
+
+
+def _target(goals: str, before: str = "") -> str:
+    """One line for the goals after a step: the first goal's `⊢` line, and how many more there are.
+
+    When the step changed what stands above the `⊢` (`rw [h] at h2`, `intro h`, `apply f at h`),
+    the lines that are new there are shown, and the `⊢` line only if it changed too.
+    """
+    hyps, target = _first(goals)
+    if not target:
         return "no goals"
-    first = "⊢ " + " ".join(blocks[0].split("⊢", 1)[1].split())
-    more = len(blocks) - 1
-    return first + (f"   (and {more} more goal{'s' if more > 1 else ''})" if more else "")
+    more = sum("⊢" in b for b in goals.split("\n\n")) - 1
+    was_hyps, was_target = _first(before)
+    new = [h for h in hyps if h not in was_hyps]
+    new = new if before else []
+    shown = "   ".join([*new, *([target] if target != was_target or not new else [])])
+    return shown + (f"   (and {more} more goal{'s' if more > 1 else ''})" if more else "")
 
 
 def _indented(text: str) -> str:
@@ -57,7 +74,8 @@ def _indented(text: str) -> str:
 
 def _steps(trace: lean_check.Trace) -> str:
     """Each line that ran, with the goal it left."""
-    shown = [(" ".join(s.line.split()), _target(s.goals)) for s in trace.steps]
+    before = [trace.start, *(s.goals for s in trace.steps)]
+    shown = [(" ".join(s.line.split()), _target(s.goals, before[i])) for i, s in enumerate(trace.steps)]
     if not shown:
         return ""
     wide = max(len(line) for line, _ in shown)

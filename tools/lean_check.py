@@ -11,6 +11,7 @@ that also returns the goals after each line, for the lesson notebooks.
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -32,7 +33,14 @@ WORLD_TACTICS: dict[str, set[str]] = {
     "addition": {"induction"},
     "multiplication": set(),
     "power": set(),
+    "implication": {"exact", "apply", "intro", "symm"},
 }
+# What a world's file must import, beyond plain Lean. These come from Mathlib, which lives
+# outside this repository (tools/lean_mathlib.sh); the worlds with no entry run without it.
+WORLD_IMPORTS: dict[str, tuple[str, ...]] = {
+    "implication": ("Mathlib.Tactic.ApplyAt",),
+}
+NO_MATHLIB = "This world needs Mathlib, which isn't set up here. Run: sh tools/lean_mathlib.sh"
 # The worlds each world stands on directly, from the imports of the game's level files. A level
 # sees its own world's lemmas so far and every lemma of the worlds below it, and nothing else.
 DEPENDS: dict[str, tuple[str, ...]] = {
@@ -40,6 +48,7 @@ DEPENDS: dict[str, tuple[str, ...]] = {
     "addition": ("tutorial",),
     "multiplication": ("addition",),
     "power": ("multiplication",),
+    "implication": ("addition",),
 }
 
 
@@ -97,6 +106,30 @@ def available() -> bool:
     return shutil.which("lean") is not None
 
 
+def mathlib_home() -> Path:
+    """The Lake project that holds Mathlib: $LEAN_MATHLIB_HOME, or lean-mathlib beside this repository."""
+    return Path(os.environ.get("LEAN_MATHLIB_HOME") or PRELUDE.parent.parent.parent / "lean-mathlib")
+
+
+def _lean_path() -> str:
+    """LEAN_PATH for Mathlib and what it stands on, or "" when it isn't set up."""
+    libs = sorted(mathlib_home().glob(".lake/packages/*/.lake/build/lib/lean"))
+    return os.pathsep.join(str(p) for p in libs) if any(p.parts[-5] == "mathlib" for p in libs) else ""
+
+
+def imports_for(after: str) -> list[str]:
+    """The imports the level after `after` runs with: its world's and those of the worlds below it."""
+    world = playing(after)
+    return [m for w in [*below(world), world] for m in WORLD_IMPORTS.get(w, ())]
+
+
+def _env(source: str) -> dict | None:
+    """The environment for one lean run: with Mathlib on the path when the file imports anything."""
+    if not source.startswith("import "):
+        return None
+    return {**os.environ, "LEAN_PATH": _lean_path()}
+
+
 def prelude_upto(after: str) -> str:
     """What a level sees: the header, the worlds its world stands on, and its own world through `after`.
 
@@ -106,7 +139,7 @@ def prelude_upto(after: str) -> str:
     """
     world = playing(after)
     header, blocks = _blocks(PRELUDE.read_text())
-    out = header + "".join(f"-- @world {w}\n{blocks[w]}" for w in below(world))
+    out = "".join(f"import {m}\n" for m in imports_for(after)) + header + "".join(f"-- @world {w}\n{blocks[w]}" for w in below(world))
     if WORLD_OF[after] == world:
         own = blocks[world]
         start = own.index(f"-- @lemma {after}\n")
@@ -122,6 +155,19 @@ def allowed_tactics(after: str) -> set[str]:
     for w in [*below(world), world]:
         out |= WORLD_TACTICS[w]
     return out
+
+
+# Tactics that take a term (Implication World on). A term here is names, numerals, brackets and
+# the arithmetic signs: no dots, so no `Nat.rec` or `h.symm`; and the words in _NEVER are refused
+# anywhere in an answer, so no `by`, `fun` or `sorry` can ride along inside one.
+_TERM = r"[A-Za-z_0-9'()+*^=≠\s]+?"
+_TERM_TACTICS = {
+    "exact": re.compile(rf"exact\s+{_TERM}"),
+    "apply": re.compile(rf"apply\s+{_TERM}(?:\s+at\s+{_NAME})?"),
+    "intro": re.compile(rf"intro(?:\s+{_NAME})*"),
+    "symm": re.compile(rf"symm(?:\s+at\s+{_NAME})?"),
+}
+_FORM = {"exact": "exact h", "apply": "apply h` or `apply h at h2", "intro": "intro h", "symm": "symm` or `symm at h"}
 
 
 def _segments(typed: str) -> list[str]:
@@ -151,6 +197,8 @@ def _refused_tactic(seg: str, allowed: set[str]) -> str:
     if word == "repeat":
         rest = seg[len(word):].strip()
         return _refused_tactic(rest, allowed) if rest else odd
+    if word in _TERM_TACTICS:
+        return "" if _TERM_TACTICS[word].fullmatch(seg) else odd + f" The game's form is `{_FORM[word]}`."
     if word == "induction":
         return "" if _INDUCTION.fullmatch(seg) else odd + " The game's form is `induction n with d hd`."
     m = _REWRITE.fullmatch(seg)
@@ -172,6 +220,8 @@ def refused(typed: str, after: str) -> str:
     rewrite list may hold only lemma names (with plain arguments) and hypotheses, so nothing
     else can ride along inside one.
     """
+    if imports_for(after) and not _lean_path():
+        return NO_MATHLIB
     allowed = allowed_tactics(after)
     segments = _segments(typed)
     for seg in segments:
@@ -219,7 +269,7 @@ def _run(source: str) -> tuple[list[tuple[int, str, str]], str] | None:
         f = Path(d) / "check.lean"
         f.write_text(source)
         try:
-            p = subprocess.run(["lean", str(f)], capture_output=True, text=True, timeout=TIMEOUT)
+            p = subprocess.run(["lean", str(f)], capture_output=True, text=True, timeout=TIMEOUT, env=_env(source))
         except subprocess.TimeoutExpired:
             return None
         raw = (p.stdout + p.stderr).replace(str(f), "check").replace(d, "")
@@ -245,6 +295,8 @@ def _statement(context: str, goal: str, after: str) -> list[str]:
 
 def goal_text(context: str, goal: str, after: str) -> str:
     """The goal as Lean prints it, hypotheses included."""
+    if imports_for(after) and not _lean_path():
+        raise ValueError(NO_MATHLIB)
     lines = _statement(context, goal, after) + ["  trace_state", "  sorry"]
     got = _run("\n".join(lines) + "\n")
     if got is None:
@@ -346,7 +398,8 @@ def _run_json(source: str) -> list[dict] | None:
         f = Path(d) / "check.lean"
         f.write_text(source)
         try:
-            p = subprocess.run(["lean", "--json", str(f)], capture_output=True, text=True, timeout=TIMEOUT)
+            p = subprocess.run(["lean", "--json", str(f)], capture_output=True, text=True, timeout=TIMEOUT,
+                               env=_env(source))
         except subprocess.TimeoutExpired:
             return None
         raw = (p.stdout + p.stderr).replace(str(f), "check").replace(d, "")
@@ -408,9 +461,11 @@ def trace_proof(context: str, goal: str, typed: str, after: str) -> Trace:
         left = "\n\n".join(text[len(_UNSOLVED):].strip() for _, text in wrong)
         return Trace(Result(False, left, partial=True), steps, start=start)
     line, text = next((w for w in wrong if not w[1].startswith(_UNSOLVED)), wrong[0])
-    failed = ""
+    failed, stop = "", len(lines)
     for src, i in sorted(at.items()):   # the trace_state after a line sits just below it
         if i >= 0 and line < src:
-            failed = lines[i]
+            failed, stop = lines[i], i
             break
-    return Trace(Result(False, text), steps, failed, start)
+    # Lean carries on past some errors (a wrong term given to `exact`); what it printed from the
+    # failed line on describes a proof that isn't one, so it isn't shown.
+    return Trace(Result(False, text), [Step(lines[i], goals[i]) for i in sorted(goals) if i < stop], failed, start)

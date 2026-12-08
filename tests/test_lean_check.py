@@ -51,7 +51,8 @@ def test_order_comes_from_the_prelude():
     assert lc.ORDER[:5] == ["one_eq_succ_zero", "two_eq_succ_one", "three_eq_succ_two", "four_eq_succ_three", "add_zero"]
     assert lc.ORDER[lc.ORDER.index("mul_zero") - 1] == "add_right_comm"
     assert lc.ORDER[lc.ORDER.index("pow_zero") - 1] == "mul_assoc"
-    assert lc.ORDER[-1] == "add_sq"
+    assert lc.ORDER[lc.ORDER.index("succ_inj") - 1] == "add_sq"
+    assert lc.ORDER[-1] == "one_ne_zero"
 
 
 def test_prelude_upto_cuts_after_the_named_lemma():
@@ -293,15 +294,16 @@ def test_multiplication_has_axioms_only_and_no_new_tactic():
 def test_the_last_lemma_can_be_the_cut():
     """The file's opening comment mentions `-- @end` too; the cut is at the real one."""
     text = lc.prelude_upto(lc.ORDER[-1])
-    assert text.rstrip().endswith("axiom add_sq (a b : ℕ) : (a + b) ^ 2 = a ^ 2 + b ^ 2 + 2 * a * b")
-    assert lc.check_proof("(a : MyNat)", "a = a", "rfl", lc.ORDER[-1]).ok
+    assert text.rstrip().endswith("axiom one_ne_zero : (1 : ℕ) ≠ 0")
+    assert lc.check_proof("(a : ℕ)", "a = a", "rfl", "add_sq").ok or not lc._lean_path()
 
 
 # ---------- worlds: a level sees the worlds its own world stands on ----------
 
 
 def test_worlds_come_from_the_prelude_and_each_has_its_rules():
-    assert lc.WORLDS[:4] == ["tutorial", "addition", "multiplication", "power"]
+    assert lc.WORLDS[:5] == ["tutorial", "addition", "multiplication", "power", "implication"]
+    assert set(lc.WORLD_IMPORTS) <= set(lc.WORLDS)
     assert set(lc.WORLDS) == set(lc.DEPENDS) == set(lc.WORLD_TACTICS)
     assert set(lc.WORLD_OF) == set(lc.ORDER)
     for world, on in lc.DEPENDS.items():   # a world stands only on worlds above it in the file
@@ -329,3 +331,61 @@ def test_powers_take_the_games_numbers_as_exponents_and_rewrites_take_powers():
     assert lc.check_proof("(a : ℕ)", "a ^ succ 0 = a", "rw [pow_succ, pow_zero, one_mul]\nrfl", "pow_succ").ok
     assert lc.check_proof("(a b : ℕ)", "a ^ 2 * b = b * a ^ 2", "rw [mul_comm (a ^ 2) b]\nrfl", "pow_succ").ok
     assert not lc.check_proof("(a : ℕ)", "a ^ 0 = 1", "rfl", "pow_succ").ok
+
+
+# ---------- Implication World: a branch of the map, tactics that take terms, Mathlib ----------
+
+needs_mathlib = pytest.mark.skipif(not lc._lean_path(), reason="Mathlib isn't set up (tools/lean_mathlib.sh)")
+
+
+def test_implication_stands_on_addition_only():
+    assert lc.below("implication") == ["tutorial", "addition"]
+    assert lc.playing("add_sq") == "implication"   # its first level: the lemma above it in the file is Power's
+    text = lc.prelude_upto("add_sq")
+    assert text.startswith("import Mathlib.Tactic.ApplyAt\n")
+    assert "theorem add_comm" in text and "axiom mul_comm" not in text and "axiom add_sq" not in text
+    assert "succ_inj" not in text.split("-- @world addition")[1]
+    assert "theorem succ_inj" in lc.prelude_upto("succ_inj") and "zero_ne_succ" not in lc.prelude_upto("succ_inj").split("@world implication")[1]
+    assert lc.imports_for("mul_assoc") == [] and not lc.prelude_upto("mul_assoc").startswith("import")
+
+
+def test_term_tactics_are_allowed_only_from_implication_on_and_only_in_the_games_shapes():
+    assert {"exact", "apply", "intro", "symm"} <= lc.allowed_tactics("add_sq")
+    assert not {"exact", "apply", "intro", "symm"} & lc.allowed_tactics("pow_pow")
+    monkey = lc._lean_path() or None
+    if monkey is None:
+        pytest.skip("Mathlib isn't set up, so nothing in this world gets as far as the shapes")
+    ok = ["exact h", "exact zero_ne_one", "exact succ_inj a b h", "apply succ_inj", "apply h2 at h1", "intro h",
+          "intro a b", "symm", "symm at h", "repeat apply succ_inj at h", "rw [zero_add] at h", "exact (h)"]
+    for answer in ok:
+        assert lc.refused(answer, "one_ne_zero") == "", answer
+    bad = ["exact by rfl", "exact Nat.rec h", "exact h.symm", "exact fun x => x", "exact?", "exact",
+           "apply succ_inj at h ⊢", "intro ⟨a, b⟩", "exact sorry", "exact @h", "simp at h", "apply h $ g", "exact h ▸ g"]
+    for answer in bad:
+        assert lc.refused(answer, "one_ne_zero") != "", answer
+
+
+@needs_mathlib
+def test_implication_tactics_run_with_mathlib_on_the_path():
+    args = ("(x : ℕ) (h : x + 1 = 4)", "x = 3")
+    proof = "rw [four_eq_succ_three] at h\nrw [← succ_eq_add_one] at h\napply succ_inj at h\nexact h"
+    assert lc.check_proof(*args, proof, "succ_inj").ok
+    t = lc.trace_proof(*args, proof, "succ_inj")
+    assert t.result.ok and "h : x = 3" in t.steps[2].goals
+    assert lc.goal_text("(x y : ℕ) (h : x ≠ y)", "y ≠ x", "succ_inj") == "x y : ℕ\nh : x ≠ y\n⊢ y ≠ x"
+    r = lc.check_proof("(x y : ℕ) (h : x = y)", "x = y", "exact mul_comm x y", "succ_inj")
+    assert not r.ok and "Unknown identifier `mul_comm`" in r.message
+
+
+@needs_mathlib
+def test_a_line_lean_recovers_from_is_still_where_the_trace_stops():
+    t = lc.trace_proof("(x y : ℕ) (h : x = y)", "y = x", "symm\nexact nope\nrfl", "succ_inj")
+    assert not t.result.ok and t.failed == "exact nope" and [s.line for s in t.steps] == ["symm"]
+
+
+def test_without_mathlib_the_world_is_refused_with_how_to_get_it(monkeypatch):
+    monkeypatch.setenv("LEAN_MATHLIB_HOME", "/nowhere")
+    assert lc.refused("exact h", "succ_inj") == lc.NO_MATHLIB
+    assert lc.refused("rfl", "mul_succ") == ""
+    with pytest.raises(ValueError, match="Mathlib"):
+        lc.goal_text("(a : ℕ)", "a = a", "succ_inj")
