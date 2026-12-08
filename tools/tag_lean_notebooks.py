@@ -7,8 +7,10 @@ The drafts (lean/cardsNN.json) say which notebook a world's cards belong to: eac
 both `src::nng::<world>` and `nb::lean/NN`. A note in Anki with the world's tag and no `nb::`
 tag gets the notebook's. Nothing else about a note is touched, and nothing is removed.
 
-Once a card carries its notebook's tag, a card that has never been shown waits until that
-notebook is finished (tools/card_hold.py). Cards already in review are not held.
+The tag changes nothing in the drill today: the Lean drill takes its new cards without asking
+tools/card_hold.py (tools/lean_cards.py, `due_lean_cards`; docs/decks.md lists that hold as not
+built). If the hold is built for Lean, a card that has never been shown will wait until the
+notebook its tag names is finished, and the count of those is what the dry run prints.
 """
 
 from __future__ import annotations
@@ -75,7 +77,7 @@ def main(argv: list[str], anki=None) -> int:
     print(f"{len(notes)} Lean notes in Anki; {tagged} already name a notebook.")
     for tag, note_ids in sorted(add.items()):
         waiting = len(new & set(note_ids))
-        print(f"  {tag}: {len(note_ids)} notes" + (f" ({waiting} never shown: they will wait for the notebook)" if waiting else ""))
+        print(f"  {tag}: {len(note_ids)} notes" + (f" ({waiting} never shown)" if waiting else ""))
         if a.write:
             anki("addTags", notes=note_ids, tags=tag)
     if unknown:
