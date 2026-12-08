@@ -579,3 +579,7 @@ def load_ipython_extension(ip) -> None:
 
     ip.register_magic_function(ask_magic, magic_kind="cell", magic_name="ask")
     ip.push({"ask": ask})
+
+
+if _ip() is not None:      # imported in a notebook (`from ask import ask`, plain Python a test can run too): load %%ask as well
+    load_ipython_extension(_ip())

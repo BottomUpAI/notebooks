@@ -24,7 +24,7 @@ why `hi - 1` and not "hi"?
 work too. See "What stays in the notebook" for the difference.
 
 - DSA notebooks have it already: `%run ../tools/bootstrap.py` loads it.
-- The other families don't run bootstrap. In those, run `%load_ext ask` once (it works wherever a checks module has put `tools/` on the path, which the ML checks do), or `%run ../tools/bootstrap.py`.
+- The ML, shader and NES notebooks load it in their first code cell with `from ask import ask` (since Dec 8, 2026; plain Python, so the tests that run a notebook's cells can run that line too). Importing it in a notebook also loads `%%ask`. The shader and NES notebooks put `../tools` on the path first. In any other notebook, `%load_ext ask` or `%run ../tools/bootstrap.py` does the same.
 - A follow-up question needs no restating: the last three exchanges in the notebook are sent along. They are forgotten when the kernel restarts.
 
 The answer opens with the question and a line saying where it thinks he is, as `(arrays/05-two-pointers · 2. In-place reversal · rev-part)`. If that line is wrong, so is the answer's footing.
