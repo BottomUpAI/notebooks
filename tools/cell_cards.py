@@ -333,6 +333,11 @@ class Session:
         if axes and not self.dry_run:
             family_log.record(r.card.card_id, r.shown.family, axes, LABEL[r.pending].lower(), r.misses)
 
+    def _graded(self, r) -> str:
+        """The grade a review has and when Anki will bring the card back for it: "Good, back in 2 days"."""
+        back = "" if self.dry_run else exec_cards.next_due(r.card, r.pending)
+        return LABEL[r.pending] + (f", back {back}" if back else "")
+
     def _settle(self) -> None:
         """Send the grade of the card he passed and moved on from. It can't be lowered after this."""
         r = self._core.settle()
@@ -417,7 +422,7 @@ class Session:
         fail = "" if v.passed else r.kind.miss_line(v)
         if graded:
             print(mark(True, "Passes.") if not fail else f"{mark(False)}\n{fail}")
-            print(f"grade stays {LABEL[r.pending]}")
+            print(f"grade stays {LABEL[r.pending] if fail else self._graded(r)}")
             if self.relearning:
                 self._relearn_step(code, fail)
             elif not fail:
@@ -428,12 +433,12 @@ class Session:
             r.kind.on_miss(r.shown, v)
             return False
         if one_line:
-            print(f"{mark(True, 'Passed')} → {LABEL[r.pending]}")
+            print(f"{mark(True, 'Passed')} → {self._graded(r)}")
             r.kind.show_notes(r.shown)
             if not r.kind.same_text(code, r.shown):
                 print(drill_core.block("Card's version", r.kind.answer_text(r.shown)))
         else:
-            print(f"{mark(True, 'Passed')} → {LABEL[r.pending]} (lower() if it wasn't idiomatic)")
+            print(f"{mark(True, 'Passed')} → {self._graded(r)} (lower() if it wasn't idiomatic)")
             self._reference()
         self._go_on()
         return True
@@ -530,9 +535,9 @@ class Session:
         """Lower the grade of the card in front of him, or, straight after a pass, of the card he passed."""
         held = self._core.held
         if self.review is not None and self.review.lower():
-            print(f"→ {LABEL[self.review.pending]} (sent when you move on)")
+            print(f"→ {self._graded(self.review)} (sent when you move on)")
         elif held is not None and held.lower():
-            print(f"→ {LABEL[held.pending]} for the card you just passed (sent with your next submit)")
+            print(f"→ {self._graded(held)} for the card you just passed (sent with your next submit)")
         else:
             print("Nothing to lower yet.")
 

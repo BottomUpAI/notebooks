@@ -255,7 +255,8 @@ def run_round(monkeypatch, cards, typed, results, dry_run=False):
         return f
 
     monkeypatch.setattr(lean_check, "check_step", fake_check("step"))
-    monkeypatch.setattr(lean_check, "check_proof", fake_check("proof"))
+    proof = fake_check("proof")
+    monkeypatch.setattr(lean_check, "trace_proof", lambda *args: lean_check.Trace(proof(*args), []))
     monkeypatch.setattr(exec_cards, "anki", lambda action, **p: sent.extend(p["answers"]) or [True])
     keys = iter(typed)
     tally = {GOOD: 0, HARD: 0, AGAIN: 0}
@@ -387,7 +388,7 @@ SO_FAR = lean_check.Result(False, "n : MyNat\n⊢ 0 + succ d = succ d", partial=
 
 
 def test_the_kind_reports_a_proof_that_runs_so_far_as_partial(monkeypatch):
-    monkeypatch.setattr(lean_check, "check_proof", lambda *a: SO_FAR)
+    monkeypatch.setattr(lean_check, "trace_proof", lambda *a: lean_check.Trace(SO_FAR, []))
     v = lean_cards.LeanKind().check(pcard(), "induction n with d hd")
     assert v.state == "partial" and "⊢ 0 + succ d = succ d" in v.message
 
@@ -399,3 +400,66 @@ def test_an_unfinished_proof_in_the_input_box_shows_the_goals_and_is_no_miss(mon
     out = capsys.readouterr().out
     assert "Runs so far. Goals left:" in out and "⊢ 0 + succ d = succ d" in out and "Not quite" not in out
     assert card_times.read()[-1]["misses"] == []
+
+
+# ---------- The proof so far as a transcript: the start, each line that ran, where he is ----------
+
+S = lean_check.Step
+
+
+def test_a_transcript_reads_from_the_start_to_where_he_is():
+    left = "m : ℕ\n⊢ succ m = succ (m + 0)"
+    t = lean_check.Trace(lean_check.Result(False, left, partial=True),
+                         [S("rw [one_eq_succ_zero]", "m : ℕ\n⊢ succ m = m + succ 0"), S("rw [add_succ]", left)],
+                         start="m : ℕ\n⊢ succ m = m + 1")
+    assert lean_cards.transcript(t, left=left).split("\n") == [
+        "Start",
+        "    m : ℕ",
+        "    ⊢ succ m = m + 1",
+        "",
+        "1.  rw [one_eq_succ_zero]",
+        "    ⊢ succ m = m + succ 0",          # the hypotheses didn't change, so they aren't printed again
+        "",
+        "2.  rw [add_succ]",
+        "    ⊢ succ m = succ (m + 0)     ← you are here",
+    ]
+
+
+def test_a_transcript_prints_hypotheses_again_where_a_line_changed_them():
+    both = "case base\n⊢ 0 + 0 = 0\n\ncase step\nd : ℕ\nhd : 0 + d = d\n⊢ 0 + succ d = succ d"
+    t = lean_check.Trace(lean_check.Result(False, both, partial=True), [S("induction n with d hd", both)],
+                         start="n : ℕ\n⊢ 0 + n = n")
+    lines = lean_cards.transcript(t, left=both).split("\n")
+    assert lines[4] == "1.  induction n with d hd     ← you are here"      # two goals: the mark sits on his line
+    assert "    hd : 0 + d = d" in lines and "" in lines[5:] and all(ln == ln.rstrip() for ln in lines)
+
+
+def test_goals_open_elsewhere_are_listed_under_the_lines():
+    """Inside a bullet the last line's goal isn't all that is left."""
+    left = "case base\n⊢ 0 = 0\n\ncase step\nd : ℕ\n⊢ 0 + succ d = succ d"
+    t = lean_check.Trace(lean_check.Result(False, left, partial=True),
+                         [S("· rw [add_zero]", "case base\n⊢ 0 = 0"), S("rfl", "")], start="n : ℕ\n⊢ 0 + n = n")
+    out = lean_cards.transcript(t, left=left)
+    assert "← you are here" not in out and "    no goals left here" in out
+    assert out.endswith("Goals left:\n    case base\n    ⊢ 0 = 0\n\n    case step\n    d : ℕ\n    ⊢ 0 + succ d = succ d")
+
+
+def test_the_kind_shows_a_partial_proof_as_a_transcript_and_a_failed_line_under_what_ran(monkeypatch):
+    kind, start = lean_cards.LeanKind(), "n : ℕ\n⊢ 0 + n = n"
+    left = "n : ℕ\n⊢ n = n"
+    so_far = lean_check.Trace(lean_check.Result(False, left, partial=True), [S("rw [zero_add]", left)], start=start)
+    monkeypatch.setattr(lean_check, "trace_proof", lambda *a: so_far)
+    said = kind.partial_line(kind.check(pcard(), "rw [zero_add]"))
+    assert said.startswith("Runs so far.\n\nStart\n    n : ℕ") and said.endswith("⊢ n = n     ← you are here")
+    stopped = lean_check.Trace(lean_check.Result(False, "no such lemma"), [S("rw [zero_add]", left)], failed="rw [nope]", start=start)
+    monkeypatch.setattr(lean_check, "trace_proof", lambda *a: stopped)
+    v = kind.check(pcard(), "rw [zero_add]\nrw [nope]")
+    assert v.state == "failed" and v.message == "no such lemma"
+    assert kind.miss_line(v).endswith("1.  rw [zero_add]\n    ⊢ n = n\n\n2.  rw [nope]     ← Lean stopped here\n    no such lemma")
+    refused = lean_check.Trace(lean_check.Result(False, "simp isn't in the game yet"), [])
+    monkeypatch.setattr(lean_check, "trace_proof", lambda *a: refused)
+    assert kind.miss_line(kind.check(pcard(), "simp")) == "simp isn't in the game yet"
+
+
+def test_a_stored_front_is_shown_in_the_spelling_lean_prints_now():
+    assert lean_cards.LeanKind().front(pcard()) == "Prove it.\n\nn : ℕ\n⊢ 0 + n = n"

@@ -76,6 +76,61 @@ def check(kind: str, context: str, goal: str, targets: list[str], typed: str, af
     return lean_check.check_proof(context, goal, typed, after)
 
 
+HERE = "← you are here"
+STOPPED = "← Lean stopped here"
+_PAD = " " * 4
+
+
+def _parts(goals: str) -> tuple[list[str], list[str]]:
+    """One goal as (its hypotheses, its target); several goals, or none, as ([], every line)."""
+    lines = goals.strip("\n").split("\n")
+    turnstiles = [i for i, ln in enumerate(lines) if ln.startswith("⊢")]
+    if len(turnstiles) != 1:
+        return [], lines
+    return lines[:turnstiles[0]], lines[turnstiles[0]:]
+
+
+def _same(a: str, b: str) -> bool:
+    return [ln.rstrip() for ln in a.strip().split("\n")] == [ln.rstrip() for ln in b.strip().split("\n")]
+
+
+def transcript(trace: lean_check.Trace, left: str = "") -> str:
+    """Where a proof stands, read top to bottom: the goal he started from, then each line that ran
+    with the goal it left. Hypotheses are printed again only where a line changed them.
+
+    left: the goals an unfinished proof leaves. The last line is marked as where he is when they
+    are what it left; otherwise (cases still open elsewhere) they are listed under the lines.
+    """
+    out, known = [], None
+
+    def state(goals: str, note: str = "") -> None:
+        nonlocal known
+        if not goals.strip():
+            out.append(_PAD + "no goals left here" + (f"     {note}" if note else ""))
+            return
+        hyps, target = _parts(goals)
+        lines = target if hyps and hyps == known else hyps + target
+        known = hyps
+        if note and goals.count("⊢") == 1:
+            at = next(i for i, ln in enumerate(lines) if ln.startswith("⊢"))
+            lines = [*lines[:at], f"{lines[at]}     {note}", *lines[at + 1:]]
+        elif note:      # several goals: the mark goes on his line, above all of them
+            out[-1] += f"     {note}"
+        out.extend((_PAD + ln).rstrip() for ln in lines)
+
+    if trace.start:
+        out.append("Start")
+        state(trace.start)
+    here = bool(left) and bool(trace.steps) and _same(trace.steps[-1].goals, left)
+    for i, s in enumerate(trace.steps, 1):
+        out.append("")
+        out.append(f"{f'{i}.':<4}{' '.join(s.line.split())}")
+        state(s.goals, HERE if here and i == len(trace.steps) else "")
+    if left and not here:
+        out += ["", "Goals left:", *((_PAD + ln).rstrip() for ln in left.strip("\n").split("\n"))]
+    return "\n".join(out)
+
+
 def _forms(d: dict) -> list[tuple[str, dict]]:
     """The card and each variant, as (label, {context, goal, target, answer})."""
     return [("", d)] + [(f"variant {i}: ", v) for i, v in enumerate(d.get("variants") or [], 1)]
@@ -179,23 +234,44 @@ class LeanKind(Kind):
     def is_multiline(self, card) -> bool:
         return card.kind == "proof"
 
+    def front(self, card) -> str:
+        """The front as Lean prints goals now: fronts stored before the game's `ℕ` notation say `MyNat`."""
+        return card.front.replace("MyNat", "ℕ")
+
     def show(self, head: str, card) -> None:
         print(f"{head} (lean, {card.kind})")
-        print(indented(card.front))
+        print(indented(self.front(card)))
 
     def prompt(self, card) -> str:
         return "  > " if card.kind == "step" else "  | "
 
     def check(self, card, answer: str) -> Verdict:
-        r = check(card.kind, card.context, card.goal, card.targets, answer.strip("\n"), card.after)
+        typed, trace = answer.strip("\n"), None
+        if card.kind == "proof":      # the same check, with the goal after each line for the transcript
+            trace = lean_check.trace_proof(card.context, card.goal, typed, card.after)
+            r = trace.result
+        else:
+            r = check(card.kind, card.context, card.goal, card.targets, typed, card.after)
         if r.timed_out:
             return Verdict("undecided", "Lean took too long")
         if r.partial:
-            return Verdict("partial", r.message)
-        return Verdict("passed") if r.ok else Verdict("failed", r.message, log="")
+            return Verdict("partial", r.message, detail=trace)
+        return Verdict("passed") if r.ok else Verdict("failed", r.message, detail=trace, log="")
 
     def partial_line(self, v: Verdict) -> str:
-        return "Runs so far. Goals left:\n" + indented(v.message)
+        trace = v.detail
+        if not getattr(trace, "steps", None):
+            return "Runs so far. Goals left:\n" + indented(v.message)
+        return "Runs so far.\n\n" + transcript(trace, left=v.message)
+
+    def miss_line(self, v: Verdict) -> str:
+        """A line that failed, under the lines that ran before it."""
+        trace = v.detail
+        if not getattr(trace, "failed", "") or not trace.start:
+            return v.message
+        ran = transcript(trace)
+        n = len(trace.steps) + 1
+        return f"{ran}\n\n{f'{n}.':<4}{' '.join(trace.failed.split())}     {STOPPED}\n{indented(v.message, 4)}"
 
     def same_text(self, typed: str, card) -> bool:
         return " ".join(typed.split()) == " ".join(card.answer.split())

@@ -629,9 +629,30 @@ def test_a_sent_grade_says_when_the_card_comes_back(monkeypatch, capsys):
     assert "→ Good, back in 4 days" in capsys.readouterr().out
 
 
-def test_a_held_grade_sent_quietly_still_says_when(monkeypatch, capsys):
-    _graded_with(monkeypatch, -600, quiet=True)
-    assert capsys.readouterr().out.strip() == "(The card before: Good, back in 10 minutes.)"
+def test_a_held_grade_sent_quietly_says_nothing(monkeypatch, capsys):
+    """The pass said when the card comes back; nothing about it lands under the next card."""
+    monkeypatch.setattr(ec, "_interval", lambda c: 1 / 0)
+    monkeypatch.setattr(ec, "_send_answer", lambda c, ease: None)
+    ec._grade(card(), ec.GOOD, False, {ec.GOOD: 0, ec.HARD: 0, ec.AGAIN: 0}, quiet=True)
+    assert capsys.readouterr().out == ""
+
+
+def test_an_answer_button_is_read_as_words():
+    assert ec.when_button("<\u206810\u2069m") == "in under 10 minutes" and ec.when_button("1d") == "tomorrow"
+    assert ec.when_button("\u206825\u2069d") == "in 25 days" and ec.when_button("1.1mo") == "in 1.1 months"
+    assert ec.when_button("1mo") == "in 1 month" and ec.when_button("2y") == "in 2 years"
+    assert ec.when_button("") == "" and ec.when_button("soon") == ""
+
+
+def test_next_due_asks_for_the_button_of_the_grade_and_never_raises(monkeypatch):
+    buttons = [{"nextReviews": ["<10m", "5d", "6d", "7d"]}]
+    monkeypatch.setattr(ec, "anki", lambda action, **p: buttons if action == "cardsInfo" else 1 / 0)
+    assert ec.next_due_from_anki(card(), ec.GOOD) == "in 6 days" and ec.next_due_from_anki(card(), ec.AGAIN) == "in under 10 minutes"
+
+    def down(action, **params):
+        raise OSError("closed")
+    monkeypatch.setattr(ec, "anki", down)
+    assert ec.next_due_from_anki(card(), ec.GOOD) == ""
 
 
 def test_no_interval_means_no_extra_words(monkeypatch, capsys):

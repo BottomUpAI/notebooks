@@ -539,7 +539,7 @@ def test_a_lean_card_drills_in_cells(lean, sent, capsys):
     results, asked = lean
     results += [lean_check.Result(False, "Did not find the pattern"), lean_check.Result(True, "")]
     cell_cards.start(kinds=["lean"])
-    assert "a : MyNat\n⊢ succ (a + 0) = succ a\n" in capsys.readouterr().out      # as Lean prints it, not as Markdown
+    assert "a : ℕ\n⊢ succ (a + 0) = succ a\n" in capsys.readouterr().out      # as Lean prints it, not as Markdown
     cell_cards.submit_cell("rw [add_succ]\n")
     cell_cards.submit_cell("rw [add_zero a]\n")
     out = capsys.readouterr().out
@@ -929,10 +929,14 @@ def plcard(card_id=6):
                                "add_succ", "", [])
 
 
+def as_trace(r):
+    return r if isinstance(r, lean_check.Trace) else lean_check.Trace(r, [])
+
+
 @pytest.fixture
 def proof(monkeypatch, recorder):
     results = []
-    monkeypatch.setattr(lean_check, "check_proof", lambda context, goal, typed, after: results.pop(0))
+    monkeypatch.setattr(lean_check, "trace_proof", lambda context, goal, typed, after: as_trace(results.pop(0)))
     monkeypatch.setattr(lean_check, "available", lambda: True)
     monkeypatch.setattr(exec_cards, "due_lean_cards", lambda new=0: [plcard()])
     return results
@@ -960,3 +964,19 @@ def test_an_unfinished_proof_while_relearning_asks_for_no_follow_up(proof, sent,
     cell_cards.submit_cell("rw [one_eq_succ_zero]\n")
     out = capsys.readouterr().out
     assert len(asked) == 1 and "Runs so far. Goals left:" in out and "The grade stays Again." in out
+
+
+# ---------- When a card comes back is said when it is graded, not under the next card ----------
+
+
+def test_a_pass_says_when_the_card_comes_back_and_the_held_grade_goes_out_silently(two, sent, monkeypatch, capsys):
+    asked = []
+    monkeypatch.setattr(exec_cards, "next_due", lambda c, ease: asked.append((c.card_id, ease)) or "in 6 days")
+    capsys.readouterr()
+    two.submit(SOLUTION)
+    out = capsys.readouterr().out
+    assert "→ Good, back in 6 days (lower()" in out and asked == [(42, 3)] and sent == []
+    two.lower()
+    assert "→ Hard, back in 6 days for the card you just passed" in capsys.readouterr().out
+    two.submit(SOLUTION)
+    assert sent[0] == (42, 2) and "card before" not in capsys.readouterr().out

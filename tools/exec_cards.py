@@ -619,7 +619,8 @@ def drill(new=0, dry_run: bool = False, lean: bool = True, *, kinds=None) -> Non
 
 
 def _grade(card, ease: int, dry_run: bool, tally: dict, kind: str = "code", quiet: bool = False) -> None:
-    """quiet: say nothing when it works (the cell drill sends a held grade while the next card is up)."""
+    """quiet: say nothing when it works (the cell drill sends a held grade while the next card is up;
+    it said when the card comes back at the pass, from next_due)."""
     tally[ease] += 1
     label = {GOOD: "Good", HARD: "Hard", AGAIN: "Again"}[ease]
     if not dry_run:
@@ -630,11 +631,10 @@ def _grade(card, ease: int, dry_run: bool, tally: dict, kind: str = "code", quie
             return
         card_times.graded(card, ease, kind)
         card_ticks.update()
+    if quiet:
+        return
     back = "" if dry_run else when(_interval(card))
-    if not quiet:
-        print(f"  → {label}{', back ' + back if back else ''}{' (dry run, not sent)' if dry_run else ''}\n")
-    elif back:
-        print(f"(The card before: {label}, back {back}.)")
+    print(f"  → {label}{', back ' + back if back else ''}{' (dry run, not sent)' if dry_run else ''}\n")
 
 
 def when(interval) -> str:
@@ -660,6 +660,33 @@ def interval_from_anki(card):
 
 
 _interval = interval_from_anki     # tests replace this, so a suite run never asks Anki
+
+_UNITS = {"s": "second", "m": "minute", "h": "hour", "d": "day", "mo": "month", "y": "year"}
+_BUTTON = re.compile(r"(<?)([\d.]+)(mo|[smhdy])$")
+
+
+def when_button(text: str) -> str:
+    """What Anki writes over an answer button ("<10m", "1d", "25d", "1.1mo") as words: "in under
+    10 minutes", "tomorrow", "in 25 days", "in 1.1 months". "" for anything else."""
+    text = "".join(ch for ch in text if ch not in "\u2068\u2069" and not ch.isspace())   # Anki wraps the number in direction marks
+    m = _BUTTON.match(text)
+    if not m:
+        return ""
+    under, n, unit = m.groups()
+    if (n, unit, under) == ("1", "d", ""):
+        return "tomorrow"
+    return f"in {'under ' if under else ''}{n} {_UNITS[unit]}{'' if n == '1' else 's'}"
+
+
+def next_due_from_anki(card, ease: int) -> str:
+    """When Anki would bring the card back for this grade, asked before the grade is sent; "" if it can't say."""
+    try:
+        return when_button(anki("cardsInfo", cards=[card.card_id])[0]["nextReviews"][ease - 1])
+    except Exception:      # a courtesy: never a reason for a pass to look like anything else
+        return ""
+
+
+next_due = next_due_from_anki      # tests replace this too
 
 
 def _send_answer(card: Card, ease: int) -> None:

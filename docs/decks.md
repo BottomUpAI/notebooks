@@ -146,7 +146,7 @@ Cards for the [Natural Number Game](https://adam.math.hhu.de/#/g/leanprover-comm
 Two kinds, as a ladder:
 
 - **Step.** The card shows a goal as the game shows it, and the goal to reach. He types one tactic. Any tactic that leaves exactly the goals to reach passes.
-- **Proof.** The card states a lemma. He types the proof over several lines, ending with a line containing just `.`. It can be built a line at a time, as in the game: lines that all run and leave goals show the goals left ("Runs so far. Goals left: …"), and are neither a miss nor a grade, so he adds the next line and submits again. A line that fails is a miss. In a `%%submit` cell the lines so far stay in the cell; in the input box they are typed again.
+- **Proof.** The card states a lemma. He types the proof over several lines, ending with a line containing just `.`. It can be built a line at a time, as in the game: lines that all run and leave goals show the proof so far as a transcript ("Runs so far.", then the goal he started from, each of his lines with the goal it left, and "← you are here" on the last), and are neither a miss nor a grade, so he adds the next line and submits again. A line that fails is a miss, shown under the lines that ran before it. Fronts stored before the game's `ℕ` notation say `MyNat`; the drill shows them as `ℕ`, the way Lean prints goals now. In a `%%submit` cell the lines so far stay in the cell; in the input box they are typed again.
 
 Only the game's tactics up to that level are accepted (`rfl`, `rw`, `nth_rewrite`, `repeat`; `induction` from Addition World), and only lemmas up to the card's `After`. Anything else gets "isn't in the game yet".
 
