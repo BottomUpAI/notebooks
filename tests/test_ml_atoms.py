@@ -83,7 +83,7 @@ def test_shown_solutions_pass_every_check(path):
 
 
 # Notebooks Nathan has started answering in. Their exercise cells are his, so the blank check no longer applies.
-STARTED = {"01-modules-to-mlp"}
+STARTED = {"01-modules-to-mlp", "01-index-sentences"}
 
 
 @pytest.mark.parametrize("path", NOTEBOOKS, ids=lambda p: p.stem)
