@@ -1,7 +1,7 @@
 [
  {
   "front": "Write `relu(x)`: a function that returns `x` with every negative entry replaced by 0.",
-  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
+  "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
   "solution": "def relu(x):\n    return x.clamp(min=0.0)",
   "tests": "x = torch.tensor([[-2.0, 0.0, 3.0], [1.5, -0.5, 4.0]])\nassert torch.equal(relu(x), torch.tensor([[0.0, 0.0, 3.0], [1.5, 0.0, 4.0]]))\n\nx = torch.randn(4, 5)\nassert torch.equal(relu(x), F.relu(x))\nassert relu(x).shape == x.shape",
   "notes": "The expression you already know, given a name so later pieces can call it.",
@@ -15,7 +15,7 @@
  },
  {
   "front": "Write `linear_forward(x, W, b)` for a batch `x: (batch, in)`, weights `W: (out, in)` and bias `b: (out,)`: the affine map of every row, `(batch, out)`.",
-  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
+  "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
   "solution": "def linear_forward(x, W, b):\n    return x @ W.T + b",
   "tests": "x = torch.randn(5, 3)\nW = torch.randn(2, 3)\nb = torch.randn(2)\nout = linear_forward(x, W, b)\nassert out.shape == (5, 2)\nassert torch.allclose(out[3], W @ x[3] + b, atol=1e-6)\n\nx = torch.tensor([[1.0, 0.0], [0.0, 1.0]])\nW = torch.tensor([[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]])\nb = torch.tensor([10.0, 20.0, 30.0])\nassert torch.equal(linear_forward(x, W, b), torch.tensor([[11.0, 23.0, 35.0], [12.0, 24.0, 36.0]]))",
   "notes": "`W` holds one output per row and `x` one input per row, so the batch form is `x @ W.T`: row `i` of the result is `W @ x[i]`.",
@@ -29,7 +29,7 @@
  },
  {
   "front": "Write `uniform(shape, k)`: a tensor of the given shape, each entry drawn uniformly from `[-k, k)`. Build it from `torch.rand`.",
-  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
+  "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
   "solution": "def uniform(shape, k):\n    return (torch.rand(shape) * 2 - 1) * k",
   "tests": "u = uniform((2, 3), 0.5)\nassert u.shape == (2, 3)\n\nu = uniform((10000,), 0.25)\nassert u.min() >= -0.25 and u.max() < 0.25\nassert u.min() < -0.2 and u.max() > 0.2\nassert abs(u.mean().item()) < 0.02\n\nu = uniform((10000,), 3.0)\nassert u.min() < -2.5 and u.max() > 2.5 and u.abs().max() <= 3.0",
   "notes": "`torch.rand` covers `[0, 1)`. Doubling and subtracting 1 centers it on zero with half-width 1; multiplying by `k` sets the half-width.",
@@ -43,7 +43,7 @@
  },
  {
   "front": "Write `flatten(x)`: keep the batch dimension and merge all the others into one, so `(batch, 1, 28, 28)` becomes `(batch, 784)`.",
-  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
+  "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
   "solution": "def flatten(x):\n    return x.reshape(x.shape[0], -1)",
   "tests": "x = torch.randn(5, 1, 28, 28)\nassert flatten(x).shape == (5, 784)\n\nx = torch.arange(24).reshape(2, 3, 4)\nassert torch.equal(flatten(x), torch.arange(24).reshape(2, 12))\n\nx = torch.randn(1, 2, 2, 2)\nassert flatten(x).shape == (1, 8)\n\nx = torch.randn(3, 7)\nassert torch.equal(flatten(x), x)",
   "notes": "The batch size is read from the input, and `-1` lets `reshape` work out the rest, so one function serves any image size.",
@@ -57,7 +57,7 @@
  },
  {
   "front": "Write `count_parameters(model)`: the total number of learnable numbers in an `nn.Module`, as an int.",
-  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
+  "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
   "solution": "def count_parameters(model):\n    return sum([p.numel() for p in model.parameters()])",
   "tests": "assert count_parameters(nn.Linear(3, 2)) == 8\n\nmodel = nn.Sequential(nn.Linear(4, 3), nn.ReLU(), nn.Linear(3, 2))\nassert count_parameters(model) == 23\n\nassert count_parameters(nn.ReLU()) == 0\n\nassert count_parameters(nn.Linear(784, 100)) == 78500",
   "notes": "`parameters()` yields tensors, and `numel()` is how many numbers one tensor holds; a layer's count is weights plus biases.",
@@ -71,7 +71,7 @@
  },
  {
   "front": "Write `accuracy(logits, labels)` for `logits: (batch, classes)` and `labels: (batch,)`: the fraction of rows whose largest logit is at the correct class, as a Python float.",
-  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
+  "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
   "solution": "def accuracy(logits, labels):\n    return (logits.argmax(dim=-1) == labels).float().mean().item()",
   "tests": "logits = torch.tensor([[2.0, 1.0, 0.0], [0.0, 3.0, 1.0], [1.0, 0.0, 5.0], [4.0, 0.0, 1.0]])\na = accuracy(logits, torch.tensor([0, 1, 2, 2]))\nassert isinstance(a, float) and a == 0.75\n\nlogits = torch.tensor([[0.0, 1.0], [1.0, 0.0]])\nassert accuracy(logits, torch.tensor([0, 1])) == 0.0\nassert accuracy(logits, torch.tensor([1, 0])) == 1.0",
   "notes": "A comparison gives booleans, and booleans have no mean; `.float()` turns them into ones and zeros first. `.item()` takes the number out of the tensor.",
@@ -85,7 +85,7 @@
  },
  {
   "front": "Write `learnable_zeros(n)`: a vector of `n` zeros, wrapped so that a module storing it would list it among its parameters.",
-  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
+  "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
   "solution": "def learnable_zeros(n):\n    return nn.Parameter(torch.zeros(n))",
   "tests": "p = learnable_zeros(3)\nassert isinstance(p, nn.Parameter)\nassert p.shape == (3,) and p.requires_grad\nassert torch.equal(p.detach(), torch.zeros(3))\n\nclass Holder(nn.Module):\n    def __init__(self):\n        super().__init__()\n        self.v = learnable_zeros(5)\nassert [name for name, _ in Holder().named_parameters()] == [\"v\"]",
   "notes": "`nn.Parameter` is a tensor with a flag: assign one to an attribute of a module and the module registers it. It tracks gradients from the start.",
@@ -99,7 +99,7 @@
  },
  {
   "front": "The first half of a module. Write the class `Shift(n)`, a subclass of `nn.Module`, with only `__init__`: it stores a learnable vector of `n` zeros as `self.bias`. No `forward` yet.",
-  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
+  "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
   "solution": "class Shift(nn.Module):\n    def __init__(self, n):\n        super().__init__()\n        self.bias = nn.Parameter(torch.zeros(n))",
   "tests": "s = Shift(3)\nassert isinstance(s, nn.Module)\nassert [name for name, _ in s.named_parameters()] == [\"bias\"]\nassert s.bias.shape == (3,) and s.bias.requires_grad\nassert torch.equal(s.bias.detach(), torch.zeros(3))\n\nassert sum(p.numel() for p in Shift(7).parameters()) == 7",
   "notes": "`super().__init__()` comes first: it sets up the bookkeeping that lets the module notice the parameter assigned on the next line.",
@@ -113,7 +113,7 @@
  },
  {
   "front": "The second half of a module. `Shift.__init__` is already written: it stores `self.bias`, a parameter of length `n`. Write `forward`, which adds the bias to the input. Write only the method, as a plain function `forward(self, x)`; the drill attaches it to the class.",
-  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\nclass Shift(nn.Module):\n    def __init__(self, n):\n        super().__init__()\n        self.bias = nn.Parameter(torch.zeros(n))\n",
+  "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\nclass Shift(nn.Module):\n    def __init__(self, n):\n        super().__init__()\n        self.bias = nn.Parameter(torch.zeros(n))\n",
   "solution": "def forward(self, x):\n    return x + self.bias",
   "tests": "Shift.forward = forward\ns = Shift(4)\nx = torch.randn(2, 4)\nassert torch.equal(s(x), x)\nwith torch.no_grad():\n    s.bias += torch.tensor([1.0, 2.0, 3.0, 4.0])\nassert torch.allclose(s(x), x + torch.tensor([1.0, 2.0, 3.0, 4.0]))",
   "notes": "Calling the module, `s(x)`, runs `forward(x)`; inside it, the parameter is reached through `self`.",
@@ -127,7 +127,7 @@
  },
  {
   "front": "Write the class `Shift(n)`, an `nn.Module` that adds a learnable vector of length `n` to its input. The vector is named `bias` and starts at zero.",
-  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
+  "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
   "solution": "class Shift(nn.Module):\n    def __init__(self, n):\n        super().__init__()\n        self.bias = nn.Parameter(torch.zeros(n))\n\n    def forward(self, x):\n        return x + self.bias",
   "tests": "s = Shift(3)\nassert [name for name, _ in s.named_parameters()] == [\"bias\"]\nassert s.bias.shape == (3,) and s.bias.requires_grad\nassert torch.equal(s.bias.detach(), torch.zeros(3))\n\ns = Shift(4)\nx = torch.randn(2, 4)\nassert torch.equal(s(x), x)\nwith torch.no_grad():\n    s.bias += torch.tensor([1.0, 2.0, 3.0, 4.0])\nassert torch.allclose(s(x), x + torch.tensor([1.0, 2.0, 3.0, 4.0]))",
   "notes": "`nn.Parameter` is what makes the module list the tensor in `parameters()`; a plain tensor attribute would be invisible to the optimizer.",
@@ -141,7 +141,7 @@
  },
  {
   "front": "`uniform(shape, k)` is given: entries uniform in `[-k, k)`. Write the class `Linear(in_features, out_features)`, a subclass of `nn.Module`, with only `__init__`: parameters `weight`, stored as `(out, in)`, and `bias`, `(out,)`, both drawn with `k = 1 / sqrt(in_features)`. No `forward` yet.",
-  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef uniform(shape, k):\n    return (torch.rand(shape) * 2 - 1) * k\n",
+  "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef uniform(shape, k):\n    return (torch.rand(shape) * 2 - 1) * k\n",
   "solution": "class Linear(nn.Module):\n    def __init__(self, in_features, out_features):\n        super().__init__()\n        k = 1 / math.sqrt(in_features)\n        self.weight = nn.Parameter(uniform((out_features, in_features), k))\n        self.bias = nn.Parameter(uniform((out_features,), k))",
   "tests": "lin = Linear(3, 2)\nassert [name for name, _ in lin.named_parameters()] == [\"weight\", \"bias\"]\nassert lin.weight.shape == (2, 3) and lin.bias.shape == (2,)\n\nlin = Linear(100, 50)\nk = 1 / math.sqrt(100)\nassert lin.weight.abs().max() <= k and lin.bias.abs().max() <= k\nassert lin.weight.abs().max() > 0.9 * k",
   "notes": "Two parameters where `Shift` had one. The bound uses the number of inputs, for the weight and the bias alike.",
@@ -156,7 +156,7 @@
  },
  {
   "front": "`Linear.__init__` is already written: it stores `self.weight: (out, in)` and `self.bias: (out,)`. Write `forward` for a batch `x: (batch, in)`, returning `(batch, out)`. Write only the method, as a plain function `forward(self, x)`; the drill attaches it to the class.",
-  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef uniform(shape, k):\n    return (torch.rand(shape) * 2 - 1) * k\nclass Linear(nn.Module):\n    def __init__(self, in_features, out_features):\n        super().__init__()\n        k = 1 / math.sqrt(in_features)\n        self.weight = nn.Parameter(uniform((out_features, in_features), k))\n        self.bias = nn.Parameter(uniform((out_features,), k))\n",
+  "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef uniform(shape, k):\n    return (torch.rand(shape) * 2 - 1) * k\nclass Linear(nn.Module):\n    def __init__(self, in_features, out_features):\n        super().__init__()\n        k = 1 / math.sqrt(in_features)\n        self.weight = nn.Parameter(uniform((out_features, in_features), k))\n        self.bias = nn.Parameter(uniform((out_features,), k))\n",
   "solution": "def forward(self, x):\n    return x @ self.weight.T + self.bias",
   "tests": "Linear.forward = forward\nlin = Linear(4, 3)\nx = torch.randn(5, 4)\nout = lin(x)\nassert out.shape == (5, 3)\nassert torch.allclose(out[1], lin.weight @ x[1] + lin.bias, atol=1e-6)\nassert torch.allclose(out, F.linear(x, lin.weight, lin.bias), atol=1e-6)",
   "notes": "`linear_forward` again, with `W` and `b` now living on `self`.",
@@ -171,7 +171,7 @@
  },
  {
   "front": "`uniform(shape, k)` is given: entries uniform in `[-k, k)`. Write the class `Linear(in_features, out_features)`, an `nn.Module` with a `weight` stored as `(out, in)` and a `bias`, both parameters, both drawn with `k = 1 / sqrt(in_features)`. `forward(x)` takes a batch `x: (batch, in)` and returns `(batch, out)`.",
-  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef uniform(shape, k):\n    return (torch.rand(shape) * 2 - 1) * k\n",
+  "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef uniform(shape, k):\n    return (torch.rand(shape) * 2 - 1) * k\n",
   "solution": "class Linear(nn.Module):\n    def __init__(self, in_features, out_features):\n        super().__init__()\n        k = 1 / math.sqrt(in_features)\n        self.weight = nn.Parameter(uniform((out_features, in_features), k))\n        self.bias = nn.Parameter(uniform((out_features,), k))\n\n    def forward(self, x):\n        return x @ self.weight.T + self.bias",
   "tests": "lin = Linear(3, 2)\nassert [name for name, _ in lin.named_parameters()] == [\"weight\", \"bias\"]\nassert lin.weight.shape == (2, 3) and lin.bias.shape == (2,)\n\nlin = Linear(100, 50)\nk = 1 / math.sqrt(100)\nassert lin.weight.abs().max() <= k and lin.bias.abs().max() <= k\nassert lin.weight.abs().max() > 0.9 * k\n\nlin = Linear(4, 3)\nx = torch.randn(5, 4)\nout = lin(x)\nassert out.shape == (5, 3)\nassert torch.allclose(out[1], lin.weight @ x[1] + lin.bias, atol=1e-6)",
   "notes": "The weight is stored `(out, in)` so each row is one output's weights; a batch stored one input per row then needs `x @ weight.T`. The bound uses the number of inputs.",
@@ -186,19 +186,19 @@
   "variants": [
    {
     "front": "`uniform(shape, k)` is given. Write `Linear(in_features, out_features)` as an `nn.Module`: row `i` of the output is `weight @ x[i] + bias`, with `weight: (out, in)` and `bias: (out,)` as parameters, each entry starting uniform in `[-k, k)` where `k` is one over the square root of the number of inputs.",
-    "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef uniform(shape, k):\n    return (torch.rand(shape) * 2 - 1) * k\n",
+    "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef uniform(shape, k):\n    return (torch.rand(shape) * 2 - 1) * k\n",
     "tests": "lin = Linear(6, 2)\nassert lin.weight.shape == (2, 6) and lin.bias.shape == (2,)\nassert isinstance(lin.weight, nn.Parameter) and isinstance(lin.bias, nn.Parameter)\nassert lin.weight.abs().max() <= 1 / math.sqrt(6)\n\nlin = Linear(6, 2)\nx = torch.randn(3, 6)\nassert torch.allclose(lin(x), F.linear(x, lin.weight, lin.bias), atol=1e-6)"
    },
    {
     "front": "`uniform(shape, k)` is given. A layer maps 784 pixel values to 32 hidden values. Write the class it is an instance of, `Linear(in_features, out_features)`: an `nn.Module` holding `weight` and `bias` parameters (PyTorch's shapes and PyTorch's starting range), whose `forward` handles a whole batch.",
-    "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef uniform(shape, k):\n    return (torch.rand(shape) * 2 - 1) * k\n",
+    "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef uniform(shape, k):\n    return (torch.rand(shape) * 2 - 1) * k\n",
     "tests": "lin = Linear(784, 32)\nassert lin.weight.shape == (32, 784) and lin.bias.shape == (32,)\nassert sum(p.numel() for p in lin.parameters()) == 784 * 32 + 32\nassert lin.weight.abs().max() <= 1 / 28 and lin.bias.abs().max() <= 1 / 28\n\nlin = Linear(784, 32)\nx = torch.randn(4, 784)\nassert lin(x).shape == (4, 32)\nassert torch.allclose(lin(x), x @ lin.weight.T + lin.bias, atol=1e-6)"
    }
   ]
  },
  {
   "front": "`Linear(in_features, out_features)` is given. Write the class `MLP(n_in, n_hidden, n_out)`, a subclass of `nn.Module`, with only `__init__`: two linear layers stored as `self.first` (in to hidden) and `self.second` (hidden to out). No `forward` yet.",
-  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef uniform(shape, k):\n    return (torch.rand(shape) * 2 - 1) * k\nclass Linear(nn.Module):\n    def __init__(self, in_features, out_features):\n        super().__init__()\n        k = 1 / math.sqrt(in_features)\n        self.weight = nn.Parameter(uniform((out_features, in_features), k))\n        self.bias = nn.Parameter(uniform((out_features,), k))\n\n    def forward(self, x):\n        return x @ self.weight.T + self.bias\n",
+  "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef uniform(shape, k):\n    return (torch.rand(shape) * 2 - 1) * k\nclass Linear(nn.Module):\n    def __init__(self, in_features, out_features):\n        super().__init__()\n        k = 1 / math.sqrt(in_features)\n        self.weight = nn.Parameter(uniform((out_features, in_features), k))\n        self.bias = nn.Parameter(uniform((out_features,), k))\n\n    def forward(self, x):\n        return x @ self.weight.T + self.bias\n",
   "solution": "class MLP(nn.Module):\n    def __init__(self, n_in, n_hidden, n_out):\n        super().__init__()\n        self.first = Linear(n_in, n_hidden)\n        self.second = Linear(n_hidden, n_out)",
   "tests": "m = MLP(784, 32, 10)\nassert [name for name, _ in m.named_parameters()] == [\"first.weight\", \"first.bias\", \"second.weight\", \"second.bias\"]\nassert m.first.weight.shape == (32, 784) and m.second.weight.shape == (10, 32)\n\nm = MLP(8, 5, 2)\nassert sum(p.numel() for p in m.parameters()) == 8 * 5 + 5 + 5 * 2 + 2",
   "notes": "A module stored as an attribute registers the same way a parameter does, so the MLP's `parameters()` reaches inside both layers.",
@@ -212,7 +212,7 @@
  },
  {
   "front": "`MLP.__init__` is already written: it stores two linear layers, `self.first` and `self.second`. `relu(x)` and `flatten(x)` are given. Write `forward` for a batch of images: flatten, `first`, ReLU, `second`. Write only the method, as a plain function `forward(self, x)`; the drill attaches it to the class.",
-  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef uniform(shape, k):\n    return (torch.rand(shape) * 2 - 1) * k\nclass Linear(nn.Module):\n    def __init__(self, in_features, out_features):\n        super().__init__()\n        k = 1 / math.sqrt(in_features)\n        self.weight = nn.Parameter(uniform((out_features, in_features), k))\n        self.bias = nn.Parameter(uniform((out_features,), k))\n\n    def forward(self, x):\n        return x @ self.weight.T + self.bias\ndef relu(x):\n    return x.clamp(min=0.0)\ndef flatten(x):\n    return x.reshape(x.shape[0], -1)\nclass MLP(nn.Module):\n    def __init__(self, n_in, n_hidden, n_out):\n        super().__init__()\n        self.first = Linear(n_in, n_hidden)\n        self.second = Linear(n_hidden, n_out)\n",
+  "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef uniform(shape, k):\n    return (torch.rand(shape) * 2 - 1) * k\nclass Linear(nn.Module):\n    def __init__(self, in_features, out_features):\n        super().__init__()\n        k = 1 / math.sqrt(in_features)\n        self.weight = nn.Parameter(uniform((out_features, in_features), k))\n        self.bias = nn.Parameter(uniform((out_features,), k))\n\n    def forward(self, x):\n        return x @ self.weight.T + self.bias\ndef relu(x):\n    return x.clamp(min=0.0)\ndef flatten(x):\n    return x.reshape(x.shape[0], -1)\nclass MLP(nn.Module):\n    def __init__(self, n_in, n_hidden, n_out):\n        super().__init__()\n        self.first = Linear(n_in, n_hidden)\n        self.second = Linear(n_hidden, n_out)\n",
   "solution": "def forward(self, x):\n    return self.second(relu(self.first(flatten(x))))",
   "tests": "MLP.forward = forward\nm = MLP(784, 32, 10)\nx = torch.randn(5, 1, 28, 28)\nassert m(x).shape == (5, 10)\n\nMLP.forward = forward\nm = MLP(12, 4, 3)\nx = torch.randn(6, 3, 4)\nhidden = (x.reshape(6, 12) @ m.first.weight.T + m.first.bias).clamp(min=0)\nassert torch.allclose(m(x), hidden @ m.second.weight.T + m.second.bias, atol=1e-6)",
   "notes": "Read it inside out: the innermost call happens first. No ReLU after the last layer; the outputs are logits.",
@@ -227,7 +227,7 @@
  },
  {
   "front": "`Linear(in_features, out_features)`, `relu(x)` and `flatten(x)` are given. Write the class `MLP(n_in, n_hidden, n_out)`: an `nn.Module` with two linear layers named `first` and `second`. `forward(x)` flattens a batch of images, applies `first`, then ReLU, then `second`, and returns the logits.",
-  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef uniform(shape, k):\n    return (torch.rand(shape) * 2 - 1) * k\nclass Linear(nn.Module):\n    def __init__(self, in_features, out_features):\n        super().__init__()\n        k = 1 / math.sqrt(in_features)\n        self.weight = nn.Parameter(uniform((out_features, in_features), k))\n        self.bias = nn.Parameter(uniform((out_features,), k))\n\n    def forward(self, x):\n        return x @ self.weight.T + self.bias\ndef relu(x):\n    return x.clamp(min=0.0)\ndef flatten(x):\n    return x.reshape(x.shape[0], -1)\n",
+  "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef uniform(shape, k):\n    return (torch.rand(shape) * 2 - 1) * k\nclass Linear(nn.Module):\n    def __init__(self, in_features, out_features):\n        super().__init__()\n        k = 1 / math.sqrt(in_features)\n        self.weight = nn.Parameter(uniform((out_features, in_features), k))\n        self.bias = nn.Parameter(uniform((out_features,), k))\n\n    def forward(self, x):\n        return x @ self.weight.T + self.bias\ndef relu(x):\n    return x.clamp(min=0.0)\ndef flatten(x):\n    return x.reshape(x.shape[0], -1)\n",
   "solution": "class MLP(nn.Module):\n    def __init__(self, n_in, n_hidden, n_out):\n        super().__init__()\n        self.first = Linear(n_in, n_hidden)\n        self.second = Linear(n_hidden, n_out)\n\n    def forward(self, x):\n        return self.second(relu(self.first(flatten(x))))",
   "tests": "m = MLP(784, 32, 10)\nassert [name for name, _ in m.named_parameters()] == [\"first.weight\", \"first.bias\", \"second.weight\", \"second.bias\"]\nassert m.first.weight.shape == (32, 784) and m.second.weight.shape == (10, 32)\n\nm = MLP(784, 32, 10)\nx = torch.randn(5, 1, 28, 28)\nassert m(x).shape == (5, 10)\n\nm = MLP(12, 4, 3)\nx = torch.randn(6, 3, 4)\nhidden = (x.reshape(6, 12) @ m.first.weight.T + m.first.bias).clamp(min=0)\nassert torch.allclose(m(x), hidden @ m.second.weight.T + m.second.bias, atol=1e-6)",
   "notes": "Without the ReLU between them, two linear layers collapse into one linear layer; the ReLU is what the hidden layer buys.",
@@ -242,14 +242,14 @@
   "variants": [
    {
     "front": "`Linear`, `relu` and `flatten` are given. A digit classifier takes `(batch, 1, 28, 28)` images to 10 logits through one hidden layer. Write its class, `MLP(n_in, n_hidden, n_out)`, an `nn.Module` whose layers are attributes `first` and `second`, with the nonlinearity between them and none after the last layer.",
-    "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef uniform(shape, k):\n    return (torch.rand(shape) * 2 - 1) * k\nclass Linear(nn.Module):\n    def __init__(self, in_features, out_features):\n        super().__init__()\n        k = 1 / math.sqrt(in_features)\n        self.weight = nn.Parameter(uniform((out_features, in_features), k))\n        self.bias = nn.Parameter(uniform((out_features,), k))\n\n    def forward(self, x):\n        return x @ self.weight.T + self.bias\ndef relu(x):\n    return x.clamp(min=0.0)\ndef flatten(x):\n    return x.reshape(x.shape[0], -1)\n",
+    "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef uniform(shape, k):\n    return (torch.rand(shape) * 2 - 1) * k\nclass Linear(nn.Module):\n    def __init__(self, in_features, out_features):\n        super().__init__()\n        k = 1 / math.sqrt(in_features)\n        self.weight = nn.Parameter(uniform((out_features, in_features), k))\n        self.bias = nn.Parameter(uniform((out_features,), k))\n\n    def forward(self, x):\n        return x @ self.weight.T + self.bias\ndef relu(x):\n    return x.clamp(min=0.0)\ndef flatten(x):\n    return x.reshape(x.shape[0], -1)\n",
     "tests": "m = MLP(784, 16, 10)\nx = torch.randn(3, 1, 28, 28)\nout = m(x)\nassert out.shape == (3, 10)\nassert (out < 0).any()\n\nm = MLP(8, 5, 2)\nx = torch.randn(4, 2, 4)\nh = m.first(x.reshape(4, 8))\nassert torch.allclose(m(x), m.second(h.clamp(min=0)), atol=1e-6)\nassert sum(p.numel() for p in m.parameters()) == 8 * 5 + 5 + 5 * 2 + 2"
    }
   ]
  },
  {
   "front": "Write `softmax(logits)` for `logits: (batch, classes)`: each row turned into probabilities, positive and summing to 1, by exponentiating and dividing by the row's total. No `torch.softmax`.",
-  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
+  "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
   "solution": "def softmax(logits):\n    exp = logits.exp()\n    return exp / exp.sum(dim=-1, keepdim=True)",
   "tests": "logits = torch.randn(4, 3)\np = softmax(logits)\nassert p.shape == (4, 3)\nassert torch.allclose(p.sum(dim=-1), torch.ones(4), atol=1e-6)\nassert torch.allclose(p, torch.softmax(logits, dim=-1), atol=1e-6)\n\np = softmax(torch.zeros(2, 5))\nassert torch.allclose(p, torch.full((2, 5), 0.2))\n\np = softmax(torch.tensor([[0.0, math.log(3.0)]]))\nassert torch.allclose(p, torch.tensor([[0.25, 0.75]]), atol=1e-6)",
   "notes": "`keepdim=True` leaves the row totals as `(batch, 1)`, which divides each row by its own total; without it the shapes `(batch, classes)` and `(batch,)` don't line up.",
@@ -263,14 +263,14 @@
   "variants": [
    {
     "front": "`scores: (batch, classes)` holds one row of raw scores per example. Write `softmax(scores)`: the same shape, where entry `[i, c]` is `exp(scores[i, c])` divided by the sum of `exp` over row `i`.",
-    "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
+    "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
     "tests": "scores = torch.tensor([[1.0, 1.0], [0.0, math.log(4.0)]])\nassert torch.allclose(softmax(scores), torch.tensor([[0.5, 0.5], [0.2, 0.8]]), atol=1e-6)\n\nscores = torch.randn(6, 10)\nassert torch.allclose(softmax(scores), F.softmax(scores, dim=1), atol=1e-6)\nassert torch.allclose(softmax(scores + 5.0), softmax(scores), atol=1e-5)"
    }
   ]
  },
  {
   "front": "`softmax(logits)` is given. Write `cross_entropy(logits, labels)` for `logits: (batch, classes)` and `labels: (batch,)` of class indices: the mean, over the batch, of minus the log of the probability given to the correct class. A scalar tensor.",
-  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef softmax(logits):\n    exp = logits.exp()\n    return exp / exp.sum(dim=-1, keepdim=True)\n",
+  "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef softmax(logits):\n    exp = logits.exp()\n    return exp / exp.sum(dim=-1, keepdim=True)\n",
   "solution": "def cross_entropy(logits, labels):\n    return -torch.log(softmax(logits)[torch.arange(logits.shape[0]), labels]).mean()",
   "tests": "logits = torch.randn(4, 3)\nlabels = torch.tensor([0, 2, 1, 2])\nloss = cross_entropy(logits, labels)\nassert loss.shape == ()\nassert torch.allclose(loss, F.cross_entropy(logits, labels), atol=1e-6)\n\nloss = cross_entropy(torch.zeros(4, 10), torch.tensor([3, 1, 4, 1]))\nassert abs(loss.item() - math.log(10)) < 1e-6\n\nlogits = torch.tensor([[0.0, math.log(3.0)], [0.0, 0.0]])\nloss = cross_entropy(logits, torch.tensor([1, 0]))\nassert abs(loss.item() - (-(math.log(0.75) + math.log(0.5)) / 2)) < 1e-6",
   "notes": "Indexing with `arange(batch)` beside `labels` picks one probability per row, the correct class's. A model sure of nothing over 10 classes scores `log(10)`.",
@@ -285,19 +285,19 @@
   "variants": [
    {
     "front": "`softmax(logits)` is given. A classifier's `logits: (batch, classes)` and the true classes `labels: (batch,)`. Write `cross_entropy(logits, labels)`: how surprised the model is by the right answers, averaged over the batch, in nats.",
-    "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef softmax(logits):\n    exp = logits.exp()\n    return exp / exp.sum(dim=-1, keepdim=True)\n",
+    "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef softmax(logits):\n    exp = logits.exp()\n    return exp / exp.sum(dim=-1, keepdim=True)\n",
     "tests": "logits = torch.randn(8, 5)\nlabels = torch.tensor([4, 0, 1, 1, 3, 2, 0, 4])\nassert torch.allclose(cross_entropy(logits, labels), F.cross_entropy(logits, labels), atol=1e-6)\n\nlogits = torch.tensor([[10.0, 0.0, 0.0]])\nassert cross_entropy(logits, torch.tensor([0])).item() < 0.001\nassert cross_entropy(logits, torch.tensor([1])).item() > 9.0"
    },
    {
     "front": "`softmax(logits)` is given. Write `cross_entropy(logits, labels)`: for each row `i`, take `-log` of `softmax(logits)[i, labels[i]]`; return the mean of those as a scalar tensor that gradients can flow through.",
-    "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef softmax(logits):\n    exp = logits.exp()\n    return exp / exp.sum(dim=-1, keepdim=True)\n",
+    "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef softmax(logits):\n    exp = logits.exp()\n    return exp / exp.sum(dim=-1, keepdim=True)\n",
     "tests": "logits = torch.randn(3, 4, requires_grad=True)\nlabels = torch.tensor([1, 3, 0])\nloss = cross_entropy(logits, labels)\nassert loss.requires_grad and loss.shape == ()\nloss.backward()\nexpected = (torch.softmax(logits.detach(), dim=-1) - F.one_hot(labels, 4)) / 3\nassert torch.allclose(logits.grad, expected, atol=1e-6)"
    }
   ]
  },
  {
   "front": "A fresh layer `tiny = nn.Linear(3, 2)`, inputs `tiny_x: (4, 3)` and labels `tiny_y: (4,)` are given, and so is `cross_entropy(logits, labels)`. Leave the gradient of the loss with respect to `tiny.bias` in a variable named `bias_grad`.",
-  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef softmax(logits):\n    exp = logits.exp()\n    return exp / exp.sum(dim=-1, keepdim=True)\ndef cross_entropy(logits, labels):\n    return -torch.log(softmax(logits)[torch.arange(logits.shape[0]), labels]).mean()\ntiny = nn.Linear(3, 2)\ntiny_x = torch.randn(4, 3)\ntiny_y = torch.tensor([0, 1, 1, 0])\n",
+  "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef softmax(logits):\n    exp = logits.exp()\n    return exp / exp.sum(dim=-1, keepdim=True)\ndef cross_entropy(logits, labels):\n    return -torch.log(softmax(logits)[torch.arange(logits.shape[0]), labels]).mean()\ntiny = nn.Linear(3, 2)\ntiny_x = torch.randn(4, 3)\ntiny_y = torch.tensor([0, 1, 1, 0])\n",
   "solution": "loss = cross_entropy(tiny(tiny_x), tiny_y)\nloss.backward()\nbias_grad = tiny.bias.grad",
   "tests": "with torch.no_grad():\n    expected = (torch.softmax(tiny(tiny_x), dim=-1) - F.one_hot(tiny_y, 2)).mean(dim=0)\nassert bias_grad.shape == (2,)\nassert torch.allclose(bias_grad, expected, atol=1e-6)\nassert tiny.weight.grad is not None and tiny.weight.grad.shape == (2, 3)",
   "notes": "`backward()` on the scalar loss fills `.grad` on every parameter the loss was computed from; the gradient has the parameter's own shape.",
@@ -311,7 +311,7 @@
  },
  {
   "front": "Write `sgd_step(params, lr)`: move every parameter in the list `params` a step of size `lr` against its gradient, in place. Each parameter already has its `.grad`. Nothing is returned.",
-  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
+  "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
   "solution": "def sgd_step(params, lr):\n    with torch.no_grad():\n        for p in params:\n            p -= lr * p.grad",
   "tests": "p = nn.Parameter(torch.tensor([1.0, 2.0, 3.0]))\np.grad = torch.tensor([10.0, 0.0, -10.0])\nassert sgd_step([p], 0.1) is None\nassert torch.allclose(p, torch.tensor([0.0, 2.0, 4.0]))\nassert p.requires_grad and p.is_leaf\nassert torch.equal(p.grad, torch.tensor([10.0, 0.0, -10.0]))\n\nlin = nn.Linear(3, 2)\nbefore = [q.detach().clone() for q in lin.parameters()]\nlin(torch.randn(4, 3)).sum().backward()\nparams = list(lin.parameters())\nsgd_step(params, 0.5)\nfor q, b in zip(params, before):\n    assert torch.allclose(q, b - 0.5 * q.grad)",
   "notes": "The update is itself arithmetic on tensors that track gradients, so it sits inside `torch.no_grad()`; `-=` changes the parameter where it is, so the model keeps the same tensor.",
@@ -325,14 +325,14 @@
   "variants": [
    {
     "front": "A model's parameters, as a list `params`, each holding the gradient of the loss in `.grad`. Write `sgd_step(params, lr)`: one step of plain gradient descent on all of them, keeping the same parameter tensors (the model still owns them afterward) and leaving `.grad` as it was.",
-    "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
+    "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
     "tests": "w = nn.Parameter(torch.ones(2, 2))\nb = nn.Parameter(torch.zeros(2))\nw.grad = torch.full((2, 2), 2.0)\nb.grad = torch.tensor([1.0, -1.0])\nwid, bid = id(w), id(b)\nsgd_step([w, b], 0.25)\nassert torch.allclose(w, torch.full((2, 2), 0.5)) and torch.allclose(b, torch.tensor([-0.25, 0.25]))\nassert id(w) == wid and id(b) == bid and w.is_leaf and b.requires_grad\nassert torch.equal(b.grad, torch.tensor([1.0, -1.0]))"
    }
   ]
  },
  {
   "front": "Write `zero_grads(params)`: clear the stored gradient of every parameter in the list `params`, so the next `backward()` starts fresh.",
-  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
+  "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
   "solution": "def zero_grads(params):\n    for p in params:\n        p.grad = None",
   "tests": "lin = nn.Linear(3, 2)\nx = torch.randn(4, 3)\nlin(x).sum().backward()\nparams = list(lin.parameters())\nzero_grads(params)\nassert all(p.grad is None or not p.grad.any() for p in params)\n\nlin = nn.Linear(3, 2)\nx = torch.randn(4, 3)\nlin(x).sum().backward()\nonce = lin.bias.grad.clone()\nzero_grads(list(lin.parameters()))\nlin(x).sum().backward()\nassert torch.allclose(lin.bias.grad, once)",
   "notes": "`backward()` adds to whatever `.grad` already holds; without clearing, each step would use the sum of every gradient so far.",
@@ -346,7 +346,7 @@
  },
  {
   "front": "`cross_entropy(logits, labels)`, `zero_grads(params)` and `sgd_step(params, lr)` are given. Write `train_step(model, x, y, lr)`: one step of training on the batch `x`, `y`. It returns the loss it measured before the update, as a Python float.",
-  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef softmax(logits):\n    exp = logits.exp()\n    return exp / exp.sum(dim=-1, keepdim=True)\ndef cross_entropy(logits, labels):\n    return -torch.log(softmax(logits)[torch.arange(logits.shape[0]), labels]).mean()\ndef zero_grads(params):\n    for p in params:\n        p.grad = None\ndef sgd_step(params, lr):\n    with torch.no_grad():\n        for p in params:\n            p -= lr * p.grad\n",
+  "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef softmax(logits):\n    exp = logits.exp()\n    return exp / exp.sum(dim=-1, keepdim=True)\ndef cross_entropy(logits, labels):\n    return -torch.log(softmax(logits)[torch.arange(logits.shape[0]), labels]).mean()\ndef zero_grads(params):\n    for p in params:\n        p.grad = None\ndef sgd_step(params, lr):\n    with torch.no_grad():\n        for p in params:\n            p -= lr * p.grad\n",
   "solution": "def train_step(model, x, y, lr):\n    loss = cross_entropy(model(x), y)\n    params = list(model.parameters())\n    zero_grads(params)\n    loss.backward()\n    sgd_step(params, lr)\n    return loss.item()",
   "tests": "model = nn.Linear(3, 2)\nx = torch.randn(8, 3)\ny = torch.tensor([0, 1, 1, 0, 1, 0, 0, 1])\nw0, b0 = model.weight.detach().clone(), model.bias.detach().clone()\nexpected = F.cross_entropy(model(x), y).item()\nloss = train_step(model, x, y, 0.1)\nassert isinstance(loss, float) and abs(loss - expected) < 1e-6\nwith torch.no_grad():\n    g = (torch.softmax(x @ w0.T + b0, dim=-1) - F.one_hot(y, 2)) / 8\nassert torch.allclose(model.bias, b0 - 0.1 * g.sum(dim=0), atol=1e-6)\nassert torch.allclose(model.weight, w0 - 0.1 * g.T @ x, atol=1e-6)\n\nmodel = nn.Linear(3, 2)\nx = torch.randn(8, 3)\ny = torch.tensor([0, 1, 1, 0, 1, 0, 0, 1])\ntrain_step(model, x, y, 0.1)\nb1 = model.bias.detach().clone()\nwith torch.no_grad():\n    g = (torch.softmax(model(x), dim=-1) - F.one_hot(y, 2)) / 8\ntrain_step(model, x, y, 0.1)\nassert torch.allclose(model.bias, b1 - 0.1 * g.sum(dim=0), atol=1e-6)\n\nmodel = nn.Linear(3, 2)\nx = torch.randn(8, 3)\ny = torch.tensor([0, 1, 1, 0, 1, 0, 0, 1])\nlosses = [train_step(model, x, y, 0.5) for _ in range(20)]\nassert losses[-1] < losses[0]",
   "notes": "Forward, clear, backward, step. The gradients are cleared before `backward()` so the step uses this batch's gradient alone.",
@@ -360,14 +360,14 @@
   "variants": [
    {
     "front": "`cross_entropy`, `zero_grads` and `sgd_step` are given. Write `train_step(model, x, y, lr)`: measure the model's loss on one batch, get that loss's gradient for every parameter (and only that loss's: a model that has been stepped before must not carry old gradients in), move the parameters downhill by `lr`, and return the measured loss as a float.",
-    "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef softmax(logits):\n    exp = logits.exp()\n    return exp / exp.sum(dim=-1, keepdim=True)\ndef cross_entropy(logits, labels):\n    return -torch.log(softmax(logits)[torch.arange(logits.shape[0]), labels]).mean()\ndef zero_grads(params):\n    for p in params:\n        p.grad = None\ndef sgd_step(params, lr):\n    with torch.no_grad():\n        for p in params:\n            p -= lr * p.grad\n",
+    "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef softmax(logits):\n    exp = logits.exp()\n    return exp / exp.sum(dim=-1, keepdim=True)\ndef cross_entropy(logits, labels):\n    return -torch.log(softmax(logits)[torch.arange(logits.shape[0]), labels]).mean()\ndef zero_grads(params):\n    for p in params:\n        p.grad = None\ndef sgd_step(params, lr):\n    with torch.no_grad():\n        for p in params:\n            p -= lr * p.grad\n",
     "tests": "model = nn.Sequential(nn.Linear(4, 5), nn.ReLU(), nn.Linear(5, 3))\nx = torch.randn(6, 4)\ny = torch.tensor([0, 1, 2, 2, 1, 0])\nfor p in model.parameters():\n    p.grad = torch.full_like(p, 100.0)\nbefore = [p.detach().clone() for p in model.parameters()]\nexpected = F.cross_entropy(model(x), y)\ngrads = torch.autograd.grad(expected, list(model.parameters()))\nloss = train_step(model, x, y, 0.2)\nassert isinstance(loss, float) and abs(loss - expected.item()) < 1e-6\nfor p, b, g in zip(model.parameters(), before, grads):\n    assert torch.allclose(p, b - 0.2 * g, atol=1e-6)"
    }
   ]
  },
  {
   "front": "Write `batches(x, y, size)`: yield `(x_batch, y_batch)` pairs that walk `x` and `y` in order, `size` examples at a time. The last pair is shorter when `size` doesn't divide the length.",
-  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
+  "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
   "solution": "def batches(x, y, size):\n    for start in range(0, len(x), size):\n        end = start + size\n        yield x[start:end], y[start:end]",
   "tests": "x = torch.arange(10).reshape(5, 2)\ny = torch.arange(5)\ngot = list(batches(x, y, 2))\nassert len(got) == 3\nassert [len(bx) for bx, _ in got] == [2, 2, 1]\nassert torch.equal(got[0][0], x[0:2]) and torch.equal(got[0][1], y[0:2])\nassert torch.equal(got[2][0], x[4:5]) and torch.equal(got[2][1], y[4:5])\n\nx = torch.randn(6, 3)\ny = torch.arange(6)\ngot = list(batches(x, y, 3))\nassert len(got) == 2\nassert torch.equal(torch.cat([bx for bx, _ in got]), x)\nassert torch.equal(torch.cat([by for _, by in got]), y)\n\nx = torch.randn(4, 3)\ny = torch.arange(4)\ngot = list(batches(x, y, 10))\nassert len(got) == 1 and torch.equal(got[0][0], x)",
   "notes": "A slice that runs past the end just stops at the end, so the short last batch needs no special case.",
@@ -381,14 +381,14 @@
   "variants": [
    {
     "front": "A training set `images: (n, ...)` with `labels: (n,)`. Write `batches(x, y, size)` so that `for bx, by in batches(images, labels, 32):` visits every example exactly once, in order, with `bx` and `by` holding the same rows.",
-    "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
+    "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
     "tests": "images = torch.randn(70, 1, 4, 4)\nlabels = torch.arange(70)\nseen = []\nfor bx, by in batches(images, labels, 32):\n    assert len(bx) == len(by) <= 32\n    assert torch.equal(bx, images[by])\n    seen += by.tolist()\nassert seen == list(range(70))"
    }
   ]
  },
  {
   "front": "`accuracy(logits, labels)` is given. Write `evaluate(model, x, y)`: the model's accuracy on `x`, `y` as a float, computed without tracking gradients.",
-  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef accuracy(logits, labels):\n    return (logits.argmax(dim=-1) == labels).float().mean().item()\n",
+  "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef accuracy(logits, labels):\n    return (logits.argmax(dim=-1) == labels).float().mean().item()\n",
   "solution": "def evaluate(model, x, y):\n    with torch.no_grad():\n        return accuracy(model(x), y)",
   "tests": "model = nn.Linear(3, 2)\nx = torch.randn(10, 3)\ny = model(x).argmax(dim=-1)\nassert evaluate(model, x, y) == 1.0\nassert evaluate(model, x, 1 - y) == 0.0\n\nmodel = nn.Linear(3, 2)\nx = torch.randn(10, 3)\ny = torch.tensor([0, 1] * 5)\na = evaluate(model, x, y)\nassert isinstance(a, float) and a == accuracy(model(x), y)\n\nclass Spy(nn.Module):\n    def forward(self, x):\n        self.tracking = torch.is_grad_enabled()\n        return x\nspy = Spy()\nevaluate(spy, torch.randn(4, 2), torch.tensor([0, 1, 0, 1]))\nassert spy.tracking is False",
   "notes": "Measuring is not training: with tracking off, the forward pass keeps no graph, which saves memory and time on the whole test set.",
@@ -402,7 +402,7 @@
  },
  {
   "front": "`train_step(model, x, y, lr)` (returns that batch's loss as a float) and `batches(x, y, size)` are given. Write `fit(model, x, y, epochs, lr, batch_size)`: train for `epochs` passes over the data in batches, and return a list with one number per epoch, the mean of that epoch's batch losses.",
-  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef softmax(logits):\n    exp = logits.exp()\n    return exp / exp.sum(dim=-1, keepdim=True)\ndef cross_entropy(logits, labels):\n    return -torch.log(softmax(logits)[torch.arange(logits.shape[0]), labels]).mean()\ndef zero_grads(params):\n    for p in params:\n        p.grad = None\ndef sgd_step(params, lr):\n    with torch.no_grad():\n        for p in params:\n            p -= lr * p.grad\ndef train_step(model, x, y, lr):\n    loss = cross_entropy(model(x), y)\n    params = list(model.parameters())\n    zero_grads(params)\n    loss.backward()\n    sgd_step(params, lr)\n    return loss.item()\ndef batches(x, y, size):\n    for start in range(0, len(x), size):\n        end = start + size\n        yield x[start:end], y[start:end]\n",
+  "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef softmax(logits):\n    exp = logits.exp()\n    return exp / exp.sum(dim=-1, keepdim=True)\ndef cross_entropy(logits, labels):\n    return -torch.log(softmax(logits)[torch.arange(logits.shape[0]), labels]).mean()\ndef zero_grads(params):\n    for p in params:\n        p.grad = None\ndef sgd_step(params, lr):\n    with torch.no_grad():\n        for p in params:\n            p -= lr * p.grad\ndef train_step(model, x, y, lr):\n    loss = cross_entropy(model(x), y)\n    params = list(model.parameters())\n    zero_grads(params)\n    loss.backward()\n    sgd_step(params, lr)\n    return loss.item()\ndef batches(x, y, size):\n    for start in range(0, len(x), size):\n        end = start + size\n        yield x[start:end], y[start:end]\n",
   "solution": "def fit(model, x, y, epochs, lr, batch_size):\n    history = []\n    for epoch in range(epochs):\n        losses = [train_step(model, bx, by, lr) for bx, by in batches(x, y, batch_size)]\n        history.append(sum(losses) / len(losses))\n    return history",
   "tests": "import copy\nmodel = nn.Linear(2, 2)\nx = torch.randn(40, 2)\ny = (x[:, 0] > 0).long()\ntwin = copy.deepcopy(model)\nhistory = fit(model, x, y, 3, 0.5, 16)\nassert len(history) == 3 and all(isinstance(h, float) for h in history)\nexpected = []\nfor _ in range(3):\n    losses = [train_step(twin, bx, by, 0.5) for bx, by in batches(x, y, 16)]\n    expected.append(sum(losses) / len(losses))\nassert all(abs(a - b) < 1e-6 for a, b in zip(history, expected))\nassert torch.allclose(model.weight, twin.weight, atol=1e-6)\n\nmodel = nn.Linear(2, 2)\nx = torch.randn(64, 2)\ny = (x[:, 1] > 0).long()\nhistory = fit(model, x, y, 10, 0.5, 8)\nassert len(history) == 10 and history[-1] < history[0]\n\nmodel = nn.Linear(2, 2)\nassert fit(model, torch.randn(8, 2), torch.zeros(8, dtype=torch.long), 0, 0.1, 4) == []",
   "notes": "Two loops: epochs outside, batches inside. The inner loop is the whole of training; the outer one repeats it and keeps one summary number per pass.",
@@ -416,7 +416,7 @@
   "variants": [
    {
     "front": "`train_step` and `batches` are given. Write `fit(model, x, y, epochs, lr, batch_size)`, the training loop: every epoch visits every batch once, in order, taking one training step on each. Return the history: for each epoch, the average of the losses `train_step` reported during it.",
-    "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef softmax(logits):\n    exp = logits.exp()\n    return exp / exp.sum(dim=-1, keepdim=True)\ndef cross_entropy(logits, labels):\n    return -torch.log(softmax(logits)[torch.arange(logits.shape[0]), labels]).mean()\ndef zero_grads(params):\n    for p in params:\n        p.grad = None\ndef sgd_step(params, lr):\n    with torch.no_grad():\n        for p in params:\n            p -= lr * p.grad\ndef train_step(model, x, y, lr):\n    loss = cross_entropy(model(x), y)\n    params = list(model.parameters())\n    zero_grads(params)\n    loss.backward()\n    sgd_step(params, lr)\n    return loss.item()\ndef batches(x, y, size):\n    for start in range(0, len(x), size):\n        end = start + size\n        yield x[start:end], y[start:end]\n",
+    "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef softmax(logits):\n    exp = logits.exp()\n    return exp / exp.sum(dim=-1, keepdim=True)\ndef cross_entropy(logits, labels):\n    return -torch.log(softmax(logits)[torch.arange(logits.shape[0]), labels]).mean()\ndef zero_grads(params):\n    for p in params:\n        p.grad = None\ndef sgd_step(params, lr):\n    with torch.no_grad():\n        for p in params:\n            p -= lr * p.grad\ndef train_step(model, x, y, lr):\n    loss = cross_entropy(model(x), y)\n    params = list(model.parameters())\n    zero_grads(params)\n    loss.backward()\n    sgd_step(params, lr)\n    return loss.item()\ndef batches(x, y, size):\n    for start in range(0, len(x), size):\n        end = start + size\n        yield x[start:end], y[start:end]\n",
     "tests": "import copy\nmodel = nn.Sequential(nn.Linear(3, 4), nn.ReLU(), nn.Linear(4, 2))\nx = torch.randn(30, 3)\ny = (x.sum(dim=1) > 0).long()\ntwin = copy.deepcopy(model)\nhistory = fit(model, x, y, 2, 0.3, 7)\nsteps = 0\nmeans = []\nfor _ in range(2):\n    losses = []\n    for bx, by in batches(x, y, 7):\n        losses.append(train_step(twin, bx, by, 0.3))\n        steps += 1\n    means.append(sum(losses) / len(losses))\nassert steps == 10\nassert len(history) == 2 and all(abs(a - b) < 1e-6 for a, b in zip(history, means))\nfor p, q in zip(model.parameters(), twin.parameters()):\n    assert torch.allclose(p, q, atol=1e-6)"
    }
   ]
