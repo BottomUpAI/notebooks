@@ -40,33 +40,40 @@ notebooks:
     by: nathan-and-claude
     started: 2026-11-14
     completed: 2026-11-16
+    reset: 2026-12-06
   09-prefix-suffix:
     status: complete
     by: nathan-and-claude
     started: 2026-11-16
     completed: 2026-11-24
+    reset: 2026-12-06
   10-triple-reversal:
     status: complete
     by: nathan-and-claude
     started: 2026-11-25
     completed: 2026-11-27
+    reset: 2026-12-06
   11-dutch-flag:
     status: complete
     by: nathan-and-claude
     started: 2026-11-27
     completed: 2026-11-28
+    reset: 2026-12-06
   12-two-states:
     status: complete
     by: nathan-and-claude
     started: 2026-11-28
     completed: 2026-12-02
+    reset: 2026-12-06
   13-maxima-both-ends:
     status: complete
     by: nathan-and-claude
     started: 2026-12-05
     completed: 2026-12-05
+    reset: 2026-12-06
   14-index-as-hash:
     status: complete
     by: nathan-and-claude
     started: 2026-12-06
     completed: 2026-12-06
+    reset: 2026-12-06
