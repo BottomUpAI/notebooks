@@ -18,6 +18,7 @@ FIELDS = ["Front", "Kind", "Context", "Goal", "Target", "Answer", "After", "Note
 
 import json
 import random
+import textwrap
 from dataclasses import dataclass, replace
 
 import exec_cards as ec
@@ -68,6 +69,21 @@ def pick(card: LeanCard, rng=random) -> LeanCard:
 
 
 # ---------- Drafts ----------
+
+
+def inventory_text(after: str, width: int = 96) -> str:
+    """What this card accepts, under its question (his request, Dec 10, 2026): the tactics unlocked
+    so far and the lemma names by world. The list only; what each one does stays in the notebooks."""
+    tactics, lemmas = lean_check.inventory(after)
+
+    def line(label: str, names: list[str]) -> str:
+        return textwrap.fill(", ".join(names), width=width, initial_indent=f"{label:<{pad}}", subsequent_indent=" " * pad)
+
+    labels = ["Tactics:"] + [f"{w.replace('_', ' ')}:" for w in lemmas]
+    pad = max(map(len, labels)) + 1
+    out = ["You have", line("Tactics:", tactics)]
+    out += [line(f"{w.replace('_', ' ')}:", names) for w, names in lemmas.items()]
+    return "\n".join(out)
 
 
 def check(kind: str, context: str, goal: str, targets: list[str], typed: str, after: str) -> lean_check.Result:
@@ -241,6 +257,8 @@ class LeanKind(Kind):
     def show(self, head: str, card) -> None:
         print(f"{head} (lean, {card.kind})")
         print(indented(self.front(card)))
+        print()
+        print(indented(inventory_text(card.after)))
 
     def prompt(self, card) -> str:
         return "  > " if card.kind == "step" else "  | "

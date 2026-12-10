@@ -170,6 +170,22 @@ def allowed_tactics(after: str) -> set[str]:
     return out
 
 
+# The order the game introduces its tactics in, for the inventory.
+_GAME_ORDER = ["rfl", "rw", "repeat", "nth_rewrite", "induction", "exact", "apply", "intro", "symm", "simp", "simp_add",
+               "trivial", "contrapose", "decide", "cases", "use", "left", "right", "have", "tauto"]
+
+
+def inventory(after: str) -> tuple[list[str], dict[str, list[str]]]:
+    """What the level after `after` may use, as the game's inventory lists it: the tactics, in the
+    order the worlds unlock them, and the lemma names by world, in the file's order. Names only."""
+    world = playing(after)
+    tactics = [t for w in [*below(world), world] for t in sorted(WORLD_TACTICS[w], key=_GAME_ORDER.index)]
+    lemmas: dict[str, list[str]] = {}
+    for name in _MARK.findall(prelude_upto(after)):
+        lemmas.setdefault(WORLD_OF[name], []).append(name)
+    return tactics, lemmas
+
+
 # Tactics that take a term (Implication World on). A term here is names, numerals, brackets and
 # the arithmetic signs: no dots, so no `Nat.rec` or `h.symm`; and the words in _NEVER are refused
 # anywhere in an answer, so no `by`, `fun` or `sorry` can ride along inside one.

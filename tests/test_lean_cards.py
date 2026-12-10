@@ -463,3 +463,16 @@ def test_the_kind_shows_a_partial_proof_as_a_transcript_and_a_failed_line_under_
 
 def test_a_stored_front_is_shown_in_the_spelling_lean_prints_now():
     assert lean_cards.LeanKind().front(pcard()) == "Prove it.\n\nn : ℕ\n⊢ 0 + n = n"
+
+
+def test_inventory_lists_what_the_level_accepts():
+    tactics, lemmas = lean_check.inventory("succ_add")
+    assert tactics == ["rfl", "rw", "repeat", "nth_rewrite", "induction"]
+    assert set(tactics) == lean_check.allowed_tactics("succ_add")
+    assert lemmas["addition"] == ["zero_add", "succ_add"] and "add_comm" not in sum(lemmas.values(), [])
+    text = lean_cards.inventory_text("succ_add")
+    assert text.startswith("You have\nTactics:") and "addition: zero_add, succ_add" in text
+
+
+def test_every_tactic_has_a_place_in_the_inventory_order():
+    assert set().union(*lean_check.WORLD_TACTICS.values()) == set(lean_check._GAME_ORDER)
