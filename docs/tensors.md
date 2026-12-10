@@ -508,7 +508,7 @@ When `tensors/01` is finished, these four notes get the tag `nb::tensors/01` (no
 | 1794513469894 | x: (7,); z = x.view(1, 7); then z[:, 0] = 5. Did x[0] change too? | `shared-cell` |
 | 1794513469918 | x: (3, 4). Its values read column by column, as a 1-D tensor of 12. | `column-order` |
 
-New cards drafted from notebook 01 are in `tensors/cards01.json`, for approval: 12 cards with 2 variants each, every setup, answer and alternative run through the drill's own comparison (`exec_cards.same`). None is in Anki. Once approved they are added with `uv run tools/add_code_cards.py tensors/cards01.json` (`--dry-run` first), and the test suite runs the same validation on the file.
+New cards drafted from notebook 01 are in `tensors/cards01.json`: 12 cards with 2 variants each, every setup, answer and alternative run through the drill's own comparison (`exec_cards.same`). They were added on Dec 10, 2026 with `uv run tools/add_code_cards.py tensors/cards01.json`, and the test suite runs the same validation on the file.
 
 ### The full list
 
