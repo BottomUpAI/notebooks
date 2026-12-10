@@ -1,16 +1,30 @@
 [
  {
-  "front": "Write the class `Shift(n)`, an `nn.Module` that adds a learnable vector of length `n` to its input. The vector is named `bias` and starts at zero.",
+  "front": "Write `relu(x)`: a function that returns `x` with every negative entry replaced by 0.",
   "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
-  "solution": "class Shift(nn.Module):\n    def __init__(self, n):\n        super().__init__()\n        self.bias = nn.Parameter(torch.zeros(n))\n\n    def forward(self, x):\n        return x + self.bias",
-  "tests": "s = Shift(3)\nassert [name for name, _ in s.named_parameters()] == [\"bias\"]\nassert s.bias.shape == (3,) and s.bias.requires_grad\nassert torch.equal(s.bias.detach(), torch.zeros(3))\n\ns = Shift(4)\nx = torch.randn(2, 4)\nassert torch.equal(s(x), x)\nwith torch.no_grad():\n    s.bias += torch.tensor([1.0, 2.0, 3.0, 4.0])\nassert torch.allclose(s(x), x + torch.tensor([1.0, 2.0, 3.0, 4.0]))",
-  "notes": "`nn.Parameter` is what makes the module list the tensor in `parameters()`; a plain tensor attribute would be invisible to the optimizer.",
+  "solution": "def relu(x):\n    return x.clamp(min=0.0)",
+  "tests": "x = torch.tensor([[-2.0, 0.0, 3.0], [1.5, -0.5, 4.0]])\nassert torch.equal(relu(x), torch.tensor([[0.0, 0.0, 3.0], [1.5, 0.0, 4.0]]))\n\nx = torch.randn(4, 5)\nassert torch.equal(relu(x), F.relu(x))\nassert relu(x).shape == x.shape",
+  "notes": "The expression you already know, given a name so later pieces can call it.",
   "source": "cnns/01-modules-to-mlp, *Modules to a trained MLP*: preparation for ARENA 0.2 (CNNs and ResNets). Every piece of a small digit classifier, built by hand and then assembled.",
   "tags": [
    "ml",
    "nb::cnns/01",
    "src::arena::0.2",
    "topic::modules"
+  ]
+ },
+ {
+  "front": "Write `linear_forward(x, W, b)` for a batch `x: (batch, in)`, weights `W: (out, in)` and bias `b: (out,)`: the affine map of every row, `(batch, out)`.",
+  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
+  "solution": "def linear_forward(x, W, b):\n    return x @ W.T + b",
+  "tests": "x = torch.randn(5, 3)\nW = torch.randn(2, 3)\nb = torch.randn(2)\nout = linear_forward(x, W, b)\nassert out.shape == (5, 2)\nassert torch.allclose(out[3], W @ x[3] + b, atol=1e-6)\n\nx = torch.tensor([[1.0, 0.0], [0.0, 1.0]])\nW = torch.tensor([[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]])\nb = torch.tensor([10.0, 20.0, 30.0])\nassert torch.equal(linear_forward(x, W, b), torch.tensor([[11.0, 23.0, 35.0], [12.0, 24.0, 36.0]]))",
+  "notes": "`W` holds one output per row and `x` one input per row, so the batch form is `x @ W.T`: row `i` of the result is `W @ x[i]`.",
+  "source": "cnns/01-modules-to-mlp, *Modules to a trained MLP*: preparation for ARENA 0.2 (CNNs and ResNets). Every piece of a small digit classifier, built by hand and then assembled.",
+  "tags": [
+   "ml",
+   "nb::cnns/01",
+   "src::arena::0.2",
+   "topic::linear-layer"
   ]
  },
  {
@@ -25,6 +39,134 @@
    "nb::cnns/01",
    "src::arena::0.2",
    "topic::tensor-creation"
+  ]
+ },
+ {
+  "front": "Write `flatten(x)`: keep the batch dimension and merge all the others into one, so `(batch, 1, 28, 28)` becomes `(batch, 784)`.",
+  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
+  "solution": "def flatten(x):\n    return x.reshape(x.shape[0], -1)",
+  "tests": "x = torch.randn(5, 1, 28, 28)\nassert flatten(x).shape == (5, 784)\n\nx = torch.arange(24).reshape(2, 3, 4)\nassert torch.equal(flatten(x), torch.arange(24).reshape(2, 12))\n\nx = torch.randn(1, 2, 2, 2)\nassert flatten(x).shape == (1, 8)\n\nx = torch.randn(3, 7)\nassert torch.equal(flatten(x), x)",
+  "notes": "The batch size is read from the input, and `-1` lets `reshape` work out the rest, so one function serves any image size.",
+  "source": "cnns/01-modules-to-mlp, *Modules to a trained MLP*: preparation for ARENA 0.2 (CNNs and ResNets). Every piece of a small digit classifier, built by hand and then assembled.",
+  "tags": [
+   "ml",
+   "nb::cnns/01",
+   "src::arena::0.2",
+   "topic::indexing"
+  ]
+ },
+ {
+  "front": "Write `count_parameters(model)`: the total number of learnable numbers in an `nn.Module`, as an int.",
+  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
+  "solution": "def count_parameters(model):\n    return sum([p.numel() for p in model.parameters()])",
+  "tests": "assert count_parameters(nn.Linear(3, 2)) == 8\n\nmodel = nn.Sequential(nn.Linear(4, 3), nn.ReLU(), nn.Linear(3, 2))\nassert count_parameters(model) == 23\n\nassert count_parameters(nn.ReLU()) == 0\n\nassert count_parameters(nn.Linear(784, 100)) == 78500",
+  "notes": "`parameters()` yields tensors, and `numel()` is how many numbers one tensor holds; a layer's count is weights plus biases.",
+  "source": "cnns/01-modules-to-mlp, *Modules to a trained MLP*: preparation for ARENA 0.2 (CNNs and ResNets). Every piece of a small digit classifier, built by hand and then assembled.",
+  "tags": [
+   "ml",
+   "nb::cnns/01",
+   "src::arena::0.2",
+   "topic::modules"
+  ]
+ },
+ {
+  "front": "Write `accuracy(logits, labels)` for `logits: (batch, classes)` and `labels: (batch,)`: the fraction of rows whose largest logit is at the correct class, as a Python float.",
+  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
+  "solution": "def accuracy(logits, labels):\n    return (logits.argmax(dim=-1) == labels).float().mean().item()",
+  "tests": "logits = torch.tensor([[2.0, 1.0, 0.0], [0.0, 3.0, 1.0], [1.0, 0.0, 5.0], [4.0, 0.0, 1.0]])\na = accuracy(logits, torch.tensor([0, 1, 2, 2]))\nassert isinstance(a, float) and a == 0.75\n\nlogits = torch.tensor([[0.0, 1.0], [1.0, 0.0]])\nassert accuracy(logits, torch.tensor([0, 1])) == 0.0\nassert accuracy(logits, torch.tensor([1, 0])) == 1.0",
+  "notes": "A comparison gives booleans, and booleans have no mean; `.float()` turns them into ones and zeros first. `.item()` takes the number out of the tensor.",
+  "source": "cnns/01-modules-to-mlp, *Modules to a trained MLP*: preparation for ARENA 0.2 (CNNs and ResNets). Every piece of a small digit classifier, built by hand and then assembled.",
+  "tags": [
+   "ml",
+   "nb::cnns/01",
+   "src::arena::0.2",
+   "topic::loss"
+  ]
+ },
+ {
+  "front": "Write `learnable_zeros(n)`: a vector of `n` zeros, wrapped so that a module storing it would list it among its parameters.",
+  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
+  "solution": "def learnable_zeros(n):\n    return nn.Parameter(torch.zeros(n))",
+  "tests": "p = learnable_zeros(3)\nassert isinstance(p, nn.Parameter)\nassert p.shape == (3,) and p.requires_grad\nassert torch.equal(p.detach(), torch.zeros(3))\n\nclass Holder(nn.Module):\n    def __init__(self):\n        super().__init__()\n        self.v = learnable_zeros(5)\nassert [name for name, _ in Holder().named_parameters()] == [\"v\"]",
+  "notes": "`nn.Parameter` is a tensor with a flag: assign one to an attribute of a module and the module registers it. It tracks gradients from the start.",
+  "source": "cnns/01-modules-to-mlp, *Modules to a trained MLP*: preparation for ARENA 0.2 (CNNs and ResNets). Every piece of a small digit classifier, built by hand and then assembled.",
+  "tags": [
+   "ml",
+   "nb::cnns/01",
+   "src::arena::0.2",
+   "topic::modules"
+  ]
+ },
+ {
+  "front": "The first half of a module. Write the class `Shift(n)`, a subclass of `nn.Module`, with only `__init__`: it stores a learnable vector of `n` zeros as `self.bias`. No `forward` yet.",
+  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
+  "solution": "class Shift(nn.Module):\n    def __init__(self, n):\n        super().__init__()\n        self.bias = nn.Parameter(torch.zeros(n))",
+  "tests": "s = Shift(3)\nassert isinstance(s, nn.Module)\nassert [name for name, _ in s.named_parameters()] == [\"bias\"]\nassert s.bias.shape == (3,) and s.bias.requires_grad\nassert torch.equal(s.bias.detach(), torch.zeros(3))\n\nassert sum(p.numel() for p in Shift(7).parameters()) == 7",
+  "notes": "`super().__init__()` comes first: it sets up the bookkeeping that lets the module notice the parameter assigned on the next line.",
+  "source": "cnns/01-modules-to-mlp, *Modules to a trained MLP*: preparation for ARENA 0.2 (CNNs and ResNets). Every piece of a small digit classifier, built by hand and then assembled.",
+  "tags": [
+   "ml",
+   "nb::cnns/01",
+   "src::arena::0.2",
+   "topic::modules"
+  ]
+ },
+ {
+  "front": "The second half of a module. `Shift.__init__` is already written: it stores `self.bias`, a parameter of length `n`. Write `forward`, which adds the bias to the input. Write only the method, as a plain function `forward(self, x)`; the drill attaches it to the class.",
+  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\nclass Shift(nn.Module):\n    def __init__(self, n):\n        super().__init__()\n        self.bias = nn.Parameter(torch.zeros(n))\n",
+  "solution": "def forward(self, x):\n    return x + self.bias",
+  "tests": "Shift.forward = forward\ns = Shift(4)\nx = torch.randn(2, 4)\nassert torch.equal(s(x), x)\nwith torch.no_grad():\n    s.bias += torch.tensor([1.0, 2.0, 3.0, 4.0])\nassert torch.allclose(s(x), x + torch.tensor([1.0, 2.0, 3.0, 4.0]))",
+  "notes": "Calling the module, `s(x)`, runs `forward(x)`; inside it, the parameter is reached through `self`.",
+  "source": "cnns/01-modules-to-mlp, *Modules to a trained MLP*: preparation for ARENA 0.2 (CNNs and ResNets). Every piece of a small digit classifier, built by hand and then assembled.",
+  "tags": [
+   "ml",
+   "nb::cnns/01",
+   "src::arena::0.2",
+   "topic::modules"
+  ]
+ },
+ {
+  "front": "Write the class `Shift(n)`, an `nn.Module` that adds a learnable vector of length `n` to its input. The vector is named `bias` and starts at zero.",
+  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
+  "solution": "class Shift(nn.Module):\n    def __init__(self, n):\n        super().__init__()\n        self.bias = nn.Parameter(torch.zeros(n))\n\n    def forward(self, x):\n        return x + self.bias",
+  "tests": "s = Shift(3)\nassert [name for name, _ in s.named_parameters()] == [\"bias\"]\nassert s.bias.shape == (3,) and s.bias.requires_grad\nassert torch.equal(s.bias.detach(), torch.zeros(3))\n\ns = Shift(4)\nx = torch.randn(2, 4)\nassert torch.equal(s(x), x)\nwith torch.no_grad():\n    s.bias += torch.tensor([1.0, 2.0, 3.0, 4.0])\nassert torch.allclose(s(x), x + torch.tensor([1.0, 2.0, 3.0, 4.0]))",
+  "notes": "`nn.Parameter` is what makes the module list the tensor in `parameters()`; a plain tensor attribute would be invisible to the optimizer.",
+  "source": "cnns/01-modules-to-mlp, *Modules to a trained MLP*: preparation for ARENA 0.2 (CNNs and ResNets). Every piece of a small digit classifier, built by hand and then assembled.",
+  "tags": [
+   "ml",
+   "nb::cnns/01",
+   "src::arena::0.2",
+   "topic::modules"
+  ]
+ },
+ {
+  "front": "`uniform(shape, k)` is given: entries uniform in `[-k, k)`. Write the class `Linear(in_features, out_features)`, a subclass of `nn.Module`, with only `__init__`: parameters `weight`, stored as `(out, in)`, and `bias`, `(out,)`, both drawn with `k = 1 / sqrt(in_features)`. No `forward` yet.",
+  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef uniform(shape, k):\n    return (torch.rand(shape) * 2 - 1) * k\n",
+  "solution": "class Linear(nn.Module):\n    def __init__(self, in_features, out_features):\n        super().__init__()\n        k = 1 / math.sqrt(in_features)\n        self.weight = nn.Parameter(uniform((out_features, in_features), k))\n        self.bias = nn.Parameter(uniform((out_features,), k))",
+  "tests": "lin = Linear(3, 2)\nassert [name for name, _ in lin.named_parameters()] == [\"weight\", \"bias\"]\nassert lin.weight.shape == (2, 3) and lin.bias.shape == (2,)\n\nlin = Linear(100, 50)\nk = 1 / math.sqrt(100)\nassert lin.weight.abs().max() <= k and lin.bias.abs().max() <= k\nassert lin.weight.abs().max() > 0.9 * k",
+  "notes": "Two parameters where `Shift` had one. The bound uses the number of inputs, for the weight and the bias alike.",
+  "source": "cnns/01-modules-to-mlp, *Modules to a trained MLP*: preparation for ARENA 0.2 (CNNs and ResNets). Every piece of a small digit classifier, built by hand and then assembled.",
+  "tags": [
+   "ml",
+   "nb::cnns/01",
+   "src::arena::0.2",
+   "topic::linear-layer",
+   "topic::modules"
+  ]
+ },
+ {
+  "front": "`Linear.__init__` is already written: it stores `self.weight: (out, in)` and `self.bias: (out,)`. Write `forward` for a batch `x: (batch, in)`, returning `(batch, out)`. Write only the method, as a plain function `forward(self, x)`; the drill attaches it to the class.",
+  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef uniform(shape, k):\n    return (torch.rand(shape) * 2 - 1) * k\nclass Linear(nn.Module):\n    def __init__(self, in_features, out_features):\n        super().__init__()\n        k = 1 / math.sqrt(in_features)\n        self.weight = nn.Parameter(uniform((out_features, in_features), k))\n        self.bias = nn.Parameter(uniform((out_features,), k))\n",
+  "solution": "def forward(self, x):\n    return x @ self.weight.T + self.bias",
+  "tests": "Linear.forward = forward\nlin = Linear(4, 3)\nx = torch.randn(5, 4)\nout = lin(x)\nassert out.shape == (5, 3)\nassert torch.allclose(out[1], lin.weight @ x[1] + lin.bias, atol=1e-6)\nassert torch.allclose(out, F.linear(x, lin.weight, lin.bias), atol=1e-6)",
+  "notes": "`linear_forward` again, with `W` and `b` now living on `self`.",
+  "source": "cnns/01-modules-to-mlp, *Modules to a trained MLP*: preparation for ARENA 0.2 (CNNs and ResNets). Every piece of a small digit classifier, built by hand and then assembled.",
+  "tags": [
+   "ml",
+   "nb::cnns/01",
+   "src::arena::0.2",
+   "topic::linear-layer",
+   "topic::modules"
   ]
  },
  {
@@ -55,11 +197,11 @@
   ]
  },
  {
-  "front": "Write `count_parameters(model)`: the total number of learnable numbers in an `nn.Module`, as an int.",
-  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
-  "solution": "def count_parameters(model):\n    return sum([p.numel() for p in model.parameters()])",
-  "tests": "assert count_parameters(nn.Linear(3, 2)) == 8\n\nmodel = nn.Sequential(nn.Linear(4, 3), nn.ReLU(), nn.Linear(3, 2))\nassert count_parameters(model) == 23\n\nassert count_parameters(nn.ReLU()) == 0\n\nassert count_parameters(nn.Linear(784, 100)) == 78500",
-  "notes": "`parameters()` yields tensors, and `numel()` is how many numbers one tensor holds; a layer's count is weights plus biases.",
+  "front": "`Linear(in_features, out_features)` is given. Write the class `MLP(n_in, n_hidden, n_out)`, a subclass of `nn.Module`, with only `__init__`: two linear layers stored as `self.first` (in to hidden) and `self.second` (hidden to out). No `forward` yet.",
+  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef uniform(shape, k):\n    return (torch.rand(shape) * 2 - 1) * k\nclass Linear(nn.Module):\n    def __init__(self, in_features, out_features):\n        super().__init__()\n        k = 1 / math.sqrt(in_features)\n        self.weight = nn.Parameter(uniform((out_features, in_features), k))\n        self.bias = nn.Parameter(uniform((out_features,), k))\n\n    def forward(self, x):\n        return x @ self.weight.T + self.bias\n",
+  "solution": "class MLP(nn.Module):\n    def __init__(self, n_in, n_hidden, n_out):\n        super().__init__()\n        self.first = Linear(n_in, n_hidden)\n        self.second = Linear(n_hidden, n_out)",
+  "tests": "m = MLP(784, 32, 10)\nassert [name for name, _ in m.named_parameters()] == [\"first.weight\", \"first.bias\", \"second.weight\", \"second.bias\"]\nassert m.first.weight.shape == (32, 784) and m.second.weight.shape == (10, 32)\n\nm = MLP(8, 5, 2)\nassert sum(p.numel() for p in m.parameters()) == 8 * 5 + 5 + 5 * 2 + 2",
+  "notes": "A module stored as an attribute registers the same way a parameter does, so the MLP's `parameters()` reaches inside both layers.",
   "source": "cnns/01-modules-to-mlp, *Modules to a trained MLP*: preparation for ARENA 0.2 (CNNs and ResNets). Every piece of a small digit classifier, built by hand and then assembled.",
   "tags": [
    "ml",
@@ -69,17 +211,18 @@
   ]
  },
  {
-  "front": "Write `flatten(x)`: keep the batch dimension and merge all the others into one, so `(batch, 1, 28, 28)` becomes `(batch, 784)`.",
-  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
-  "solution": "def flatten(x):\n    return x.reshape(x.shape[0], -1)",
-  "tests": "x = torch.randn(5, 1, 28, 28)\nassert flatten(x).shape == (5, 784)\n\nx = torch.arange(24).reshape(2, 3, 4)\nassert torch.equal(flatten(x), torch.arange(24).reshape(2, 12))\n\nx = torch.randn(1, 2, 2, 2)\nassert flatten(x).shape == (1, 8)\n\nx = torch.randn(3, 7)\nassert torch.equal(flatten(x), x)",
-  "notes": "The batch size is read from the input, and `-1` lets `reshape` work out the rest, so one function serves any image size.",
+  "front": "`MLP.__init__` is already written: it stores two linear layers, `self.first` and `self.second`. `relu(x)` and `flatten(x)` are given. Write `forward` for a batch of images: flatten, `first`, ReLU, `second`. Write only the method, as a plain function `forward(self, x)`; the drill attaches it to the class.",
+  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef uniform(shape, k):\n    return (torch.rand(shape) * 2 - 1) * k\nclass Linear(nn.Module):\n    def __init__(self, in_features, out_features):\n        super().__init__()\n        k = 1 / math.sqrt(in_features)\n        self.weight = nn.Parameter(uniform((out_features, in_features), k))\n        self.bias = nn.Parameter(uniform((out_features,), k))\n\n    def forward(self, x):\n        return x @ self.weight.T + self.bias\ndef relu(x):\n    return x.clamp(min=0.0)\ndef flatten(x):\n    return x.reshape(x.shape[0], -1)\nclass MLP(nn.Module):\n    def __init__(self, n_in, n_hidden, n_out):\n        super().__init__()\n        self.first = Linear(n_in, n_hidden)\n        self.second = Linear(n_hidden, n_out)\n",
+  "solution": "def forward(self, x):\n    return self.second(relu(self.first(flatten(x))))",
+  "tests": "MLP.forward = forward\nm = MLP(784, 32, 10)\nx = torch.randn(5, 1, 28, 28)\nassert m(x).shape == (5, 10)\n\nMLP.forward = forward\nm = MLP(12, 4, 3)\nx = torch.randn(6, 3, 4)\nhidden = (x.reshape(6, 12) @ m.first.weight.T + m.first.bias).clamp(min=0)\nassert torch.allclose(m(x), hidden @ m.second.weight.T + m.second.bias, atol=1e-6)",
+  "notes": "Read it inside out: the innermost call happens first. No ReLU after the last layer; the outputs are logits.",
   "source": "cnns/01-modules-to-mlp, *Modules to a trained MLP*: preparation for ARENA 0.2 (CNNs and ResNets). Every piece of a small digit classifier, built by hand and then assembled.",
   "tags": [
    "ml",
    "nb::cnns/01",
    "src::arena::0.2",
-   "topic::indexing"
+   "topic::modules",
+   "topic::linear-layer"
   ]
  },
  {
@@ -150,20 +293,6 @@
     "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\ndef softmax(logits):\n    exp = logits.exp()\n    return exp / exp.sum(dim=-1, keepdim=True)\n",
     "tests": "logits = torch.randn(3, 4, requires_grad=True)\nlabels = torch.tensor([1, 3, 0])\nloss = cross_entropy(logits, labels)\nassert loss.requires_grad and loss.shape == ()\nloss.backward()\nexpected = (torch.softmax(logits.detach(), dim=-1) - F.one_hot(labels, 4)) / 3\nassert torch.allclose(logits.grad, expected, atol=1e-6)"
    }
-  ]
- },
- {
-  "front": "Write `accuracy(logits, labels)` for `logits: (batch, classes)` and `labels: (batch,)`: the fraction of rows whose largest logit is at the correct class, as a Python float.",
-  "setup": "import math\nimport torch\nimport torch.nn as nn\nimport torch.nn.functional as F\ntorch.manual_seed(0)\n",
-  "solution": "def accuracy(logits, labels):\n    return (logits.argmax(dim=-1) == labels).float().mean().item()",
-  "tests": "logits = torch.tensor([[2.0, 1.0, 0.0], [0.0, 3.0, 1.0], [1.0, 0.0, 5.0], [4.0, 0.0, 1.0]])\na = accuracy(logits, torch.tensor([0, 1, 2, 2]))\nassert isinstance(a, float) and a == 0.75\n\nlogits = torch.tensor([[0.0, 1.0], [1.0, 0.0]])\nassert accuracy(logits, torch.tensor([0, 1])) == 0.0\nassert accuracy(logits, torch.tensor([1, 0])) == 1.0",
-  "notes": "A comparison gives booleans, and booleans have no mean; `.float()` turns them into ones and zeros first. `.item()` takes the number out of the tensor.",
-  "source": "cnns/01-modules-to-mlp, *Modules to a trained MLP*: preparation for ARENA 0.2 (CNNs and ResNets). Every piece of a small digit classifier, built by hand and then assembled.",
-  "tags": [
-   "ml",
-   "nb::cnns/01",
-   "src::arena::0.2",
-   "topic::loss"
   ]
  },
  {

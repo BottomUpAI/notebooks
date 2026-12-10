@@ -1,0 +1,58 @@
+[
+ {
+  "front": "`x: (5, 1, 28, 28)` a batch of images. One row of 784 numbers per image, `(5, 784)`, without writing 5 or 784.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nx = t.arange(5 * 784.).reshape(5, 1, 28, 28)",
+  "answer": "x.reshape(x.shape[0], -1)",
+  "alts": [
+   "x.flatten(1)",
+   "x.flatten(start_dim=1)",
+   "x.view(x.shape[0], -1)",
+   "x.reshape(len(x), -1)",
+   "t.flatten(x, 1)"
+  ],
+  "compare": "",
+  "notes": "Keep the batch dimension, and let `-1` work out the rest.",
+  "nb": "cnns/01"
+ },
+ {
+  "front": "`e: (4, 3)`, already exponentiated logits. Each row divided by its own total, so every row sums to 1.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nt.manual_seed(0)\ne = t.randn(4, 3).exp()",
+  "answer": "e / e.sum(dim=-1, keepdim=True)",
+  "alts": [
+   "e / e.sum(-1, keepdim=True)",
+   "e / e.sum(dim=1, keepdim=True)",
+   "e / e.sum(-1).unsqueeze(-1)",
+   "e / e.sum(-1)[:, None]"
+  ],
+  "compare": "allclose",
+  "notes": "`keepdim=True` leaves the totals as `(4, 1)`, which lines up with the rows; `(4,)` would line up with the columns.",
+  "nb": "cnns/01"
+ },
+ {
+  "front": "`probs: (4, 3)`, `y: (4,)` the correct classes. The probability each row gave its correct class, `(4,)`.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nt.manual_seed(0)\nprobs = t.randn(4, 3).softmax(-1)\ny = t.tensor([2, 0, 1, 2])",
+  "answer": "probs[t.arange(4), y]",
+  "alts": [
+   "probs[t.arange(len(y)), y]",
+   "probs[range(4), y]",
+   "probs.gather(1, y[:, None]).squeeze(1)",
+   "probs.gather(1, y.unsqueeze(1)).squeeze(1)",
+   "probs[t.arange(probs.shape[0]), y]"
+  ],
+  "compare": "allclose",
+  "notes": "Two index tensors side by side are read in pairs: row 0 with `y[0]`, row 1 with `y[1]`, and so on.",
+  "nb": "cnns/01"
+ },
+ {
+  "front": "`x: (10, 3)`, `start = 8`, `size = 4`. The batch of up to `size` rows beginning at row `start`.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nx = t.arange(30).reshape(10, 3)\nstart, size = 8, 4",
+  "answer": "x[start:start + size]",
+  "alts": [
+   "x[start:start+size, :]",
+   "x[start:][:size]"
+  ],
+  "compare": "",
+  "notes": "A slice that runs past the end stops at the end: here it gives 2 rows, not an error.",
+  "nb": "cnns/01"
+ }
+]
