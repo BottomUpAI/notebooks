@@ -286,6 +286,9 @@ def _show(kind: Kind, shown) -> None:
         print(kind.front(shown))
     else:
         _show_front(kind.front(shown))
+    under = kind.under_front(shown)
+    if under:
+        print("\n" + under)
 
 
 class Session:

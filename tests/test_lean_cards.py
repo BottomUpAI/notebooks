@@ -476,3 +476,12 @@ def test_inventory_lists_what_the_level_accepts():
 
 def test_every_tactic_has_a_place_in_the_inventory_order():
     assert set().union(*lean_check.WORLD_TACTICS.values()) == set(lean_check._GAME_ORDER)
+
+
+def test_the_cell_drill_prints_the_inventory_under_a_lean_question(capsys):
+    import cell_cards
+    from types import SimpleNamespace
+    kind = lean_cards.LeanKind() if hasattr(lean_cards, "LeanKind") else lean_cards.KIND
+    cell_cards._show(kind, SimpleNamespace(front="One tactic.", front_html="", after="succ_add", kind="step"))
+    out = capsys.readouterr().out
+    assert "One tactic." in out and "You have" in out and "addition: zero_add, succ_add" in out

@@ -258,7 +258,10 @@ class LeanKind(Kind):
         print(f"{head} (lean, {card.kind})")
         print(indented(self.front(card)))
         print()
-        print(indented(inventory_text(card.after)))
+        print(indented(self.under_front(card)))
+
+    def under_front(self, card) -> str:
+        return inventory_text(card.after)
 
     def prompt(self, card) -> str:
         return "  > " if card.kind == "step" else "  | "

@@ -124,6 +124,10 @@ class Kind:
     def intro(self, n: int) -> str:
         return f"{n} {self.key} card(s). {self.commands}."
 
+    def under_front(self, card) -> str:
+        """Plain text printed under the question by both front ends, or "" (Lean: what the card accepts)."""
+        return ""
+
     def show(self, head: str, card) -> None:
         """Print the question. `head` is the "[2/5]" counter."""
         print(f"{head} {self.front(card)}")
