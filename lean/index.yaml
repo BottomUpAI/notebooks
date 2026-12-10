@@ -1,0 +1,29 @@
+title: Lean
+notebooks:
+  01-tutorial-world:
+    status: draft
+    by: nathan-and-claude
+  02-addition-world:
+    status: draft
+    by: nathan-and-claude
+  03-multiplication-world:
+    status: draft
+    by: nathan-and-claude
+  04-power-world:
+    status: draft
+    by: nathan-and-claude
+  05-implication-world:
+    status: draft
+    by: nathan-and-claude
+  06-algorithm-world:
+    status: draft
+    by: nathan-and-claude
+  07-advanced-addition-world:
+    status: draft
+    by: nathan-and-claude
+  08-le-world:
+    status: draft
+    by: nathan-and-claude
+  09-advanced-multiplication-world:
+    status: draft
+    by: nathan-and-claude
