@@ -8,6 +8,8 @@ import lean_cards
 import lean_check
 import make_lean_model
 
+REAL_REFERENCE_TRACE = lean_cards.reference_trace   # before conftest stubs it
+
 needs_lean = pytest.mark.skipif(not lean_check.available(), reason="lean not installed")
 
 
@@ -485,3 +487,42 @@ def test_the_cell_drill_prints_the_inventory_under_a_lean_question(capsys):
     cell_cards._show(kind, SimpleNamespace(front="One tactic.", front_html="", after="succ_add", kind="step"))
     out = capsys.readouterr().out
     assert "One tactic." in out and "You have" in out and "addition: zero_add, succ_add" in out
+
+
+# ---------- The reference shows how the proof evolves (his request, Dec 12, 2026) ----------
+
+
+def test_the_reference_is_the_cards_proof_with_the_goal_after_each_line(monkeypatch):
+    trace = lean_check.Trace(lean_check.Result(True, ""),
+                             [S("rw [add_zero]", "a : ℕ\n⊢ succ a = succ a"), S("rfl", "")],
+                             start="a : ℕ\n⊢ succ (a + 0) = succ a")
+    monkeypatch.setattr(lean_cards, "reference_trace", lambda card: trace)
+    assert lean_cards.LeanKind().reference_text(pcard()).split("\n") == [
+        "Start",
+        "    a : ℕ",
+        "    ⊢ succ (a + 0) = succ a",
+        "",
+        "1.  rw [add_zero]",
+        "    ⊢ succ a = succ a",
+        "",
+        "2.  rfl",
+        "    no goals left here",
+    ]
+
+
+def test_the_reference_falls_back_to_the_bare_answer(monkeypatch):
+    card = pcard()
+    for trace in (None, lean_check.Trace(lean_check.Result(False, "boom"), [], failed="rw [nope]")):
+        monkeypatch.setattr(lean_cards, "reference_trace", lambda c, t=trace: t)
+        assert lean_cards.LeanKind().reference_text(card) == card.answer
+
+
+def test_the_reference_trace_runs_the_cards_own_answer(monkeypatch):
+    seen = []
+    monkeypatch.setattr(lean_check, "available", lambda: True)
+    monkeypatch.setattr(lean_check, "trace_proof", lambda *a: seen.append(a) or lean_check.Trace(lean_check.Result(True, ""), []))
+    card = pcard()
+    REAL_REFERENCE_TRACE(card)
+    assert seen == [(card.context, card.goal, card.answer.strip("\n"), card.after)]
+    monkeypatch.setattr(lean_check, "available", lambda: False)
+    assert REAL_REFERENCE_TRACE(card) is None

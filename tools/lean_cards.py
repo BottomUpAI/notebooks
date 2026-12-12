@@ -224,6 +224,13 @@ def to_note(d: dict, deck: str = LEAN_DECK) -> dict:
 # ---------- The kind ----------
 
 
+def reference_trace(card) -> lean_check.Trace | None:
+    """The card's own answer run through Lean with the goal after each line; None without Lean."""
+    if not lean_check.available():
+        return None
+    return lean_check.trace_proof(card.context, card.goal, card.answer.strip("\n"), card.after)
+
+
 class LeanKind(Kind):
     """Natural Number Game steps and proofs. The rules of the review are in tools/drill_core.py."""
     key = log_name = rules = "lean"
@@ -298,10 +305,8 @@ class LeanKind(Kind):
         """The card's proof read top to bottom, as a partial proof is shown: the goal it starts from,
         then each line with the goal it leaves (his request, Dec 12, 2026). The bare answer when
         Lean can't run it."""
-        if not lean_check.available():
-            return card.answer
-        trace = lean_check.trace_proof(card.context, card.goal, card.answer.strip("\n"), card.after)
-        if trace.failed or not trace.steps or trace.result.timed_out:
+        trace = reference_trace(card)
+        if trace is None or trace.failed or not trace.steps or trace.result.timed_out:
             return card.answer
         return transcript(trace)
 

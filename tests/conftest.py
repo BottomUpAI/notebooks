@@ -27,6 +27,14 @@ def _card_times_to_tmp(tmp_path, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _no_lean_run_for_references(monkeypatch):
+    """The reference shown after a pass runs the card's proof through Lean; tests show the bare answer
+    unless they ask for the transcript (tests/test_lean_cards.py)."""
+    import lean_cards
+    monkeypatch.setattr(lean_cards, "reference_trace", lambda card: None)
+
+
+@pytest.fixture(autouse=True)
 def _no_lean_cards_from_anki(monkeypatch):
     """The terminal drill asks Anki for Lean cards; tests that want some patch this again."""
     try:
