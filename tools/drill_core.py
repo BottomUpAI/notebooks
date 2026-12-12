@@ -109,6 +109,10 @@ class Kind:
     def answer_text(self, card) -> str:
         return card.answer
 
+    def reference_text(self, card) -> str:
+        """The answer as shown after a pass or a give-up. Lean: the proof with the goal after each line."""
+        return self.answer_text(card)
+
     def notes(self, card) -> str:
         return getattr(card, "notes", "")
 
@@ -136,7 +140,7 @@ class Kind:
         return "  > "
 
     def show_reference(self, card) -> None:
-        print(block("Answer", self.answer_text(card)))
+        print(block("Answer", self.reference_text(card)))
         self.show_notes(card)
 
     def show_notes(self, card, before: str = "") -> None:

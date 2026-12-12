@@ -551,7 +551,7 @@ def input_round(kind: Kind, cards: list, dry_run: bool, tally: dict, *, read=Non
             if v.passed:
                 kind.show_notes(shown, "  Right.")
                 if not kind.same_text(typed, shown):
-                    print(block("Card's version", kind.answer_text(shown)))
+                    print(block("Card's version", kind.reference_text(shown)))
                 review.send()
                 break
             print(indented(kind.miss_line(v)))

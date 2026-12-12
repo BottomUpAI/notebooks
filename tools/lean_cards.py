@@ -294,6 +294,17 @@ class LeanKind(Kind):
         n = len(trace.steps) + 1
         return f"{ran}\n\n{f'{n}.':<4}{' '.join(trace.failed.split())}     {STOPPED}\n{indented(v.message, 4)}"
 
+    def reference_text(self, card) -> str:
+        """The card's proof read top to bottom, as a partial proof is shown: the goal it starts from,
+        then each line with the goal it leaves (his request, Dec 12, 2026). The bare answer when
+        Lean can't run it."""
+        if not lean_check.available():
+            return card.answer
+        trace = lean_check.trace_proof(card.context, card.goal, card.answer.strip("\n"), card.after)
+        if trace.failed or not trace.steps or trace.result.timed_out:
+            return card.answer
+        return transcript(trace)
+
     def same_text(self, typed: str, card) -> bool:
         return " ".join(typed.split()) == " ".join(card.answer.split())
 

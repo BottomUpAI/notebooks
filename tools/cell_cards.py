@@ -362,7 +362,7 @@ class Session:
         if kind.key in ONE_LINE:          # the kind's own: the answer, its note, and its steps drawn
             kind.show_reference(shown)
             return
-        print("\nReference:\n" + kind.answer_text(shown))
+        print("\nReference:\n" + kind.reference_text(shown))
         if kind.notes(shown):
             print(f"\n# {kind.notes(shown)}")
 
