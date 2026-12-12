@@ -2,6 +2,10 @@
 
     uv run tools/today.py              # from the root of this repository
     uv run tools/today.py --no-launch  # only rewrite the page (standup does this)
+    uv run tools/today.py --tab        # open in an ordinary browser tab instead
+
+On a Mac with Chrome, JupyterLab opens in one bare Chrome window (no tabs, no address bar;
+⌃⌘F for full screen), so nothing else is in reach while working through the page.
 
 The page is a list of links, in the order to take them: the drill, then the notebooks today's
 day file names (the DSA given, then Deep, Medium and Light), then every notebook that is
@@ -180,9 +184,13 @@ def build(day: date | None = None, root: Path | None = None) -> Path:
     return root / PAGE
 
 
+CHROME = "/Applications/Google Chrome.app"
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--no-launch", action="store_true", help="write the page and stop")
+    p.add_argument("--tab", action="store_true", help="open in a browser tab, not a bare window")
     a = p.parse_args()
     out = build()
     print(f"Wrote {out.name}.")
@@ -190,7 +198,10 @@ def main() -> int:
         return 0
     os.chdir(paths.REPO)
     jupyter = Path(sys.executable).parent / "jupyter"
-    os.execv(str(jupyter), [str(jupyter), "lab", PAGE])
+    args = [str(jupyter), "lab", PAGE]
+    if not a.tab and Path(CHROME).exists():
+        args.append(f"--ServerApp.browser=open -na '{Path(CHROME).stem}' --args --app=%s")
+    os.execv(str(jupyter), args)
 
 
 if __name__ == "__main__":
