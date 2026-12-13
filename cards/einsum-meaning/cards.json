@@ -16,7 +16,7 @@
    "t.outer(x, y).sum()"
   ],
   "compare": "allclose",
-  "notes": "Every product `x[i]·y[j]`, then summed over both, because neither index is in the output."
+  "notes": "Neither index is in the output, so all 15 products `x[i]·y[j]` are summed. Summing first and multiplying once gives the same number, by distributing: `Σᵢ Σⱼ x[i]·y[j] = (Σᵢ x[i]) · (Σⱼ y[j])`, here 19 · 70 = 1330."
  },
  {
   "front": "`a: (3, 4)`, `b: (4, 5)`. `out = einsum(a, b, \"i j, j k -> i k\")`. Write `out[0, 2]` using a row of `a` and a column of `b`.",
