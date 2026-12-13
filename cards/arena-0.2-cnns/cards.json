@@ -46,7 +46,7 @@
    "einsum(x, W, \"n i, o i -> n o\") + b"
   ],
   "compare": "allclose",
-  "notes": "The weight is stored `(out, in)`, so each row of `W` is one output unit's weights. That's why the batch form needs `W.T`.",
+  "notes": "`out[n, o] = Σᵢ x[n, i] · W[o, i] + b[o]`. The weight is stored `(out, in)`, so each row of `W` is one output unit's weights. That's why the batch form needs `W.T`.",
   "nb": "cnns/01"
  },
  {
@@ -300,7 +300,7 @@
    "einsum(x[0, :, :3, :3], w[0], \"c h w, c h w ->\")"
   ],
   "compare": "allclose",
-  "notes": "One output number is one kernel dotted with one `(in_channels, k, k)` patch. The kernel covers every input channel at once.",
+  "notes": "`out = Σ_c Σ_r Σ_s x[0, c, r, s] · w[0, c, r, s]`, with `r` and `s` running over 0, 1, 2. One output number is one kernel dotted with one `(in_channels, k, k)` patch. The kernel covers every input channel at once.",
   "nb": "cnns/02"
  },
  {
@@ -312,7 +312,7 @@
    "(x.permute(0, 2, 3, 1) @ w[:, :, 0, 0].T).permute(0, 3, 1, 2)"
   ],
   "compare": "allclose",
-  "notes": "A 1×1 conv is a `Linear` layer over the channels, applied at every pixel. It changes the channel count and leaves the picture's layout alone.",
+  "notes": "`out[n, o, r, s] = Σ_c x[n, c, r, s] · w[o, c, 0, 0]`, with `r`, `s` for the pixel (the pattern's `h`, `w`). A 1×1 conv is a `Linear` layer over the channels, applied at every pixel. It changes the channel count and leaves the picture's layout alone.",
   "nb": "cnns/02"
  },
  {

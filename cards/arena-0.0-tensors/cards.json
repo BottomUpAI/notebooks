@@ -37,7 +37,7 @@
    "einsum(a, a, 'i k, j k -> i j')"
   ],
   "compare": "",
-  "notes": "`(4, 3) @ (3, 4)`: the inner sizes meet and are summed, the outer ones remain. With rows normalized, this is cosine similarity."
+  "notes": "`out[i, j] = Σₖ a[i, k] · a[j, k]`. `(4, 3) @ (3, 4)`: the inner sizes meet and are summed, the outer ones remain. With rows normalized, this is cosine similarity."
  },
  {
   "front": "`a: (4, 3)`. The `(3, 3)` matrix of dot products between every pair of columns.",
@@ -47,7 +47,7 @@
    "einsum(a, a, 'k i, k j -> i j')"
   ],
   "compare": "",
-  "notes": "Which side the `.T` goes on decides what you're pairing: `a @ a.T` pairs rows, `a.T @ a` pairs columns."
+  "notes": "`out[i, j] = Σₖ a[k, i] · a[k, j]`. Which side the `.T` goes on decides what you're pairing: `a @ a.T` pairs rows, `a.T @ a` pairs columns."
  },
  {
   "front": "`x: (5, 3)`, `y: (4, 3)`. The `(5, 4)` matrix of dot products of each row of `x` with each row of `y`.",
@@ -57,7 +57,7 @@
    "einsum(x, y, 'i k, j k -> i j')"
   ],
   "compare": "",
-  "notes": "The `einsum` `'i k, j k -> i j'` spells it out: `k` is shared and dropped, so it's summed."
+  "notes": "`out[i, j] = Σₖ x[i, k] · y[j, k]`. The `einsum` `'i k, j k -> i j'` spells it out: `k` is shared and dropped, so it's summed."
  },
  {
   "front": "`x: (5,)`, `y: (3,)`. The `(5, 3)` table `out[i, j] = x[i] + y[j]`, no loops.",
@@ -188,7 +188,7 @@
    "a.diagonal()"
   ],
   "compare": "",
-  "notes": "Repeating an index on one input keeps only the entries where the two are equal."
+  "notes": "`out[i] = a[i, i]`. Repeating an index on one input keeps only the entries where the two are equal."
  },
  {
   "front": "`a: (3, 4)`. Each column's sum, with `einsum`.",
@@ -198,7 +198,7 @@
    "a.sum(0)"
   ],
   "compare": "",
-  "notes": "An index left out of the output is summed over."
+  "notes": "`out[j] = Σᵢ a[i, j]`. An index left out of the output is summed over."
  },
  {
   "front": "`a: (2, 3, 4)`, `b: (2, 4, 5)`. Batched matmul, `(2, 3, 5)`, with `einsum`.",
@@ -208,7 +208,7 @@
    "a @ b"
   ],
   "compare": "",
-  "notes": "`k` is in both inputs but not the output, so it's summed; `b` is in all three, so it's matched and kept."
+  "notes": "`out[n, i, j] = Σₖ a[n, i, k] · b[n, k, j]`, with `n` for the pattern's batch index `b` (not the tensor `b`). `k` is in both inputs but not the output, so it's summed; `b` is in all three, so it's matched and kept."
  },
  {
   "front": "`a: (5, 1)`, `b: (3,)`. Write the shape of `a + b` as a tuple, without computing it.",
@@ -259,7 +259,7 @@
    "a.sum()"
   ],
   "compare": "",
-  "notes": "An empty output sums every index: you get a scalar."
+  "notes": "`out = Σᵢ Σⱼ a[i, j]`. An empty output sums every index: you get a scalar."
  },
  {
   "front": "`x, y: (5,)`. Their elementwise product, `(5,)`, with `einsum`.",
@@ -269,7 +269,7 @@
    "x * y"
   ],
   "compare": "",
-  "notes": "A shared index that stays in the output is matched, not summed. Drop it from the output and it's summed."
+  "notes": "`out[i] = x[i] · y[i]`. A shared index that stays in the output is matched, not summed. Drop it from the output and it's summed."
  },
  {
   "front": "`a: (2, 3)`, `v: (4,)`. `out[i, j, k] = a[i, j] * v[k]`, with `einsum`.",
@@ -279,7 +279,7 @@
    "a[:, :, None] * v"
   ],
   "compare": "",
-  "notes": "With no shared index nothing is summed: every combination is multiplied."
+  "notes": "`out[i, j, k] = a[i, j] · v[k]`. With no shared index nothing is summed: every combination is multiplied."
  },
  {
   "front": "`v: (3,)`, `a: (3, 4)`. vᵀa, shape `(4,)`, with `einsum`.",
@@ -289,7 +289,7 @@
    "v @ a"
   ],
   "compare": "",
-  "notes": "Whichever index the two share is the one summed."
+  "notes": "`out[j] = Σᵢ v[i] · a[i, j]`. Whichever index the two share is the one summed."
  },
  {
   "front": "`a: (3, 4)`. Each column's sum, with `torch.einsum` (not einops).",
@@ -299,7 +299,7 @@
    "a.sum(0)"
   ],
   "compare": "",
-  "notes": "`torch.einsum` takes the string first, with no spaces; `einops.einsum` takes the arrays first, with spaces."
+  "notes": "`out[j] = Σᵢ a[i, j]`. `torch.einsum` takes the string first, with no spaces; `einops.einsum` takes the arrays first, with spaces."
  },
  {
   "front": "`m: (3, 4)`. Each row's standard deviation, `(3,)`, with einops `reduce`.",
@@ -432,6 +432,6 @@
    "q @ k.transpose(-1, -2)"
   ],
   "compare": "",
-  "notes": "einops axis names can be words. `sq` and `sk` are the same length but need different names: one name `s` makes `'-> b h s s'` an error, and `'-> b h s'` pairs query `i` only with key `i`. `d` is shared and dropped, so it's summed."
+  "notes": "`out[b, h, sq, sk] = Σ_d q[b, h, sq, d] · k[b, h, sk, d]`. einops axis names can be words. `sq` and `sk` are the same length but need different names: one name `s` makes `'-> b h s s'` an error, and `'-> b h s'` pairs query `i` only with key `i`. `d` is shared and dropped, so it's summed."
  }
 ]

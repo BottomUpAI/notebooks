@@ -8,7 +8,7 @@
    "t.matmul(amounts, prices)"
   ],
   "compare": "allclose",
-  "notes": "Join on the ingredient, multiply each amount by its own price, and sum the ingredient away. That is the matrix product.",
+  "notes": "`cost[i, k] = Σⱼ amounts[i, j] · prices[j, k]`. Join on the ingredient, multiply each amount by its own price, and sum the ingredient away. That is the matrix product.",
   "nb": "linear-algebra/01"
  },
  {
@@ -21,7 +21,7 @@
    "(amounts * prices[:, 1]).sum(1)"
   ],
   "compare": "allclose",
-  "notes": "A matrix times a vector: the same join on the ingredient, with no store left to keep.",
+  "notes": "`cost[i] = Σⱼ amounts[i, j] · prices[j, 1]`. A matrix times a vector: the same join on the ingredient, with no store left to keep.",
   "nb": "linear-algebra/01"
  },
  {
@@ -33,7 +33,7 @@
    "einsum(amounts, by_store, \"i j, k j -> i k\")"
   ],
   "compare": "allclose",
-  "notes": "`@` joins the last axis of the left to the first axis of the right, by position. The transpose puts the ingredients first.",
+  "notes": "`cost[i, k] = Σⱼ amounts[i, j] · by_store[k, j]`. `@` joins the last axis of the left to the first axis of the right, by position. The transpose puts the ingredients first.",
   "nb": "linear-algebra/01"
  },
  {
@@ -45,7 +45,7 @@
    "einsum(orders, recipe, \"p, j -> p j\")"
   ],
   "compare": "allclose",
-  "notes": "The outer product. The two vectors are about different things, so there is nothing to join on: every pair is kept.",
+  "notes": "`out[p, j] = orders[p] · recipe[j]`. The outer product. The two vectors are about different things, so there is nothing to join on: every pair is kept.",
   "nb": "linear-algebra/01"
  },
  {
@@ -58,7 +58,7 @@
    "einsum(moved, \"i i ->\")"
   ],
   "compare": "allclose",
-  "notes": "The trace: the entries with row = column, summed. As a pattern, one letter for both axes.",
+  "notes": "`out = Σᵢ moved[i, i]`. The trace: the entries with row = column, summed. As a pattern, one letter for both axes.",
   "nb": "linear-algebra/01"
  },
  {
@@ -71,7 +71,7 @@
    "(u * v).sum()"
   ],
   "compare": "allclose",
-  "notes": "Inner product is another name for the dot product: share the letter, keep nothing.",
+  "notes": "`out = Σⱼ u[j] · v[j]`. Inner product is another name for the dot product: share the letter, keep nothing.",
   "nb": "linear-algebra/01"
  },
  {
@@ -83,7 +83,7 @@
    "(a * v).sum(1) == 0"
   ],
   "compare": "",
-  "notes": "Orthogonal means the dot product is 0. `a @ v` is each row's dot product with `v`.",
+  "notes": "`out[i] = (Σⱼ a[i, j] · v[j] == 0)`. Orthogonal means the dot product is 0. `a @ v` is each row's dot product with `v`.",
   "nb": "linear-algebra/01"
  },
  {
@@ -94,7 +94,7 @@
    "a.sum(1)[:, None] * b.sum(0)"
   ],
   "compare": "allclose",
-  "notes": "No letter is shared, so nothing is joined: every `j` meets every `l`, and the result is `a`'s row totals times `b`'s column totals. Not the matrix product.",
+  "notes": "`out[i, k] = Σⱼ Σₗ a[i, j] · b[l, k] = (Σⱼ a[i, j]) · (Σₗ b[l, k])`. No letter is shared, so nothing is joined: every `j` meets every `l`, and the result is `a`'s row totals times `b`'s column totals. Not the matrix product.",
   "nb": "linear-algebra/01"
  },
  {
@@ -105,7 +105,7 @@
    "a.sum(0) * b.sum(-1)"
   ],
   "compare": "allclose",
-  "notes": "`j` is shared and kept. `i` and `k` are each in one table only, so each can be summed first, before the multiply.",
+  "notes": "`out[j] = Σᵢ Σₖ a[i, j] · b[j, k] = (Σᵢ a[i, j]) · (Σₖ b[j, k])`. `j` is shared and kept. `i` and `k` are each in one table only, so each can be summed first, before the multiply.",
   "nb": "linear-algebra/01"
  },
  {
@@ -117,7 +117,7 @@
    "einsum(a, a, \"i j, k j -> i k\")"
   ],
   "compare": "allclose",
-  "notes": "A table joined to itself on its second axis. The diagonal holds each row dotted with itself.",
+  "notes": "`out[i, k] = Σⱼ a[i, j] · a[k, j]`. A table joined to itself on its second axis. The diagonal holds each row dotted with itself.",
   "nb": "linear-algebra/01"
  },
  {
@@ -129,7 +129,7 @@
    "t.cross(u, v, dim=0)"
   ],
   "compare": "allclose",
-  "notes": "The cross product is a join only with the table of signs in it: `u` on the table's second letter, `v` on its third.",
+  "notes": "`out[i] = Σⱼ Σₖ signs[i, j, k] · u[j] · v[k]`. The cross product is a join only with the table of signs in it: `u` on the table's second letter, `v` on its third.",
   "nb": "linear-algebra/01"
  }
 ]

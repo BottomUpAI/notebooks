@@ -28,7 +28,7 @@
    "t.linalg.vecdot(u, v)"
   ],
   "compare": "allclose",
-  "notes": "`u @ v.T` would dot every row with every row, `(5, 5)`. Row with its own row keeps `n` in the output and sums `d`."
+  "notes": "`out[n] = Σ_d u[n, d] · v[n, d]`. `u @ v.T` would dot every row with every row, `(5, 5)`. Row with its own row keeps `n` in the output and sums `d`."
  },
  {
   "front": "`u: (5, 3)`, `v: (5, 3)`, each row a 3D vector. The cross product of each row of `u` with the same row of `v`, shape `(5, 3)`.",
@@ -94,7 +94,7 @@
    "t.einsum(\"nij,nj->ni\", A, x)"
   ],
   "compare": "allclose",
-  "notes": "Matrix-vector is `\"i j, j -> i\"`. Batching adds the same `n` to both inputs and to the output."
+  "notes": "`out[n, i] = Σⱼ A[n, i, j] · x[n, j]`. Matrix-vector is `\"i j, j -> i\"`. Batching adds the same `n` to both inputs and to the output."
  },
  {
   "front": "`A: (3, 4)`, one matrix; `x: (5, 4)`, each row a vector. `A` applied to each row of `x`, shape `(5, 3)`.",
@@ -105,7 +105,7 @@
    "(A @ x.T).T"
   ],
   "compare": "allclose",
-  "notes": "On paper it's Ax with x a column. Vectors stored as rows flip that to xAᵀ, which is why `nn.Linear` computes `x @ W.T`."
+  "notes": "`out[n, i] = Σⱼ A[i, j] · x[n, j]`. On paper it's Ax with x a column. Vectors stored as rows flip that to xAᵀ, which is why `nn.Linear` computes `x @ W.T`."
  },
  {
   "front": "`u: (5, 3)`, `v: (5, 4)`. For each `n`, the outer product of `u[n]` and `v[n]`, shape `(5, 3, 4)`.",
@@ -116,7 +116,7 @@
    "u[..., None] @ v[:, None]"
   ],
   "compare": "allclose",
-  "notes": "Outer is `\"i, j -> i j\"`. Batching adds the same `n` everywhere."
+  "notes": "`out[n, i, j] = u[n, i] · v[n, j]`. Outer is `\"i, j -> i j\"`. Batching adds the same `n` everywhere."
  },
  {
   "front": "`o: (5, 3)`, `d: (5, 3)`, `s: (5,)`. For each `n`, the point `o[n] + s[n]·d[n]`, shape `(5, 3)`.",
@@ -127,6 +127,6 @@
    "o + einsum(s, d, \"n, n d -> n d\")"
   ],
   "compare": "allclose",
-  "notes": "Broadcasting lines shapes up from the right, so a `(5,)` scalar-per-row needs a trailing 1 to meet `(5, 3)`."
+  "notes": "`out[n, c] = o[n, c] + s[n] · d[n, c]`, with `c` for the coordinate. Broadcasting lines shapes up from the right, so a `(5,)` scalar-per-row needs a trailing 1 to meet `(5, 3)`."
  }
 ]
