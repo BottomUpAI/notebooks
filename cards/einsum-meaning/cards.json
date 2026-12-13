@@ -5,7 +5,8 @@
   "answer": "x[2] * y[1]",
   "alts": [],
   "compare": "allclose",
-  "notes": "`out[i, j] = x[i] · y[j]`. Both indices are kept, so nothing is summed: `einsum` multiplies the entries its indices pick out. It has no way to say add."
+  "notes": "`out[i, j] = x[i] · y[j]`. Both indices are kept, so nothing is summed: `einsum` multiplies the entries its indices pick out. It has no way to say add.",
+  "nb": "tensors/10"
  },
  {
   "front": "`x: (5,)`, `y: (3,)`. The same value as `einsum(x, y, \"i, j ->\")`, without `einsum`.",
@@ -16,7 +17,8 @@
    "t.outer(x, y).sum()"
   ],
   "compare": "allclose",
-  "notes": "`out = Σᵢ Σⱼ x[i] · y[j]`. Neither index is in the output, so all 15 products are summed. Summing first and multiplying once gives the same number, by distributing: `Σᵢ Σⱼ x[i]·y[j] = (Σᵢ x[i]) · (Σⱼ y[j])`, here 19 · 70 = 1330."
+  "notes": "`out = Σᵢ Σⱼ x[i] · y[j]`. Neither index is in the output, so all 15 products are summed. Summing first and multiplying once gives the same number, by distributing: `Σᵢ Σⱼ x[i]·y[j] = (Σᵢ x[i]) · (Σⱼ y[j])`, here 19 · 70 = 1330.",
+  "nb": "tensors/10"
  },
  {
   "front": "`a: (3, 4)`, `b: (4, 5)`. `out = einsum(a, b, \"i j, j k -> i k\")`. Write `out[0, 2]` using a row of `a` and a column of `b`.",
@@ -27,7 +29,8 @@
    "a[0].dot(b[:, 2])"
   ],
   "compare": "allclose",
-  "notes": "`out[i, k] = Σⱼ a[i, j] · b[j, k]`. `i` and `k` are fixed by the output; `j` is missing from it, so `j` is the one that gets summed. For `out[0, 2]`, row 0 of `a` meets column 2 of `b`."
+  "notes": "`out[i, k] = Σⱼ a[i, j] · b[j, k]`. `i` and `k` are fixed by the output; `j` is missing from it, so `j` is the one that gets summed. For `out[0, 2]`, row 0 of `a` meets column 2 of `b`.",
+  "nb": "tensors/11"
  },
  {
   "front": "`x: (5,)`, `y: (3,)`. The same value as `t.log(einsum(t.exp(x), t.exp(y), \"i, j -> i j\"))`, without `einsum`, `exp` or `log`.",
@@ -38,7 +41,8 @@
    "x[:, None] + y[None, :]"
   ],
   "compare": "allclose",
-  "notes": "`out[i, j] = log(e^x[i] · e^y[j]) = log e^(x[i] + y[j]) = x[i] + y[j]`. Read it inside out: `exp` makes e^x[i] and e^y[j]; `einsum` multiplies them, and multiplying powers of e adds the exponents (10² · 10³ = 10⁵); `log` undoes the `exp`. No index is dropped, so nothing is summed. `einsum` alone can only multiply; the exp/log round trip is how adding gets in. The same fact is why logits add where probabilities multiply."
+  "notes": "`out[i, j] = log(e^x[i] · e^y[j]) = log e^(x[i] + y[j]) = x[i] + y[j]`. Read it inside out: `exp` makes e^x[i] and e^y[j]; `einsum` multiplies them, and multiplying powers of e adds the exponents (10² · 10³ = 10⁵); `log` undoes the `exp`. No index is dropped, so nothing is summed. `einsum` alone can only multiply; the exp/log round trip is how adding gets in. The same fact is why logits add where probabilities multiply.",
+  "nb": "tensors/10"
  },
  {
   "front": "`a: (3, 4)`, `v: (4,)`. The same value as `einsum(a, v, \"i j, j -> i j\")`, without `einsum`.",
@@ -48,7 +52,8 @@
    "a * v[None, :]"
   ],
   "compare": "allclose",
-  "notes": "`out[i, j] = a[i, j] · v[j]`. No index is dropped, so nothing is summed: it's plain broadcasting. Each column `j` is scaled by `v[j]`."
+  "notes": "`out[i, j] = a[i, j] · v[j]`. No index is dropped, so nothing is summed: it's plain broadcasting. Each column `j` is scaled by `v[j]`.",
+  "nb": "tensors/10"
  },
  {
   "front": "`a: (3, 4)`, `v: (3,)`. The same value as `einsum(a, v, \"i j, i -> i j\")`, without `einsum`.",
@@ -59,7 +64,8 @@
    "(a.T * v).T"
   ],
   "compare": "allclose",
-  "notes": "`out[i, j] = a[i, j] · v[i]`. `v` shares `i`, the first dim, so each row is scaled. Broadcasting lines up from the right, so `v` needs the trailing 1."
+  "notes": "`out[i, j] = a[i, j] · v[i]`. `v` shares `i`, the first dim, so each row is scaled. Broadcasting lines up from the right, so `v` needs the trailing 1.",
+  "nb": "tensors/10"
  },
  {
   "front": "`a: (3, 4)`, `b: (3, 4)`. The same value as `einsum(a, b, \"i j, i j ->\")`, without `einsum`.",
@@ -69,7 +75,8 @@
    "a.flatten() @ b.flatten()"
   ],
   "compare": "allclose",
-  "notes": "`out = Σᵢ Σⱼ a[i, j] · b[i, j]`. Same indices on both inputs means elementwise product. An empty output means sum all of it."
+  "notes": "`out = Σᵢ Σⱼ a[i, j] · b[i, j]`. Same indices on both inputs means elementwise product. An empty output means sum all of it.",
+  "nb": "tensors/11"
  },
  {
   "front": "`x: (5,)`, `y: (3,)`. The `(5, 3)` table `out[i, j] = x[i] · y[j]`, without `einsum`.",
@@ -80,7 +87,8 @@
    "x[:, None] @ y[None]"
   ],
   "compare": "allclose",
-  "notes": "The grid comes from `(5, 1)` against `(3,)`. The operation is whatever you write between them."
+  "notes": "The grid comes from `(5, 1)` against `(3,)`. The operation is whatever you write between them.",
+  "nb": "tensors/06"
  },
  {
   "front": "`x: (5,)`, `y: (3,)`. The `(5, 3)` table `out[i, j] = x[i] − y[j]`.",
@@ -91,7 +99,8 @@
    "x[:, None] - y[None, :]"
   ],
   "compare": "allclose",
-  "notes": "Same grid as the outer product, with minus in the middle. `einsum` can't do this one."
+  "notes": "Same grid as the outer product, with minus in the middle. `einsum` can't do this one.",
+  "nb": "tensors/06"
  },
  {
   "front": "`x: (5,)`, `y: (3,)`. The `(5, 3)` table of bools, `out[i, j] = True` where `x[i] > y[j]`.",
@@ -102,7 +111,8 @@
    "y < x[:, None]"
   ],
   "compare": "",
-  "notes": "Any elementwise operation works on the grid: +, −, ·, comparisons."
+  "notes": "Any elementwise operation works on the grid: +, −, ·, comparisons.",
+  "nb": "tensors/06"
  },
  {
   "front": "`x: (5,)`, `y: (3,)`. The `(3, 5)` table `out[j, i] = x[i] + y[j]`.",
@@ -113,7 +123,8 @@
    "(x[:, None] + y).T"
   ],
   "compare": "allclose",
-  "notes": "Whichever vector indexes the rows gets the trailing 1."
+  "notes": "Whichever vector indexes the rows gets the trailing 1.",
+  "nb": "tensors/06"
  },
  {
   "front": "`p: (5, 2)`, `q: (3, 2)`, each row a point. `out[i, j] = p[i] − q[j]`, shape `(5, 3, 2)`.",
@@ -124,7 +135,8 @@
    "p.unsqueeze(1) - q"
   ],
   "compare": "allclose",
-  "notes": "`(5, 1, 2)` against `(3, 2)`: the 1 meets the 3 and the 2s line up."
+  "notes": "`(5, 1, 2)` against `(3, 2)`: the 1 meets the 3 and the 2s line up.",
+  "nb": "tensors/14"
  },
  {
   "front": "`p: (5, 2)`, `q: (3, 2)`, each row a point. The `(5, 3)` table of squared distances from each `p` to each `q`.",
@@ -135,6 +147,7 @@
    "t.cdist(p, q) ** 2"
   ],
   "compare": "allclose",
-  "notes": "`out[i, j] = Σₖ (p[i, k] − q[j, k])²`. Every difference first, `(5, 3, 2)`, then square and sum away the coordinate dim, `k`."
+  "notes": "`out[i, j] = Σₖ (p[i, k] − q[j, k])²`. Every difference first, `(5, 3, 2)`, then square and sum away the coordinate dim, `k`.",
+  "nb": "tensors/14"
  }
 ]
