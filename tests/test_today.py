@@ -102,14 +102,17 @@ def _heading(path, text):
     path.write_text(json.dumps({"cells": [{"cell_type": "markdown", "source": [f"# {text}\n"]}]}))
 
 
-def test_a_notebook_is_named_with_its_series_unless_its_heading_already_says_it(tmp_path):
+def test_a_notebook_is_named_with_its_series_unless_its_heading_is_in_house_style(tmp_path):
     (tmp_path / "lean").mkdir()
     (tmp_path / "lean" / "index.yaml").write_text("title: Lean\nnotebooks:\n")
     (tmp_path / "arrays").mkdir()
     (tmp_path / "arrays" / "index.yaml").write_text("title: Arrays\nnotebooks:\n")
-    _heading(tmp_path / "lean" / "01-tutorial-world.ipynb", "01 · Tutorial World")
+    _heading(tmp_path / "lean" / "01-tutorial-world.ipynb", "Tutorial World")
+    _heading(tmp_path / "nes" / "00-meet-mario.ipynb", "NES 0: meet Mario")
+    (tmp_path / "nes" / "index.yaml").write_text("title: NES and Interpretability\nnotebooks:\n")
     _heading(tmp_path / "arrays" / "08-running-values.ipynb", "Arrays 8: running values")
     _heading(tmp_path / "loose" / "x.ipynb", "No index here")
-    assert today.label(tmp_path, tmp_path / "lean" / "01-tutorial-world.ipynb") == "Lean · 01 · Tutorial World"
+    assert today.label(tmp_path, tmp_path / "lean" / "01-tutorial-world.ipynb") == "Lean · Tutorial World"
+    assert today.label(tmp_path, tmp_path / "nes" / "00-meet-mario.ipynb") == "NES 0: meet Mario"
     assert today.label(tmp_path, tmp_path / "arrays" / "08-running-values.ipynb") == "Arrays 8: running values"
     assert today.label(tmp_path, tmp_path / "loose" / "x.ipynb") == "No index here"

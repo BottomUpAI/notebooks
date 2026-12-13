@@ -130,7 +130,7 @@ def test_checks_print_one_line_and_never_raise(path, capsys):
         assert capsys.readouterr().out.startswith(f"Exercise {n}:")
 
 
-# --- 0.2 · 1: holes a review found in the checks ---
+# --- CNNs 1: holes a review found in the checks ---
 
 def _c01():
     return _checks(ROOT / "cnns" / "01-modules-to-mlp.ipynb")

@@ -38,6 +38,7 @@ COMMAND = re.compile(r":?\s*`[^`]*jupyter lab[^`]*`")
 SECTIONS = ("Givens", "Deep", "Medium", "Light")
 ENTRY = re.compile(r"^  ([a-z0-9-]+):\s*$")
 STATUS = re.compile(r"^    status:\s*([\w-]+)")
+HOUSE_TITLE = re.compile(r"^\S.*? \d+: \S")   # "Series N: title"
 
 
 def day_plan(text: str) -> dict:
@@ -112,9 +113,10 @@ def series(root: Path, path: Path) -> str:
 
 def label(root: Path, path: Path) -> str:
     """How the page names a notebook: its series, then its own heading (his request, Dec 13, 2026).
-    A heading that already opens with the series ("Arrays 8: running values") is left as it is."""
+    A heading in the house style ("Arrays 8: running values", CLAUDE.md) already names its series
+    and is left as it is; a third-party notebook's own title gets the series in front."""
     name, group = title(path), series(root, path)
-    if not group or name.casefold().startswith(group.casefold()):
+    if not group or HOUSE_TITLE.match(name) or name.casefold().startswith(group.casefold()):
         return name
     return f"{group} · {name}"
 
