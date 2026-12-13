@@ -98,6 +98,27 @@ def title(path: Path) -> str:
     return path.stem
 
 
+def series(root: Path, path: Path) -> str:
+    """The title in the index.yaml of the subject a notebook sits in ("Arrays"), or ""."""
+    try:
+        subject = path.relative_to(root).parts[0]
+        for line in (root / subject / "index.yaml").read_text().splitlines():
+            if line.startswith("title:"):
+                return line[len("title:"):].strip().strip('"\'')
+    except (OSError, ValueError, IndexError):
+        pass
+    return ""
+
+
+def label(root: Path, path: Path) -> str:
+    """How the page names a notebook: its series, then its own heading (his request, Dec 13, 2026).
+    A heading that already opens with the series ("Arrays 8: running values") is left as it is."""
+    name, group = title(path), series(root, path)
+    if not group or name.casefold().startswith(group.casefold()):
+        return name
+    return f"{group} · {name}"
+
+
 def find(root: Path, key: str) -> Path | None:
     """The notebook a key names: <subject>/<name>.ipynb, or <subject>/<name>/<name>.ipynb."""
     subject, name = key.split("/", 1)
@@ -126,12 +147,12 @@ def unfinished(root: Path, rows=None) -> tuple[list, list]:
         if row is not None:
             if row.done >= row.total:
                 continue
-            entry = (rel, title(path), f"{row.done} of {row.total} exercises")
+            entry = (rel, label(root, path), f"{row.done} of {row.total} exercises")
             (started if row.done else waiting).append(entry)
         elif status == "in-progress":
-            started.append((rel, title(path), "in progress"))
+            started.append((rel, label(root, path), "in progress"))
         elif status != "complete":
-            waiting.append((rel, title(path), "not started"))
+            waiting.append((rel, label(root, path), "not started"))
     return started, waiting
 
 
@@ -144,7 +165,7 @@ def page(day: date, plan: dict, started: list, waiting: list, root: Path) -> str
     out += [f"- [{box}] {words}" for box, words in plan["cards"]] + ([""] if plan["cards"] else [])
     out += ["## 2. Today's notebooks", ""]
     for path, said, done in plan["items"]:
-        name = title(root / path) if (root / path).exists() else path
+        name = label(root, root / path) if (root / path).exists() else path
         out.append(f"- [{'x' if done else ' '}] [{name}]({path})" + (f": {said}" if said else ""))
     if not plan["items"]:
         out.append("None named in today's day file.")

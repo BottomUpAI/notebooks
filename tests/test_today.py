@@ -68,8 +68,8 @@ def test_unfinished_sorts_started_from_not_started_and_drops_the_finished(tmp_pa
     (tmp_path / "misc" / "index.yaml").write_text(
         "title: Misc\nnotebooks:\n  essay:\n    status: in-progress\n  idea:\n    status: draft\n  old:\n    status: complete\n")
     started, waiting = today.unfinished(tmp_path)
-    assert started == [("misc/essay/essay.ipynb", "An essay", "in progress"), ("nes/01-half.ipynb", "Half", "1 of 2 exercises")]
-    assert waiting == [("misc/idea.ipynb", "An idea", "not started"), ("nes/02-new.ipynb", "New", "0 of 2 exercises")]
+    assert started == [("misc/essay/essay.ipynb", "Misc · An essay", "in progress"), ("nes/01-half.ipynb", "Half", "1 of 2 exercises")]
+    assert waiting == [("misc/idea.ipynb", "Misc · An idea", "not started"), ("nes/02-new.ipynb", "New", "0 of 2 exercises")]
 
 
 def test_the_page_lists_the_drill_then_todays_notebooks_then_what_is_started(tmp_path):
@@ -95,3 +95,21 @@ def test_build_writes_one_markdown_cell_and_copes_with_no_day_file(tmp_path, mon
     nb = json.loads(out.read_text())
     assert out == tmp_path / "today.ipynb" and [c["cell_type"] for c in nb["cells"]] == ["markdown"]
     assert "None named in today's day file." in "".join(nb["cells"][0]["source"])
+
+
+def _heading(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"cells": [{"cell_type": "markdown", "source": [f"# {text}\n"]}]}))
+
+
+def test_a_notebook_is_named_with_its_series_unless_its_heading_already_says_it(tmp_path):
+    (tmp_path / "lean").mkdir()
+    (tmp_path / "lean" / "index.yaml").write_text("title: Lean\nnotebooks:\n")
+    (tmp_path / "arrays").mkdir()
+    (tmp_path / "arrays" / "index.yaml").write_text("title: Arrays\nnotebooks:\n")
+    _heading(tmp_path / "lean" / "01-tutorial-world.ipynb", "01 · Tutorial World")
+    _heading(tmp_path / "arrays" / "08-running-values.ipynb", "Arrays 8: running values")
+    _heading(tmp_path / "loose" / "x.ipynb", "No index here")
+    assert today.label(tmp_path, tmp_path / "lean" / "01-tutorial-world.ipynb") == "Lean · 01 · Tutorial World"
+    assert today.label(tmp_path, tmp_path / "arrays" / "08-running-values.ipynb") == "Arrays 8: running values"
+    assert today.label(tmp_path, tmp_path / "loose" / "x.ipynb") == "No index here"
