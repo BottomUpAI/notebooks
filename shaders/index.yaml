@@ -1,8 +1,9 @@
 title: Shaders
 notebooks:
   00-one-pixel-at-a-time:
-    status: in-progress
+    status: complete
     started: 2026-12-05
+    completed: 2026-12-07
     by: nathan-and-claude
   01-the-same-shaders-in-wgsl:
     status: complete
