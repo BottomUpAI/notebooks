@@ -135,10 +135,18 @@ def imports_for(after: str) -> list[str]:
 
 
 def _env(source: str) -> dict | None:
-    """The environment for one lean run: with Mathlib on the path when the file imports anything."""
+    """The environment for one lean run: with Mathlib on the path when the file imports anything.
+
+    Mathlib's prebuilt files only load in the Lean they were built with, so such a run uses the
+    Mathlib project's toolchain rather than elan's default (which moves when `stable` does).
+    """
     if not source.startswith("import "):
         return None
-    return {**os.environ, "LEAN_PATH": _lean_path()}
+    env = {**os.environ, "LEAN_PATH": _lean_path()}
+    toolchain = mathlib_home() / "lean-toolchain"
+    if toolchain.is_file():
+        env["ELAN_TOOLCHAIN"] = toolchain.read_text().strip()
+    return env
 
 
 def prelude_upto(after: str) -> str:
