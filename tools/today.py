@@ -30,11 +30,11 @@ import paths
 
 PAGE = "today.ipynb"
 DRILL = "tools/drill.ipynb"
-NOTEBOOK = re.compile(r"jupyter lab ([\w./-]+\.ipynb)")
+NOTEBOOK = re.compile(r"(?:jupyter lab |`)([\w./-]+\.ipynb)")   # a command, or just the path in backticks
 START = re.compile(r"`(start\([^`]*\))`")
 ITEM = re.compile(r"^- \[( |x|X)\] (.*)$")
 CARD = re.compile(r"^  - \[( |x|X)\] ((?:Tensors|Lean|DSA|ML|Shaders):.*)$")
-COMMAND = re.compile(r":?\s*`[^`]*jupyter lab[^`]*`")
+COMMAND = re.compile(r":?\s*`[^`]*jupyter lab[^`]*`|`[\w./-]+\.ipynb`")
 SECTIONS = ("Givens", "Deep", "Medium", "Light")
 ENTRY = re.compile(r"^  ([a-z0-9-]+):\s*$")
 STATUS = re.compile(r"^    status:\s*([\w-]+)")
@@ -67,7 +67,7 @@ def day_plan(text: str) -> dict:
             call = START.search(words)
             plan["start"] = call.group(1) if call else ""
             continue
-        said = COMMAND.sub("", words).strip().rstrip(":").strip()
+        said = " ".join(COMMAND.sub("", words).split()).rstrip(":").strip()
         plan["items"].append((found.group(1), said, done))
     return plan
 

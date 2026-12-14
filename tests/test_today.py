@@ -15,7 +15,7 @@ DAY = """# Saturday
   - [x] Tensors: 15 + 3, 18 done
   - [ ] DSA: 13 + 3
 - [ ] MathAcademy: `open https://mathacademy.com/learn`
-- [ ] DSA: `(cd ~/Projects/BottomUpLabs/notebooks && .venv/bin/jupyter lab arrays/13-maxima-both-ends.ipynb)`
+- [ ] DSA: `arrays/13-maxima-both-ends.ipynb` Second pass, from blank.
 
 ## Deep
 
@@ -41,7 +41,7 @@ def test_the_day_file_gives_the_drill_call_the_card_lines_and_the_notebooks_in_o
     plan = today.day_plan(DAY)
     assert plan["start"] == 'start(new={"code": 3}, kinds=ALL, mix=True)'
     assert plan["cards"] == [("x", "Tensors: 15 + 3, 18 done"), (" ", "DSA: 13 + 3")]
-    assert plan["items"] == [("arrays/13-maxima-both-ends.ipynb", "DSA", False),
+    assert plan["items"] == [("arrays/13-maxima-both-ends.ipynb", "DSA: Second pass, from blank.", False),
                              ("cnns/02-convolution-and-pooling.ipynb", "CNNs 2, first half: sections 1-4 deep", True)]
 
 
