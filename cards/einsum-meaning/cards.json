@@ -41,7 +41,7 @@
    "x[:, None] + y[None, :]"
   ],
   "compare": "allclose",
-  "notes": "`out[i, j] = log(e^x[i] · e^y[j]) = log e^(x[i] + y[j]) = x[i] + y[j]`. Read it inside out: `exp` makes e^x[i] and e^y[j]; `einsum` multiplies them, and multiplying powers of e adds the exponents (10² · 10³ = 10⁵); `log` undoes the `exp`. No index is dropped, so nothing is summed. `einsum` alone can only multiply; the exp/log round trip is how adding gets in. The same fact is why logits add where probabilities multiply.",
+  "notes": "`out[i, j] = log(exp(x[i]) · exp(y[j])) = log(exp(x[i] + y[j])) = x[i] + y[j]`. Read it inside out: `exp` makes `exp(x[i])` and `exp(y[j])`; `einsum` multiplies them, and multiplying powers of e adds the exponents (10² · 10³ = 10⁵); `log` undoes the `exp`. No index is dropped, so nothing is summed. `einsum` alone can only multiply; the `exp`/`log` round trip is how adding gets in. The same fact is why logits add where probabilities multiply.",
   "nb": "tensors/10"
  },
  {
