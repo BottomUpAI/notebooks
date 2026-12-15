@@ -5,102 +5,36 @@
     %%rust            compile and run the cell; print its output, or rustc's first errors
     %%rust 3          the cell is the answer to exercise 3: check it and print one line
 
-An exercise is either a whole program (`whole=True`: it must compile, run and print what it
-should) or items (functions, structs) that callers are put after: each `Pass` caller must
-compile and run without a panic, and each `Fail` caller must be rejected by the compiler. A Fail
-caller is how a check tells a signature that is too loose from a right one, so no check ever
-asks which error rustc gives. The cell comes first in the file, so rustc's line numbers are the
-cell's own.
+The rules of a check are in tools/rust_checks.py, shared with the Rust cards: a whole program
+must compile, run and print what it should; items get callers put after them, and each `Pass`
+caller must compile and run while each `Fail` caller must be rejected.
 """
 
 from __future__ import annotations
 
-import re
 import sys
-from dataclasses import dataclass, field
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import rust_run  # noqa: E402  (tools/rust_run.py: the one way rustc is run here)
 from lesson import exercise  # noqa: E402
-
-
-@dataclass
-class Pass:
-    code: str                 # the body of fn main(), put after the cell
-
-
-@dataclass
-class Fail:
-    code: str
-    why: str                  # what it would mean if this compiled
-
-
-@dataclass
-class Spec:
-    whole: bool = False                       # the cell is the whole program
-    stdout: str | None = None                 # what a whole program must print
-    cases: list = field(default_factory=list)
-    keep: list = field(default_factory=list)  # text the answer must still contain (comments ignored)
-    forbid: list = field(default_factory=list)
-
-
-COMMENT = re.compile(r"//[^\n]*")
-
-
-def _plain(code: str) -> str:
-    return " ".join(COMMENT.sub("", code).split())
-
-
-def _indent(text: str) -> str:
-    return "\n".join("    " + line for line in text.strip().splitlines())
+from rust_checks import Fail, Pass, Spec, check  # noqa: E402,F401  (the checks modules import these from here)
 
 
 def hint(spec: Spec, cell: str) -> str | None:
     """None when the cell answers the exercise, else what to look at."""
-    plain = _plain(cell)
-    for word in spec.forbid:
-        if word in plain:
-            return f"Do it without `{word}`."
-    for text in spec.keep:
-        if _plain(text) not in plain:
-            return f"Keep `{text}` as it is; the change goes elsewhere."
-    if spec.whole:
-        built = rust_run.compile_and_run(cell)
-        if not built.compiled:
-            return "It doesn't compile yet:\n\n" + rust_run.first_error(built)
-        if not built.ok:
-            return "It compiles, but the run fails:\n\n" + rust_run.first_error(built)
-        if spec.stdout is not None and built.stdout != spec.stdout:
-            return f"It runs, but prints:\n\n{_indent(built.stdout) or '    (nothing)'}\n\nIt should print:\n\n{_indent(spec.stdout)}"
-        return None
-    alone = rust_run.compile_only(cell + "\n\nfn main() {}\n")
-    if not alone.compiled:
-        return "It doesn't compile yet:\n\n" + rust_run.first_error(alone)
-    for case in spec.cases:
-        program = f"{cell}\n\nfn main() {{\n{case.code.strip()}\n}}\n"
-        if isinstance(case, Pass):
-            built = rust_run.compile_and_run(program)
-            if not built.compiled:
-                return f"This caller should compile, and doesn't:\n\n{_indent(case.code)}\n\n" + rust_run.first_error(built)
-            if not built.ok:
-                return f"This caller compiles, but a check in it fails:\n\n{_indent(case.code)}\n\n" + rust_run.first_error(built)
-        else:
-            built = rust_run.compile_only(program)
-            if built.compiled:
-                return f"This caller should be rejected, and it compiles:\n\n{_indent(case.code)}\n\n{case.why}"
-    return None
+    return check(spec, cell).hint
 
 
 def checks(specs: dict[int, Spec], names: dict[int, str]) -> dict:
     """ex1, ex2, ... for a checks module: each takes the cell's text and prints one line."""
     out = {}
     for n, spec in specs.items():
-        def check(cell, spec=spec):
-            if not _plain(cell):
+        def one(cell, spec=spec):
+            if not cell.strip():
                 return "Type your answer under the %%rust line."
             return hint(spec, cell)
-        out[f"ex{n}"] = exercise(n, names[n], raised=lambda e: f"The check itself failed: {e}")(check)
+        out[f"ex{n}"] = exercise(n, names[n], raised=lambda e: f"The check itself failed: {e}")(one)
     return out
 
 

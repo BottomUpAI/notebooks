@@ -22,7 +22,7 @@ def test_answers_are_counted_by_anki_day_and_kind_and_a_long_card_counts_as_a_ty
 
 def test_new_today_reads_the_start_call():
     assert progress.new_today('start(new={"code": 1, "lean": 3, "dsa": 9, "shader": 3}, kinds=ALL, mix=True)') == {
-        "Tensors": 1, "DSA": 9, "Lean": 3, "ML": 0, "Shaders": 3}
+        "Tensors": 1, "DSA": 9, "Lean": 3, "ML": 0, "Shaders": 3, "Rust": 0}
     assert progress.new_today('start(new={"tensors": 4, "dsa": 2})')["Tensors"] == 4
     assert set(progress.new_today("").values()) == {0} and set(progress.new_today("start(new={oops})").values()) == {0}
 

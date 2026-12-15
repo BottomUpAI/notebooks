@@ -32,7 +32,7 @@ import card_times
 GOOD, HARD, AGAIN = 3, 2, 1
 LABEL = {GOOD: "Good", HARD: "Hard", AGAIN: "Again"}
 
-KEYS = ("code", "lean", "dsa", "ml", "shader")
+KEYS = ("code", "lean", "dsa", "ml", "shader", "rust")
 ALIAS = {"tensors": "code"}   # the name to type for the one-line cards; "code" is the engine's own key and still works
 REGISTRY = {  # key -> (module, a callable there that takes no arguments and returns the Kind)
     "code": ("exec_cards", "CodeKind"),
@@ -40,6 +40,7 @@ REGISTRY = {  # key -> (module, a callable there that takes no arguments and ret
     "dsa": ("cell_cards", "dsa_kind"),
     "ml": ("cell_cards", "ml_kind"),
     "shader": ("shader_cards", "ShaderKind"),
+    "rust": ("rust_cards", "RustKind"),
 }
 
 
@@ -300,8 +301,8 @@ class Session:
         return f"Done: {t[GOOD]} good, {t[HARD]} hard, {t[AGAIN]} again."
 
 
-SHOWN_KEYS = ("tensors", "lean", "dsa", "ml", "shader")   # the kinds as they are typed in start(new={...})
-SHOWN_AS = {"code": "Tensors", "lean": "Lean", "dsa": "DSA", "ml": "ML", "shader": "Shaders"}   # the day file's names for the kinds
+SHOWN_KEYS = ("tensors", "lean", "dsa", "ml", "shader", "rust")   # the kinds as they are typed in start(new={...})
+SHOWN_AS = {"code": "Tensors", "lean": "Lean", "dsa": "DSA", "ml": "ML", "shader": "Shaders", "rust": "Rust"}   # the day file's names for the kinds
 
 
 def unseen_line(kinds) -> str:

@@ -201,7 +201,7 @@ def collect(root: Path, dsa_anki: Counter | None, nb_anki: Counter | None,
         "NES": lambda d: check_rows("NES", d, False, nb_anki),
         "Lean": lambda d: check_rows("Lean", d, False, nb_anki) + lean_rows(d, lean_anki),
         "Atproto": lambda d: check_rows("Atproto", d, False, nb_anki),   # owes no cards until there's a TS card kind
-        "Rust": lambda d: check_rows("Rust", d, False, nb_anki),   # owes no cards until the Rust card kind exists
+        "Rust": lambda d: check_rows("Rust", d, True, nb_anki),
     }
     rows, problems = [], []
     for name, subjects in SUBJECTS.items():

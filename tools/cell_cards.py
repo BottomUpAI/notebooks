@@ -275,7 +275,7 @@ def ml_kind() -> CellKind:
     return CellKind("ml", "ml", ML_DECK)
 
 
-CELL_KINDS = ALL = ("code", "lean", "dsa", "ml", "shader")   # the kinds the cell drill runs: all of them
+CELL_KINDS = ALL = ("code", "lean", "dsa", "ml", "shader", "rust")   # the kinds the cell drill runs: all of them
 ONE_LINE = ("code",)   # these show their own reference after a pass: the note, and the card's version if his differs
 
 

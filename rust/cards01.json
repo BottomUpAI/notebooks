@@ -1,0 +1,163 @@
+[
+  {
+    "front": "Fix the program so it prints `lantern`, without copying the string.\n\n```rust\nfn main() {\n    let longest;\n    {\n        let words = vec![String::from(\"lamp\"), String::from(\"lantern\")];\n        longest = &words[1];\n    }\n    println!(\"{longest}\");\n}\n```",
+    "setup": "",
+    "solution": "fn main() {\n    let longest;\n    {\n        let words = vec![String::from(\"lamp\"), String::from(\"lantern\")];\n        longest = &words[1];\n        println!(\"{longest}\");\n    }\n}",
+    "tests": "// stdout\nlantern\n// forbid: clone, to_string, to_owned",
+    "notes": "A reference must be used before the value it points to is dropped: move the use in, or the value out.",
+    "source": "rust/01-a-reference-and-what-it-points-to",
+    "tags": [
+      "topic::rust",
+      "topic::lifetimes",
+      "src::notebook::rust-1"
+    ],
+    "nb": "rust/01",
+    "rating": 1,
+    "variants": [
+      {
+        "front": "Fix the program so it prints `9`, without copying.\n\n```rust\nfn main() {\n    let top;\n    {\n        let scores = vec![4, 7, 9];\n        top = &scores[2];\n    }\n    println!(\"{top}\");\n}\n```",
+        "setup": "",
+        "solution": "fn main() {\n    let scores = vec![4, 7, 9];\n    let top;\n    {\n        top = &scores[2];\n    }\n    println!(\"{top}\");\n}",
+        "tests": "// stdout\n9\n// forbid: clone, copied, to_owned, *scores"
+      }
+    ]
+  },
+  {
+    "front": "Fix `label` so a caller gets back `item 3` for `label(3)`. No `'static` and no `leak`.\n\n```rust\nfn label(n: u32) -> &str {\n    let s = format!(\"item {n}\");\n    &s\n}\n```",
+    "setup": "",
+    "solution": "fn label(n: u32) -> String {\n    format!(\"item {n}\")\n}",
+    "tests": "// pass\nlet a = label(3);\nlet b = label(4);\nassert_eq!(a, \"item 3\");\nassert_eq!(b, \"item 4\");\n// forbid: 'static, leak",
+    "notes": "A value made inside a function leaves by moving out; a reference to a local can't leave.",
+    "source": "rust/01-a-reference-and-what-it-points-to",
+    "tags": [
+      "topic::rust",
+      "topic::lifetimes",
+      "src::notebook::rust-1"
+    ],
+    "nb": "rust/01",
+    "rating": 1,
+    "variants": [
+      {
+        "front": "Fix `shout` so `shout(\"hi\")` gives back `HI`. No `'static` and no `leak`.\n\n```rust\nfn shout(s: &str) -> &str {\n    let up = s.to_uppercase();\n    &up\n}\n```",
+        "setup": "",
+        "solution": "fn shout(s: &str) -> String {\n    s.to_uppercase()\n}",
+        "tests": "// pass\nassert_eq!(shout(\"hi\"), \"HI\");\nassert_eq!(shout(\"Rust\"), \"RUST\");\n// forbid: 'static, leak"
+      }
+    ]
+  },
+  {
+    "front": "Write `last_word(s: &str) -> &str`: the part after the last space, or all of `s` when it has none. The result must point into `s`.",
+    "setup": "",
+    "solution": "fn last_word(s: &str) -> &str {\n    match s.rfind(' ') {\n        Some(i) => &s[i + 1..],\n        None => s,\n    }\n}",
+    "tests": "// pass\nassert_eq!(last_word(\"hello big world\"), \"world\");\nassert_eq!(last_word(\"solo\"), \"solo\");\nassert_eq!(last_word(\"ends \"), \"\");\n// fail: That would mean the result doesn't borrow from its argument: it lives on its own (an owned String or a 'static str).\nlet w;\n{\n    let line = String::from(\"a b\");\n    w = last_word(&line);\n}\nprintln!(\"{w}\");",
+    "notes": "With one reference argument, the result points into it without any lifetime written.",
+    "source": "rust/01-a-reference-and-what-it-points-to",
+    "tags": [
+      "topic::rust",
+      "topic::lifetimes",
+      "src::notebook::rust-1"
+    ],
+    "nb": "rust/01",
+    "rating": 2,
+    "variants": [
+      {
+        "front": "Write `extension(name: &str) -> &str`: the part after the last `.`, or `\"\"` when there is none. The result must point into `name`.",
+        "setup": "",
+        "solution": "fn extension(name: &str) -> &str {\n    match name.rfind('.') {\n        Some(i) => &name[i + 1..],\n        None => &name[name.len()..],\n    }\n}",
+        "tests": "// pass\nassert_eq!(extension(\"notes.tar.gz\"), \"gz\");\nassert_eq!(extension(\"README\"), \"\");\n// fail: That would mean the result doesn't borrow from its argument.\nlet e;\n{\n    let f = String::from(\"a.rs\");\n    e = extension(&f);\n}\nprintln!(\"{e}\");"
+      }
+    ]
+  },
+  {
+    "front": "Write `after(prefix: &str, text: &str) -> &str`: `text` without `prefix` at its start, or all of `text` when it doesn't start with it. The result points into `text` only, so a caller may drop `prefix` early.",
+    "setup": "",
+    "solution": "fn after<'a>(prefix: &str, text: &'a str) -> &'a str {\n    text.strip_prefix(prefix).unwrap_or(text)\n}",
+    "tests": "// pass\nassert_eq!(after(\"re\", \"rerun\"), \"run\");\nassert_eq!(after(\"un\", \"rerun\"), \"rerun\");\n// pass\nlet text = String::from(\"prefix:body\");\nlet r;\n{\n    let p = String::from(\"prefix:\");\n    r = after(&p, &text);\n}\nassert_eq!(r, \"body\");\n// fail: The result points into `text`, so it can't be used after `text` is gone.\nlet p = String::from(\"x\");\nlet r;\n{\n    let text = String::from(\"xy\");\n    r = after(&p, &text);\n}\nprintln!(\"{r}\");",
+    "notes": "Give the lifetime name only to the argument the result points into.",
+    "source": "rust/01-a-reference-and-what-it-points-to",
+    "tags": [
+      "topic::rust",
+      "topic::lifetimes",
+      "src::notebook::rust-1"
+    ],
+    "nb": "rust/01",
+    "rating": 3,
+    "variants": [
+      {
+        "front": "Write `before(text: &str, sep: &str) -> &str`: the part of `text` before the first `sep`, or all of `text` when `sep` isn't in it. The result points into `text` only, so a caller may drop `sep` early.",
+        "setup": "",
+        "solution": "fn before<'a>(text: &'a str, sep: &str) -> &'a str {\n    match text.find(sep) {\n        Some(i) => &text[..i],\n        None => text,\n    }\n}",
+        "tests": "// pass\nassert_eq!(before(\"key=value\", \"=\"), \"key\");\nassert_eq!(before(\"plain\", \"=\"), \"plain\");\n// pass\nlet text = String::from(\"a::b\");\nlet r;\n{\n    let sep = String::from(\"::\");\n    r = before(&text, &sep);\n}\nassert_eq!(r, \"a\");"
+      }
+    ]
+  },
+  {
+    "front": "Write `shorter(x: &str, y: &str) -> &str`: the shorter of the two, the first one when they are the same length.",
+    "setup": "",
+    "solution": "fn shorter<'a>(x: &'a str, y: &'a str) -> &'a str {\n    if y.len() < x.len() { y } else { x }\n}",
+    "tests": "// pass\nassert_eq!(shorter(\"ab\", \"abc\"), \"ab\");\nassert_eq!(shorter(\"abcd\", \"abc\"), \"abc\");\nassert_eq!(shorter(\"xy\", \"ab\"), \"xy\");",
+    "notes": "When either argument may come back, both carry the result's lifetime name.",
+    "source": "rust/01-a-reference-and-what-it-points-to",
+    "tags": [
+      "topic::rust",
+      "topic::lifetimes",
+      "src::notebook::rust-1"
+    ],
+    "nb": "rust/01",
+    "rating": 2,
+    "variants": [
+      {
+        "front": "Write `or_else(x: &str, y: &str) -> &str`: `x`, unless it is empty, then `y`.",
+        "setup": "",
+        "solution": "fn or_else<'a>(x: &'a str, y: &'a str) -> &'a str {\n    if x.is_empty() { y } else { x }\n}",
+        "tests": "// pass\nassert_eq!(or_else(\"\", \"fallback\"), \"fallback\");\nassert_eq!(or_else(\"set\", \"fallback\"), \"set\");"
+      }
+    ]
+  },
+  {
+    "front": "Fix `main` so the program prints the title. Leave `longest` as it is, and don't copy a string.\n\n```rust\nfn longest<'a>(x: &'a str, y: &'a str) -> &'a str {\n    if x.len() >= y.len() { x } else { y }\n}\n\nfn main() {\n    let title = String::from(\"The Rust Programming Language\");\n    let result;\n    {\n        let subtitle = String::from(\"2024 edition\");\n        result = longest(&title, &subtitle);\n    }\n    println!(\"{result}\");\n}\n```",
+    "setup": "",
+    "solution": "fn longest<'a>(x: &'a str, y: &'a str) -> &'a str {\n    if x.len() >= y.len() { x } else { y }\n}\n\nfn main() {\n    let title = String::from(\"The Rust Programming Language\");\n    let result;\n    {\n        let subtitle = String::from(\"2024 edition\");\n        result = longest(&title, &subtitle);\n        println!(\"{result}\");\n    }\n}",
+    "tests": "// stdout\nThe Rust Programming Language\n// keep: fn longest<'a>(x: &'a str, y: &'a str) -> &'a str\n// forbid: clone, to_string, to_owned",
+    "notes": "The compiler goes by the signature, not by which string comes back when it runs.",
+    "source": "rust/01-a-reference-and-what-it-points-to",
+    "tags": [
+      "topic::rust",
+      "topic::lifetimes",
+      "src::notebook::rust-1"
+    ],
+    "nb": "rust/01",
+    "rating": 2,
+    "variants": [
+      {
+        "front": "Fix `main` so the program prints `pear`. Leave `first_nonempty` as it is, and don't copy a string.\n\n```rust\nfn first_nonempty<'a>(x: &'a str, y: &'a str) -> &'a str {\n    if x.is_empty() { y } else { x }\n}\n\nfn main() {\n    let fruit = String::from(\"pear\");\n    let picked;\n    {\n        let empty = String::new();\n        picked = first_nonempty(&fruit, &empty);\n    }\n    println!(\"{picked}\");\n}\n```",
+        "setup": "",
+        "solution": "fn first_nonempty<'a>(x: &'a str, y: &'a str) -> &'a str {\n    if x.is_empty() { y } else { x }\n}\n\nfn main() {\n    let fruit = String::from(\"pear\");\n    let empty = String::new();\n    let picked;\n    {\n        picked = first_nonempty(&fruit, &empty);\n    }\n    println!(\"{picked}\");\n}",
+        "tests": "// stdout\npear\n// keep: fn first_nonempty<'a>(x: &'a str, y: &'a str) -> &'a str\n// forbid: clone, to_string, to_owned"
+      }
+    ]
+  },
+  {
+    "front": "Fix the signature of `second` so it compiles and a caller may drop `x` early. Keep the body `{ y }`.\n\n```rust\nfn second<'a>(x: &'a str, y: &str) -> &'a str {\n    y\n}\n```",
+    "setup": "",
+    "solution": "fn second<'a>(x: &str, y: &'a str) -> &'a str {\n    y\n}",
+    "tests": "// keep: { y }\n// pass\nlet kept = String::from(\"kept\");\nlet r;\n{\n    let gone = String::from(\"gone\");\n    r = second(&gone, &kept);\n}\nassert_eq!(r, \"kept\");",
+    "notes": "The body must keep the signature's promise: it may return only what carries the result's lifetime name.",
+    "source": "rust/01-a-reference-and-what-it-points-to",
+    "tags": [
+      "topic::rust",
+      "topic::lifetimes",
+      "src::notebook::rust-1"
+    ],
+    "nb": "rust/01",
+    "rating": 2,
+    "variants": [
+      {
+        "front": "Fix the signature of `first` so it compiles and a caller may drop `y` early. Keep the body `{ x }`.\n\n```rust\nfn first<'a>(x: &str, y: &'a str) -> &'a str {\n    x\n}\n```",
+        "setup": "",
+        "solution": "fn first<'a>(x: &'a str, y: &str) -> &'a str {\n    x\n}",
+        "tests": "// keep: { x }\n// pass\nlet kept = String::from(\"kept\");\nlet r;\n{\n    let gone = String::from(\"gone\");\n    r = first(&kept, &gone);\n}\nassert_eq!(r, \"kept\");"
+      }
+    ]
+  }
+]

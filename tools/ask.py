@@ -348,7 +348,7 @@ def family(label: str, cells: list[dict]) -> str:
         from tracker import SUBJECTS
     except Exception:
         SUBJECTS = {}
-    names = {"DSA": "dsa", "ML": "ml", "Shaders": "shader", "NES": "nes", "Lean": "lean"}
+    names = {"DSA": "dsa", "ML": "ml", "Shaders": "shader", "NES": "nes", "Lean": "lean", "Rust": "rust"}
     for name, folders in SUBJECTS.items():
         if subject in folders:
             return names.get(name, "")

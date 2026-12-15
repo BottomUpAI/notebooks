@@ -1,4 +1,4 @@
-"""Rust 1: every demo does what its text says, every starting cell is not yet right, every solution is.
+"""Rust 1: every demo does what its text says, and every solution is correct.
 Skipped when rustc isn't installed."""
 import json
 import re
@@ -43,14 +43,12 @@ def test_each_demo_compiles_or_fails_as_the_next_text_says():
             assert built.ok, text
 
 
-def test_starting_cells_are_not_yet_and_solutions_are_correct(capsys):
+def test_every_solution_is_correct(capsys):
     import checks01 as check
     solutions = {int(n): s for text, _ in cells() for n, s in SOLUTION.findall(text)}
     numbered = [(int(n), body) for n, body in rust_cells() if n]
     assert sorted(n for n, _ in numbered) == sorted(solutions) == sorted(check.EXERCISES)
-    for n, body in numbered:
-        getattr(check, f"ex{n}")(body)
-        assert "not yet" in capsys.readouterr().out, n
+    for n, _ in numbered:     # the cells hold his answers once he has worked it, so only the solutions are checked
         getattr(check, f"ex{n}")(solutions[n])
         assert capsys.readouterr().out.strip() == f"Exercise {n}: correct.", n
 

@@ -1,6 +1,7 @@
 title: Rust
 notebooks:
-  # Exercises not started yet. A draft is not published.
   01-a-reference-and-what-it-points-to:
-    status: draft
+    status: complete
+    started: 2026-12-15
+    completed: 2026-12-15
     by: nathan-and-claude
