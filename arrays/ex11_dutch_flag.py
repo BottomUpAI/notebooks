@@ -171,6 +171,7 @@ PAIRS = "lambda r: ([(r.randint(0, 2), r.choice('abcd')) for _ in range(r.randin
 EXERCISES = {
     # ---------- 1. A group that grows at the front ----------
     "two-evens": Exercise(
+        spec={"sig": "evens_first(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"], "in_place": ["xs"]},
         rating=2,
         section=S1,
         prompt="Write `evens_first(xs)`: in place, move the even items in front of the odd ones, with the loop above, and return the boundary `w`. After `w = evens_first(xs)`, `xs[:w]` holds every even item and `xs[w:]` every odd one, and no item is lost. The order inside a group isn't checked. First, one line for `w` and one for `r`, each saying what its stretch holds.",
@@ -201,6 +202,11 @@ xs = []
 assert evens_first(xs) == 0
 assert xs == []
 
+xs = [-3, -2, 5]
+assert evens_first(xs) == 1
+assert xs[0] == -2
+assert sorted(xs[1:]) == [-3, 5]
+
 against(lambda xs: (lambda w: (w, sorted(xs[:w]), sorted(xs[w:])))(evens_first(xs)), lambda xs: (sum(x % 2 == 0 for x in xs), sorted(x for x in xs if x % 2 == 0), sorted(x for x in xs if x % 2 == 1)), {LISTS})""",
         solution="""# w = where the next even goes: xs[:w] are the evens read so far; starts at 0
 # r = the item being read: xs[w:r] are the odds read so far, and xs[r:] is unread
@@ -214,6 +220,7 @@ def evens_first(xs):
         notes="No clean Pythonic form does this in place in one pass. `xs.sort(key=lambda x: x % 2)` gives the same two groups and keeps both orders, and it does a full sort's work to get them.",
     ),
     "two-below": Exercise(
+        spec={"sig": "below_first(xs: list[int], t: int) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "-10 <= t <= 10"], "in_place": ["xs"]},
         rating=2,
         section=S1,
         prompt="Write `below_first(xs, t)`: in place, move the items below `t` in front of the others, and return the boundary. `[5, 1, 4, 2]` with `t = 3` can become `[1, 2, 4, 5]`, with a return of 2. The order inside a group isn't checked.\n\nOne thing changes: the test comes from an argument. First, one line for the write index and one for the read index.",
@@ -241,6 +248,11 @@ xs = []
 assert below_first(xs, 3) == 0
 assert xs == []
 
+xs = [-1, 4, -6]
+assert below_first(xs, -2) == 1
+assert xs[0] == -6
+assert sorted(xs[1:]) == [-1, 4]
+
 against(lambda xs, t: (lambda w: (w, sorted(xs[:w]), sorted(xs[w:])))(below_first(xs, t)), lambda xs, t: (sum(x < t for x in xs), sorted(x for x in xs if x < t), sorted(x for x in xs if x >= t)), {LISTS_T})""",
         solution="""# w = where the next small item goes: xs[:w] are the items below t read so far; starts at 0
 # r = the item being read: xs[w:r] are the items not below t read so far, and xs[r:] is unread
@@ -254,6 +266,7 @@ def below_first(xs, t):
         notes="Only the test changed. An item equal to `t` is not below it, so it stays in the back group. The line for `w` says which group the test is for.",
     ),
     "two-below-in": Exercise(
+        spec={"sig": "below_first_in(xs: list[int], lo: int, hi: int, t: int) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "0 <= lo <= hi <= len(xs)", "-10 <= t <= 10"], "in_place": ["xs"]},
         rating=2,
         section=S1,
         prompt="Write `below_first_in(xs, lo, hi, t)`: do the same to the half-open stretch `xs[lo:hi]` only, and leave the rest of `xs` alone. Return the index where the stretch's other items start. That is an index into `xs`, somewhere from `lo` to `hi`.\n\nOne thing changes: the stretch doesn't have to start at 0 or end at `n`. First, one line for the write index and one for the read index; each needs its starting value.",
@@ -285,6 +298,10 @@ assert xs[:2] == [5, 1]
 xs = []
 assert below_first_in(xs, 0, 0, 3) == 0
 
+xs = [-5, 3, -1, -8]
+assert below_first_in(xs, 1, 4, 0) == 3
+assert xs == [-5, -1, -8, 3]
+
 against(lambda xs, lo, hi, t: (lambda w: (w, xs[:lo], sorted(xs[lo:w]), sorted(xs[w:hi]), xs[hi:]))(below_first_in(xs, lo, hi, t)), lambda xs, lo, hi, t: (lo + sum(x < t for x in xs[lo:hi]), xs[:lo], sorted(x for x in xs[lo:hi] if x < t), sorted(x for x in xs[lo:hi] if x >= t), xs[hi:]), {STRETCH_T})""",
         solution="""# w = where the next small item goes: xs[lo:w] are the items below t read so far; starts at lo
 # r = the item being read: xs[w:r] are the others read so far, and xs[r:hi] is unread; starts at lo
@@ -300,6 +317,7 @@ def below_first_in(xs, lo, hi, t):
     ),
     # ---------- 2. A group that grows at the back ----------
     "back-large": Exercise(
+        spec={"sig": "large_last(xs: list[int], t: int) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "-10 <= t <= 10"], "in_place": ["xs"]},
         rating=3,
         section=S2,
         prompt="Write `large_last(xs, t)`: in place, move the items above `t` behind the others, with the loop above, and return the index where they start. After `hi = large_last(xs, t)`, `xs[hi:]` holds every item above `t` and `xs[:hi]` holds the rest. The order inside a group isn't checked. First, one line for `r`, one for `hi` and one for the stretch between them.",
@@ -331,6 +349,10 @@ xs = []
 assert large_last(xs, 4) == 0
 assert xs == []
 
+xs = [-2, 3, -7]
+assert large_last(xs, -3) == 1
+assert xs == [-7, 3, -2]
+
 against(lambda xs, t: (lambda hi: (hi, sorted(xs[:hi]), sorted(xs[hi:])))(large_last(xs, t)), lambda xs, t: (sum(x <= t for x in xs), sorted(x for x in xs if x <= t), sorted(x for x in xs if x > t)), {LISTS_T})""",
         solution="""# r  = the item being read: xs[:r] has been read and holds nothing above t; starts at 0
 # hi = where the back group starts: xs[hi:] are all above t; starts at n, an empty group
@@ -347,6 +369,7 @@ def large_last(xs, t):
         notes="No clean Pythonic form: the read index has to stay put on some passes, and a `for` loop can't do that. When `r` is the last unread slot and its item is large, `hi` steps onto `r` and the swap is a slot with itself.",
     ),
     "back-zeros": Exercise(
+        spec={"sig": "zeros_last(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"], "in_place": ["xs"]},
         rating=3,
         section=S2,
         prompt="Write `zeros_last(xs)`: in place, move every 0 behind the other items, and return the index where the zeros start. The others don't have to keep their order.\n\nOne thing changes: the test. First, one line for the read index, one for the back group's index and one for the stretch between them.",
@@ -379,6 +402,10 @@ xs = []
 assert zeros_last(xs) == 0
 assert xs == []
 
+xs = [0, -4, 0, -1]
+assert zeros_last(xs) == 2
+assert xs == [-1, -4, 0, 0]
+
 against(lambda xs: (lambda hi: (hi, sorted(xs[:hi]), xs[hi:]))(zeros_last(xs)), lambda xs: (sum(x != 0 for x in xs), sorted(x for x in xs if x != 0), [0] * xs.count(0)), {SMALL})""",
         solution="""# r  = the item being read: xs[:r] has been read and holds no 0; starts at 0
 # hi = where the zeros start: xs[hi:] are all 0s; starts at n, an empty group
@@ -396,9 +423,10 @@ def zeros_last(xs):
     ),
     # ---------- 3. Three groups, the plain ways ----------
     "three-count": Exercise(
+        spec={"sig": "sort_colors_count(xs: list[int]) -> None", "where": ["0 <= len(xs) <= 10", "0 <= xs[i] <= 2"], "in_place": ["xs"]},
         rating=2,
         section=S3,
-        prompt="`xs` holds only 0s, 1s and 2s. Write `sort_colors_count(xs)`: in place, make it the 0s, then the 1s, then the 2s, by counting and then writing, with the loops above. It returns nothing, and it doesn't call `sort` or `sorted`. First, one line for `counts` and one for the slot being written.",
+        prompt="Write `sort_colors_count(xs)`: in place, make it the 0s, then the 1s, then the 2s, by counting and then writing, with the loops above. It doesn't call `sort` or `sorted`. First, one line for `counts` and one for the slot being written.",
         setup="",
         tests=f"""xs = [2, 0, 1, 2, 0]
 sort_colors_count(xs)
@@ -440,9 +468,10 @@ def sort_colors_count(xs):
         notes="The color is used as an index into `counts`, which works because the colors are exactly 0, 1 and 2. The Pythonic form reads the list three times to count and builds a second list before copying it back.",
     ),
     "three-twice": Exercise(
+        spec={"sig": "sort_colors_twice(xs: list[int]) -> None", "where": ["0 <= len(xs) <= 10", "0 <= xs[i] <= 2"], "in_place": ["xs"]},
         rating=3,
         section=S3,
-        prompt="`xs` holds only 0s, 1s and 2s. Write `sort_colors_twice(xs)`: the same result, by calling your `below_first_in` twice. It returns nothing.\n\nOne thing changes: the items are moved, not rewritten. First, one line saying what the first call leaves in `xs` and what it returns, and one naming the stretch the second call works on.",
+        prompt="Write `sort_colors_twice(xs)`: the same result, by calling your `below_first_in` twice.\n\nOne thing changes: the items are moved, not rewritten. First, one line saying what the first call leaves in `xs` and what it returns, and one naming the stretch the second call works on.",
         setup="",
         requires=("two-below-in",),
         tests=f"""xs = [2, 0, 1, 2, 0]
@@ -482,9 +511,10 @@ def sort_colors_twice(xs):
     ),
     # ---------- 4. Three groups in one pass ----------
     "flag-colors": Exercise(
+        spec={"sig": "sort_colors(xs: list[int]) -> None", "where": ["0 <= len(xs) <= 10", "0 <= xs[i] <= 2"], "in_place": ["xs"]},
         rating=4,
         section=S4,
-        prompt="`xs` holds only 0s, 1s and 2s. Write `sort_colors(xs)`: in place, make it the 0s, then the 1s, then the 2s, in one pass with the loop above. It returns nothing, and it uses no counting, no `sort` or `sorted`, and no second list. First, one line each for `lo`, `mid` and `hi`, and one for the unread stretch.",
+        prompt="Write `sort_colors(xs)`: in place, make it the 0s, then the 1s, then the 2s, in one pass with the loop above. It uses no counting, no `sort` or `sorted`, and no second list. First, one line each for `lo`, `mid` and `hi`, and one for the unread stretch.",
         setup="",
         tests=f"""xs = [2, 0, 1, 2, 0]
 sort_colors(xs)
@@ -540,9 +570,10 @@ def sort_colors(xs):
         notes="No clean Pythonic form: `mid` has to stay put after a 2. `[1, 2, 0]` is the case that catches a `mid` that moves after the swap to the back: the 0 that comes back is never read.",
     ),
     "flag-bounds": Exercise(
+        spec={"sig": "color_bounds(xs: list[int]) -> tuple[int, int]", "where": ["0 <= len(xs) <= 10", "0 <= xs[i] <= 2"], "in_place": ["xs"]},
         rating=3,
         section=S4,
-        prompt="`xs` holds only 0s, 1s and 2s. Write `color_bounds(xs)`: sort it in place in one pass, as `sort_colors` does, and return `(lo, hi)` so that `xs[lo:hi]` is exactly the 1s. `[2, 0, 1, 2, 0]` becomes `[0, 0, 1, 2, 2]` and the return is `(2, 3)`.\n\nOne thing changes: what it returns. First, the same four lines; the return comes straight from them.",
+        prompt="Write `color_bounds(xs)`: sort it in place in one pass, as `sort_colors` does, and return `(lo, hi)` so that `xs[lo:hi]` is exactly the 1s. `[2, 0, 1, 2, 0]` becomes `[0, 0, 1, 2, 2]` and the return is `(2, 3)`.\n\nOne thing changes: what it returns. First, the same four lines; the return comes straight from them.",
         setup="",
         tests=f"""xs = [2, 0, 1, 2, 0]
 assert color_bounds(xs) == (2, 3)
@@ -589,6 +620,7 @@ def color_bounds(xs):
         notes="At the end `mid == hi`, so `(lo, mid)` is the same pair. Nothing is adjusted on the way out: `lo` is where the 1s start and `hi` is where they stop, because that is what the lines say they are.",
     ),
     "flag-pivot": Exercise(
+        spec={"sig": "three_way(xs: list[int], t: int) -> tuple[int, int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "-10 <= t <= 10"], "in_place": ["xs"]},
         rating=3,
         section=S4,
         prompt="Write `three_way(xs, t)`: in place and in one pass, put the items below `t` first, then the items equal to `t`, then the items above `t`. Return `(lo, hi)` so that `xs[lo:hi]` is exactly the items equal to `t`. The order inside the first and last groups isn't checked.\n\nOne thing changes: the three groups come from comparing with `t`, not from the colors 0, 1 and 2. First, the four lines, reworded for these groups.",
@@ -620,6 +652,10 @@ assert sorted(xs) == [1, 7, 8]
 xs = []
 assert three_way(xs, 3) == (0, 0)
 
+xs = [-1, -5, 2, -5]
+assert three_way(xs, -5) == (0, 2)
+assert xs == [-5, -5, 2, -1]
+
 against(lambda xs, t: (lambda b: (b, sorted(xs[:b[0]]), xs[b[0]:b[1]], sorted(xs[b[1]:])))(three_way(xs, t)), lambda xs, t: ((sum(x < t for x in xs), sum(x <= t for x in xs)), sorted(x for x in xs if x < t), [t] * xs.count(t), sorted(x for x in xs if x > t)), {LISTS_T})""",
         solution="""# lo  = where the next small item goes: xs[:lo] are all below t; starts at 0
 # mid = the item being read: xs[lo:mid] are all equal to t; starts at 0
@@ -641,9 +677,10 @@ def three_way(xs, t):
         notes="The same loop with three different tests. `t` doesn't have to be in the list: then the middle group is empty and `lo == hi`. This is the three-way split a quicksort uses when many items are equal.",
     ),
     "flag-pairs": Exercise(
+        spec={"sig": "sort_pairs(pairs: list[tuple[int, str]]) -> None", "where": ["0 <= len(pairs) <= 10", "0 <= pairs[i][0] <= 2"], "in_place": ["pairs"]},
         rating=3,
         section=S4,
-        prompt="`pairs` holds `(color, name)` pairs, and each color is 0, 1 or 2. Write `sort_pairs(pairs)`: in place and in one pass, put the pairs with color 0 first, then color 1, then color 2. Every pair must still be in the list, whole. It returns nothing.\n\nOne thing changes: an item is more than its color, so nothing can be rewritten from a count. First, the four lines.",
+        prompt="`pairs` holds `(color, name)` pairs. Write `sort_pairs(pairs)`: in place and in one pass, put the pairs with color 0 first, then color 1, then color 2. Every pair must still be in the list, whole.\n\nOne thing changes: an item is more than its color, so nothing can be rewritten from a count. First, the four lines.",
         setup="",
         tests=f"""ps = [(2, "a"), (0, "b"), (1, "c"), (0, "d")]
 sort_pairs(ps)
@@ -691,9 +728,10 @@ def sort_pairs(pairs):
     ),
     # ---------- 5. When the trick doesn't apply ----------
     "keep-order": Exercise(
+        spec={"sig": "grouped_in_order(pairs: list[tuple[int, str]]) -> list[tuple[int, str]]", "where": ["0 <= len(pairs) <= 10", "0 <= pairs[i][0] <= 2"]},
         rating=3,
         section=S5,
-        prompt="`pairs` holds `(color, name)` pairs, and each color is 0, 1 or 2. Write `grouped_in_order(pairs)`: a *new* list with the color-0 pairs first, then color 1, then color 2, with the three lists above. Inside each color the pairs keep the order they had in `pairs`, and `pairs` itself is left as it was. First, one line saying what the three lists hold.",
+        prompt="`pairs` holds `(color, name)` pairs. Write `grouped_in_order(pairs)`: a *new* list with the color-0 pairs first, then color 1, then color 2, with the three lists above. Inside each color the pairs keep the order they had in `pairs`. First, one line saying what the three lists hold.",
         setup="",
         tests=f"""ps = [(2, "a"), (1, "b"), (1, "c")]
 assert grouped_in_order(ps) == [(1, "b"), (1, "c"), (2, "a")]
@@ -727,9 +765,10 @@ def grouped_in_order(pairs):
         notes="The Pythonic form fits because Python's sort is stable: pairs with equal keys keep their order. It compares more than three appends need to, and it says the same thing in one line.",
     ),
     "keep-pivot": Exercise(
+        spec={"sig": "stable_three_way(xs: list[int], t: int) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "-10 <= t <= 10"]},
         rating=3,
         section=S5,
-        prompt="Write `stable_three_way(xs, t)`: a *new* list with the items below `t` first, then the items equal to `t`, then the items above `t`, each group in the order it had in `xs`. `stable_three_way([5, 1, 4, 2, 3], 3)` is `[1, 2, 3, 5, 4]`. `xs` itself is left as it was.\n\nOne thing changes: the groups come from comparing with `t`. First, one line saying what the three lists hold.",
+        prompt="Write `stable_three_way(xs, t)`: a *new* list with the items below `t` first, then the items equal to `t`, then the items above `t`, each group in the order it had in `xs`. `stable_three_way([5, 1, 4, 2, 3], 3)` is `[1, 2, 3, 5, 4]`.\n\nOne thing changes: the groups come from comparing with `t`. First, one line saying what the three lists hold.",
         setup="",
         tests=f"""assert stable_three_way([5, 1, 4, 2, 3], 3) == [1, 2, 3, 5, 4]
 
@@ -747,6 +786,8 @@ assert unchanged(stable_three_way, [5, 1, 4], 4) == [1, 4, 5]
 
 xs = [1]
 assert stable_three_way(xs, 1) is not xs
+
+assert stable_three_way([-2, 4, -7, 0], 0) == [-2, -7, 0, 4]
 
 against(stable_three_way, lambda xs, t: [x for x in xs if x < t] + [x for x in xs if x == t] + [x for x in xs if x > t], {LISTS_T})""",
         solution="""# below, equal, above = the items of each group read so far, each in reading order

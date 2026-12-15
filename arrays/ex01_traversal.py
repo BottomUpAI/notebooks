@@ -51,6 +51,7 @@ SMALL_V = "lambda r: ([r.randint(0, 3) for _ in range(r.randint(0, 12))], r.rand
 EXERCISES = {
     # ---------- 1. By value ----------
     "by-value": Exercise(
+        spec={"sig": "count_above(temps: list[int], t: int) -> int", "where": ["0 <= len(temps) <= 10", "0 <= temps[i] <= 100", "0 <= t <= 100"]},
         rating=2,
         section=S[0],
         prompt="Write `count_above(temps, t)`, the number of readings above `t`.",
@@ -73,6 +74,7 @@ assert count_above([], 0) == 0""",
         notes="A count is a sum of comparisons: True counts as 1.",
     ),
     "by-value-sum": Exercise(
+        spec={"sig": "total_above(temps: list[int], t: int) -> int", "where": ["0 <= len(temps) <= 20", "-100 <= temps[i] <= 100", "-100 <= t <= 100"]},
         rating=2,
         section=S[0],
         prompt="Write `total_above(temps, t)`, the sum of the readings above `t`.",
@@ -95,6 +97,7 @@ against(total_above, lambda xs, t: sum(x for x in xs if x > t), {INTS_T})""",
         notes="Same loop as count_above; only what you add changes: x instead of 1.",
     ),
     "by-value-between": Exercise(
+        spec={"sig": "count_between(temps: list[int], lo: int, hi: int) -> int", "where": ["0 <= len(temps) <= 20", "-100 <= temps[i] <= 100", "-100 <= lo <= hi <= 100"]},
         rating=2,
         section=S[0],
         prompt="Write `count_between(temps, lo, hi)`, the number of readings from `lo` to `hi`, both included.",
@@ -120,9 +123,10 @@ against(count_between, lambda xs, lo, hi: sum(lo <= x <= hi for x in xs), lambda
     ),
     # ---------- 2. By index ----------
     "by-index": Exercise(
+        spec={"sig": "clamp(temps: list[int], hi: int) -> None", "where": ["0 <= len(temps) <= 10", "0 <= temps[i] <= 100", "0 <= hi <= 100"], "in_place": ["temps"]},
         rating=2,
         section=S[1],
-        prompt="Write `clamp(temps, hi)`. It changes the list in place, replacing every reading above `hi` with `hi`, and returns nothing.",
+        prompt="Write `clamp(temps, hi)`: replace every reading above `hi` with `hi`.",
         setup=TEMPS,
         tests="""xs = [61, 64, 59, 70, 72, 68]
 clamp(xs, 65)
@@ -140,9 +144,10 @@ assert clamp([1], 0) is None""",
         notes="A value loop can't do this: `x = hi` rebinds the name x, not the slot in the list. No comprehension either: it changes the list in place.",
     ),
     "by-index-floor": Exercise(
+        spec={"sig": "raise_floor(temps: list[int], lo: int) -> None", "where": ["0 <= len(temps) <= 10", "0 <= temps[i] <= 100", "0 <= lo <= 100"], "in_place": ["temps"]},
         rating=2,
         section=S[1],
-        prompt="Write `raise_floor(temps, lo)`. In place, every reading below `lo` becomes `lo`. It returns nothing.",
+        prompt="Write `raise_floor(temps, lo)`: every reading below `lo` becomes `lo`.",
         setup=TEMPS,
         tests="""xs = [61, 64, 59, 70]
 raise_floor(xs, 62)
@@ -164,9 +169,10 @@ assert raise_floor([1], 5) is None""",
         notes="clamp with the comparison flipped.",
     ),
     "by-index-shift": Exercise(
+        spec={"sig": "shift(temps: list[int], d: int) -> None", "where": ["0 <= len(temps) <= 10", "0 <= temps[i] <= 100", "-10 <= d <= 10"], "in_place": ["temps"]},
         rating=2,
         section=S[1],
-        prompt="Write `shift(temps, d)`. In place, add `d` to every reading. It returns nothing.",
+        prompt="Write `shift(temps, d)`: add `d` to every reading.",
         setup=TEMPS,
         tests="""xs = [1, 2, 3]
 shift(xs, -1)
@@ -184,6 +190,7 @@ assert shift([1], 1) is None""",
     ),
     # ---------- 3. Index and value together ----------
     "enumerate": Exercise(
+        spec={"sig": "indices_above(temps: list[int], t: int) -> list[int]", "where": ["0 <= len(temps) <= 10", "0 <= temps[i] <= 100", "0 <= t <= 100"]},
         rating=2,
         section=S[2],
         prompt="Write `indices_above(temps, t)`, a list of the indices whose reading is above `t`.",
@@ -204,6 +211,7 @@ assert indices_above([], 0) == []""",
         notes="enumerate gives (index, value) pairs: no temps[i] lookups. It's a filter (each index goes in or out on its own), so a comprehension fits.",
     ),
     "enumerate-of": Exercise(
+        spec={"sig": "indices_of(xs: list[int], v: int) -> list[int]", "where": ["0 <= len(xs) <= 20", "0 <= xs[i] <= 5", "0 <= v <= 5"]},
         rating=2,
         section=S[2],
         prompt="Write `indices_of(xs, v)`, a list of every index where `xs` holds `v`.",
@@ -226,6 +234,7 @@ against(indices_of, lambda xs, v: [i for i in range(len(xs)) if xs[i] == v], {SM
         notes="xs.index(v) finds only the first one.",
     ),
     "enumerate-pairs": Exercise(
+        spec={"sig": "pairs_above(temps: list[int], t: int) -> list[tuple[int, int]]", "where": ["0 <= len(temps) <= 10", "0 <= temps[i] <= 100", "0 <= t <= 100"]},
         rating=2,
         section=S[2],
         prompt="Write `pairs_above(temps, t)`, a list of `(day, reading)` tuples for the readings above `t`.",
@@ -247,6 +256,7 @@ assert pairs_above([], 0) == []""",
     ),
     # ---------- 4. Values, backwards ----------
     "reverse-values": Exercise(
+        spec={"sig": "newest_first_above(temps: list[int], t: int) -> list[int]", "where": ["0 <= len(temps) <= 10", "0 <= temps[i] <= 100", "0 <= t <= 100"]},
         rating=2,
         section=S[3],
         prompt="Write `newest_first_above(temps, t)`, the readings above `t`, newest first.",
@@ -267,9 +277,10 @@ assert newest_first_above([], 0) == []""",
         notes="reversed(xs) walks backwards without copying (xs[::-1] builds a new list). It's a filter, so a comprehension fits.",
     ),
     "reverse-values-all": Exercise(
+        spec={"sig": "newest_first(temps: list[int]) -> list[int]", "where": ["0 <= len(temps) <= 10", "0 <= temps[i] <= 100"]},
         rating=2,
         section=S[3],
-        prompt="Write `newest_first(temps)`, a new list of every reading, newest first. Leave `temps` as it was.",
+        prompt="Write `newest_first(temps)`, a new list of every reading, newest first.",
         setup=TEMPS,
         tests="""assert unchanged(newest_first, temps) == [68, 72, 70, 59, 64, 61]
 
@@ -286,6 +297,7 @@ assert newest_first([]) == []""",
         notes="The slice is the canonical reversed copy. `list(reversed(temps))` gives the same list and follows from this section, but it's not what experienced Python programmers write: reversed() only saves memory when you walk the values without keeping them. temps.reverse() would flip the caller's list in place and return None.",
     ),
     "reverse-values-capped": Exercise(
+        spec={"sig": "newest_first_capped(temps: list[int], hi: int) -> list[int]", "where": ["0 <= len(temps) <= 10", "0 <= temps[i] <= 100", "0 <= hi <= 100"]},
         rating=2,
         section=S[3],
         prompt="Write `newest_first_capped(temps, hi)`: every reading, newest first, with any reading above `hi` given as `hi`.",
@@ -309,6 +321,7 @@ assert newest_first_capped([], 0) == []""",
     ),
     # ---------- 5. Index, backwards ----------
     "reverse-index": Exercise(
+        spec={"sig": "last_above(temps: list[int], t: int) -> int", "where": ["0 <= len(temps) <= 10", "0 <= temps[i] <= 100", "0 <= t <= 100"]},
         rating=2,
         section=S[4],
         prompt="Write `last_above(temps, t)`, the index of the last reading above `t`, or `-1`.",
@@ -328,6 +341,7 @@ assert last_above([], 0) == -1""",
         notes="Start at len - 1, stop *before* -1 (so index 0 is included), step -1. No comprehension: it stops early.",
     ),
     "reverse-index-of": Exercise(
+        spec={"sig": "last_index_of(xs: list[int], v: int) -> int", "where": ["0 <= len(xs) <= 20", "0 <= xs[i] <= 5", "0 <= v <= 5"]},
         rating=2,
         section=S[4],
         prompt="Write `last_index_of(xs, v)`, the index of the last `v` in `xs`, or `-1`.",
@@ -349,6 +363,7 @@ against(last_index_of, lambda xs, v: max((i for i, x in enumerate(xs) if x == v)
         notes="Searching from the end means the first hit is the last one.",
     ),
     "reverse-index-all": Exercise(
+        spec={"sig": "indices_newest_first_above(temps: list[int], t: int) -> list[int]", "where": ["0 <= len(temps) <= 10", "0 <= temps[i] <= 100", "0 <= t <= 100"]},
         rating=2,
         section=S[4],
         prompt="Write `indices_newest_first_above(temps, t)`, the indices of the readings above `t`, last day first.",
@@ -372,6 +387,7 @@ assert indices_newest_first_above([], 0) == []""",
     ),
     # ---------- 6. Neighbors ----------
     "adjacent-pairs": Exercise(
+        spec={"sig": "rises(temps: list[int]) -> int", "where": ["0 <= len(temps) <= 10", "0 <= temps[i] <= 100"]},
         rating=2,
         section=S[5],
         prompt="Write `rises(temps)`, the number of days warmer than the day before.",
@@ -394,6 +410,7 @@ assert rises([]) == 0""",
         notes="zip stops at the shorter list, so there's no off-by-one to guard. itertools.pairwise(temps) does the same without the slice copy.",
     ),
     "adjacent-diffs": Exercise(
+        spec={"sig": "changes(temps: list[int]) -> list[int]", "where": ["0 <= len(temps) <= 10", "0 <= temps[i] <= 100"]},
         rating=2,
         section=S[5],
         prompt="Write `changes(temps)`, the list of day-to-day changes: each reading minus the one before it.",
@@ -413,6 +430,7 @@ assert changes([]) == []""",
         notes="One shorter than the input: n readings have n - 1 gaps.",
     ),
     "adjacent-peaks": Exercise(
+        spec={"sig": "peaks(temps: list[int]) -> int", "where": ["0 <= len(temps) <= 10", "0 <= temps[i] <= 100"]},
         rating=2,
         section=S[5],
         prompt="Write `peaks(temps)`, the number of days warmer than both the day before and the day after. The first and last days don't count.",
@@ -438,6 +456,7 @@ assert peaks([]) == 0""",
     ),
     # ---------- 7. Carrying state ----------
     "running-total": Exercise(
+        spec={"sig": "running(xs: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "-100 <= xs[i] <= 100"]},
         rating=2,
         section=S[6],
         prompt="Write `running(xs)`, the list of running sums. For `[1, 2, 3, 4]` that's `[1, 3, 6, 10]`.",
@@ -445,6 +464,8 @@ assert peaks([]) == 0""",
         tests="""assert running([1, 2, 3, 4]) == [1, 3, 6, 10]
 
 assert running([]) == []
+
+assert running([3, -5, 1]) == [3, -2, -1]
 
 assert running(temps)[-1] == sum(temps)""",
         solution="""def running(xs):
@@ -460,9 +481,10 @@ def running(xs):
         notes="No comprehension: each step depends on the one before. The library has it, though. This loop comes back as prefix sums.",
     ),
     "state-max": Exercise(
+        spec={"sig": "warmest(temps: list[int]) -> int", "where": ["1 <= len(temps) <= 20", "-100 <= temps[i] <= 100"]},
         rating=2,
         section=S[6],
-        prompt="Write `warmest(temps)`, the highest reading, without `max()`. `temps` is never empty.",
+        prompt="Write `warmest(temps)`, the highest reading, without `max()`.",
         setup=TEMPS,
         tests=f"""assert warmest(temps) == 72
 
@@ -482,6 +504,7 @@ against(warmest, max, {NONEMPTY})""",
         notes="Start from the first reading, not 0: 0 is wrong when every reading is negative. The Pythonic form breaks this exercise's rule on purpose: in real code it's just max(temps). There's no clean Pythonic form without max(): sorted(temps)[-1] sorts the whole list, O(n log n), to read one value, and functools.reduce is this loop in disguise.",
     ),
     "state-running-max": Exercise(
+        spec={"sig": "running_max(xs: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 20", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S[6],
         prompt="Write `running_max(xs)`, the warmest reading so far at each step. For `[1, 3, 2, 5]` that's `[1, 3, 3, 5]`.",
@@ -510,6 +533,7 @@ def running_max(xs):
     ),
     # ---------- 8. Stopping early ----------
     "first-match": Exercise(
+        spec={"sig": "first_above(temps: list[int], t: int) -> int", "where": ["0 <= len(temps) <= 10", "0 <= temps[i] <= 100", "0 <= t <= 100"]},
         rating=2,
         section=S[7],
         prompt="Write `first_above(temps, t)`, the index of the first reading above `t`, or `-1`.",
@@ -531,6 +555,7 @@ assert first_above([], 0) == -1""",
         notes="Return stops at the first hit. A list comprehension can't stop early, but next() over a generator takes just the first match, with -1 as the default.",
     ),
     "early-any": Exercise(
+        spec={"sig": "any_freezing(temps: list[int | None]) -> bool", "where": ["0 <= len(temps) <= 10", {"text": "0 <= temps[i] <= 100, except that items after the first one at or below 32 may be None", "check": "all(x is None or 0 <= x <= 100 for x in temps) and (None not in temps or any(x <= 32 for x in temps[:temps.index(None)]))"}]},
         rating=2,
         section=S[7],
         prompt="Write `any_freezing(temps)`: `True` if any reading is 32 or below, else `False`. Stop looking once you know.",
@@ -554,6 +579,7 @@ assert any_freezing([30, None]) is True""",
         notes="The None case checks that you stopped: comparing None to 32 raises. any() over a generator stops at the first True.",
     ),
     "early-all": Exercise(
+        spec={"sig": "all_above(temps: list[int | None], t: int) -> bool", "where": ["0 <= len(temps) <= 10", {"text": "0 <= temps[i] <= 100, except that items after the first one at or below t may be None", "check": "all(x is None or 0 <= x <= 100 for x in temps) and (None not in temps or any(x <= t for x in temps[:temps.index(None)]))"}, "0 <= t <= 100"]},
         rating=2,
         section=S[7],
         prompt="Write `all_above(temps, t)`: `True` if every reading is above `t`, else `False`. Stop looking once you know.",
@@ -576,6 +602,7 @@ assert all_above([], 0) is True""",
     ),
     # ---------- 9. Steps ----------
     "every-other": Exercise(
+        spec={"sig": "every_other(xs: list[int], start: int) -> list[int]", "where": ["0 <= len(xs) <= 10", "0 <= xs[i] <= 100", "0 <= start <= len(xs)"]},
         rating=1,
         section=S[8],
         prompt="Write `every_other(xs, start)`, the readings at `start`, `start + 2`, and so on.",
@@ -590,6 +617,7 @@ assert every_other([], 0) == []""",
         notes="Here the slice is the atom, not a shortcut for a loop: xs[start:stop:step], any part can be left out, and a negative step walks backwards.",
     ),
     "step-kth": Exercise(
+        spec={"sig": "every_kth(xs: list[int], k: int) -> list[int]", "where": ["0 <= len(xs) <= 10", "0 <= xs[i] <= 10", "1 <= k <= 10"]},
         rating=1,
         section=S[8],
         prompt="Write `every_kth(xs, k)`, the items at index 0, `k`, `2k`, and so on.",
@@ -606,6 +634,7 @@ assert every_kth([], 2) == []""",
         notes="Start and stop left out; the step can be any variable.",
     ),
     "step-backwards": Exercise(
+        spec={"sig": "backwards_every_other(xs: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "0 <= xs[i] <= 10"]},
         rating=1,
         section=S[8],
         prompt="Write `backwards_every_other(xs)`: the last item, then every other one going back toward the start.",

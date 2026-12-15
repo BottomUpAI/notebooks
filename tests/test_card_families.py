@@ -57,3 +57,13 @@ def test_front_names_the_function_and_setup_defines_the_list():
 def test_instances_differ_across_reviews():
     rng = random.Random(4)
     assert len({card_families.by_value(rng)["front"] for _ in range(40)}) > 15
+
+
+def test_every_by_value_combination_agrees_with_its_block():
+    """The given block (tools/dsa_spec.py) holds for every instance, across a few seeds."""
+    import dsa_spec
+    for seed in range(5):
+        for inst in card_families.by_value_all(random.Random(seed)):
+            loop, _ = _forms(inst["solution"])
+            assert inst["front"].startswith("```\n")
+            assert dsa_spec.problems(inst["spec"], inst["setup"], loop, inst["tests"]) == [], inst["front"]

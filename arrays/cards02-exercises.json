@@ -14,6 +14,13 @@
    "src::notebook-exercise"
   ],
   "pythonic": "def total(xs):\n    return sum(xs)",
+  "spec": {
+   "sig": "total(xs: list[int]) -> int",
+   "where": [
+    "0 <= len(xs) <= 20",
+    "-10 <= xs[i] <= 10"
+   ]
+  },
   "rating": 2
  },
  {
@@ -31,6 +38,13 @@
    "src::notebook-exercise"
   ],
   "pythonic": "def sum_every_third(xs):\n    return sum(xs[::3])",
+  "spec": {
+   "sig": "sum_every_third(xs: list[int]) -> int",
+   "where": [
+    "0 <= len(xs) <= 20",
+    "-10 <= xs[i] <= 10"
+   ]
+  },
   "rating": 2
  },
  {
@@ -48,13 +62,20 @@
    "src::notebook-exercise"
   ],
   "pythonic": "def first_negative(xs):\n    return next((i for i, x in enumerate(xs) if x < 0), -1)",
+  "spec": {
+   "sig": "first_negative(xs: list[int]) -> int",
+   "where": [
+    "0 <= len(xs) <= 20",
+    "-10 <= xs[i] <= 10"
+   ]
+  },
   "rating": 2
  },
  {
   "front": "Write `matches(a, b)`: how many positions `i` have `a[i] == b[i]`, comparing only as far as the shorter list goes.",
   "setup": "",
   "solution": "def matches(a, b):\n    n = 0\n    i = 0\n    while i < len(a) and i < len(b):\n        if a[i] == b[i]:\n            n += 1\n        i += 1\n    return n",
-  "tests": "assert matches([1, 2, 3], [1, 0, 3, 4]) == 2\n\nassert matches([], [1]) == 0\n\nassert matches([7], [7]) == 1\n\nagainst(matches, lambda a, b: sum(x == y for x, y in zip(a, b)), lambda r: ([r.randint(0, 2) for _ in range(r.randint(0, 8))], [r.randint(0, 2) for _ in range(r.randint(0, 8))]))",
+  "tests": "assert matches([1, 2, 3], [1, 0, 3, 4]) == 2\n\nassert matches([], [1]) == 0\n\nassert matches([7], [7]) == 1\n\nassert matches([1], []) == 0\n\nagainst(matches, lambda a, b: sum(x == y for x, y in zip(a, b)), lambda r: ([r.randint(0, 2) for _ in range(r.randint(0, 8))], [r.randint(0, 2) for _ in range(r.randint(0, 8))]))",
   "notes": "Two bounds, one condition. zip does the same: it stops at the shorter list.",
   "source": "dsa/arrays/02-while-loops",
   "tags": [
@@ -65,6 +86,15 @@
    "src::notebook-exercise"
   ],
   "pythonic": "def matches(a, b):\n    return sum(x == y for x, y in zip(a, b))",
+  "spec": {
+   "sig": "matches(a: list[int], b: list[int]) -> int",
+   "where": [
+    "0 <= len(a) <= 10",
+    "0 <= a[i] <= 10",
+    "0 <= len(b) <= 10",
+    "0 <= b[i] <= 10"
+   ]
+  },
   "rating": 2
  },
  {
@@ -81,6 +111,17 @@
    "atom::advance-while",
    "src::notebook-exercise"
   ],
+  "spec": {
+   "sig": "next_word_start(s: str, i: int) -> int",
+   "where": [
+    "0 <= len(s) <= 10",
+    {
+     "text": "s holds letters and spaces",
+     "check": "all(c == ' ' or c.isalpha() for c in s)"
+    },
+    "0 <= i <= len(s)"
+   ]
+  },
   "rating": 2
  },
  {
@@ -97,6 +138,13 @@
    "atom::advance-while",
    "src::notebook-exercise"
   ],
+  "spec": {
+   "sig": "digits_end(s: str, i: int) -> int",
+   "where": [
+    "1 <= len(s) <= 10",
+    "0 <= i < len(s)"
+   ]
+  },
   "rating": 2
  },
  {
@@ -113,6 +161,16 @@
    "atom::move-left-current",
    "src::notebook-exercise"
   ],
+  "spec": {
+   "sig": "last_nonspace(s: str) -> int",
+   "where": [
+    "0 <= len(s) <= 10",
+    {
+     "text": "s holds letters and spaces",
+     "check": "all(c == ' ' or c.isalpha() for c in s)"
+    }
+   ]
+  },
   "rating": 2
  },
  {
@@ -129,6 +187,17 @@
    "atom::move-left-current",
    "src::notebook-exercise"
   ],
+  "spec": {
+   "sig": "before_run(xs: list[int], i: int) -> int",
+   "where": [
+    "1 <= len(xs) <= 20",
+    {
+     "text": "0 <= xs[k] <= 10",
+     "check": "all(0 <= v <= 10 for v in xs)"
+    },
+    "0 <= i < len(xs)"
+   ]
+  },
   "rating": 2
  },
  {
@@ -145,6 +214,13 @@
    "atom::move-left-current",
    "src::notebook-exercise"
   ],
+  "spec": {
+   "sig": "trailing_nines(digits: list[int]) -> int",
+   "where": [
+    "0 <= len(digits) <= 10",
+    "0 <= digits[i] <= 9"
+   ]
+  },
   "rating": 2
  },
  {
@@ -161,10 +237,21 @@
    "atom::move-left-peek",
    "src::notebook-exercise"
   ],
+  "spec": {
+   "sig": "run_start(xs: list[int], i: int) -> int",
+   "where": [
+    "1 <= len(xs) <= 20",
+    {
+     "text": "0 <= xs[k] <= 10",
+     "check": "all(0 <= v <= 10 for v in xs)"
+    },
+    "0 <= i < len(xs)"
+   ]
+  },
   "rating": 2
  },
  {
-  "front": "Write `word_start(s, i)`. `s[i]` is a letter, and words are separated by spaces. Return the index where that word begins.",
+  "front": "Write `word_start(s, i)`. Words are separated by spaces. Return the index where the word holding `s[i]` begins.",
   "setup": "",
   "solution": "def word_start(s, i):\n    j = i\n    while j > 0 and s[j - 1] != \" \":\n        j -= 1\n    return j",
   "tests": "assert word_start(\"hello world\", 8) == 6\n\nassert word_start(\"hello world\", 0) == 0\n\nassert word_start(\"hi\", 1) == 0\n\nassert word_start(\"a b\", 2) == 2\n\nagainst(word_start, lambda s, i: next((j + 1 for j in range(i - 1, -1, -1) if s[j] == \" \"), 0), lambda r: (s := \"\".join(r.choice(\" ab\") for _ in range(r.randint(0, 10))) + \"a\", r.choice([k for k, c in enumerate(s) if c != \" \"])))",
@@ -177,6 +264,21 @@
    "atom::move-left-peek",
    "src::notebook-exercise"
   ],
+  "spec": {
+   "sig": "word_start(s: str, i: int) -> int",
+   "where": [
+    "1 <= len(s) <= 20",
+    {
+     "text": "s holds letters and spaces",
+     "check": "all(c == ' ' or c.isalpha() for c in s)"
+    },
+    "0 <= i < len(s)",
+    {
+     "text": "s[i] != ' '",
+     "check": "s[i:i + 1] != ' '"
+    }
+   ]
+  },
   "rating": 2
  },
  {
@@ -194,6 +296,16 @@
    "src::notebook-exercise"
   ],
   "pythonic": "def trimmed_length(s):\n    return len(s.rstrip(\" \"))",
+  "spec": {
+   "sig": "trimmed_length(s: str) -> int",
+   "where": [
+    "0 <= len(s) <= 10",
+    {
+     "text": "s holds letters and spaces",
+     "check": "all(c == ' ' or c.isalpha() for c in s)"
+    }
+   ]
+  },
   "rating": 2
  },
  {
@@ -211,6 +323,13 @@
    "src::notebook-exercise"
   ],
   "pythonic": "from itertools import groupby\n\ndef count_runs(xs):\n    return sum(1 for _ in groupby(xs))",
+  "spec": {
+   "sig": "count_runs(xs: list[int]) -> int",
+   "where": [
+    "0 <= len(xs) <= 20",
+    "0 <= xs[i] <= 10"
+   ]
+  },
   "rating": 3
  },
  {
@@ -228,6 +347,13 @@
    "src::notebook-exercise"
   ],
   "pythonic": "from itertools import groupby\n\ndef compress(xs):\n    return [(k, len(list(g))) for k, g in groupby(xs)]",
+  "spec": {
+   "sig": "compress(xs: list[int]) -> list[tuple[int, int]]",
+   "where": [
+    "0 <= len(xs) <= 20",
+    "0 <= xs[i] <= 10"
+   ]
+  },
   "rating": 3
  },
  {
@@ -245,6 +371,13 @@
    "src::notebook-exercise"
   ],
   "pythonic": "from itertools import groupby\n\ndef longest_run(xs):\n    return max((len(list(g)) for _, g in groupby(xs)), default=0)",
+  "spec": {
+   "sig": "longest_run(xs: list[int]) -> int",
+   "where": [
+    "0 <= len(xs) <= 20",
+    "0 <= xs[i] <= 10"
+   ]
+  },
   "rating": 3
  },
  {
@@ -261,10 +394,17 @@
    "atom::invariants",
    "src::notebook-exercise"
   ],
+  "spec": {
+   "sig": "total_checked(xs: list[int]) -> int",
+   "where": [
+    "0 <= len(xs) <= 20",
+    "-10 <= xs[i] <= 10"
+   ]
+  },
   "rating": 2
  },
  {
-  "front": "Write `max_so_far(xs)` for a non-empty list: the largest value, starting from `best = xs[0]` and looping over the rest. Add the invariant as an assert.",
+  "front": "Write `max_so_far(xs)`: the largest value, starting from `best = xs[0]` and looping over the rest. Add the invariant as an assert.",
   "setup": "",
   "solution": "def max_so_far(xs):\n    best = xs[0]\n    i = 1\n    while i < len(xs):\n        assert best == max(xs[:i])\n        if xs[i] > best:\n            best = xs[i]\n        i += 1\n    return best",
   "tests": "assert max_so_far([3, 9, 2]) == 9\n\nassert max_so_far([5]) == 5\n\nassert max_so_far([-3, -1, -7]) == -1\n\nagainst(max_so_far, max, lambda r: ([r.randint(-9, 9) for _ in range(r.randint(1, 12))],))",
@@ -278,6 +418,13 @@
    "src::notebook-exercise"
   ],
   "pythonic": "def max_so_far(xs):\n    return max(xs)",
+  "spec": {
+   "sig": "max_so_far(xs: list[int]) -> int",
+   "where": [
+    "1 <= len(xs) <= 20",
+    "-10 <= xs[i] <= 10"
+   ]
+  },
   "rating": 2
  },
  {
@@ -295,6 +442,14 @@
    "src::notebook-exercise"
   ],
   "pythonic": "def count_below(xs, t):\n    return sum(x < t for x in xs)",
+  "spec": {
+   "sig": "count_below(xs: list[int], t: int) -> int",
+   "where": [
+    "0 <= len(xs) <= 20",
+    "-10 <= xs[i] <= 10",
+    "-10 <= t <= 10"
+   ]
+  },
   "rating": 2
  }
 ]

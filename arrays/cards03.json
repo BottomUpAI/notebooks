@@ -16,15 +16,31 @@
    {
     "front": "A runner's lap times are in `laps`. Write `prefix_below(laps, limit)`: how many laps in a row, from the first, were under `limit` seconds. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
     "setup": "laps = [58, 59, 61, 57]",
-    "tests": "assert prefix_below(laps, 60) == 2\n\nassert prefix_below(laps, 70) == 4\n\nassert prefix_below(laps, 50) == 0\n\nassert prefix_below([], 60) == 0"
+    "tests": "assert prefix_below(laps, 60) == 2\n\nassert prefix_below(laps, 70) == 4\n\nassert prefix_below(laps, 50) == 0\n\nassert prefix_below([], 60) == 0",
+    "spec": {
+     "sig": "prefix_below(laps: list[int], limit: int) -> int",
+     "where": [
+      "0 <= len(laps) <= 10",
+      "0 < laps[i] <= 100",
+      "0 < limit <= 100"
+     ]
+    }
    },
    {
     "front": "Write `prefix_below(xs, limit)` so that `xs[:prefix_below(xs, limit)]` is the longest opening stretch of `xs` with every item under `limit`.",
     "setup": "",
-    "tests": "assert prefix_below([3, 4, 5, 1], 5) == 2\n\nassert prefix_below([5], 5) == 0\n\nassert prefix_below([0, 0, 0], 1) == 3"
+    "tests": "assert prefix_below([3, 4, 5, 1], 5) == 2\n\nassert prefix_below([5], 5) == 0\n\nassert prefix_below([0, 0, 0], 1) == 3\n\nassert prefix_below([], 3) == 0"
    }
   ],
-  "rating": 2
+  "rating": 2,
+  "spec": {
+   "sig": "prefix_below(xs: list[int], limit: int) -> int",
+   "where": [
+    "0 <= len(xs) <= 10",
+    "0 <= xs[i] <= 10",
+    "0 <= limit <= 10"
+   ]
+  }
  },
  {
   "front": "Write `last_run_start(xs)`: the index where the final run of equal values in `xs` begins (0 for an empty list). Peek at the item before `j`. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
@@ -43,15 +59,28 @@
    {
     "front": "`moods` logs a mood word per day. Write `last_run_start(moods)`: the day the current streak (the run of the latest mood) began, or 0 if there's no log.",
     "setup": "moods = ['ok', 'good', 'good', 'good']",
-    "tests": "assert last_run_start(moods) == 1\n\nassert last_run_start(['bad', 'ok']) == 1\n\nassert last_run_start(['ok', 'ok']) == 0\n\nassert last_run_start([]) == 0"
+    "tests": "assert last_run_start(moods) == 1\n\nassert last_run_start(['bad', 'ok']) == 1\n\nassert last_run_start(['ok', 'ok']) == 0\n\nassert last_run_start([]) == 0",
+    "spec": {
+     "sig": "last_run_start(moods: list[str]) -> int",
+     "where": [
+      "0 <= len(moods) <= 10"
+     ]
+    }
    },
    {
     "front": "Write `last_run_start(xs)` so that `xs[last_run_start(xs):]` is the longest stretch at the end of `xs` made of one repeated value.",
     "setup": "",
-    "tests": "assert last_run_start([5, 6, 6]) == 1\n\nassert last_run_start([5, 6]) == 1\n\nassert last_run_start([9, 9]) == 0"
+    "tests": "assert last_run_start([5, 6, 6]) == 1\n\nassert last_run_start([5, 6]) == 1\n\nassert last_run_start([9, 9]) == 0\n\nassert last_run_start([]) == 0"
    }
   ],
-  "rating": 2
+  "rating": 2,
+  "spec": {
+   "sig": "last_run_start(xs: list[int]) -> int",
+   "where": [
+    "0 <= len(xs) <= 10",
+    "0 <= xs[i] <= 10"
+   ]
+  }
  },
  {
   "front": "Write `trailing_negatives(xs)`: how many negative numbers `xs` ends with. Test the item you're on (`j >= 0`). First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. The return should follow from those lines, with no patching.",
@@ -70,15 +99,29 @@
    {
     "front": "`balance` holds an account's daily balances. Write `trailing_negatives(balance)`: how many days in a row, ending today (the last entry), it has been overdrawn. Test the item you're on.",
     "setup": "balance = [100, -5, 20, -10, -30]",
-    "tests": "assert trailing_negatives(balance) == 2\n\nassert trailing_negatives([5]) == 0\n\nassert trailing_negatives([-1]) == 1\n\nassert trailing_negatives([]) == 0"
+    "tests": "assert trailing_negatives(balance) == 2\n\nassert trailing_negatives([5]) == 0\n\nassert trailing_negatives([-1]) == 1\n\nassert trailing_negatives([]) == 0",
+    "spec": {
+     "sig": "trailing_negatives(balance: list[int]) -> int",
+     "where": [
+      "0 <= len(balance) <= 10",
+      "-100 <= balance[i] <= 100"
+     ]
+    }
    },
    {
     "front": "Write `trailing_negatives(xs)`. Use `j` with the meaning \"everything after `j` is negative\", and return the length of that stretch at the exit.",
     "setup": "",
-    "tests": "assert trailing_negatives([-3, 1, -2]) == 1\n\nassert trailing_negatives([-3, -2]) == 2\n\nassert trailing_negatives([0]) == 0"
+    "tests": "assert trailing_negatives([-3, 1, -2]) == 1\n\nassert trailing_negatives([-3, -2]) == 2\n\nassert trailing_negatives([0]) == 0\n\nassert trailing_negatives([]) == 0"
    }
   ],
-  "rating": 2
+  "rating": 2,
+  "spec": {
+   "sig": "trailing_negatives(xs: list[int]) -> int",
+   "where": [
+    "0 <= len(xs) <= 10",
+    "-10 <= xs[i] <= 10"
+   ]
+  }
  },
  {
   "front": "Write `count_in(xs, lo, hi, x)`: how many times `x` appears in the half-open range `xs[lo:hi]`. Use a `while` loop, no slicing. `lo == hi` is the empty range. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
@@ -98,15 +141,41 @@
    {
     "front": "`log` is a list of HTTP status codes. Write `count_in(log, lo, hi, x)`: how many entries from index `lo` up to but not including `hi` equal `x`.",
     "setup": "log = [200, 500, 200, 404, 500]",
-    "tests": "assert count_in(log, 0, 5, 500) == 2\n\nassert count_in(log, 1, 4, 500) == 1\n\nassert count_in(log, 3, 3, 404) == 0"
+    "tests": "assert count_in(log, 0, 5, 500) == 2\n\nassert count_in(log, 1, 4, 500) == 1\n\nassert count_in(log, 3, 3, 404) == 0\n\nassert count_in([], 0, 0, 200) == 0",
+    "spec": {
+     "sig": "count_in(log: list[int], lo: int, hi: int, x: int) -> int",
+     "where": [
+      "0 <= len(log) <= 10",
+      "100 <= log[i] <= 599",
+      "0 <= lo <= hi <= len(log)",
+      "100 <= x <= 599"
+     ]
+    }
    },
    {
     "front": "Write `count_in(s, lo, hi, ch)` for a string `s`: how many times the character `ch` occurs in `s[lo:hi]`, without slicing.",
     "setup": "",
-    "tests": "assert count_in('banana', 1, 4, 'a') == 2\n\nassert count_in('banana', 0, 6, 'n') == 2\n\nassert count_in('banana', 4, 4, 'a') == 0"
+    "tests": "assert count_in('banana', 1, 4, 'a') == 2\n\nassert count_in('banana', 0, 6, 'n') == 2\n\nassert count_in('banana', 4, 4, 'a') == 0\n\nassert count_in('', 0, 0, 'a') == 0",
+    "spec": {
+     "sig": "count_in(s: str, lo: int, hi: int, ch: str) -> int",
+     "where": [
+      "0 <= len(s) <= 10",
+      "0 <= lo <= hi <= len(s)",
+      "len(ch) == 1"
+     ]
+    }
    }
   ],
-  "rating": 2
+  "rating": 2,
+  "spec": {
+   "sig": "count_in(xs: list[int], lo: int, hi: int, x: int) -> int",
+   "where": [
+    "0 <= len(xs) <= 10",
+    "0 <= xs[i] <= 10",
+    "0 <= lo <= hi <= len(xs)",
+    "0 <= x <= 10"
+   ]
+  }
  },
  {
   "front": "`a` and `b` are half-open ranges, each a `(lo, hi)` pair. Write `clash(a, b)`: `True` if some integer is in both. Ranges that only touch, like `(1, 3)` and `(3, 5)`, don't clash. No loop.",
@@ -133,7 +202,14 @@
     "tests": "assert clash((0, 2), (1, 3)) is True\n\nassert clash((0, 2), (2, 4)) is False\n\nassert clash((3, 3), (0, 9)) is False"
    }
   ],
-  "rating": 2
+  "rating": 2,
+  "spec": {
+   "sig": "clash(a: tuple[int, int], b: tuple[int, int]) -> bool",
+   "where": [
+    "0 <= a[0] <= a[1] <= 20",
+    "0 <= b[0] <= b[1] <= 20"
+   ]
+  }
  },
  {
   "front": "Show `n` items `k` per page. Write `page_bounds(n, k, p)`: page `p`'s half-open range of item indices as `(lo, hi)`, counting pages from 0. The last page may be short, and a page past the end is the empty range `(n, n)`.",
@@ -160,14 +236,22 @@
     "tests": "assert page_bounds(5, 2, 2) == (4, 5)\n\nassert page_bounds(5, 5, 0) == (0, 5)\n\nassert page_bounds(5, 5, 1) == (5, 5)"
    }
   ],
-  "rating": 2
+  "rating": 2,
+  "spec": {
+   "sig": "page_bounds(n: int, k: int, p: int) -> tuple[int, int]",
+   "where": [
+    "0 <= n <= 10",
+    "1 <= k <= 5",
+    "0 <= p <= 10"
+   ]
+  }
  },
  {
   "front": "Write `count_between(xs, first, last, x)`: how many times `x` appears in `xs[first]` through `xs[last]`, both included. Use a `while` loop, no slicing. `first > last` is the empty range. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
   "setup": "",
   "solution": "# i = next index to look at, from first up to last inclusive, so the loop ends at last + 1\n# c = how many x are in xs[first:i]; starts at 0\ndef count_between(xs, first, last, x):\n    c, i = 0, first\n    while i <= last:\n        if xs[i] == x:\n            c += 1\n        i += 1\n    return c",
   "pythonic": "def count_between(xs, first, last, x):\n    return xs[first:last + 1].count(x)",
-  "tests": "assert count_between([1, 2, 1, 1, 3], 1, 3, 1) == 2\n\nassert count_between([1, 2, 1], 0, 2, 1) == 2\n\nassert count_between([1, 2, 1], 2, 2, 1) == 1\n\nassert count_between([1, 2, 1], 2, 1, 1) == 0",
+  "tests": "assert count_between([1, 2, 1, 1, 3], 1, 3, 1) == 2\n\nassert count_between([1, 2, 1], 0, 2, 1) == 2\n\nassert count_between([1, 2, 1], 2, 2, 1) == 1\n\nassert count_between([1, 2, 1], 2, 1, 1) == 0\n\nassert count_between([], 0, -1, 1) == 0",
   "notes": "The definition line is the same as the half-open loop's: c counts xs[first:i]. Only the test changes, to i <= last, so the exit is i == last + 1. The + 1 belongs where the closed range turns into a slice (xs[first:last + 1]), nowhere else.",
   "source": "dsa/arrays/03-ranges",
   "tags": [
@@ -180,15 +264,34 @@
    {
     "front": "`sales[d]` is the number of sales on day `d`. Write `count_between(sales, first, last, x)`: on how many days from `first` through `last` (inclusive) were there exactly `x` sales?",
     "setup": "sales = [0, 3, 3, 1, 3, 0]",
-    "tests": "assert count_between(sales, 1, 4, 3) == 3\n\nassert count_between(sales, 0, 5, 0) == 2\n\nassert count_between(sales, 3, 3, 1) == 1\n\nassert count_between(sales, 4, 3, 3) == 0"
+    "tests": "assert count_between(sales, 1, 4, 3) == 3\n\nassert count_between(sales, 0, 5, 0) == 2\n\nassert count_between(sales, 3, 3, 1) == 1\n\nassert count_between(sales, 4, 3, 3) == 0\n\nassert count_between([], 0, -1, 0) == 0"
    },
    {
     "front": "Write `count_between(s, first, last, ch)`: how many times `ch` occurs in the characters of `s` at positions `first` through `last`, inclusive.",
     "setup": "",
-    "tests": "assert count_between('banana', 1, 3, 'a') == 2\n\nassert count_between('banana', 0, 5, 'a') == 3\n\nassert count_between('banana', 5, 5, 'a') == 1\n\nassert count_between('banana', 3, 2, 'a') == 0"
+    "tests": "assert count_between('banana', 1, 3, 'a') == 2\n\nassert count_between('banana', 0, 5, 'a') == 3\n\nassert count_between('banana', 5, 5, 'a') == 1\n\nassert count_between('banana', 3, 2, 'a') == 0\n\nassert count_between('', 0, -1, 'a') == 0",
+    "spec": {
+     "sig": "count_between(s: str, first: int, last: int, ch: str) -> int",
+     "where": [
+      "0 <= len(s) <= 10",
+      "0 <= first <= len(s)",
+      "first - 1 <= last < len(s)",
+      "len(ch) == 1"
+     ]
+    }
    }
   ],
-  "rating": 2
+  "rating": 2,
+  "spec": {
+   "sig": "count_between(xs: list[int], first: int, last: int, x: int) -> int",
+   "where": [
+    "0 <= len(xs) <= 10",
+    "0 <= xs[i] <= 10",
+    "0 <= first <= len(xs)",
+    "first - 1 <= last < len(xs)",
+    "0 <= x <= 10"
+   ]
+  }
  },
  {
   "front": "Binary search on a closed range `[lo, hi]` looks at `mid = (lo + hi) // 2`, then keeps one side *without* `mid`. Write `sides(lo, hi)`: the two closed ranges left of and right of `mid`, as `((lo, a), (b, hi))`. Either may be empty.",
@@ -207,7 +310,13 @@
    {
     "front": "Guessing a number in `[lo, hi]` (inclusive), you guess `mid = (lo + hi) // 2` and hear \"wrong.\" Write `sides(lo, hi)`: the two closed ranges still possible, below and above the guess, as `((lo, a), (b, hi))`.",
     "setup": "",
-    "tests": "assert sides(1, 100) == ((1, 49), (51, 100))\n\nassert sides(1, 2) == ((1, 0), (2, 2))\n\nassert sides(7, 7) == ((7, 6), (8, 7))"
+    "tests": "assert sides(1, 100) == ((1, 49), (51, 100))\n\nassert sides(1, 2) == ((1, 0), (2, 2))\n\nassert sides(7, 7) == ((7, 6), (8, 7))",
+    "spec": {
+     "sig": "sides(lo: int, hi: int) -> tuple[tuple[int, int], tuple[int, int]]",
+     "where": [
+      "1 <= lo <= hi <= 100"
+     ]
+    }
    },
    {
     "front": "Write `sides(lo, hi)` for a closed range `[lo, hi]` and `mid = (lo + hi) // 2`, so that the two returned closed ranges plus `mid` cover `[lo, hi]` exactly once each.",
@@ -215,6 +324,12 @@
     "tests": "assert sides(0, 4) == ((0, 1), (3, 4))\n\nassert sides(10, 13) == ((10, 10), (12, 13))\n\nassert sides(0, 0) == ((0, -1), (1, 0))"
    }
   ],
-  "rating": 2
+  "rating": 2,
+  "spec": {
+   "sig": "sides(lo: int, hi: int) -> tuple[tuple[int, int], tuple[int, int]]",
+   "where": [
+    "0 <= lo <= hi <= 20"
+   ]
+  }
  }
 ]

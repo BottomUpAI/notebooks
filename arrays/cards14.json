@@ -1,6 +1,6 @@
 [
  {
-  "front": "`xs` is a list of integers. Write `first_missing_even(xs)`: the smallest positive even integer that is not in `xs`, the plain way, one candidate at a time. `first_missing_even([2, 4, 5, 8])` is 6, and `first_missing_even([1, 3])` is 2. `xs` is left as it was. First, one line for the candidate: what is known about the candidates below it, and its starting value.",
+  "front": "Write `first_missing_even(xs)`: the smallest positive even integer that is not in `xs`, the plain way, one candidate at a time. `first_missing_even([2, 4, 5, 8])` is 6, and `first_missing_even([1, 3])` is 2. First, one line for the candidate: what is known about the candidates below it, and its starting value.",
   "setup": "",
   "solution": "# v = the candidate: every positive even value below v is in xs; starts at 2\ndef first_missing_even(xs):\n    v = 2\n    while v in xs:\n        v += 2\n    return v",
   "tests": "assert first_missing_even([2, 4, 5, 8]) == 6\nassert first_missing_even([1, 3]) == 2\nassert first_missing_even([2]) == 4\nassert first_missing_even([0, -2]) == 2\nassert first_missing_even([4, 6]) == 2\nassert first_missing_even([6, 2, 4]) == 8\nassert first_missing_even([]) == 2\n\nassert unchanged(first_missing_even, [2, 4, 5, 8]) == 6\n\nagainst(first_missing_even, lambda xs: next(v for v in range(2, 100, 2) if v not in xs), lambda r: ([r.randint(-2, 7) for _ in range(r.randint(0, 7))],))",
@@ -15,20 +15,34 @@
   ],
   "variants": [
    {
-    "front": "A street's houses on one side carry the even numbers 2, 4, 6 and so on. `taken` lists house numbers already in use, in any order, and may hold odd numbers from the other side. Write `first_missing_even(taken)`: the lowest even house number not in use. `taken` is left as it was.",
+    "front": "A street's houses on one side carry the even numbers 2, 4, 6 and so on. `taken` lists house numbers already in use, in any order, and may hold odd numbers from the other side. Write `first_missing_even(taken)`: the lowest even house number not in use.",
     "setup": "taken = [4, 2, 7, 10, 1]",
-    "tests": "assert first_missing_even(taken) == 6\nassert taken == [4, 2, 7, 10, 1]\nassert first_missing_even([7, 9]) == 2\nassert first_missing_even([2, 4, 6]) == 8"
+    "tests": "assert first_missing_even(taken) == 6\nassert taken == [4, 2, 7, 10, 1]\nassert first_missing_even([7, 9]) == 2\nassert first_missing_even([2, 4, 6]) == 8\n\nassert first_missing_even([]) == 2",
+    "spec": {
+     "sig": "first_missing_even(taken: list[int]) -> int",
+     "where": [
+      "0 <= len(taken) <= 10",
+      "1 <= taken[i] <= 20"
+     ]
+    }
    },
    {
-    "front": "Write `first_missing_even(xs)` for a list of integers: return the least `v` with `v > 0`, `v % 2 == 0` and `v` not in `xs`. `xs` must not change.",
+    "front": "Write `first_missing_even(xs)`: return the least `v` with `v > 0`, `v % 2 == 0` and `v` not in `xs`.",
     "setup": "",
-    "tests": "assert first_missing_even([2, 2, 4]) == 6\nassert first_missing_even([-4, 0, 3]) == 2\nassert first_missing_even([8, 6, 4]) == 2\nxs = [2, 6]\nassert first_missing_even(xs) == 4 and xs == [2, 6]"
+    "tests": "assert first_missing_even([2, 2, 4]) == 6\nassert first_missing_even([-4, 0, 3]) == 2\nassert first_missing_even([8, 6, 4]) == 2\nxs = [2, 6]\nassert first_missing_even(xs) == 4 and xs == [2, 6]\n\nassert first_missing_even([]) == 2"
    }
   ],
-  "rating": 2
+  "rating": 2,
+  "spec": {
+   "sig": "first_missing_even(xs: list[int]) -> int",
+   "where": [
+    "0 <= len(xs) <= 10",
+    "-10 <= xs[i] <= 10"
+   ]
+  }
  },
  {
-  "front": "`xs` is a list of `n` integers. Write `missing_count(xs)`: how many of the values 1 to `n` are not in `xs`, with a list of `n` flags, where each value picks its own slot. `missing_count([3, 4, -1, 1])` is 1, and `missing_count([7, 7, 7])` is 3. One pass over `xs` and one over the flags; `xs` is left as it was. First, one line for the flags: what `seen[i]` says, and about which value.",
+  "front": "Write `missing_count(xs)`: how many of the values 1 to `n` are not in `xs`, where `n` is `len(xs)`. Use a list of `n` flags, in which each value picks its own slot. `missing_count([3, 4, -1, 1])` is 1, and `missing_count([7, 7, 7])` is 3. One pass over `xs` and one over the flags. First, one line for the flags: what `seen[i]` says, and about which value.",
   "setup": "",
   "solution": "# seen[i] = True when the value i + 1 is among the items read so far; starts as n Falses\n# count = the Falses among the flags read so far; starts at 0\ndef missing_count(xs):\n    n = len(xs)\n    seen = [False] * n\n    for v in xs:\n        h = v - 1\n        if 0 <= h < n:\n            seen[h] = True\n    count = 0\n    for flag in seen:\n        if not flag:\n            count += 1\n    return count",
   "tests": "assert missing_count([3, 4, -1, 1]) == 1\nassert missing_count([7, 7, 7]) == 3\nassert missing_count([1, 2, 3]) == 0\nassert missing_count([1, 1]) == 1\nassert missing_count([0, 2]) == 1\nassert missing_count([0]) == 1\nassert missing_count([]) == 0\n\nassert unchanged(missing_count, [3, 4, -1, 1]) == 1\n\nagainst(missing_count, lambda xs: sum(1 for v in range(1, len(xs) + 1) if v not in xs), lambda r: ([r.randint(-2, 7) for _ in range(r.randint(0, 7))],))",
@@ -43,23 +57,37 @@
   ],
   "variants": [
    {
-    "front": "A class of `n` pupils have the roll numbers 1 to `n`. `signed` lists the numbers written on today's sign-in sheet, `n` entries in all: some pupils signed twice, and some entries are not roll numbers at all. Write `missing_count(signed)`: how many pupils did not sign. Use a list of `n` flags, and leave `signed` as it was.",
+    "front": "A class of `n` pupils have the roll numbers 1 to `n`. `signed` lists the numbers written on today's sign-in sheet, `n` entries in all: some pupils signed twice, and some entries are not roll numbers at all. Write `missing_count(signed)`: how many pupils did not sign. Use a list of `n` flags.",
     "setup": "signed = [2, 5, 2, 9, 1]",
-    "tests": "assert missing_count(signed) == 2\nassert signed == [2, 5, 2, 9, 1]\nassert missing_count([4, 3, 2, 1]) == 0\nassert missing_count([0, 0]) == 2"
+    "tests": "assert missing_count(signed) == 2\nassert signed == [2, 5, 2, 9, 1]\nassert missing_count([4, 3, 2, 1]) == 0\nassert missing_count([0, 0]) == 2\n\nassert missing_count([]) == 0",
+    "spec": {
+     "sig": "missing_count(signed: list[int]) -> int",
+     "where": [
+      "0 <= len(signed) <= 10",
+      "0 <= signed[i] <= 20"
+     ]
+    }
    },
    {
-    "front": "Write `missing_count(xs)`, with `n = len(xs)`: the number of `v` in 1 to `n` for which no item of `xs` equals `v`. Use one list of `n` booleans, read `xs` once, and do not change it.",
+    "front": "Write `missing_count(xs)`, with `n = len(xs)`: the number of `v` in 1 to `n` for which no item of `xs` equals `v`. Use one list of `n` booleans and read `xs` once.",
     "setup": "",
-    "tests": "assert missing_count([2, 2]) == 1\nassert missing_count([-1, 0, 4]) == 3\nassert missing_count([3, 1, 2]) == 0\nxs = [5, 1, 1, 0, 6]\nassert missing_count(xs) == 3 and xs == [5, 1, 1, 0, 6]"
+    "tests": "assert missing_count([2, 2]) == 1\nassert missing_count([-1, 0, 4]) == 3\nassert missing_count([3, 1, 2]) == 0\nxs = [5, 1, 1, 0, 6]\nassert missing_count(xs) == 3 and xs == [5, 1, 1, 0, 6]\n\nassert missing_count([]) == 0"
    }
   ],
-  "rating": 3
+  "rating": 3,
+  "spec": {
+   "sig": "missing_count(xs: list[int]) -> int",
+   "where": [
+    "0 <= len(xs) <= 10",
+    "-10 <= xs[i] <= 10"
+   ]
+  }
  },
  {
-  "front": "Slot `i` of `xs` stands for the value `i + 1`. Write `sent_to(xs, i)`: in place, make at most one swap that puts the item in slot `i` into its home slot, and return that home slot. Return `None`, and move nothing, when the item has no home or its home already holds that value. On `[3, 4, -1, 1]`, `sent_to(xs, 0)` returns 2 and leaves `[-1, 4, 3, 1]`. First, one line for `h`.",
+  "front": "Slot `i` of `xs` stands for the value `i + 1`. Write `sent_to(xs, i)`: make at most one swap that puts the item in slot `i` into its home slot, and return that home slot. Return `None`, and move nothing, when the item has no home or its home already holds that value. On `[3, 4, -1, 1]`, `sent_to(xs, 0)` returns 2 and leaves `[-1, 4, 3, 1]`. First, one line for `h`.",
   "setup": "",
   "solution": "# h = the slot where the value xs[i] belongs\ndef sent_to(xs, i):\n    h = xs[i] - 1\n    if 0 <= h < len(xs) and xs[h] != xs[i]:\n        xs[i], xs[h] = xs[h], xs[i]\n        return h\n    return None",
-  "tests": "xs = [3, 4, -1, 1]\nassert sent_to(xs, 0) == 2\nassert xs == [-1, 4, 3, 1]\nassert sent_to(xs, 0) is None\nassert xs == [-1, 4, 3, 1]\nassert sent_to(xs, 2) is None\nassert sent_to(xs, 3) == 0\nassert xs == [1, 4, 3, -1]\n\nxs = [1, 1]\nassert sent_to(xs, 1) is None\nassert xs == [1, 1]\n\nxs = [0, 5]\nassert sent_to(xs, 0) is None and sent_to(xs, 1) is None\nassert xs == [0, 5]\n\nxs = [2, 1]\nassert sent_to(xs, 0) == 1\nassert xs == [1, 2]",
+  "tests": "xs = [3, 4, -1, 1]\nassert sent_to(xs, 0) == 2\nassert xs == [-1, 4, 3, 1]\nassert sent_to(xs, 0) is None\nassert xs == [-1, 4, 3, 1]\nassert sent_to(xs, 2) is None\nassert sent_to(xs, 3) == 0\nassert xs == [1, 4, 3, -1]\n\nxs = [1, 1]\nassert sent_to(xs, 1) is None\nassert xs == [1, 1]\n\nxs = [0, 5]\nassert sent_to(xs, 0) is None and sent_to(xs, 1) is None\nassert xs == [0, 5]\n\nxs = [2, 1]\nassert sent_to(xs, 0) == 1\nassert xs == [1, 2]\n\nxs = [1]\nassert sent_to(xs, 0) is None\nassert xs == [1]",
   "notes": "The test has two parts: does the value have a home, and does that home still need it. `[1, 1]` at slot 1 is the case that catches `h != i` in place of `xs[h] != xs[i]`: another copy is already at home. Name `h` before the swap; with `xs[xs[i] - 1]` written on the left side, the slot is worked out after `xs[i]` has changed.",
   "source": "dsa/arrays/14-index-as-hash",
   "tags": [
@@ -70,20 +98,48 @@
   ],
   "variants": [
    {
-    "front": "Coat pegs are numbered from 1, and `pegs[i]` is the number on the coat now hanging on peg `i + 1` (a coat may carry a number with no peg, and two coats may carry the same number). Write `sent_to(pegs, i)`: swap the coat in slot `i` onto its own peg's slot, in place, and return that slot. When the coat has no peg, or its peg already holds a coat with that number, change nothing and return `None`.",
+    "front": "Coat pegs are numbered from 1, and `pegs[i]` is the number on the coat now hanging on peg `i + 1` (a coat may carry a number with no peg, and two coats may carry the same number). Write `sent_to(pegs, i)`: swap the coat in slot `i` onto its own peg's slot and return that slot. When the coat has no peg, or its peg already holds a coat with that number, change nothing and return `None`.",
     "setup": "pegs = [2, 9, 2, 1]",
-    "tests": "assert sent_to(pegs, 3) == 0\nassert pegs == [1, 9, 2, 2]\nassert sent_to(pegs, 1) is None\nassert sent_to(pegs, 3) == 1\nassert pegs == [1, 2, 2, 9]\nassert sent_to(pegs, 2) is None\nassert pegs == [1, 2, 2, 9]"
+    "tests": "assert sent_to(pegs, 3) == 0\nassert pegs == [1, 9, 2, 2]\nassert sent_to(pegs, 1) is None\nassert sent_to(pegs, 3) == 1\nassert pegs == [1, 2, 2, 9]\nassert sent_to(pegs, 2) is None\nassert pegs == [1, 2, 2, 9]\n\nassert sent_to([3], 0) is None",
+    "spec": {
+     "sig": "sent_to(pegs: list[int], i: int) -> int | None",
+     "where": [
+      "1 <= len(pegs) <= 10",
+      {
+       "text": "1 <= pegs[j] <= 20",
+       "check": "all(1 <= v <= 20 for v in pegs)"
+      },
+      "0 <= i < len(pegs)"
+     ],
+     "in_place": [
+      "pegs"
+     ]
+    }
    },
    {
     "front": "Write `sent_to(xs, i)`. Let `h = xs[i] - 1`. If `h` is an index of `xs` and `xs[h] != xs[i]`, exchange the items at `i` and `h` and return `h`; otherwise leave `xs` alone and return `None`.",
     "setup": "",
-    "tests": "xs = [4, 0, 3, 3]\nassert sent_to(xs, 0) == 3\nassert xs == [3, 0, 3, 4]\nassert sent_to(xs, 0) is None\nassert sent_to(xs, 1) is None\nassert xs == [3, 0, 3, 4]\nxs = [1]\nassert sent_to(xs, 0) is None and xs == [1]"
+    "tests": "xs = [4, 0, 3, 3]\nassert sent_to(xs, 0) == 3\nassert xs == [3, 0, 3, 4]\nassert sent_to(xs, 0) is None\nassert sent_to(xs, 1) is None\nassert xs == [3, 0, 3, 4]\nxs = [1]\nassert sent_to(xs, 0) is None and xs == [1]\n\nxs = [-2, 1]\nassert sent_to(xs, 0) is None and xs == [-2, 1]"
    }
   ],
-  "rating": 2
+  "rating": 2,
+  "spec": {
+   "sig": "sent_to(xs: list[int], i: int) -> int | None",
+   "where": [
+    "1 <= len(xs) <= 10",
+    {
+     "text": "-10 <= xs[j] <= 10",
+     "check": "all(-10 <= v <= 10 for v in xs)"
+    },
+    "0 <= i < len(xs)"
+   ],
+   "in_place": [
+    "xs"
+   ]
+  }
  },
  {
-  "front": "Slot `i` of `xs` stands for the value `i + 1`. Write `settle_trail(xs, i)`: in place, keep swapping the item in slot `i` into its home slot until the item there has no home or its home already holds that value, and return a list of the values sent home, in the order they went. `settle_trail([3, 4, -1, 1], 1)` returns `[4, 1, 3]` and leaves `[1, -1, 3, 4]`. First, one line for `h`, and one saying when slot `i` is settled.",
+  "front": "Slot `i` of `xs` stands for the value `i + 1`. Write `settle_trail(xs, i)`: keep swapping the item in slot `i` into its home slot until the item there has no home or its home already holds that value, and return a list of the values sent home, in the order they went. `settle_trail([3, 4, -1, 1], 1)` returns `[4, 1, 3]` and leaves `[1, -1, 3, 4]`. First, one line for `h`, and one saying when slot `i` is settled.",
   "setup": "",
   "solution": "# h = the slot where the value now in slot i belongs\n# slot i is settled when that value has no home, or its home already holds it\n# trail = the values sent home so far, in order; starts empty\ndef settle_trail(xs, i):\n    trail = []\n    h = xs[i] - 1\n    while 0 <= h < len(xs) and xs[h] != xs[i]:\n        trail.append(xs[i])\n        xs[i], xs[h] = xs[h], xs[i]\n        h = xs[i] - 1\n    return trail",
   "tests": "xs = [3, 4, -1, 1]\nassert settle_trail(xs, 1) == [4, 1, 3]\nassert xs == [1, -1, 3, 4]\nassert settle_trail(xs, 1) == []\n\nxs = [1, 1]\nassert settle_trail(xs, 1) == []\nassert xs == [1, 1]\n\nxs = [2, 3, 1]\nassert settle_trail(xs, 0) == [2, 3]\nassert xs == [1, 2, 3]\n\nxs = [2, 2, 5, 9]\nassert settle_trail(xs, 0) == []\nassert settle_trail(xs, 2) == []\nassert xs == [2, 2, 5, 9]\n\nxs = [0]\nassert settle_trail(xs, 0) == []",
@@ -97,20 +153,48 @@
   ],
   "variants": [
    {
-    "front": "Coat pegs are numbered from 1, and `pegs[i]` is the number on the coat hanging on peg `i + 1`. Write `settle_trail(pegs, i)`: take the coat in slot `i`, swap it onto its own peg's slot, and keep doing the same with whatever coat comes back, until the coat in slot `i` has no peg or its peg already holds a coat with that number. Return the numbers of the coats you hung on their own pegs, in order. In place.",
+    "front": "Coat pegs are numbered from 1, and `pegs[i]` is the number on the coat hanging on peg `i + 1`. Write `settle_trail(pegs, i)`: take the coat in slot `i`, swap it onto its own peg's slot, and keep doing the same with whatever coat comes back, until the coat in slot `i` has no peg or its peg already holds a coat with that number. Return the numbers of the coats you hung on their own pegs, in order.",
     "setup": "pegs = [4, 1, 8, 2]",
-    "tests": "assert settle_trail(pegs, 0) == [4, 2]\nassert pegs == [1, 2, 8, 4]\nassert settle_trail(pegs, 2) == []\nassert pegs == [1, 2, 8, 4]"
+    "tests": "assert settle_trail(pegs, 0) == [4, 2]\nassert pegs == [1, 2, 8, 4]\nassert settle_trail(pegs, 2) == []\nassert pegs == [1, 2, 8, 4]\n\nassert settle_trail([5], 0) == []",
+    "spec": {
+     "sig": "settle_trail(pegs: list[int], i: int) -> list[int]",
+     "where": [
+      "1 <= len(pegs) <= 10",
+      {
+       "text": "1 <= pegs[j] <= 20",
+       "check": "all(1 <= v <= 20 for v in pegs)"
+      },
+      "0 <= i < len(pegs)"
+     ],
+     "in_place": [
+      "pegs"
+     ]
+    }
    },
    {
-    "front": "Write `settle_trail(xs, i)`. While `h = xs[i] - 1` is an index of `xs` and `xs[h] != xs[i]`: record `xs[i]`, then exchange the items at `i` and `h`. Return the recorded values in order. `xs` is changed in place.",
+    "front": "Write `settle_trail(xs, i)`. While `h = xs[i] - 1` is an index of `xs` and `xs[h] != xs[i]`: record `xs[i]`, then exchange the items at `i` and `h`. Return the recorded values in order.",
     "setup": "",
-    "tests": "xs = [3, 3, 1]\nassert settle_trail(xs, 0) == [3]\nassert xs == [1, 3, 3]\nassert settle_trail(xs, 1) == []\nxs = [5, 4, 3, 2, 1]\nassert settle_trail(xs, 0) == [5]\nassert xs == [1, 4, 3, 2, 5]"
+    "tests": "xs = [3, 3, 1]\nassert settle_trail(xs, 0) == [3]\nassert xs == [1, 3, 3]\nassert settle_trail(xs, 1) == []\nxs = [5, 4, 3, 2, 1]\nassert settle_trail(xs, 0) == [5]\nassert xs == [1, 4, 3, 2, 5]\n\nxs = [-1]\nassert settle_trail(xs, 0) == [] and xs == [-1]"
    }
   ],
-  "rating": 3
+  "rating": 3,
+  "spec": {
+   "sig": "settle_trail(xs: list[int], i: int) -> list[int]",
+   "where": [
+    "1 <= len(xs) <= 10",
+    {
+     "text": "-10 <= xs[j] <= 10",
+     "check": "all(-10 <= v <= 10 for v in xs)"
+    },
+    "0 <= i < len(xs)"
+   ],
+   "in_place": [
+    "xs"
+   ]
+  }
  },
  {
-  "front": "`xs` is a list of integers in any order: repeats, zeros and negatives allowed. Write `smallest_missing(xs)`: the smallest positive integer that is not in `xs`, with no second list and about `n` steps of work. `xs` may be rearranged. `smallest_missing([3, 4, -1, 1])` is 2, `smallest_missing([1, 2, 3])` is 4, and `smallest_missing([7, 8])` is 1. First, one line saying which value slot `i` stands for, one for each index you keep, and one saying what is true of `xs` when the swapping is done.",
+  "front": "Write `smallest_missing(xs)`: the smallest positive integer that is not in `xs`, with no second list and about `n` steps of work. `smallest_missing([3, 4, -1, 1])` is 2, `smallest_missing([1, 2, 3])` is 4, and `smallest_missing([7, 8])` is 1. First, one line saying which value slot `i` stands for, one for each index you keep, and one saying what is true of `xs` when the swapping is done.",
   "setup": "",
   "solution": "# slot i stands for the value i + 1, so the value v belongs in slot v - 1\n# i = the slot being settled: slots [0, i) are settled; starts at 0\n# h = the slot where the value now in slot i belongs\n# after the first loop: slot v - 1 holds v exactly when v was in xs\ndef smallest_missing(xs):\n    n = len(xs)\n    for i in range(n):\n        h = xs[i] - 1\n        while 0 <= h < n and xs[h] != xs[i]:\n            xs[i], xs[h] = xs[h], xs[i]\n            h = xs[i] - 1\n    for i in range(n):\n        if xs[i] != i + 1:\n            return i + 1\n    return n + 1",
   "tests": "assert smallest_missing([3, 4, -1, 1]) == 2\nassert smallest_missing([1, 2, 3]) == 4\nassert smallest_missing([7, 8]) == 1\nassert smallest_missing([1, 1]) == 2\nassert smallest_missing([2, 1]) == 3\nassert smallest_missing([0]) == 1\nassert smallest_missing([2, 2, 5, 9]) == 1\nassert smallest_missing([2, 3, 4, 1]) == 5\nassert smallest_missing([]) == 1\n\nxs = [4, 0, 0, 2]\nassert smallest_missing(xs) == 1\nassert sorted(xs) == [0, 0, 2, 4]\n\nagainst(smallest_missing, lambda xs: next(v for v in range(1, 100) if v not in xs), lambda r: ([r.randint(-2, 7) for _ in range(r.randint(0, 7))],))",
@@ -124,20 +208,40 @@
   ],
   "variants": [
    {
-    "front": "A depot numbers its tickets 1, 2, 3 and so on. `used` lists the ticket numbers already handed out, in no order; a number may be listed twice, and some entries are misprints such as 0 or a negative. Write `smallest_missing(used)`: the lowest ticket number not handed out. No second list, about `len(used)` steps, and `used` may be rearranged.",
+    "front": "A depot numbers its tickets 1, 2, 3 and so on. `used` lists the ticket numbers already handed out, in no order; a number may be listed twice, and some entries are misprints such as 0 or a negative. Write `smallest_missing(used)`: the lowest ticket number not handed out. No second list, and about `len(used)` steps.",
     "setup": "used = [2, 6, 1, 0, 2, 3]",
-    "tests": "assert smallest_missing(used) == 4\nassert sorted(used) == [0, 1, 2, 2, 3, 6]\nassert smallest_missing([5, 4, 3, 2, 1]) == 6\nassert smallest_missing([-1, -2]) == 1"
+    "tests": "assert smallest_missing(used) == 4\nassert sorted(used) == [0, 1, 2, 2, 3, 6]\nassert smallest_missing([5, 4, 3, 2, 1]) == 6\nassert smallest_missing([-1, -2]) == 1\n\nassert smallest_missing([]) == 1"
    },
    {
-    "front": "Write `smallest_missing(xs)` for a list of integers: the least `v >= 1` with `v` not in `xs`. Constant extra space: no list, set or dict of your own. The number of swaps and reads must grow like `len(xs)`, not like its square. `xs` may be changed.",
+    "front": "Write `smallest_missing(xs)`: the least `v >= 1` with `v` not in `xs`. Constant extra space: no list, set or dict of your own. The number of swaps and reads must grow like `len(xs)`, not like its square.",
     "setup": "",
-    "tests": "assert smallest_missing([1]) == 2\nassert smallest_missing([2]) == 1\nassert smallest_missing([3, 3, 1, 1]) == 2\nassert smallest_missing([1, 2, 0]) == 3\nbig = list(range(20000, 0, -1))\nassert smallest_missing(big) == 20001"
+    "tests": "assert smallest_missing([1]) == 2\nassert smallest_missing([2]) == 1\nassert smallest_missing([3, 3, 1, 1]) == 2\nassert smallest_missing([1, 2, 0]) == 3\nbig = list(range(20000, 0, -1))\nassert smallest_missing(big) == 20001\n\nassert smallest_missing([]) == 1\n\nassert smallest_missing([-5, 1]) == 2",
+    "spec": {
+     "sig": "smallest_missing(xs: list[int]) -> int",
+     "where": [
+      "0 <= len(xs) <= 20000",
+      "-20000 <= xs[i] <= 20000"
+     ],
+     "in_place": [
+      "xs"
+     ]
+    }
    }
   ],
-  "rating": 4
+  "rating": 4,
+  "spec": {
+   "sig": "smallest_missing(xs: list[int]) -> int",
+   "where": [
+    "0 <= len(xs) <= 10",
+    "-10 <= xs[i] <= 10"
+   ],
+   "in_place": [
+    "xs"
+   ]
+  }
  },
  {
-  "front": "Write `first_missing_from(xs, lo)`: the smallest integer that is `lo` or more and is not in `xs`. `first_missing_from([5, 7, 4], 4)` is 6, and `first_missing_from([1, 2], 0)` is 0. No second list, about `n` steps, and `xs` may be rearranged. One thing changes from the smallest missing positive: what a slot stands for. First, one line saying which value slot `i` stands for now and which slot the value `v` belongs in; write the code from that line.",
+  "front": "Write `first_missing_from(xs, lo)`: the smallest integer that is `lo` or more and is not in `xs`. `first_missing_from([5, 7, 4], 4)` is 6, and `first_missing_from([1, 2], 0)` is 0. No second list, and about `n` steps. One thing changes from the smallest missing positive: what a slot stands for. First, one line saying which value slot `i` stands for now and which slot the value `v` belongs in; write the code from that line.",
   "setup": "",
   "solution": "# slot i stands for the value lo + i, so the value v belongs in slot v - lo\n# i = the slot being settled, then the slot being checked\n# h = the slot where the value now in slot i belongs\ndef first_missing_from(xs, lo):\n    n = len(xs)\n    for i in range(n):\n        h = xs[i] - lo\n        while 0 <= h < n and xs[h] != xs[i]:\n            xs[i], xs[h] = xs[h], xs[i]\n            h = xs[i] - lo\n    for i in range(n):\n        if xs[i] != lo + i:\n            return lo + i\n    return lo + n",
   "tests": "assert first_missing_from([5, 7, 4], 4) == 6\nassert first_missing_from([1, 2], 0) == 0\nassert first_missing_from([0, 1, 3], 0) == 2\nassert first_missing_from([3, 4, -1, 1], 1) == 2\nassert first_missing_from([-2, -3, -1], -3) == 0\nassert first_missing_from([4, 4], 4) == 5\nassert first_missing_from([9], 4) == 4\nassert first_missing_from([], 7) == 7\n\nxs = [6, 5, 5, 2]\nassert first_missing_from(xs, 5) == 7\nassert sorted(xs) == [2, 5, 5, 6]\n\nagainst(first_missing_from, lambda xs, lo: next(v for v in range(lo, lo + 100) if v not in xs), lambda r: ([r.randint(-3, 7) for _ in range(r.randint(0, 7))], r.randint(-3, 4)))",
@@ -151,20 +255,53 @@
   ],
   "variants": [
    {
-    "front": "A hotel floor's rooms are numbered upward from `lo` (floor 4 might start at 400). `booked` lists the room numbers taken, in no order, with possible repeats and numbers from other floors. Write `first_missing_from(booked, lo)`: the lowest room number on this floor, `lo` or above, that is not taken. No second list, about `len(booked)` steps, and `booked` may be rearranged.",
+    "front": "A hotel floor's rooms are numbered upward from `lo` (floor 4 might start at 400). `booked` lists the room numbers taken, in no order, with possible repeats and numbers from other floors. Write `first_missing_from(booked, lo)`: the lowest room number on this floor, `lo` or above, that is not taken. No second list, and about `len(booked)` steps.",
     "setup": "booked = [402, 400, 117, 401, 404]",
-    "tests": "assert first_missing_from(booked, 400) == 403\nassert sorted(booked) == [117, 400, 401, 402, 404]\nassert first_missing_from([401, 402], 400) == 400\nassert first_missing_from([10, 11, 12], 10) == 13"
+    "tests": "assert first_missing_from(booked, 400) == 403\nassert sorted(booked) == [117, 400, 401, 402, 404]\nassert first_missing_from([401, 402], 400) == 400\nassert first_missing_from([10, 11, 12], 10) == 13\n\nassert first_missing_from([], 300) == 300",
+    "spec": {
+     "sig": "first_missing_from(booked: list[int], lo: int) -> int",
+     "where": [
+      "0 <= len(booked) <= 10",
+      "0 <= booked[i] <= 1000",
+      "0 <= lo <= 1000"
+     ],
+     "in_place": [
+      "booked"
+     ]
+    }
    },
    {
-    "front": "Write `first_missing_from(xs, lo)`: the least integer `v >= lo` with `v` not in `xs`. Constant extra space, a number of steps that grows like `len(xs)`, and `xs` may be changed. `lo` can be zero or negative.",
+    "front": "Write `first_missing_from(xs, lo)`: the least integer `v >= lo` with `v` not in `xs`. Constant extra space, and a number of steps that grows like `len(xs)`.",
     "setup": "",
-    "tests": "assert first_missing_from([0], 0) == 1\nassert first_missing_from([-1, 0, 1], -1) == 2\nassert first_missing_from([2, 2, 3], 2) == 4\nassert first_missing_from([3, 1], 2) == 2\nbig = list(range(20000, 0, -1))\nassert first_missing_from(big, 1) == 20001"
+    "tests": "assert first_missing_from([0], 0) == 1\nassert first_missing_from([-1, 0, 1], -1) == 2\nassert first_missing_from([2, 2, 3], 2) == 4\nassert first_missing_from([3, 1], 2) == 2\nbig = list(range(20000, 0, -1))\nassert first_missing_from(big, 1) == 20001\n\nassert first_missing_from([], -3) == -3",
+    "spec": {
+     "sig": "first_missing_from(xs: list[int], lo: int) -> int",
+     "where": [
+      "0 <= len(xs) <= 20000",
+      "-20000 <= xs[i] <= 20000",
+      "-20000 <= lo <= 20000"
+     ],
+     "in_place": [
+      "xs"
+     ]
+    }
    }
   ],
-  "rating": 4
+  "rating": 4,
+  "spec": {
+   "sig": "first_missing_from(xs: list[int], lo: int) -> int",
+   "where": [
+    "0 <= len(xs) <= 10",
+    "-10 <= xs[i] <= 10",
+    "-10 <= lo <= 10"
+   ],
+   "in_place": [
+    "xs"
+   ]
+  }
  },
  {
-  "front": "`xs` holds any integers at all: `[5, 1000000000, 5]` is a fair input. Write `has_repeat(xs)`: `True` when some item equals an item before it, and `False` otherwise. No `set`, no `dict`, no sorting, and `xs` is left as it was. First, one line each for the two positions, and one line saying why no slot can stand for a value here.",
+  "front": "Write `has_repeat(xs)`: `True` when some item equals an item before it, and `False` otherwise. No `set`, no `dict` and no sorting. First, one line each for the two positions, and one line saying why no slot can stand for a value here.",
   "setup": "",
   "solution": "# no slot can stand for a value here: the values are not confined to 1 to n\n# i = the item being tested: no item of xs[:i] equals one before it; starts at 0\n# j = an earlier position: xs[j] is compared with xs[i]\ndef has_repeat(xs):\n    for i in range(len(xs)):\n        for j in range(i):\n            if xs[j] == xs[i]:\n                return True\n    return False",
   "tests": "assert has_repeat([5, 1000000000, 5]) is True\nassert has_repeat([1, 2, 3]) is False\nassert has_repeat([1000000000, -1000000000]) is False\nassert has_repeat([0, 0]) is True\nassert has_repeat([-7, 3, 9, 3]) is True\nassert has_repeat([4]) is False\nassert has_repeat([]) is False\n\nassert unchanged(has_repeat, [5, 1000000000, 5]) is True\n\nagainst(has_repeat, lambda xs: len(set(xs)) < len(xs), lambda r: ([r.randint(-10**9, 10**9) if r.random() < 0.5 else r.randint(0, 4) for _ in range(r.randint(0, 7))],))",
@@ -179,16 +316,37 @@
   ],
   "variants": [
    {
-    "front": "`ids` holds the ID numbers scanned at a door today, in order. IDs are ten-digit numbers, so no list could have a slot for each. Write `has_repeat(ids)`: `True` when anyone was scanned twice. No `set`, no `dict`, no sorting, and `ids` is left as it was.",
+    "front": "`ids` holds the ID numbers scanned at a door today, in order. IDs are ten-digit numbers, so no list could have a slot for each. Write `has_repeat(ids)`: `True` when anyone was scanned twice. No `set`, no `dict` and no sorting.",
     "setup": "ids = [4410002731, 1200450099, 9981203344, 1200450099]",
-    "tests": "assert has_repeat(ids) is True\nassert ids == [4410002731, 1200450099, 9981203344, 1200450099]\nassert has_repeat(ids[:3]) is False\nassert has_repeat([7, 7]) is True"
+    "tests": "assert has_repeat(ids) is True\nassert ids == [4410002731, 1200450099, 9981203344, 1200450099]\nassert has_repeat(ids[:3]) is False\nassert has_repeat([7, 7]) is True\n\nassert has_repeat([]) is False",
+    "spec": {
+     "sig": "has_repeat(ids: list[int]) -> bool",
+     "where": [
+      "0 <= len(ids) <= 10",
+      "0 <= ids[i] <= 9999999999"
+     ]
+    }
    },
    {
-    "front": "Write `has_repeat(xs)` for a list of arbitrary integers: return True exactly when there are positions `j < i` with `xs[j] == xs[i]`. Only loops and compares: no `set`, `dict`, `sorted` or `in`. `xs` must not change.",
+    "front": "Write `has_repeat(xs)`: return True exactly when there are positions `j < i` with `xs[j] == xs[i]`. Only loops and compares: no `set`, `dict`, `sorted` or `in`.",
     "setup": "",
-    "tests": "assert has_repeat([2, 1, 2]) is True\nassert has_repeat([1, 2]) is False\nassert has_repeat([-1, 1]) is False\nxs = [10**12, 3, 10**12]\nassert has_repeat(xs) is True and xs == [10**12, 3, 10**12]"
+    "tests": "assert has_repeat([2, 1, 2]) is True\nassert has_repeat([1, 2]) is False\nassert has_repeat([-1, 1]) is False\nxs = [10**12, 3, 10**12]\nassert has_repeat(xs) is True and xs == [10**12, 3, 10**12]\n\nassert has_repeat([]) is False",
+    "spec": {
+     "sig": "has_repeat(xs: list[int]) -> bool",
+     "where": [
+      "0 <= len(xs) <= 10",
+      "-1000000000000 <= xs[i] <= 1000000000000"
+     ]
+    }
    }
   ],
-  "rating": 3
+  "rating": 3,
+  "spec": {
+   "sig": "has_repeat(xs: list[int]) -> bool",
+   "where": [
+    "0 <= len(xs) <= 10",
+    "-1000000000 <= xs[i] <= 1000000000"
+   ]
+  }
  }
 ]

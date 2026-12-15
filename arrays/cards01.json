@@ -17,7 +17,7 @@
     "rating": 2
   },
   {
-    "front": "Write `zero_negatives(xs)`. In place, every negative value becomes 0. It returns nothing.",
+    "front": "Write `zero_negatives(xs)`: every negative value becomes 0.",
     "setup": "",
     "solution": "def zero_negatives(xs):\n    for i in range(len(xs)):\n        if xs[i] < 0:\n            xs[i] = 0",
     "tests": "ys = [3, -1, 4, -5]\nzero_negatives(ys)\nassert ys == [3, 0, 4, 0]\n\nys = []\nzero_negatives(ys)\nassert ys == []\n\nassert zero_negatives([1]) is None",
@@ -31,17 +31,37 @@
     ],
     "variants": [
       {
-        "front": "`balances` holds account balances. Write `zero_negatives(balances)`: in place, any overdrawn (negative) balance becomes 0. It returns nothing.",
+        "front": "`balances` holds account balances. Write `zero_negatives(balances)`: any overdrawn (negative) balance becomes 0.",
         "setup": "",
-        "tests": "b = [50, -20, 0, -1]\nzero_negatives(b)\nassert b == [50, 0, 0, 0]\n\nb = [7]\nzero_negatives(b)\nassert b == [7]\n\nassert zero_negatives([-3]) is None"
+        "tests": "b = [50, -20, 0, -1]\nzero_negatives(b)\nassert b == [50, 0, 0, 0]\n\nb = [7]\nzero_negatives(b)\nassert b == [7]\n\nassert zero_negatives([-3]) is None\n\nb = []\nzero_negatives(b)\nassert b == []",
+        "spec": {
+          "sig": "zero_negatives(balances: list[int]) -> None",
+          "where": [
+            "0 <= len(balances) <= 10",
+            "-100 <= balances[i] <= 100"
+          ],
+          "in_place": [
+            "balances"
+          ]
+        }
       },
       {
-        "front": "A sensor sometimes reports negative readings, which are impossible. Write `zero_negatives(readings)`: in place, replace each negative reading with 0, and return nothing.",
+        "front": "A sensor sometimes reports negative readings, which are impossible. Write `zero_negatives(readings)`: replace each negative reading with 0.",
         "setup": "",
         "tests": "r = [-2, -2, 5]\nzero_negatives(r)\nassert r == [0, 0, 5]\n\nr = []\nzero_negatives(r)\nassert r == []\n\nassert zero_negatives([0]) is None"
       }
     ],
-    "rating": 2
+    "rating": 2,
+    "spec": {
+      "sig": "zero_negatives(xs: list[int]) -> None",
+      "where": [
+        "0 <= len(xs) <= 10",
+        "-10 <= xs[i] <= 10"
+      ],
+      "in_place": [
+        "xs"
+      ]
+    }
   },
   {
     "front": "Write `indices_negative(xs)`, a list of the indices whose value is negative.",
@@ -60,7 +80,14 @@
       {
         "front": "`changes` holds a stock's daily price changes. Write `indices_negative(changes)`, the day numbers (indices) when it fell.",
         "setup": "changes = [0.5, -1.2, 0.0, -0.3]",
-        "tests": "assert indices_negative(changes) == [1, 3]\n\nassert indices_negative([0.0]) == []\n\nassert indices_negative([]) == []"
+        "tests": "assert indices_negative(changes) == [1, 3]\n\nassert indices_negative([0.0]) == []\n\nassert indices_negative([]) == []",
+        "spec": {
+          "sig": "indices_negative(changes: list[float]) -> list[int]",
+          "where": [
+            "0 <= len(changes) <= 10",
+            "-10 <= changes[i] <= 10"
+          ]
+        }
       },
       {
         "front": "Write `indices_negative(scores)`, the positions of the negative scores, in order.",
@@ -69,13 +96,20 @@
       }
     ],
     "pythonic": "def indices_negative(xs):\n    return [i for i, x in enumerate(xs) if x < 0]",
-    "rating": 2
+    "rating": 2,
+    "spec": {
+      "sig": "indices_negative(xs: list[int]) -> list[int]",
+      "where": [
+        "0 <= len(xs) <= 10",
+        "-10 <= xs[i] <= 10"
+      ]
+    }
   },
   {
     "front": "Write `newest_first_even(xs)`, the even values of `xs`, last one first.",
     "setup": "",
     "solution": "def newest_first_even(xs):\n    out = []\n    for x in reversed(xs):\n        if x % 2 == 0:\n            out.append(x)\n    return out",
-    "tests": "assert newest_first_even([1, 2, 3, 4, 6]) == [6, 4, 2]\n\nassert newest_first_even([1, 3]) == []\n\nassert newest_first_even([]) == []",
+    "tests": "assert newest_first_even([1, 2, 3, 4, 6]) == [6, 4, 2]\n\nassert newest_first_even([1, 3]) == []\n\nassert newest_first_even([]) == []\n\nassert newest_first_even([-4, -3, 2]) == [2, -4]",
     "notes": "Values only, backwards: reversed(xs) walks without copying. A filter, so a comprehension fits.",
     "source": "dsa/arrays/01-traversal",
     "tags": [
@@ -88,7 +122,14 @@
       {
         "front": "`orders` holds order sizes, oldest first. Write `newest_first_even(orders)`, the even-sized orders, newest first.",
         "setup": "orders = [4, 7, 10, 3, 2]",
-        "tests": "assert newest_first_even(orders) == [2, 10, 4]\n\nassert newest_first_even([5]) == []\n\nassert newest_first_even([]) == []"
+        "tests": "assert newest_first_even(orders) == [2, 10, 4]\n\nassert newest_first_even([5]) == []\n\nassert newest_first_even([]) == []",
+        "spec": {
+          "sig": "newest_first_even(orders: list[int]) -> list[int]",
+          "where": [
+            "0 <= len(orders) <= 10",
+            "1 <= orders[i] <= 20"
+          ]
+        }
       },
       {
         "front": "Write `newest_first_even(xs)`: walking from the end of `xs` to the start, collect the even numbers.",
@@ -97,7 +138,14 @@
       }
     ],
     "pythonic": "def newest_first_even(xs):\n    return [x for x in reversed(xs) if x % 2 == 0]",
-    "rating": 2
+    "rating": 2,
+    "spec": {
+      "sig": "newest_first_even(xs: list[int]) -> list[int]",
+      "where": [
+        "0 <= len(xs) <= 10",
+        "-10 <= xs[i] <= 10"
+      ]
+    }
   },
   {
     "front": "Write `last_negative(xs)`, the index of the last negative value, or `-1` if there isn't one.",
@@ -116,7 +164,14 @@
       {
         "front": "`changes` holds daily balance changes. Write `last_negative(changes)`, the index of the most recent withdrawal (negative change), or -1.",
         "setup": "changes = [-10, 20, -5, 30]",
-        "tests": "assert last_negative(changes) == 2\n\nassert last_negative([-1]) == 0\n\nassert last_negative([0]) == -1\n\nassert last_negative([]) == -1"
+        "tests": "assert last_negative(changes) == 2\n\nassert last_negative([-1]) == 0\n\nassert last_negative([0]) == -1\n\nassert last_negative([]) == -1",
+        "spec": {
+          "sig": "last_negative(changes: list[int]) -> int",
+          "where": [
+            "0 <= len(changes) <= 10",
+            "-50 <= changes[i] <= 50"
+          ]
+        }
       },
       {
         "front": "Write `last_negative(xs)`: search `xs` from the end and return the index of the first negative value you meet, or -1.",
@@ -124,13 +179,20 @@
         "tests": "assert last_negative([-3, -2, -1]) == 2\n\nassert last_negative([-4, 1, 1]) == 0\n\nassert last_negative([]) == -1"
       }
     ],
-    "rating": 2
+    "rating": 2,
+    "spec": {
+      "sig": "last_negative(xs: list[int]) -> int",
+      "where": [
+        "0 <= len(xs) <= 10",
+        "-10 <= xs[i] <= 10"
+      ]
+    }
   },
   {
     "front": "Write `falls(xs)`, the number of values lower than the one just before them.",
     "setup": "",
     "solution": "def falls(xs):\n    n = 0\n    for a, b in zip(xs, xs[1:]):\n        if b < a:\n            n += 1\n    return n",
-    "tests": "assert falls([5, 3, 3, 4, 1]) == 2\n\nassert falls([1, 2, 3]) == 0\n\nassert falls([7]) == 0\n\nassert falls([]) == 0",
+    "tests": "assert falls([5, 3, 3, 4, 1]) == 2\n\nassert falls([1, 2, 3]) == 0\n\nassert falls([7]) == 0\n\nassert falls([]) == 0\n\nassert falls([-1, -3, 0]) == 1",
     "notes": "Compare neighbors with zip(xs, xs[1:]): it stops at the end on its own, so there's no off-by-one.",
     "source": "dsa/arrays/01-traversal",
     "tags": [
@@ -143,16 +205,30 @@
       {
         "front": "`prices` holds a stock's closing prices. Write `falls(prices)`, the number of days it closed lower than the day before.",
         "setup": "prices = [10, 9, 9, 12, 11, 8]",
-        "tests": "assert falls(prices) == 3\n\nassert falls([10, 10]) == 0\n\nassert falls([]) == 0"
+        "tests": "assert falls(prices) == 3\n\nassert falls([10, 10]) == 0\n\nassert falls([]) == 0",
+        "spec": {
+          "sig": "falls(prices: list[int]) -> int",
+          "where": [
+            "0 <= len(prices) <= 10",
+            "1 <= prices[i] <= 100"
+          ]
+        }
       },
       {
         "front": "Write `falls(xs)`: walk through consecutive pairs `(previous, current)` and count the pairs where current is smaller.",
         "setup": "",
-        "tests": "assert falls([3, 2, 1]) == 2\n\nassert falls([1, 1, 1]) == 0\n\nassert falls([4]) == 0"
+        "tests": "assert falls([3, 2, 1]) == 2\n\nassert falls([1, 1, 1]) == 0\n\nassert falls([4]) == 0\n\nassert falls([]) == 0\n\nassert falls([-1, -4]) == 1"
       }
     ],
     "pythonic": "def falls(xs):\n    return sum(b < a for a, b in zip(xs, xs[1:]))",
-    "rating": 2
+    "rating": 2,
+    "spec": {
+      "sig": "falls(xs: list[int]) -> int",
+      "where": [
+        "0 <= len(xs) <= 10",
+        "-10 <= xs[i] <= 10"
+      ]
+    }
   },
   {
     "front": "Write `running_min(xs)`, the lowest value so far at each step. For `[4, 2, 3, 1]` that's `[4, 2, 2, 1]`.",
@@ -171,7 +247,14 @@
       {
         "front": "`temps` holds daily lows. Write `running_min(temps)`: for each day, the coldest low seen up to and including that day.",
         "setup": "temps = [50, 47, 49, 41, 45]",
-        "tests": "assert running_min(temps) == [50, 47, 47, 41, 41]\n\nassert running_min([3]) == [3]\n\nassert running_min([]) == []"
+        "tests": "assert running_min(temps) == [50, 47, 47, 41, 41]\n\nassert running_min([3]) == [3]\n\nassert running_min([]) == []",
+        "spec": {
+          "sig": "running_min(temps: list[int]) -> list[int]",
+          "where": [
+            "0 <= len(temps) <= 10",
+            "0 <= temps[i] <= 100"
+          ]
+        }
       },
       {
         "front": "Write `running_min(prices)`, the best (lowest) price so far at each step.",
@@ -180,13 +263,20 @@
       }
     ],
     "pythonic": "from itertools import accumulate\n\ndef running_min(xs):\n    return list(accumulate(xs, min))",
-    "rating": 2
+    "rating": 2,
+    "spec": {
+      "sig": "running_min(xs: list[int]) -> list[int]",
+      "where": [
+        "0 <= len(xs) <= 10",
+        "-10 <= xs[i] <= 10"
+      ]
+    }
   },
   {
     "front": "Write `first_below(xs, t)`, the index of the first value below `t`, or `-1`. Stop looking once you've found it.",
     "setup": "",
     "solution": "def first_below(xs, t):\n    for i, x in enumerate(xs):\n        if x < t:\n            return i\n    return -1",
-    "tests": "assert first_below([5, 3, 1], 4) == 1\n\nassert first_below([5, 3], 9) == 0\n\nassert first_below([5, 6], 1) == -1\n\nassert first_below([], 0) == -1\n\nassert first_below([1, None], 2) == 0",
+    "tests": "assert first_below([5, 3, 1], 4) == 1\n\nassert first_below([5, 3], 9) == 0\n\nassert first_below([5, 6], 1) == -1\n\nassert first_below([], 0) == -1\n\nassert first_below([1, None], 2) == 0\n\nassert first_below([-1, -3], -2) == 1",
     "notes": "Return the moment you find it; the line after the loop runs only if nothing matched. (The None case checks that you stopped.)",
     "source": "dsa/arrays/01-traversal",
     "tags": [
@@ -199,22 +289,44 @@
       {
         "front": "`levels` holds hourly battery levels. Write `first_below(levels, t)`, the first hour the level dropped below `t`, or -1. Stop once you've found it.",
         "setup": "levels = [100, 80, 55, 20, 5]",
-        "tests": "assert first_below(levels, 50) == 3\n\nassert first_below(levels, 1) == -1\n\nassert first_below([], 10) == -1\n\nassert first_below([3, None], 10) == 0"
+        "tests": "assert first_below(levels, 50) == 3\n\nassert first_below(levels, 1) == -1\n\nassert first_below([], 10) == -1\n\nassert first_below([3, None], 10) == 0",
+        "spec": {
+          "sig": "first_below(levels: list[int | None], t: int) -> int",
+          "where": [
+            "0 <= len(levels) <= 10",
+            {
+              "text": "0 <= levels[i] <= 100, except that items after the first one below t may be None",
+              "check": "all(x is None or 0 <= x <= 100 for x in levels) and (None not in levels or any(x < t for x in levels[:levels.index(None)]))"
+            },
+            "0 <= t <= 100"
+          ]
+        }
       },
       {
         "front": "Write `first_below(xs, t)`: scan from the start, and return the index of the first value under `t` as soon as you see it (or -1 at the end).",
         "setup": "",
-        "tests": "assert first_below([2, 2, 1], 2) == 2\n\nassert first_below([0], 1) == 0\n\nassert first_below([4], 4) == -1\n\nassert first_below([0, None], 1) == 0"
+        "tests": "assert first_below([2, 2, 1], 2) == 2\n\nassert first_below([0], 1) == 0\n\nassert first_below([4], 4) == -1\n\nassert first_below([0, None], 1) == 0\n\nassert first_below([], 3) == -1\n\nassert first_below([-4, -6], -5) == 1"
       }
     ],
     "pythonic": "def first_below(xs, t):\n    return next((i for i, x in enumerate(xs) if x < t), -1)",
-    "rating": 2
+    "rating": 2,
+    "spec": {
+      "sig": "first_below(xs: list[int | None], t: int) -> int",
+      "where": [
+        "0 <= len(xs) <= 10",
+        {
+          "text": "-10 <= xs[i] <= 10, except that items after the first one below t may be None",
+          "check": "all(x is None or -10 <= x <= 10 for x in xs) and (None not in xs or any(x < t for x in xs[:xs.index(None)]))"
+        },
+        "-10 <= t <= 10"
+      ]
+    }
   },
   {
     "front": "Write `odd_indexed(xs)`, the items at indices 1, 3, 5, and so on.",
     "setup": "",
     "solution": "def odd_indexed(xs):\n    return xs[1::2]",
-    "tests": "assert odd_indexed([0, 1, 2, 3, 4]) == [1, 3]\n\nassert odd_indexed([9]) == []\n\nassert odd_indexed([]) == []",
+    "tests": "assert odd_indexed([0, 1, 2, 3, 4]) == [1, 3]\n\nassert odd_indexed([9]) == []\n\nassert odd_indexed([]) == []\n\nassert odd_indexed([-1, -2, -3]) == [-2]",
     "notes": "A slice with a start and a step: xs[start:stop:step], any part left out.",
     "source": "dsa/arrays/01-traversal",
     "tags": [
@@ -227,14 +339,34 @@
       {
         "front": "`readings` alternates (morning, evening, morning, evening, ...). Write `odd_indexed(readings)`, just the evening readings.",
         "setup": "readings = [60, 72, 58, 75, 61, 70]",
-        "tests": "assert odd_indexed(readings) == [72, 75, 70]\n\nassert odd_indexed([60]) == []\n\nassert odd_indexed([]) == []"
+        "tests": "assert odd_indexed(readings) == [72, 75, 70]\n\nassert odd_indexed([60]) == []\n\nassert odd_indexed([]) == []",
+        "spec": {
+          "sig": "odd_indexed(readings: list[int]) -> list[int]",
+          "where": [
+            "0 <= len(readings) <= 10",
+            "0 <= readings[i] <= 100"
+          ]
+        }
       },
       {
         "front": "Write `odd_indexed(xs)`: skip the first item, then take every second one.",
         "setup": "",
-        "tests": "assert odd_indexed(list('abcdefg')) == ['b', 'd', 'f']\n\nassert odd_indexed([1, 2]) == [2]\n\nassert odd_indexed([]) == []"
+        "tests": "assert odd_indexed(list('abcdefg')) == ['b', 'd', 'f']\n\nassert odd_indexed([1, 2]) == [2]\n\nassert odd_indexed([]) == []",
+        "spec": {
+          "sig": "odd_indexed(xs: list[int | str]) -> list[int | str]",
+          "where": [
+            "0 <= len(xs) <= 10"
+          ]
+        }
       }
     ],
-    "rating": 1
+    "rating": 1,
+    "spec": {
+      "sig": "odd_indexed(xs: list[int]) -> list[int]",
+      "where": [
+        "0 <= len(xs) <= 10",
+        "-10 <= xs[i] <= 10"
+      ]
+    }
   }
 ]

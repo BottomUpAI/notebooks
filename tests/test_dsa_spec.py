@@ -114,7 +114,13 @@ DSA_CARDS = [(path, i, c) for path in sorted(glob.glob(str(ROOT / "arrays" / "ca
              for i, c in enumerate(json.load(open(path))) if "solution" in c]
 
 
-@pytest.mark.parametrize("path, i, card", [(p, i, c) for p, i, c in DSA_CARDS if c.get("spec")],
+@pytest.mark.parametrize("path, i, card", DSA_CARDS,
                          ids=lambda x: Path(x).name if isinstance(x, str) else str(x) if isinstance(x, int) else "")
-def test_every_block_agrees_with_its_tests(path, i, card):
+def test_every_dsa_card_has_a_block_that_agrees_with_its_tests(path, i, card):
     assert dsa_spec.all_problems(card) == []
+
+
+def test_item_index_clashing_with_a_parameter_is_refused():
+    spec = {"sig": "at(xs: list[int], i: int) -> int", "where": ["1 <= len(xs) <= 5", "0 <= xs[i] <= 9", "0 <= i < len(xs)"]}
+    probs = dsa_spec.problems(spec, "", "def at(xs, i):\n    return xs[i]", "assert at([1], 0) == 1")
+    assert any("ambiguous" in p for p in probs)

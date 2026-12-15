@@ -248,7 +248,7 @@ class CellKind(Kind):
     def present(self, card, rng):
         """A generated family instance, or the card or one of its variants."""
         if card.family in FAMILIES:
-            return replace(card, **FAMILIES[card.family](rng))
+            return replace(card, **{k: v for k, v in FAMILIES[card.family](rng).items() if k != "spec"})
         if card.family:
             print(f"Card {card.card_id}: no family named {card.family!r}; drilling it as stored.")
             return card

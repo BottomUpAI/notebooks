@@ -13,6 +13,13 @@
    "atom::three-questions",
    "src::notebook-exercise"
   ],
+  "spec": {
+   "sig": "leading_zeros(xs: list[int]) -> int",
+   "where": [
+    "0 <= len(xs) <= 10",
+    "0 <= xs[i] <= 10"
+   ]
+  },
   "rating": 2
  },
  {
@@ -29,6 +36,14 @@
    "atom::three-questions",
    "src::notebook-exercise"
   ],
+  "spec": {
+   "sig": "strip_len(xs: list[int], x: int) -> int",
+   "where": [
+    "0 <= len(xs) <= 10",
+    "0 <= xs[i] <= 10",
+    "0 <= x <= 10"
+   ]
+  },
   "rating": 2
  },
  {
@@ -45,6 +60,14 @@
    "atom::three-questions",
    "src::notebook-exercise"
   ],
+  "spec": {
+   "sig": "count_trailing(xs: list[int], x: int) -> int",
+   "where": [
+    "0 <= len(xs) <= 10",
+    "0 <= xs[i] <= 10",
+    "0 <= x <= 10"
+   ]
+  },
   "rating": 2
  },
  {
@@ -62,6 +85,14 @@
    "src::notebook-exercise"
   ],
   "pythonic": "def range_sum(xs, lo, hi):\n    return sum(xs[lo:hi])",
+  "spec": {
+   "sig": "range_sum(xs: list[int], lo: int, hi: int) -> int",
+   "where": [
+    "0 <= len(xs) <= 10",
+    "-10 <= xs[i] <= 10",
+    "0 <= lo <= hi <= len(xs)"
+   ]
+  },
   "rating": 2
  },
  {
@@ -78,6 +109,13 @@
    "atom::half-open",
    "src::notebook-exercise"
   ],
+  "spec": {
+   "sig": "overlap(a: tuple[int, int], b: tuple[int, int]) -> int",
+   "where": [
+    "0 <= a[0] <= a[1] <= 10",
+    "0 <= b[0] <= b[1] <= 10"
+   ]
+  },
   "rating": 2
  },
  {
@@ -95,6 +133,13 @@
    "src::notebook-exercise"
   ],
   "pythonic": "def chunks(n, k):\n    return [(lo, min(lo + k, n)) for lo in range(0, n, k)]",
+  "spec": {
+   "sig": "chunks(n: int, k: int) -> list[tuple[int, int]]",
+   "where": [
+    "0 <= n <= 20",
+    "1 <= k <= 5"
+   ]
+  },
   "rating": 2
  },
  {
@@ -112,10 +157,19 @@
    "src::notebook-exercise"
   ],
   "pythonic": "def closed_sum(xs, lo, hi):\n    return sum(xs[lo:hi + 1])",
+  "spec": {
+   "sig": "closed_sum(xs: list[int], lo: int, hi: int) -> int",
+   "where": [
+    "0 <= len(xs) <= 10",
+    "-10 <= xs[i] <= 10",
+    "0 <= lo <= len(xs)",
+    "lo - 1 <= hi < len(xs)"
+   ]
+  },
   "rating": 2
  },
  {
-  "front": "`a` and `b` are closed ranges, each a `(lo, hi)` pair with `lo <= hi`. Write `closed_overlap(a, b)`: how many integers are in both. No loop.",
+  "front": "`a` and `b` are closed ranges, each a `(lo, hi)` pair. Write `closed_overlap(a, b)`: how many integers are in both. No loop.",
   "setup": "",
   "solution": "def closed_overlap(a, b):\n    lo = max(a[0], b[0])\n    hi = min(a[1], b[1])\n    return max(0, hi - lo + 1)",
   "tests": "assert closed_overlap((0, 5), (3, 8)) == 3\n\nassert closed_overlap((0, 5), (5, 8)) == 1\n\nassert closed_overlap((2, 4), (0, 10)) == 3\n\nassert closed_overlap((0, 3), (6, 9)) == 0\n\nassert closed_overlap((0, 3), (4, 9)) == 0\n\nagainst(closed_overlap, lambda a, b: len(set(range(a[0], a[1] + 1)) & set(range(b[0], b[1] + 1))), lambda r: ((a := r.randint(0, 9), r.randint(a, 10)), (b := r.randint(0, 9), r.randint(b, 10))))",
@@ -128,10 +182,17 @@
    "atom::closed-range",
    "src::notebook-exercise"
   ],
+  "spec": {
+   "sig": "closed_overlap(a: tuple[int, int], b: tuple[int, int]) -> int",
+   "where": [
+    "0 <= a[0] <= a[1] <= 10",
+    "0 <= b[0] <= b[1] <= 10"
+   ]
+  },
   "rating": 2
  },
  {
-  "front": "Write `halves(lo, hi)` for a closed range `[lo, hi]` with `lo <= hi`: split it at `mid = (lo + hi) // 2` into two closed ranges that cover it with no overlap, `mid` in the first. Return them as `((lo, a), (b, hi))`.",
+  "front": "Write `halves(lo, hi)` for a closed range `[lo, hi]`: split it at `mid = (lo + hi) // 2` into two closed ranges that cover it with no overlap, `mid` in the first. Return them as `((lo, a), (b, hi))`.",
   "setup": "",
   "solution": "def halves(lo, hi):\n    mid = (lo + hi) // 2\n    return (lo, mid), (mid + 1, hi)",
   "tests": "assert halves(0, 9) == ((0, 4), (5, 9))\n\nassert halves(3, 4) == ((3, 3), (4, 4))\n\nassert halves(5, 5) == ((5, 5), (6, 5))\n\nagainst(halves, lambda lo, hi: ((lo, (lo + hi) // 2), ((lo + hi) // 2 + 1, hi)), lambda r: (lo := r.randint(-5, 5), r.randint(lo, 10)))",
@@ -144,6 +205,12 @@
    "atom::closed-range",
    "src::notebook-exercise"
   ],
+  "spec": {
+   "sig": "halves(lo: int, hi: int) -> tuple[tuple[int, int], tuple[int, int]]",
+   "where": [
+    "-10 <= lo <= hi <= 10"
+   ]
+  },
   "rating": 1
  }
 ]

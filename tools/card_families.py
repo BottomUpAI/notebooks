@@ -19,6 +19,8 @@ from dataclasses import dataclass
 from itertools import product
 from typing import Callable
 
+import dsa_spec
+
 
 @dataclass(frozen=True)
 class Test:
@@ -113,8 +115,18 @@ def by_value_instance(test: Test, result: Result, story: tuple, rng: random.Rand
     asserts += [f"assert {name}({', '.join(map(repr, c))}) == {ref(*c)!r}" for c in cases[1:]]
     asserts.append(f"against({name}, {oracle}, {gen})")
 
+    where = [f"0 <= len({xs}) <= 20", f"-10 <= {xs}[i] <= 10"]
+    if len(test.params) == 2:
+        where.append("-10 <= lo <= hi <= 10")
+    elif len(test.params) == 1:
+        where.append("-10 <= k <= 10")
+    returns = "list[int]" if result.name == "keep" else "int"
+    spec = {"sig": f"{name}({', '.join(f'{p}: ' + ('list[int]' if p == xs else 'int') for p in (xs, *test.params))}) -> {returns}",
+            "where": where, "in_place": []}
+    prose = f"`{xs}` holds {holds}. Write `{name}({args})`: {result.phrase} {test.phrase}."
     return {
-        "front": f"`{xs}` holds {holds}. Write `{name}({args})`: {result.phrase} {test.phrase}.",
+        "front": dsa_spec.front({"front": prose, "spec": spec}),
+        "spec": spec,   # for the tests; the drill shows it through the front
         "setup": f"{xs} = {first!r}",
         "tests": "\n\n".join(asserts),
         "solution": f"# Loop\n{loop}\n\n# Pythonic\n{pythonic}",

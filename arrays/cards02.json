@@ -3,7 +3,7 @@
   "front": "Write `common_prefix_len(a, b)`: how many items at the start of lists `a` and `b` are equal, position by position. Use a `while` loop.",
   "setup": "",
   "solution": "def common_prefix_len(a, b):\n    i = 0\n    while i < len(a) and i < len(b) and a[i] == b[i]:\n        i += 1\n    return i",
-  "tests": "assert common_prefix_len([1, 2, 3], [1, 2, 4]) == 2\n\nassert common_prefix_len([1, 2], [1, 2, 3]) == 2\n\nassert common_prefix_len([1, 2, 3], [1, 2]) == 2\n\nassert common_prefix_len([5], [6]) == 0\n\nassert common_prefix_len([], [1]) == 0",
+  "tests": "assert common_prefix_len([1, 2, 3], [1, 2, 4]) == 2\n\nassert common_prefix_len([1, 2], [1, 2, 3]) == 2\n\nassert common_prefix_len([1, 2, 3], [1, 2]) == 2\n\nassert common_prefix_len([5], [6]) == 0\n\nassert common_prefix_len([], [1]) == 0\n\nassert common_prefix_len([1], []) == 0",
   "notes": "Two bounds and a stop condition in one test. Bounds first: `a[i]` and `b[i]` must exist before you compare them. When the loop ends, i is the answer.",
   "source": "dsa/arrays/02-while-loops",
   "tags": [
@@ -16,21 +16,44 @@
    {
     "front": "Two versions of a document are lists of lines, `old` and `new`. Write `common_prefix_len(old, new)`, the number of lines at the top that didn't change.",
     "setup": "old = ['a', 'b', 'c']\nnew = ['a', 'b', 'x', 'y']",
-    "tests": "assert common_prefix_len(old, new) == 2\n\nassert common_prefix_len(['a'], ['a', 'b']) == 1\n\nassert common_prefix_len(['a', 'b'], ['a']) == 1\n\nassert common_prefix_len([], []) == 0"
+    "tests": "assert common_prefix_len(old, new) == 2\n\nassert common_prefix_len(['a'], ['a', 'b']) == 1\n\nassert common_prefix_len(['a', 'b'], ['a']) == 1\n\nassert common_prefix_len([], []) == 0",
+    "spec": {
+     "sig": "common_prefix_len(old: list[str], new: list[str]) -> int",
+     "where": [
+      "0 <= len(old) <= 10",
+      "0 <= len(new) <= 10"
+     ]
+    }
    },
    {
     "front": "Write `common_prefix_len(s, t)` for two strings: the length of their longest common prefix.",
     "setup": "",
-    "tests": "assert common_prefix_len('flower', 'flow') == 4\n\nassert common_prefix_len('flow', 'flower') == 4\n\nassert common_prefix_len('dog', 'cat') == 0\n\nassert common_prefix_len('', 'a') == 0"
+    "tests": "assert common_prefix_len('flower', 'flow') == 4\n\nassert common_prefix_len('flow', 'flower') == 4\n\nassert common_prefix_len('dog', 'cat') == 0\n\nassert common_prefix_len('', 'a') == 0\n\nassert common_prefix_len('a', '') == 0",
+    "spec": {
+     "sig": "common_prefix_len(s: str, t: str) -> int",
+     "where": [
+      "0 <= len(s) <= 10",
+      "0 <= len(t) <= 10"
+     ]
+    }
    }
   ],
-  "rating": 2
+  "rating": 2,
+  "spec": {
+   "sig": "common_prefix_len(a: list[int], b: list[int]) -> int",
+   "where": [
+    "0 <= len(a) <= 10",
+    "0 <= a[i] <= 10",
+    "0 <= len(b) <= 10",
+    "0 <= b[i] <= 10"
+   ]
+  }
  },
  {
   "front": "Write `zeros_end(xs, i)`: from index `i`, the index just past the run of zeros starting there (`i` itself if `xs[i]` isn't 0).",
   "setup": "",
   "solution": "def zeros_end(xs, i):\n    j = i\n    while j < len(xs) and xs[j] == 0:\n        j += 1\n    return j",
-  "tests": "assert zeros_end([1, 0, 0, 2], 1) == 3\n\nassert zeros_end([0, 0], 0) == 2\n\nassert zeros_end([3, 0], 0) == 0\n\nassert zeros_end([5, 0], 1) == 2",
+  "tests": "assert zeros_end([1, 0, 0, 2], 1) == 3\n\nassert zeros_end([0, 0], 0) == 2\n\nassert zeros_end([3, 0], 0) == 0\n\nassert zeros_end([5, 0], 1) == 2\n\nassert zeros_end([0], 0) == 1",
   "notes": "j stops one past the stretch: on the first non-zero, or at len(xs). The bounds check comes first so xs[j] exists.",
   "source": "dsa/arrays/02-while-loops",
   "tags": [
@@ -43,15 +66,26 @@
    {
     "front": "A sensor logs 0 when it reads nothing. Write `zeros_end(readings, i)`: from position `i`, the index of the next real reading, or `len(readings)` if there isn't one.",
     "setup": "readings = [4, 0, 0, 0, 7]",
-    "tests": "assert zeros_end(readings, 1) == 4\n\nassert zeros_end(readings, 0) == 0\n\nassert zeros_end([0, 0, 0], 0) == 3\n\nassert zeros_end([1, 0], 1) == 2"
+    "tests": "assert zeros_end(readings, 1) == 4\n\nassert zeros_end(readings, 0) == 0\n\nassert zeros_end([0, 0, 0], 0) == 3\n\nassert zeros_end([1, 0], 1) == 2\n\nassert zeros_end([5], 0) == 0"
    },
    {
     "front": "Write `zeros_end(xs, i)`. The stretch `xs[i:j]` is all zeros; return the largest `j` that keeps it so.",
     "setup": "",
-    "tests": "assert zeros_end([0, 0, 1, 0], 0) == 2\n\nassert zeros_end([0, 0, 1, 0], 3) == 4\n\nassert zeros_end([0, 0, 1, 0], 2) == 2"
+    "tests": "assert zeros_end([0, 0, 1, 0], 0) == 2\n\nassert zeros_end([0, 0, 1, 0], 3) == 4\n\nassert zeros_end([0, 0, 1, 0], 2) == 2\n\nassert zeros_end([0], 0) == 1"
    }
   ],
-  "rating": 2
+  "rating": 2,
+  "spec": {
+   "sig": "zeros_end(xs: list[int], i: int) -> int",
+   "where": [
+    "1 <= len(xs) <= 10",
+    {
+     "text": "0 <= xs[k] <= 10",
+     "check": "all(0 <= v <= 10 for v in xs)"
+    },
+    "0 <= i < len(xs)"
+   ]
+  }
  },
  {
   "front": "Write `last_nonzero(xs)`: the index of the last value in `xs` that isn't 0, or `-1` if there isn't one. Use a `while` loop from the end.",
@@ -70,7 +104,14 @@
    {
     "front": "`digits` is a number as a list of digits, most significant first. Write `last_nonzero(digits)`, the index of its last non-zero digit, or -1 if the number is all zeros.",
     "setup": "digits = [1, 2, 0, 0]",
-    "tests": "assert last_nonzero(digits) == 1\n\nassert last_nonzero([7]) == 0\n\nassert last_nonzero([9, 0, 0, 0]) == 0\n\nassert last_nonzero([0]) == -1"
+    "tests": "assert last_nonzero(digits) == 1\n\nassert last_nonzero([7]) == 0\n\nassert last_nonzero([9, 0, 0, 0]) == 0\n\nassert last_nonzero([0]) == -1",
+    "spec": {
+     "sig": "last_nonzero(digits: list[int]) -> int",
+     "where": [
+      "1 <= len(digits) <= 10",
+      "0 <= digits[i] <= 9"
+     ]
+    }
    },
    {
     "front": "A playlist's `plays` counts how often each song was played, in order. Write `last_nonzero(plays)`, the index of the last song anyone played, or -1.",
@@ -78,7 +119,14 @@
     "tests": "assert last_nonzero(plays) == 2\n\nassert last_nonzero([1, 0, 0]) == 0\n\nassert last_nonzero([0, 0, 0]) == -1\n\nassert last_nonzero([]) == -1"
    }
   ],
-  "rating": 2
+  "rating": 2,
+  "spec": {
+   "sig": "last_nonzero(xs: list[int]) -> int",
+   "where": [
+    "0 <= len(xs) <= 10",
+    "0 <= xs[i] <= 10"
+   ]
+  }
  },
  {
   "front": "Write `zeros_start(xs)`: the index where the trailing zeros of `xs` begin (`len(xs)` if there are none). Peek at the item before `j`.",
@@ -100,12 +148,30 @@
     "tests": "assert zeros_start([1, 0, 2, 0]) == 3\n\nassert zeros_start([1, 2]) == 2\n\nassert zeros_start([0]) == 0\n\nassert zeros_start([]) == 0"
    },
    {
-    "front": "`bids` is padded with 0s at the end to a fixed length. Write `zeros_start(bids)`, the number of real bids (the padding starts there; a real bid is never 0).",
+    "front": "`bids` is padded with 0s at the end to a fixed length. Write `zeros_start(bids)`, the number of real bids (the padding starts there).",
     "setup": "bids = [10, 12, 15, 0, 0, 0]",
-    "tests": "assert zeros_start(bids) == 3\n\nassert zeros_start([1, 2, 3]) == 3\n\nassert zeros_start([0, 0, 0]) == 0\n\nassert zeros_start([7, 0]) == 1"
+    "tests": "assert zeros_start(bids) == 3\n\nassert zeros_start([1, 2, 3]) == 3\n\nassert zeros_start([0, 0, 0]) == 0\n\nassert zeros_start([7, 0]) == 1\n\nassert zeros_start([]) == 0",
+    "spec": {
+     "sig": "zeros_start(bids: list[int]) -> int",
+     "where": [
+      "0 <= len(bids) <= 10",
+      "0 <= bids[i] <= 20",
+      {
+       "text": "every bid after the first 0 is 0",
+       "check": "0 not in bids or not any(bids[bids.index(0):])"
+      }
+     ]
+    }
    }
   ],
-  "rating": 2
+  "rating": 2,
+  "spec": {
+   "sig": "zeros_start(xs: list[int]) -> int",
+   "where": [
+    "0 <= len(xs) <= 10",
+    "0 <= xs[i] <= 10"
+   ]
+  }
  },
  {
   "front": "Write `run_end(xs, i)` (the index just past the run starting at `i`), then `runs(xs)`: a list of `(start, end)` pairs, one per run of equal values, with `end` one past the run.",
@@ -129,9 +195,22 @@
    {
     "front": "`s` is a string. Write `run_end(s, i)`, then `runs(s)`: the `(start, end)` of each run of the same character, `end` one past.",
     "setup": "",
-    "tests": "assert runs('aabccc') == [(0, 2), (2, 3), (3, 6)]\n\nassert runs('x') == [(0, 1)]\n\nassert runs('') == []"
+    "tests": "assert runs('aabccc') == [(0, 2), (2, 3), (3, 6)]\n\nassert runs('x') == [(0, 1)]\n\nassert runs('') == []",
+    "spec": {
+     "sig": "runs(s: str) -> list[tuple[int, int]]",
+     "where": [
+      "0 <= len(s) <= 10"
+     ]
+    }
    }
   ],
-  "rating": 3
+  "rating": 3,
+  "spec": {
+   "sig": "runs(xs: list[int]) -> list[tuple[int, int]]",
+   "where": [
+    "0 <= len(xs) <= 10",
+    "0 <= xs[i] <= 10"
+   ]
+  }
  }
 ]

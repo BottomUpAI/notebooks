@@ -95,6 +95,7 @@ PAIRS = "lambda r: ((a := r.randint(0, 9), r.randint(a, 10)), (b := r.randint(0,
 EXERCISES = {
     # ---------- 1. Three questions for a loop index ----------
     "three-leading": Exercise(
+        spec={"sig": "leading_zeros(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 10", "0 <= xs[i] <= 10"]},
         rating=2,
         section=S1,
         prompt="Write `leading_zeros(xs)`: how many zeros `xs` starts with. First, as comments: the meaning line (`# meaning: xs[:j] is all zeros`), then start, step and exit, like the example above. Then the loop.",
@@ -120,6 +121,7 @@ def leading_zeros(xs):
         notes="The forward version of the example: the stretch is before j, so it starts empty at 0. The answer is j itself, with no arithmetic.",
     ),
     "three-strip": Exercise(
+        spec={"sig": "strip_len(xs: list[int], x: int) -> int", "where": ["0 <= len(xs) <= 10", "0 <= xs[i] <= 10", "0 <= x <= 10"]},
         rating=2,
         section=S1,
         prompt="Write `strip_len(xs, x)`: the length of `xs` with its trailing copies of `x` removed. Peek at the item before `j`. Meaning line and three answers first.",
@@ -145,6 +147,7 @@ def strip_len(xs, x):
         notes="trimmed_length with any value in place of the space. Same meaning line, so the same start, test and return.",
     ),
     "three-count-trailing": Exercise(
+        spec={"sig": "count_trailing(xs: list[int], x: int) -> int", "where": ["0 <= len(xs) <= 10", "0 <= xs[i] <= 10", "0 <= x <= 10"]},
         rating=2,
         section=S1,
         prompt="Write `count_trailing(xs, x)`: how many copies of `x` `xs` ends with. This time test the item you're on (`j >= 0`). Meaning line and three answers first; the return comes from the exit answer.",
@@ -171,6 +174,7 @@ def count_trailing(xs, x):
     ),
     # ---------- 2. Half-open ranges ----------
     "half-sum": Exercise(
+        spec={"sig": "range_sum(xs: list[int], lo: int, hi: int) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "0 <= lo <= hi <= len(xs)"]},
         rating=2,
         section=S2,
         prompt="Write `range_sum(xs, lo, hi)`: the sum of `xs[lo:hi]`, with the loop above. No `sum()`, no slicing. `lo == hi` is the empty range. Meaning line and three answers first.",
@@ -199,6 +203,7 @@ def range_sum(xs, lo, hi):
         notes="The Pythonic form breaks this exercise's rule on purpose. The meaning line uses a half-open range itself: xs[lo:i].",
     ),
     "half-overlap": Exercise(
+        spec={"sig": "overlap(a: tuple[int, int], b: tuple[int, int]) -> int", "where": ["0 <= a[0] <= a[1] <= 10", "0 <= b[0] <= b[1] <= 10"]},
         rating=2,
         section=S2,
         prompt="`a` and `b` are half-open ranges, each a `(lo, hi)` pair. Write `overlap(a, b)`: how many integers are in both. No loop this time: work it out from the ends.",
@@ -221,6 +226,7 @@ against(overlap, lambda a, b: len(set(range(*a)) & set(range(*b))), {PAIRS})""",
         notes="The overlap is [max of the los, min of the his). Its length is hi - lo, which goes negative when the ranges don't meet; max(0, ...) is the empty case. Touching ranges like [0, 5) and [5, 8) share nothing.",
     ),
     "half-chunks": Exercise(
+        spec={"sig": "chunks(n: int, k: int) -> list[tuple[int, int]]", "where": ["0 <= n <= 20", "1 <= k <= 5"]},
         rating=2,
         section=S2,
         prompt="Write `chunks(n, k)`: split `[0, n)` into half-open pieces of length `k` (the last one may be shorter), as a list of `(lo, hi)` pairs. For `chunks(7, 3)` that's `[(0, 3), (3, 6), (6, 7)]`. Meaning line and three answers first.",
@@ -252,6 +258,7 @@ def chunks(n, k):
     ),
     # ---------- 3. Closed ranges ----------
     "closed-sum": Exercise(
+        spec={"sig": "closed_sum(xs: list[int], lo: int, hi: int) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "0 <= lo <= len(xs)", "lo - 1 <= hi < len(xs)"]},
         rating=2,
         section=S3,
         prompt="Write `closed_sum(xs, lo, hi)`: the sum of `xs[lo]` through `xs[hi]`, both included, with the loop above. No `sum()`, no slicing. `lo > hi` is the empty range. Meaning line and three answers first.",
@@ -280,9 +287,10 @@ def closed_sum(xs, lo, hi):
         notes="The range you were given is closed; the one the meaning line talks about is still half-open. The + 1 shows up exactly once, where they meet.",
     ),
     "closed-overlap": Exercise(
+        spec={"sig": "closed_overlap(a: tuple[int, int], b: tuple[int, int]) -> int", "where": ["0 <= a[0] <= a[1] <= 10", "0 <= b[0] <= b[1] <= 10"]},
         rating=2,
         section=S3,
-        prompt="`a` and `b` are closed ranges, each a `(lo, hi)` pair with `lo <= hi`. Write `closed_overlap(a, b)`: how many integers are in both. No loop.",
+        prompt="`a` and `b` are closed ranges, each a `(lo, hi)` pair. Write `closed_overlap(a, b)`: how many integers are in both. No loop.",
         setup="",
         tests=f"""assert closed_overlap((0, 5), (3, 8)) == 3
 
@@ -302,9 +310,10 @@ against(closed_overlap, lambda a, b: len(set(range(a[0], a[1] + 1)) & set(range(
         notes="Same ends as the half-open overlap; only the length formula changes. Touching closed ranges like [0, 5] and [5, 8] share one integer.",
     ),
     "closed-halves": Exercise(
+        spec={"sig": "halves(lo: int, hi: int) -> tuple[tuple[int, int], tuple[int, int]]", "where": ["-10 <= lo <= hi <= 10"]},
         rating=1,
         section=S3,
-        prompt="Write `halves(lo, hi)` for a closed range `[lo, hi]` with `lo <= hi`: split it at `mid = (lo + hi) // 2` into two closed ranges that cover it with no overlap, `mid` in the first. Return them as `((lo, a), (b, hi))`.",
+        prompt="Write `halves(lo, hi)` for a closed range `[lo, hi]`: split it at `mid = (lo + hi) // 2` into two closed ranges that cover it with no overlap, `mid` in the first. Return them as `((lo, a), (b, hi))`.",
         setup="",
         tests="""assert halves(0, 9) == ((0, 4), (5, 9))
 

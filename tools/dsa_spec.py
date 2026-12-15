@@ -31,6 +31,7 @@ what disagrees with the block; tests/test_dsa_spec.py runs it over every DSA car
 `draft(setup, solution, tests, name)` writes a first block from what the tests pass.
 
 Run `uv run python tools/dsa_spec.py <cards.json> ...` to list each card's problems, and
+`uv run python tools/dsa_spec.py draft <cards.json> ...` to print a first block for each card, and
 `uv run python tools/dsa_spec.py push <cards.json> ... [--dry-run]` to put the blocks on the
 notes already in Anki (Anki open; tools/add_cell_cards.py writes them on new notes).
 """
@@ -131,6 +132,8 @@ def variant_front(card: dict, v: dict) -> str:
 
 def all_problems(card: dict) -> list[str]:
     """problems() for the card and for each of its variants (labelled)."""
+    if card.get("family") and not card.get("spec"):
+        return []      # a generated family makes its own block each review (tests/test_card_families.py)
     if not card.get("spec"):
         return ["no spec"]
     out = list(problems(card["spec"], card["setup"], card["solution"], card["tests"]))
@@ -278,6 +281,10 @@ def problems(spec: dict, setup: str, solution: str, tests, rename: dict | None =
     unknown = [p for p in spec.get("in_place", []) if p not in s.params]
     if unknown:
         out.append(f"in_place names {unknown}, which aren't parameters")
+    for w in spec.get("where", []):
+        if not isinstance(w, dict) and ({"i", "j"} & set(s.params)) and re.search(r"\[[ij]\]", w):
+            out.append(f"`{w}` is ambiguous: [i] means every item, but i is also a parameter; "
+                       "write it as {\"text\", \"check\"} with another letter")
     for p in s.params:
         if not any(re.search(rf"\b{p}\b", _check_src(w)) for w in spec.get("where", [])):
             out.append(f"no where line says anything about {p}")
@@ -469,23 +476,28 @@ def variants_with_fronts(card: dict) -> list[dict]:
             for v in card.get("variants", [])]
 
 
-def _committed(path: str) -> list:
-    """The file as of the last commit, so a card whose prose changed since is still found by its old front."""
+def _history(path: str, depth: int = 30) -> list[list]:
+    """The file's committed versions, newest first, so a card whose prose changed is still
+    found by an earlier front at the same position (an autocommit may land before the push)."""
     import subprocess
     from pathlib import Path
     p = Path(path).resolve()
-    r = subprocess.run(["git", "show", f"HEAD:./{p.name}"], cwd=p.parent, capture_output=True, text=True)
-    try:
-        return json.loads(r.stdout) if r.returncode == 0 else []
-    except ValueError:
-        return []
+    revs = subprocess.run(["git", "log", f"-{depth}", "--format=%H", "--", p.name], cwd=p.parent,
+                          capture_output=True, text=True).stdout.split()
+    out = []
+    for rev in revs:
+        r = subprocess.run(["git", "show", f"{rev}:./{p.name}"], cwd=p.parent, capture_output=True, text=True)
+        try:
+            out.append(json.loads(r.stdout))
+        except ValueError:
+            pass
+    return out
 
 
 def push(paths: list[str], dry_run: bool = False) -> int:
     """Bring the Anki notes of these cards up to date with their blocks (Anki open).
     A note is found by its Front: the prose alone (before it had a block) or with any block,
-    and by the committed version of the file when the prose has changed since: so push
-    before committing a reworded front."""
+    and by the file's earlier committed versions (same position) when the prose has changed."""
     import exec_cards
     from cell_cards import CELL_MODEL
     from code_checks import encode
@@ -497,13 +509,16 @@ def push(paths: list[str], dry_run: bool = False) -> int:
         by_prose.setdefault(prose, []).append(n)
     changed = missing = 0
     for path in paths:
-        committed = _committed(path)
+        history = _history(path)
         for i, c in enumerate(json.load(open(path))):
             if "solution" not in c or not c.get("spec"):
                 continue
             notes = by_prose.get(c["front"], [])
-            if not notes and i < len(committed):     # its prose was reworded since the last commit
-                notes = by_prose.get(committed[i].get("front"), [])
+            for old in history:                       # its prose was reworded: an earlier front
+                if notes:
+                    break
+                if i < len(old):
+                    notes = by_prose.get(old[i].get("front"), [])
             if len(notes) != 1:
                 print(f"{path}#{i}: {len(notes)} notes with this front; left alone: {c['front'][:70]}")
                 missing += 1
@@ -521,7 +536,35 @@ def push(paths: list[str], dry_run: bool = False) -> int:
     return 1 if missing else 0
 
 
+def main_name(card: dict) -> str | None:
+    """The function a card asks for: the first `name(` in its front that its reference defines."""
+    defs = re.findall(r"^def (\w+)\(", card["solution"], re.M)
+    for n in re.findall(r"`(\w+)\(", card["front"]):
+        if n in defs:
+            return n
+    return defs[-1] if defs else None
+
+
+def print_drafts(paths: list[str]) -> None:
+    for path in paths:
+        for i, c in enumerate(json.load(open(path))):
+            if "solution" not in c:
+                continue
+            n = main_name(c)
+            print(f"--- {path}#{i}: {c['front'][:100]}")
+            try:
+                print(json.dumps(draft(c["setup"], c["solution"], c["tests"], n), ensure_ascii=False))
+                for j, v in enumerate(c.get("variants", [])):
+                    _, sol = renamed({**c, "spec": None}, v)
+                    print(f"  variant {j}: " + json.dumps(draft(v["setup"], sol, v["tests"], n), ensure_ascii=False))
+            except Exception as e:
+                print(f"  can't draft: {e}")
+
+
 def main(argv: list[str]) -> int:
+    if argv[:1] == ["draft"]:
+        print_drafts(argv[1:])
+        return 0
     if argv[:1] == ["push"]:
         dry = "--dry-run" in argv
         return push([a for a in argv[1:] if a != "--dry-run"], dry)

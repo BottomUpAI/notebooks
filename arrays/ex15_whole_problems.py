@@ -126,10 +126,11 @@ def _want_bonuses(scores):
 
 EXERCISES = {
     "ridge": Exercise(
+        spec={"sig": "is_ridge(heights: list[int]) -> bool", "where": ["0 <= len(heights) <= 10", "0 <= heights[i] <= 10"]},
         rating=4,
         prompt=f"""### 1. The ridge
 
-`heights` is a list of numbers. Write `is_ridge(heights)`: `True` when the list climbs to one highest item and then descends to the end, and `False` otherwise. Every step on the way up is strictly higher, every step on the way down is strictly lower, and there is at least one step of each.
+Write `is_ridge(heights)`: `True` when the list climbs to one highest item and then descends to the end, and `False` otherwise. Every step on the way up is strictly higher, every step on the way down is strictly lower, and there is at least one step of each.
 
 `is_ridge([1, 3, 2])` is `True`. `[1, 2, 3]`, `[3, 2, 1]`, `[1, 2, 2, 1]` and `[1, 3, 2, 4]` are all `False`, and so is any list of fewer than three items.
 
@@ -167,12 +168,13 @@ def is_ridge(heights):
 **Built from:** advance while a condition holds (02), neighbors by index (04), and the exit fact as the answer: where the index stopped, plus the failed test (03).""",
     ),
     "one-more": Exercise(
+        spec={"sig": "one_more(digits: list[int]) -> list[int]", "where": ["1 <= len(digits) <= 10", "0 <= digits[i] <= 9", {"text": "digits has no leading zero unless it is [0]", "check": "digits[0] != 0 or digits == [0]"}]},
         rating=4,
         prompt=f"""### 2. One more
 
-`digits` is a whole number written as a list of its digits, most significant first: `[1, 2, 9]` is 129. The list is never empty, and it has no leading zero unless the number is 0 itself, which is `[0]`.
+`digits` is a whole number written as a list of its digits, most significant first: `[1, 2, 9]` is 129.
 
-Write `one_more(digits)`: a new list holding the digits of that number plus one. `one_more([1, 2, 9])` is `[1, 3, 0]`, and `one_more([9, 9])` is `[1, 0, 0]`. Work on the digits, with no conversion to an `int`, and leave `digits` as it was.
+Write `one_more(digits)`: a new list holding the digits of that number plus one. `one_more([1, 2, 9])` is `[1, 3, 0]`, and `one_more([9, 9])` is `[1, 0, 0]`. Work on the digits, with no conversion to an `int`.
 
 {FIRST}""",
         setup=_REFS,
@@ -205,12 +207,13 @@ def one_more(digits):
 **Built from:** move left, testing the current item (02), writing by index (01), a copy so the caller's list is left alone (07).""",
     ),
     "best-stretch": Exercise(
+        spec={"sig": "best_stretch(changes: list[int]) -> int", "where": ["1 <= len(changes) <= 10", "-10 <= changes[i] <= 10"]},
         rating=5,
         prompt=f"""### 3. The best stretch
 
-`changes` holds one number per day: how much an account went up or down that day. The list is never empty. Write `best_stretch(changes)`: the largest total of any stretch of one or more days in a row.
+`changes` holds one number per day: how much an account went up or down that day. Write `best_stretch(changes)`: the largest total of any stretch of one or more days in a row.
 
-`best_stretch([2, -5, 3, 1, -1, 4])` is 7, from the last four days. `best_stretch([-3, -1, -2])` is -1, because a stretch has at least one day. `changes` is left as it was.
+`best_stretch([2, -5, 3, 1, -1, 4])` is 7, from the last four days. `best_stretch([-3, -1, -2])` is -1, because a stretch has at least one day.
 
 {FIRST}""",
         setup=_REFS,
@@ -246,12 +249,13 @@ def best_stretch(changes):
 **Built from:** running sums and a range sum as a difference of prefix sums (08), a running min paired with a later item, as in `max_rise` (08).""",
     ),
     "spans": Exercise(
+        spec={"sig": "spans(nums: list[int]) -> list[tuple[int, int]]", "where": ["0 <= len(nums) <= 10", "-10 <= nums[i] <= 10", "nums[i] < nums[i + 1]"]},
         rating=4,
         prompt=f"""### 4. Spans
 
-`nums` is a list of whole numbers in rising order, with no repeats. Write `spans(nums)`: a list of `(first, last)` pairs, one for each stretch of numbers that go up by exactly 1, in order. A number with no neighbor one above or one below it is a stretch on its own.
+Write `spans(nums)`: a list of `(first, last)` pairs, one for each stretch of numbers that go up by exactly 1, in order. A number with no neighbor one above or one below it is a stretch on its own.
 
-`spans([1, 2, 3, 7, 9, 10])` is `[(1, 3), (7, 7), (9, 10)]`, and `spans([])` is `[]`. `nums` is left as it was.
+`spans([1, 2, 3, 7, 9, 10])` is `[(1, 3), (7, 7), (9, 10)]`, and `spans([])` is `[]`.
 
 {FIRST}""",
         setup=_REFS,
@@ -284,12 +288,13 @@ def spans(nums):
 **Built from:** advance while a condition holds and the run-length loop (02), closed ranges (03), append (07).""",
     ),
     "banner": Exercise(
+        spec={"sig": "biggest_banner(poles: list[int]) -> int", "where": ["0 <= len(poles) <= 10", "0 <= poles[i] <= 10"]},
         rating=6,
         prompt=f"""### 5. The banner
 
-`poles` is a list of pole heights, none negative, and the poles stand one step apart. A banner hangs between two different poles. Its width is the number of steps between them, and its height is the height of the shorter pole.
+`poles` is a list of pole heights, and the poles stand one step apart. A banner hangs between two different poles. Its width is the number of steps between them, and its height is the height of the shorter pole.
 
-Write `biggest_banner(poles)`: the largest area, width times height, of any banner. `biggest_banner([3, 1, 2, 4])` is 9, from the first and last poles. With fewer than two poles it is 0, and `poles` is left as it was.
+Write `biggest_banner(poles)`: the largest area, width times height, of any banner. `biggest_banner([3, 1, 2, 4])` is 9, from the first and last poles. With fewer than two poles it is 0.
 
 {FIRST}""",
         setup=_REFS,
@@ -326,10 +331,11 @@ def biggest_banner(poles):
 **Built from:** two pointers from the ends (05), the smaller side moves (13), running max (08).""",
     ),
     "sold-twice": Exercise(
+        spec={"sig": "sold_twice(tickets: list[int]) -> list[int]", "where": ["0 <= len(tickets) <= 10", "1 <= tickets[i] <= len(tickets)", {"text": "each number in tickets appears once or twice", "check": "all(tickets.count(v) <= 2 for v in tickets)"}], "in_place": ["tickets"]},
         rating=5,
         prompt=f"""### 6. Sold twice
 
-`tickets` is a list of `n` ticket numbers. Every number is one of 1 to `n`, and each number in the list appears once or twice. Write `sold_twice(tickets)`: a list of the numbers that appear twice.
+`tickets` is a list of ticket numbers. Write `sold_twice(tickets)`: a list of the numbers that appear twice.
 
 `sold_twice([2, 5, 1, 2, 4, 5])` holds 2 and 5. The result can be in any order, and `tickets` may be rearranged.
 
@@ -366,12 +372,13 @@ def sold_twice(tickets):
 **Built from:** the index as a hash (14): the value `v` belongs in slot `v - 1`, settle every slot, then scan. Append (07).""",
     ),
     "next-arrangement": Exercise(
+        spec={"sig": "next_arrangement(digits: list[int]) -> None", "where": ["0 <= len(digits) <= 10", "0 <= digits[i] <= 10"], "in_place": ["digits"]},
         rating=6,
         prompt=f"""### 7. The next arrangement
 
-`digits` is a list of numbers. Its arrangements can be put in dictionary order, comparing item by item from the left: `[1, 2, 3]`, then `[1, 3, 2]`, then `[2, 1, 3]`, and so on up to `[3, 2, 1]`. Write `next_arrangement(digits)`: in place, rearrange the list into the next one in that order.
+The arrangements of `digits` can be put in dictionary order, comparing item by item from the left: `[1, 2, 3]`, then `[1, 3, 2]`, then `[2, 1, 3]`, and so on up to `[3, 2, 1]`. Write `next_arrangement(digits)`: rearrange the list into the next one in that order.
 
-`[2, 4, 3, 1]` becomes `[3, 1, 2, 4]`, and `[1, 5, 5]` becomes `[5, 1, 5]`. The last arrangement wraps around to the first, so `[3, 2, 1]` becomes `[1, 2, 3]`. It returns nothing.
+`[2, 4, 3, 1]` becomes `[3, 1, 2, 4]`, and `[1, 5, 5]` becomes `[5, 1, 5]`. The last arrangement wraps around to the first, so `[3, 2, 1]` becomes `[1, 2, 3]`.
 
 {FIRST}""",
         setup=_REFS,
@@ -411,6 +418,10 @@ xs = [6, 6]
 next_arrangement(xs)
 assert xs == [6, 6]
 
+xs = [0, 1]
+next_arrangement(xs)
+assert xs == [1, 0]
+
 xs = [7]
 next_arrangement(xs)
 assert xs == [7]
@@ -444,12 +455,13 @@ def next_arrangement(digits):
 **Built from:** move left, peeking at the item before (02), swaps (04), in-place reversal of a stretch (05 and 10).""",
     ),
     "ring-road": Exercise(
+        spec={"sig": "first_start(fuel: list[int], need: list[int]) -> int | None", "where": ["0 <= len(fuel) <= 10", "len(need) == len(fuel)", "0 <= fuel[i] <= 10", "0 <= need[i] <= 10"]},
         rating=6,
         prompt=f"""### 8. The ring road
 
 A delivery van drives a ring road with `n` stops, from stop 0 up to stop `n - 1` and then around to stop 0 again. At stop `i` there are `fuel[i]` liters waiting, and the leg from stop `i` to the next stop burns `need[i]`. The van starts with an empty tank, takes all the fuel at every stop it reaches, and can't drive a leg it doesn't have the fuel for.
 
-Write `first_start(fuel, need)`: the smallest stop from which the van can drive all the way around, back to where it started, or `None` when there is no such stop. `first_start([1, 4, 2], [3, 2, 2])` is 1. With no stops it is `None`, and both lists are left as they were.
+Write `first_start(fuel, need)`: the smallest stop from which the van can drive all the way around, back to where it started, or `None` when there is no such stop. `first_start([1, 4, 2], [3, 2, 2])` is 1. With no stops it is `None`.
 
 {FIRST}""",
         setup=_REFS,
@@ -487,6 +499,7 @@ def first_start(fuel, need):
 **Built from:** running sums (08), wraparound with `%` (04), a loop that stops on a condition (02).""",
     ),
     "bonuses": Exercise(
+        spec={"sig": "least_bonuses(scores: list[int]) -> int", "where": ["0 <= len(scores) <= 10", "0 <= scores[i] <= 10"]},
         rating=7,
         prompt=f"""### 9. Bonuses
 

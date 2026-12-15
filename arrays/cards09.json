@@ -16,15 +16,29 @@
    {
     "front": "A row of people faces a stage at the right-hand end. `heights` holds their heights from left to right. A person can see the stage if they're strictly taller than everyone to their right. Write `leaders(heights)`: the heights of the people who can see, from left to right.",
     "setup": "heights = [170, 180, 165, 175, 160]",
-    "tests": "assert leaders(heights) == [180, 175, 160]\n\nassert leaders([150, 150]) == [150]\n\nassert leaders([190]) == [190]\n\nassert leaders([]) == []"
+    "tests": "assert leaders(heights) == [180, 175, 160]\n\nassert leaders([150, 150]) == [150]\n\nassert leaders([190]) == [190]\n\nassert leaders([]) == []",
+    "spec": {
+     "sig": "leaders(heights: list[int]) -> list[int]",
+     "where": [
+      "0 <= len(heights) <= 10",
+      "100 <= heights[i] <= 250"
+     ]
+    }
    },
    {
     "front": "Write `leaders(xs)`: every `xs[i]` with `xs[i] > y` for all `y` in `xs[i + 1:]`, in increasing order of `i`. One pass, one carried value, no `max()` on a slice.",
     "setup": "",
-    "tests": "assert leaders([1, 9, 9, 2]) == [9, 2]\n\nassert leaders([0, -1, -2]) == [0, -1, -2]\n\nassert leaders([7, 7, 7]) == [7]\n\nassert leaders([3, 8]) == [8]"
+    "tests": "assert leaders([1, 9, 9, 2]) == [9, 2]\n\nassert leaders([0, -1, -2]) == [0, -1, -2]\n\nassert leaders([7, 7, 7]) == [7]\n\nassert leaders([3, 8]) == [8]\n\nassert leaders([]) == []"
    }
   ],
-  "rating": 2
+  "rating": 2,
+  "spec": {
+   "sig": "leaders(xs: list[int]) -> list[int]",
+   "where": [
+    "0 <= len(xs) <= 10",
+    "-10 <= xs[i] <= 10"
+   ]
+  }
  },
  {
   "front": "Write `others_odd(xs)`: a new list in which item `i` is how many of the *other* items of `xs` are odd. `others_odd([1, 2, 3])` is `[1, 2, 1]`. One pass for the whole, one pass to take each item back out. First, one line for the total and one for `out[i]`, saying what is taken back out and when.",
@@ -44,21 +58,35 @@
    {
     "front": "`shirts` holds one number per player on a team. Each player wants to know how many of their teammates wear an odd number. Write `others_odd(shirts)`: a new list with that count for each player, in order.",
     "setup": "shirts = [7, 10, 23, 4, 9]",
-    "tests": "assert others_odd(shirts) == [2, 3, 2, 3, 2]\n\nassert others_odd([8]) == [0]\n\nassert others_odd([11, 11]) == [1, 1]\n\nassert others_odd([]) == []"
+    "tests": "assert others_odd(shirts) == [2, 3, 2, 3, 2]\n\nassert others_odd([8]) == [0]\n\nassert others_odd([11, 11]) == [1, 1]\n\nassert others_odd([]) == []",
+    "spec": {
+     "sig": "others_odd(shirts: list[int]) -> list[int]",
+     "where": [
+      "0 <= len(shirts) <= 10",
+      "0 <= shirts[i] <= 100"
+     ]
+    }
    },
    {
     "front": "Write `others_odd(xs)`: `out[i]` is the number of indices `j != i` with `xs[j]` odd. Two passes, no nested loop, no slicing.",
     "setup": "",
-    "tests": "assert others_odd([0, 0, 1]) == [1, 1, 0]\n\nassert others_odd([9, 2]) == [0, 1]\n\nassert others_odd([-1, -2, -3]) == [1, 2, 1]\n\nassert others_odd([6, 6, 6]) == [0, 0, 0]"
+    "tests": "assert others_odd([0, 0, 1]) == [1, 1, 0]\n\nassert others_odd([9, 2]) == [0, 1]\n\nassert others_odd([-1, -2, -3]) == [1, 2, 1]\n\nassert others_odd([6, 6, 6]) == [0, 0, 0]\n\nassert others_odd([]) == []"
    }
   ],
-  "rating": 2
+  "rating": 2,
+  "spec": {
+   "sig": "others_odd(xs: list[int]) -> list[int]",
+   "where": [
+    "0 <= len(xs) <= 10",
+    "-10 <= xs[i] <= 10"
+   ]
+  }
  },
  {
   "front": "An item is settled if nothing before it is larger and nothing after it is smaller, so sorting the list would leave it where it is. Write `settled(xs)`: how many items of `xs` are settled. `settled([1, 3, 2, 4])` is `2` (the 1 and the 4). Use two side lists; `max(a, b)` and `min(a, b)` on two numbers are fine, but not on a list or slice. First, one line for each side list: what a slot holds, and what stands for an empty side.",
   "setup": "",
   "solution": "# before[i] = largest of xs[:i]; -inf when that's empty\n# after[i]  = smallest of xs[i + 1:]; +inf when that's empty\n# xs[i] is settled when before[i] <= xs[i] <= after[i]\ndef settled(xs):\n    n = len(xs)\n    before = [float(\"-inf\")] * n\n    for i in range(1, n):\n        before[i] = max(before[i - 1], xs[i - 1])\n    after = [float(\"inf\")] * n\n    for i in range(n - 2, -1, -1):\n        after[i] = min(after[i + 1], xs[i + 1])\n    count = 0\n    for i in range(n):\n        if before[i] <= xs[i] <= after[i]:\n            count += 1\n    return count",
-  "tests": "assert settled([1, 3, 2, 4]) == 2\n\nassert settled([1, 2, 3]) == 3\n\nassert settled([3, 2, 1]) == 0\n\nassert settled([2, 1, 3]) == 1\n\nassert settled([2, 2]) == 2\n\nassert settled([5]) == 1\n\nassert settled([]) == 0\n\nassert settled([1, 5, 5, 2, 9]) == 2\n\nassert unchanged(settled, [1, 3, 2, 4]) == 2",
+  "tests": "assert settled([1, 3, 2, 4]) == 2\n\nassert settled([1, 2, 3]) == 3\n\nassert settled([3, 2, 1]) == 0\n\nassert settled([2, 1, 3]) == 1\n\nassert settled([2, 2]) == 2\n\nassert settled([5]) == 1\n\nassert settled([]) == 0\n\nassert settled([1, 5, 5, 2, 9]) == 2\n\nassert settled([-3, -1, -2]) == 1\n\nassert unchanged(settled, [1, 3, 2, 4]) == 2",
   "notes": "The two sides hold different things, a largest and a smallest, so each has its own stand-in for an empty side: -inf passes every `<=` on the left, +inf passes every `<=` on the right. Neither side can be had by taking xs[i] back out of a whole.",
   "source": "dsa/arrays/09-prefix-suffix",
   "tags": [
@@ -71,15 +99,29 @@
    {
     "front": "Books stand on a shelf, and `years` holds their publication years from left to right. A book is in place if no book to its left is newer and no book to its right is older. Write `settled(years)`: how many books are in place.",
     "setup": "years = [1990, 1985, 2001, 2010, 2005]",
-    "tests": "assert settled(years) == 1\n\nassert settled([2000, 2000, 2000]) == 3\n\nassert settled([1999]) == 1\n\nassert settled([]) == 0"
+    "tests": "assert settled(years) == 1\n\nassert settled([2000, 2000, 2000]) == 3\n\nassert settled([1999]) == 1\n\nassert settled([]) == 0",
+    "spec": {
+     "sig": "settled(years: list[int]) -> int",
+     "where": [
+      "0 <= len(years) <= 10",
+      "1900 <= years[i] <= 2100"
+     ]
+    }
    },
    {
     "front": "Write `settled(xs)`: the number of indices `i` with `y <= xs[i]` for every `y` in `xs[:i]` and `xs[i] <= z` for every `z` in `xs[i + 1:]`. Linear time: no nested loop, no slicing.",
     "setup": "",
-    "tests": "assert settled([4, 1, 2, 3]) == 0\n\nassert settled([0, 0, 1, 0]) == 2\n\nassert settled([-2, -1]) == 2\n\nassert settled([1, 2, 0, 3, 4]) == 2"
+    "tests": "assert settled([4, 1, 2, 3]) == 0\n\nassert settled([0, 0, 1, 0]) == 2\n\nassert settled([-2, -1]) == 2\n\nassert settled([1, 2, 0, 3, 4]) == 2\n\nassert settled([]) == 0"
    }
   ],
-  "rating": 3
+  "rating": 3,
+  "spec": {
+   "sig": "settled(xs: list[int]) -> int",
+   "where": [
+    "0 <= len(xs) <= 10",
+    "-10 <= xs[i] <= 10"
+   ]
+  }
  },
  {
   "front": "Write `levels(xs)`: a new list in which item `i` is the smaller of two numbers: the largest of `xs[:i + 1]` and the largest of `xs[i:]`. Both stretches include `xs[i]` itself. `levels([3, 1, 2])` is `[3, 2, 2]`. One output list and one carried value on the way back, no side lists; `max(a, b)` and `min(a, b)` on two numbers are fine. First, one line for what `out[i]` holds between the two loops and one for the carried value; say whether `xs[i]` is in it when you read it.",
@@ -98,14 +140,28 @@
    {
     "front": "`walls` holds the heights of a row of walls. Rain fills the row. Over wall `i` the water can stand no higher than the tallest wall from the left end through `i`, and no higher than the tallest wall from `i` through the right end. Write `levels(walls)`: for each position, the lower of those two heights. One output list, one carried value on the way back.",
     "setup": "walls = [2, 0, 3, 1, 4, 1]",
-    "tests": "assert levels(walls) == [2, 2, 3, 3, 4, 1]\n\nassert levels([1, 1]) == [1, 1]\n\nassert levels([6]) == [6]\n\nassert levels([]) == []"
+    "tests": "assert levels(walls) == [2, 2, 3, 3, 4, 1]\n\nassert levels([1, 1]) == [1, 1]\n\nassert levels([6]) == [6]\n\nassert levels([]) == []",
+    "spec": {
+     "sig": "levels(walls: list[int]) -> list[int]",
+     "where": [
+      "0 <= len(walls) <= 10",
+      "0 <= walls[i] <= 10"
+     ]
+    }
    },
    {
     "front": "Write `levels(xs)`: `out[i] = min(max(xs[:i + 1]), max(xs[i:]))`, without calling `max()` or `min()` on a list or slice. Two passes over one output list.",
     "setup": "",
-    "tests": "assert levels([4, 1, 1, 5]) == [4, 4, 4, 5]\n\nassert levels([0, 0]) == [0, 0]\n\nassert levels([1, 3, 2, 3, 1]) == [1, 3, 3, 3, 1]\n\nassert levels([9, 1]) == [9, 1]"
+    "tests": "assert levels([4, 1, 1, 5]) == [4, 4, 4, 5]\n\nassert levels([0, 0]) == [0, 0]\n\nassert levels([1, 3, 2, 3, 1]) == [1, 3, 3, 3, 1]\n\nassert levels([9, 1]) == [9, 1]\n\nassert levels([]) == []\n\nassert levels([-2, -5, -1]) == [-2, -2, -1]"
    }
   ],
-  "rating": 4
+  "rating": 4,
+  "spec": {
+   "sig": "levels(xs: list[int]) -> list[int]",
+   "where": [
+    "0 <= len(xs) <= 10",
+    "-10 <= xs[i] <= 10"
+   ]
+  }
  }
 ]

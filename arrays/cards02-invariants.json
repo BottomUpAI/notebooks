@@ -24,6 +24,13 @@
     "tests": "assert product([2, 1, 3]) == 6\n\nassert product([]) == 1\n\nassert product([4]) == 4\n\nassert any(ins.opname == 'LOAD_ASSERTION_ERROR' for ins in dis.get_instructions(product)), 'state the invariant as an assert inside the loop'"
    }
   ],
-  "rating": 2
+  "rating": 2,
+  "spec": {
+   "sig": "product(xs: list[int]) -> int",
+   "where": [
+    "0 <= len(xs) <= 10",
+    "0 <= xs[i] <= 10"
+   ]
+  }
  }
 ]

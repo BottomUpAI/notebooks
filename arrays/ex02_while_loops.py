@@ -107,6 +107,7 @@ AT = "lambda r: (xs := [r.randint(0, 2) for _ in range(r.randint(1, 12))], r.ran
 EXERCISES = {
     # ---------- 1. The manual-index while loop ----------
     "while-total": Exercise(
+        spec={"sig": "total(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 20", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S1,
         prompt="Write `total(xs)`, the sum of `xs`, with the loop above: `i = 0`, `while i < len(xs):`, add `xs[i]`, then `i += 1`. No `for`, no `sum()`.",
@@ -130,6 +131,7 @@ against(total, sum, {INTS})""",
         notes="The Pythonic form breaks this exercise's rule on purpose: in real code it's just sum(xs). These first reps are practice for the shape: set up, test, move.",
     ),
     "while-step": Exercise(
+        spec={"sig": "sum_every_third(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 20", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S1,
         prompt="Write `sum_every_third(xs)`: the sum of `xs[0]`, `xs[3]`, `xs[6]`, and so on.",
@@ -155,6 +157,7 @@ against(sum_every_third, lambda xs: sum(xs[::3]), {INTS})""",
         notes="The step is the only change. With for, it's range(0, len(xs), 3); with a slice, xs[::3].",
     ),
     "while-stop": Exercise(
+        spec={"sig": "first_negative(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 20", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S1,
         prompt="Write `first_negative(xs)`: the index of the first negative number, or `-1` if there isn't one. Put the stopping test in the loop's condition, not in an `if` inside it.",
@@ -178,6 +181,7 @@ against(first_negative, lambda xs: next((i for i, x in enumerate(xs) if x < 0), 
         notes="The bounds test comes first: `and` stops at the first False, so xs[i] is never read past the end.",
     ),
     "while-two-lists": Exercise(
+        spec={"sig": "matches(a: list[int], b: list[int]) -> int", "where": ["0 <= len(a) <= 10", "0 <= a[i] <= 10", "0 <= len(b) <= 10", "0 <= b[i] <= 10"]},
         rating=2,
         section=S1,
         prompt="Write `matches(a, b)`: how many positions `i` have `a[i] == b[i]`, comparing only as far as the shorter list goes.",
@@ -187,6 +191,8 @@ against(first_negative, lambda xs: next((i for i, x in enumerate(xs) if x < 0), 
 assert matches([], [1]) == 0
 
 assert matches([7], [7]) == 1
+
+assert matches([1], []) == 0
 
 against(matches, lambda a, b: sum(x == y for x, y in zip(a, b)), lambda r: ([r.randint(0, 2) for _ in range(r.randint(0, 8))], [r.randint(0, 2) for _ in range(r.randint(0, 8))]))""",
         solution="""def matches(a, b):
@@ -203,6 +209,7 @@ against(matches, lambda a, b: sum(x == y for x, y in zip(a, b)), lambda r: ([r.r
     ),
     # ---------- 2. Advance while a condition holds ----------
     "run-end": Exercise(
+        spec={"sig": "run_end(xs: list[int], i: int) -> int", "where": ["1 <= len(xs) <= 20", {"text": "0 <= xs[k] <= 10", "check": "all(0 <= v <= 10 for v in xs)"}, "0 <= i < len(xs)"]},
         rating=2,
         section=S2,
         prompt="Write `run_end(xs, i)`: the first index `j` at or after `i` where `xs[j] != xs[i]`, or `len(xs)` if the run goes to the end. Use the loop above.",
@@ -227,6 +234,7 @@ against(run_end, lambda xs, i: next((j for j in range(i, len(xs)) if xs[j] != xs
         contract="`run_end(xs, i)` returns the first index past the run of equal values that starts at `i` (`len(xs)` if the run reaches the end), so that run is `xs[i:run_end(xs, i)]`",
     ),
     "skip-spaces": Exercise(
+        spec={"sig": "next_word_start(s: str, i: int) -> int", "where": ["0 <= len(s) <= 10", {"text": "s holds letters and spaces", "check": "all(c == ' ' or c.isalpha() for c in s)"}, "0 <= i <= len(s)"]},
         rating=2,
         section=S2,
         prompt="Write `next_word_start(s, i)`: from index `i` of the string `s`, the index of the next character that isn't a space, or `len(s)` if there's none.",
@@ -249,6 +257,7 @@ against(next_word_start, lambda s, i: next((j for j in range(i, len(s)) if s[j] 
         notes="The same atom on a string: the condition changes, the shape doesn't. Here i is a parameter, so the loop can move it directly.",
     ),
     "digits-end": Exercise(
+        spec={"sig": "digits_end(s: str, i: int) -> int", "where": ["1 <= len(s) <= 10", "0 <= i < len(s)"]},
         rating=2,
         section=S2,
         prompt="Write `digits_end(s, i)`: from index `i` of the string `s`, the index just past the run of digits starting there (`i` itself if `s[i]` isn't a digit).",
@@ -271,6 +280,7 @@ against(digits_end, lambda s, i: next((j for j in range(i, len(s)) if not s[j].i
     ),
     # ---------- 3. Move left, testing the current item ----------
     "last-nonspace": Exercise(
+        spec={"sig": "last_nonspace(s: str) -> int", "where": ["0 <= len(s) <= 10", {"text": "s holds letters and spaces", "check": "all(c == ' ' or c.isalpha() for c in s)"}]},
         rating=2,
         section=S3,
         prompt="Write `last_nonspace(s)`: the index of the last character of `s` that isn't a space, or `-1` if there isn't one. Start at `j = len(s) - 1` and use the loop above.",
@@ -294,6 +304,7 @@ against(last_nonspace, lambda s: len(s.rstrip(" ")) - 1, lambda r: ("".join(r.ch
         notes="When every character is a space, j walks off the front and stops at -1, which is exactly the answer.",
     ),
     "before-run": Exercise(
+        spec={"sig": "before_run(xs: list[int], i: int) -> int", "where": ["1 <= len(xs) <= 20", {"text": "0 <= xs[k] <= 10", "check": "all(0 <= v <= 10 for v in xs)"}, "0 <= i < len(xs)"]},
         rating=2,
         section=S3,
         prompt="Write `before_run(xs, i)`. Position `i` sits in a run of equal values (`xs[i]` and its equal neighbors). Return the index just before that run, or `-1` if the run starts at index 0.",
@@ -315,6 +326,7 @@ against(before_run, lambda xs, i: next((j for j in range(i - 1, -1, -1) if xs[j]
         notes="run_end walked left. The run itself is xs[j + 1:i + 1].",
     ),
     "trailing-nines": Exercise(
+        spec={"sig": "trailing_nines(digits: list[int]) -> int", "where": ["0 <= len(digits) <= 10", "0 <= digits[i] <= 9"]},
         rating=2,
         section=S3,
         prompt="`digits` is a number written as a list of digits, most significant first. Write `trailing_nines(digits)`, how many 9s it ends with.",
@@ -337,6 +349,7 @@ against(trailing_nines, lambda d: len(d) - len("".join(map(str, d)).rstrip("9"))
     ),
     # ---------- 4. Move left, peeking at the item before ----------
     "run-start": Exercise(
+        spec={"sig": "run_start(xs: list[int], i: int) -> int", "where": ["1 <= len(xs) <= 20", {"text": "0 <= xs[k] <= 10", "check": "all(0 <= v <= 10 for v in xs)"}, "0 <= i < len(xs)"]},
         rating=2,
         section=S4,
         prompt="Write `run_start(xs, i)`: the index where the run of equal values at position `i` begins (the smallest index in that run). Use the loop above.",
@@ -358,9 +371,10 @@ against(run_start, lambda xs, i: next((j + 1 for j in range(i - 1, -1, -1) if xs
         notes="before_run plus one, without the + 1: peeking at xs[j - 1] stops j on the run's first index.",
     ),
     "word-start": Exercise(
+        spec={"sig": "word_start(s: str, i: int) -> int", "where": ["1 <= len(s) <= 20", {"text": "s holds letters and spaces", "check": "all(c == ' ' or c.isalpha() for c in s)"}, "0 <= i < len(s)", {"text": "s[i] != ' '", "check": "s[i:i + 1] != ' '"}]},
         rating=2,
         section=S4,
-        prompt="Write `word_start(s, i)`. `s[i]` is a letter, and words are separated by spaces. Return the index where that word begins.",
+        prompt="Write `word_start(s, i)`. Words are separated by spaces. Return the index where the word holding `s[i]` begins.",
         setup="",
         tests="""assert word_start("hello world", 8) == 6
 
@@ -379,6 +393,7 @@ against(word_start, lambda s, i: next((j + 1 for j in range(i - 1, -1, -1) if s[
         notes="The same shape; the test is now \"the character before isn't a space\" instead of \"equals s[i]\".",
     ),
     "trimmed-length": Exercise(
+        spec={"sig": "trimmed_length(s: str) -> int", "where": ["0 <= len(s) <= 10", {"text": "s holds letters and spaces", "check": "all(c == ' ' or c.isalpha() for c in s)"}]},
         rating=2,
         section=S4,
         prompt="Write `trimmed_length(s)`, the length of `s` without its trailing spaces. Don't use `rstrip()`.",
@@ -405,6 +420,7 @@ against(trimmed_length, lambda s: len(s.rstrip(" ")), lambda r: ("".join(r.choic
     ),
     # ---------- 5. A loop that jumps: run-length ----------
     "count-runs": Exercise(
+        spec={"sig": "count_runs(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 20", "0 <= xs[i] <= 10"]},
         rating=3,
         section=S5,
         requires=("run-end",),
@@ -433,6 +449,7 @@ def count_runs(xs):
         notes="Jumping i to run_end(xs, i) is the outer loop's whole step. Each index is visited once, so it's O(n), not O(n²). groupby yields one group per run.",
     ),
     "compress": Exercise(
+        spec={"sig": "compress(xs: list[int]) -> list[tuple[int, int]]", "where": ["0 <= len(xs) <= 20", "0 <= xs[i] <= 10"]},
         rating=3,
         section=S5,
         requires=("run-end",),
@@ -460,6 +477,7 @@ def compress(xs):
         notes="The run is xs[i:j], so its length is j - i. This is run-length encoding.",
     ),
     "longest-run": Exercise(
+        spec={"sig": "longest_run(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 20", "0 <= xs[i] <= 10"]},
         rating=3,
         section=S5,
         requires=("run-end",),
@@ -488,6 +506,7 @@ def longest_run(xs):
     ),
     # ---------- 6. Invariants as asserts ----------
     "invariant-total": Exercise(
+        spec={"sig": "total_checked(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 20", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S6,
         prompt="Write `total_checked(xs)`: the `while` total again, with the invariant from above as an `assert` at the top of the loop, `assert t == sum(xs[:i])`.",
@@ -507,9 +526,10 @@ against(total_checked, sum, {INTS})""",
         notes="The assert costs O(i) a pass, so this is O(n²). Keep it in here: the assert is the exercise. In real code, asserts like this check your reasoning while you write the loop, then come out once it's right.",
     ),
     "invariant-max": Exercise(
+        spec={"sig": "max_so_far(xs: list[int]) -> int", "where": ["1 <= len(xs) <= 20", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S6,
-        prompt="Write `max_so_far(xs)` for a non-empty list: the largest value, starting from `best = xs[0]` and looping over the rest. Add the invariant as an assert.",
+        prompt="Write `max_so_far(xs)`: the largest value, starting from `best = xs[0]` and looping over the rest. Add the invariant as an assert.",
         setup="",
         tests=f"""assert max_so_far([3, 9, 2]) == 9
 
@@ -532,6 +552,7 @@ against(max_so_far, max, {NONEMPTY})""",
         notes="Starting from xs[0], not 0, keeps all-negative lists right. Start from 0 and the invariant fires on the first pass.",
     ),
     "invariant-count": Exercise(
+        spec={"sig": "count_below(xs: list[int], t: int) -> int", "where": ["0 <= len(xs) <= 20", "-10 <= xs[i] <= 10", "-10 <= t <= 10"]},
         rating=2,
         section=S6,
         prompt="Write `count_below(xs, t)`: how many values are below `t`, with a `while` loop and its invariant as an assert.",

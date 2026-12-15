@@ -80,6 +80,7 @@ def _kept(fn: str) -> str:
 EXERCISES = {
     # ---------- 1. Fast and slow pointers ----------
     "fs-subsequence": Exercise(
+        spec={"sig": "is_subsequence(sub: list[int], xs: list[int]) -> bool", "where": ["0 <= len(sub) <= 10", "-10 <= sub[i] <= 10", "0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=3,
         section=S1,
         prompt="Write `is_subsequence(sub, xs)`: `True` if the items of `sub` appear in `xs` in the same order, not necessarily next to each other. Both meaning lines and the three answers first, like the example above.",
@@ -93,6 +94,8 @@ assert is_subsequence([2, 2], [2, 1]) is False
 assert is_subsequence([], [1, 2]) is True
 
 assert is_subsequence([1], []) is False
+
+assert is_subsequence([-1, 2], [-1, 0, 2]) is True
 
 against(is_subsequence, lambda sub, xs: (lambda it: all(x in it for x in sub))(iter(xs)), {SUBSEQ})""",
         solution="""# meaning (j): xs[:j] has been read
@@ -113,6 +116,7 @@ def is_subsequence(sub, xs):
         notes="The Pythonic form hides the fast pointer inside an iterator: each `x in it` consumes items up to and including the match, so the next search starts after it. Neat, but the loop is the atom.",
     ),
     "fs-matched": Exercise(
+        spec={"sig": "matched(sub: list[int], xs: list[int]) -> int", "where": ["0 <= len(sub) <= 10", "-10 <= sub[i] <= 10", "0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=3,
         section=S1,
         prompt="Write `matched(sub, xs)`: how many items from the start of `sub` can be found in `xs` in order. For `matched([1, 2, 3], [1, 3, 2])` that's 2. Both meaning lines and three answers first; the return comes from the exit answer.",
@@ -126,6 +130,8 @@ assert matched([1, 2], [1, 2, 3]) == 2
 assert matched([], [1]) == 0
 
 assert matched([1], []) == 0
+
+assert matched([-2, 5], [-2, -3]) == 1
 
 against(matched, lambda sub, xs: next((k for k in range(len(sub), -1, -1) if (lambda it: all(x in it for x in sub[:k]))(iter(xs)))), {SUBSEQ})""",
         solution="""# meaning (j): xs[:j] has been read
@@ -143,9 +149,10 @@ def matched(sub, xs):
         notes="Same loop as is_subsequence; only the return changed. The slow pointer's meaning line already says what it counts, so the answer is i itself.",
     ),
     "fs-distinct-sorted": Exercise(
+        spec={"sig": "count_distinct(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "xs[i] <= xs[i + 1]"]},
         rating=2,
         section=S1,
-        prompt="`xs` is sorted. Write `count_distinct(xs)`: how many different values it holds, with no set. Keep a slow index `s` on the last new value you've seen, and move it when the fast index finds a different one. Both meaning lines and three answers first.",
+        prompt="Write `count_distinct(xs)`: how many different values it holds, with no set. Keep a slow index `s` on the last new value you've seen, and move it when the fast index finds a different one. Both meaning lines and three answers first.",
         setup="",
         tests=f"""assert count_distinct([1, 1, 2, 3, 3]) == 3
 
@@ -156,6 +163,8 @@ assert count_distinct([1, 2, 3]) == 3
 assert count_distinct([7]) == 1
 
 assert count_distinct([]) == 0
+
+assert count_distinct([-3, -3, 0]) == 2
 
 against(count_distinct, lambda xs: len(set(xs)), {SORTED})""",
         solution="""# meaning (f): xs[:f] has been read
@@ -177,9 +186,10 @@ def count_distinct(xs):
         notes="The slow pointer now marks a position, not a count. Because xs is sorted, comparing with the last new value is enough; the set version works sorted or not, and ignores the order you were given.",
     ),
     "fs-first-gap": Exercise(
+        spec={"sig": "first_missing(xs: list[int], ys: list[int]) -> int | None", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "xs[i] <= xs[i + 1]", "0 <= len(ys) <= 10", "-10 <= ys[i] <= 10", "ys[i] <= ys[i + 1]"]},
         rating=3,
         section=S1,
-        prompt="`xs` and `ys` are both sorted. Write `first_missing(xs, ys)`: the first value in `xs` that isn't anywhere in `ys`, or `None` if every one is. Walk both with their own index, moving whichever points at the smaller value. Meaning lines and three answers first.",
+        prompt="Write `first_missing(xs, ys)`: the first value in `xs` that isn't anywhere in `ys`, or `None` if every one is. Walk both with their own index, moving whichever points at the smaller value. Meaning lines and three answers first.",
         setup="",
         tests=f"""assert first_missing([1, 3, 5], [1, 2, 3, 4]) == 5
 
@@ -190,6 +200,8 @@ assert first_missing([1, 2], [1, 2]) is None
 assert first_missing([1], []) == 1
 
 assert first_missing([], [1]) is None
+
+assert first_missing([-4, -2], [-4]) == -2
 
 against(first_missing, lambda xs, ys: next((x for x in xs if x not in ys), None), lambda r: (sorted(r.randint(1, 6) for _ in range(r.randint(0, 6))), sorted(r.randint(1, 6) for _ in range(r.randint(0, 6)))))""",
         solution="""# meaning (i): every value in xs[:i] is in ys
@@ -211,6 +223,7 @@ def first_missing(xs, ys):
     ),
     # ---------- 2. The write pointer ----------
     "wp-keep-positive": Exercise(
+        spec={"sig": "keep_positive(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"], "in_place": ["xs"]},
         rating=2,
         section=S2,
         prompt="Write `keep_positive(xs)`: in place, move the items greater than 0 to the front, in their original order, and return how many there are. With `k = keep_positive(xs)`, `xs[:k]` is the kept items. No new list. Both meaning lines and the three answers first.",
@@ -249,6 +262,7 @@ def keep_positive(xs):
         notes="The `for` loop moves the read pointer for you; only the write pointer is manual. The Pythonic form passes the checks but builds a whole new list and then copies it back, which is the extra space the write pointer exists to avoid.",
     ),
     "wp-drop-value": Exercise(
+        spec={"sig": "drop_value(xs: list[int], x: int) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "-10 <= x <= 10"], "in_place": ["xs"]},
         rating=2,
         section=S2,
         prompt="Write `drop_value(xs, x)`: in place, remove every copy of `x`, keeping the rest in order at the front, and return how many are left. No new list. Meaning lines and three answers first.",
@@ -266,6 +280,10 @@ assert drop_value(xs, 4) == 0
 
 assert drop_value([], 1) == 0
 
+xs = [-1, 2, -1]
+k = drop_value(xs, -1)
+assert (k, xs[:k]) == (1, [2])
+
 against({_kept("drop_value")}, lambda xs, x: (len(p := [v for v in xs if v != x]), p), lambda r: ([r.choice([1, 2, 3]) for _ in range(r.randint(0, 10))], r.choice([1, 2, 3])))""",
         solution="""# meaning (r): xs[:r] has been read
 # meaning (w): xs[:w] holds the items of xs[:r] that aren't x, in order
@@ -282,9 +300,10 @@ def drop_value(xs, x):
         notes="Only the keep test changed, and now it depends on an argument. Phrase it as what you keep (`!= x`), not what you skip, and the meaning line stays the same shape.",
     ),
     "wp-zeros-to-end": Exercise(
+        spec={"sig": "zeros_to_end(xs: list[int]) -> None", "where": ["0 <= len(xs) <= 10", "-20 <= xs[i] <= 20"], "in_place": ["xs"]},
         rating=3,
         section=S2,
-        prompt="Write `zeros_to_end(xs)`: in place, move every 0 to the end, keeping the other items in their order. This time the whole list is the result, so it returns nothing. Compact first, then deal with the tail. Meaning lines and three answers for the compaction first.",
+        prompt="Write `zeros_to_end(xs)`: in place, move every 0 to the end, keeping the other items in their order. Compact first, then deal with the tail. Meaning lines and three answers for the compaction first.",
         setup="",
         tests=f"""xs = [0, 1, 0, 3, 12]
 assert zeros_to_end(xs) is None
@@ -301,6 +320,10 @@ assert xs == [1, 2]
 xs = []
 zeros_to_end(xs)
 assert xs == []
+
+xs = [-1, 0, 2]
+zeros_to_end(xs)
+assert xs == [-1, 2, 0]
 
 against(lambda xs: (zeros_to_end(xs), xs)[1], lambda xs: [x for x in xs if x != 0] + [0] * xs.count(0), {ZEROS})""",
         solution="""# meaning (r): xs[:r] has been read
@@ -319,9 +342,10 @@ def zeros_to_end(xs):
         notes="The compaction is unchanged; what changed is that xs[w:] now matters. The exit answer says exactly which slots to fill: the half-open range [w, len(xs)).",
     ),
     "wp-dedupe-sorted": Exercise(
+        spec={"sig": "dedupe(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "xs[i] <= xs[i + 1]"], "in_place": ["xs"]},
         rating=3,
         section=S2,
-        prompt="`xs` is sorted. Write `dedupe(xs)`: in place, keep one copy of each value at the front, in order, and return how many there are. The keep test now looks at what you've already written: an item is kept if it differs from the last kept one. Meaning lines and three answers first.",
+        prompt="Write `dedupe(xs)`: in place, keep one copy of each value at the front, in order, and return how many there are. The keep test now looks at what you've already written: an item is kept if it differs from the last kept one. Meaning lines and three answers first.",
         setup="",
         tests=f"""xs = [1, 1, 2, 3, 3, 3]
 k = dedupe(xs)
@@ -335,6 +359,10 @@ xs = [7]
 assert dedupe(xs) == 1
 
 assert dedupe([]) == 0
+
+xs = [-2, -2, 3]
+k = dedupe(xs)
+assert (k, xs[:k]) == (2, [-2, 3])
 
 against({_kept("dedupe")}, lambda xs: (len(d := sorted(set(xs))), d), {SORTED})""",
         solution="""# meaning (r): xs[:r] has been read
