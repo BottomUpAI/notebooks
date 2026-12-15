@@ -10,7 +10,9 @@ On a Mac with Chrome, JupyterLab opens in one bare Chrome window (no tabs, no ad
 The page is a list of links, in the order to take them: the drill, then the notebooks today's
 day file names (the DSA given, then Deep, Medium and Light), then every notebook that is
 started and not finished, so nothing drops out of sight. A link opens in the same JupyterLab.
-Below the lists comes the progress section (tools/progress.py): charts of the cards, the
+Then the cards by notebook (tools/notebook_cards.py): each notebook's cards, not yet shown,
+learning, settled and due, and which notebook's cards the drill brings in next. Below that comes
+the progress section (tools/progress.py): charts of the cards, the
 notebooks and MathAcademy. The lists stay on top so they can be read at a glance.
 
 The day file is private (tools/paths.py) and so is the page: today.ipynb is git-ignored.
@@ -181,6 +183,20 @@ def page(day: date, plan: dict, started: list, waiting: list, root: Path) -> str
     return "\n".join(out) + "\n"
 
 
+def by_notebook(root: Path, day: date, start: str, rows) -> str:
+    """The cards-by-notebook table (tools/notebook_cards.py): which cards belong to which notebook."""
+    import notebook_cards
+
+    counted = {r.name: (r.done, r.total) for r in rows if r.total}
+    keys = set(counted) | set(statuses(root))
+    found, read_on = notebook_cards.read(day, keys)
+
+    def name(key):
+        path = find(root, key)
+        return label(root, path) if path else key
+    return notebook_cards.section(found, read_on, day, counted, notebook_cards.dsa_new_today(start), name)
+
+
 def write(path: Path, markdown: str, images: dict[str, bytes] | None = None) -> None:
     import base64
 
@@ -203,7 +219,9 @@ def build(day: date | None = None, root: Path | None = None) -> Path:
     rows, _ = tracker.collect(root, None, None, None)
     started, waiting = unfinished(root, rows)
     charts, images = progress.section(root, day, plan["start"], rows)
-    write(root / PAGE, page(day, plan, started, waiting, root) + ("\n" + charts + "\n" if charts else ""), images)
+    cards = by_notebook(root, day, plan["start"], rows)
+    body = page(day, plan, started, waiting, root) + ("\n" + cards if cards else "")
+    write(root / PAGE, body + ("\n" + charts + "\n" if charts else ""), images)
     return root / PAGE
 
 

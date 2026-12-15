@@ -54,6 +54,11 @@ def _no_card_counts_from_anki(monkeypatch):
     def closed():
         raise OSError("Anki is not asked in tests")
     monkeypatch.setattr(progress, "_fetch", closed)
+    import notebook_cards
+
+    def closed_too(keys):
+        raise OSError("Anki is not asked in tests")
+    monkeypatch.setattr(notebook_cards, "_fetch", closed_too)
 
 
 @pytest.fixture(autouse=True)
