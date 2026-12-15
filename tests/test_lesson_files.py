@@ -52,6 +52,7 @@ NAMES = {
     ROOT / "lean" / "checks09.py": table("1 mul-le-mul-right, 2 mul-left-ne-zero, 3 tauto-contradiction, 4 eq-succ-of-ne-zero, 5 one-le-of-ne-zero, 6 le-mul-right, 7 ne-zero-of-eq-one, 8 mul-right-eq-one, 9 mul-ne-zero, 10 mul-eq-zero, 11 mul-left-cancel-base, 12 mul-left-cancel, 13 mul-right-eq-self"),
     ROOT / "lean" / "checks04.py": table("1 zero-pow-zero, 2 zero-pow-succ, 3 pow-one, 4 one-pow, 5 pow-two, 6 pow-add, 7 mul-pow, 8 pow-pow, 9 add-sq"),
     ROOT / "lean" / "checks03.py": table("1 mul-one, 2 zero-mul, 3 succ-mul, 4 mul-comm, 5 one-mul, 6 two-mul, 7 mul-add, 8 add-mul, 9 mul-assoc"),
+    ROOT / "atproto" / "checks01.ts": table("1 normalize, 2 txt-name, 3 did-from-txt, 4 resolve-dns, 5 well-known-url, 6 resolve-http, 7 resolve, 8 sdk-resolver"),
 }
 ML_FILES = sorted(p for folder in ML for p in folder.glob("checks[0-9][0-9].py"))
 
@@ -127,3 +128,43 @@ def test_sections_keep_their_wording_for_a_parameter_changed_in_place(section, m
                                        "Do the update under torch.no_grad().\n")
     for name in [m for m in sys.modules if re.fullmatch(r"checks\d\d|figs\d\d|digits|loop", m)]:
         monkeypatch.delitem(sys.modules, name)
+
+
+def test_a_typescript_checks_file_is_read_like_a_python_one(tmp_path):
+    ts = tmp_path / "checks01.ts"
+    ts.write_text('export const EXERCISES = {\n  1: "one",\n  2: "two-words",\n};\n'
+                  "export function ex1(f) {}\nexport async function ex2(f) {}\nfunction helper() {}\n")
+    assert lesson.exercises(ts) == [(1, "one"), (2, "two-words")]
+    nb = tmp_path / "01-x.ipynb"
+    assert lesson.checks_file(nb) == ts
+    (tmp_path / "checks01.py").write_text("EXERCISES = {}\n")
+    assert lesson.checks_file(nb) == tmp_path / "checks01.py"      # Python wins when both exist
+    ts.write_text('export const EXERCISES = { 1: "one", 2: "one" };\nexport function ex1() {}\nexport function ex2() {}\n')
+    with pytest.raises(ValueError, match="used twice"):
+        lesson.exercises(ts)
+    ts.write_text('export const EXERCISES = { 1: "one" };\nexport function ex1() {}\nexport function ex2() {}\n')
+    with pytest.raises(ValueError, match="ex2 has no name"):
+        lesson.exercises(ts)
+    ts.write_text('export const EXERCISES = { 1: NAME };\nexport function ex1() {}\n')
+    with pytest.raises(ValueError, match="plain"):
+        lesson.exercises(ts)
+
+
+def test_the_typescript_checks_print_the_house_lines(tmp_path):
+    """Offline exercises only: a blank answer, a right one and a wrong one, each one line."""
+    import shutil
+    if not shutil.which("deno"):
+        pytest.skip("deno isn't installed")
+    script = tmp_path / "run.ts"
+    script.write_text(
+        f'import * as check from "{(ROOT / "atproto" / "checks01.ts").as_uri()}";\n'
+        "await check.ex1((s: string) => check.todo());\n"
+        'await check.ex2((h: string) => `_atproto.${h}`);\n'
+        'await check.ex5((h: string) => `http://${h}/.well-known/atproto-did`);\n'
+        "await check.ex3(() => { throw new TypeError(\"bad\"); });\n")
+    out = subprocess.run(["deno", "run", "--quiet", "--no-lock", str(script)], capture_output=True, text=True,
+                         timeout=120, env={**os.environ, "NO_COLOR": "1"}).stdout.splitlines()
+    assert out[0] == "Exercise 1: put your answer in place of the todo()."
+    assert out[1] == "Exercise 2: correct."
+    assert out[2].startswith("Exercise 5: not yet. wellKnownUrl(\"newcombot.pds.goldentooth.net\") gave ")
+    assert out[3] == "Exercise 3: not yet. It threw TypeError: bad"
