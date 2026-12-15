@@ -230,7 +230,7 @@ def _exercise_name(notebook: Path, key: str) -> str:
     if number:
         try:
             import lesson
-            names = dict(lesson.exercises(notebook.parent / f"checks{number.group()}.py"))
+            names = dict(lesson.exercises(lesson.checks_file(notebook)))
             if int(key.split()[1]) in names:
                 return names[int(key.split()[1])]
         except (OSError, ValueError):

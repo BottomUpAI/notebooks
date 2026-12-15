@@ -19,7 +19,13 @@ or, where the checks print their own lines (the shader and NES notebooks), a pla
 
     EXERCISES = {1: "teal", 2: "repaired"}
 
-`exercise` is the one place that knows how a check reports: one printed line, never an
+or, in a TypeScript notebook (atproto/, on the Deno kernel), checksNN.ts with its own table and
+exported functions that print the same lines:
+
+    export const EXERCISES = { 1: "normalize", 2: "txt-name" };
+    export async function ex1(normalize) { ... }
+
+`exercise` is the one place that knows how a Python check reports: one printed line, never an
 exception. `exercises(path)` lists a file's (number, name) pairs from its source, without
 importing it. Standard library only, so any notebook environment can import this file.
 """
@@ -65,6 +71,35 @@ def _literal(node):
     return node.value if isinstance(node, ast.Constant) else None
 
 
+_TS_TABLE = re.compile(r"^export\s+const\s+EXERCISES\b[^=]*=\s*\{([^}]*)\}", re.M)
+_TS_PAIR = re.compile(r'\s*(\d+)\s*:\s*"([^"]*)"\s*')
+_TS_FUNCTION = re.compile(r"^export\s+(?:async\s+)?function\s+(ex\d+)\s*[(<]", re.M)
+
+
+def checks_file(nb_path: Path) -> Path:
+    """The checks module beside a notebook: checksNN.py, or checksNN.ts for a TypeScript notebook."""
+    nb_path = Path(nb_path)
+    py, ts = (nb_path.parent / f"checks{nb_path.name[:2]}{ext}" for ext in (".py", ".ts"))
+    return ts if ts.exists() and not py.exists() else py
+
+
+def _typescript(path: Path, bad) -> tuple[list, list]:
+    """(pairs, exN functions) of a checksNN.ts: its EXERCISES table and exported functions, read as text."""
+    text = path.read_text()
+    tables = _TS_TABLE.findall(text)
+    if len(tables) > 1:
+        raise bad("declares EXERCISES twice")
+    pairs = []
+    if tables:
+        entries = [e for e in tables[0].split(",") if e.strip()]
+        for entry in entries:
+            m = _TS_PAIR.fullmatch(entry)
+            if not m:
+                raise bad("EXERCISES must be a plain {number: \"name\"} table")
+            pairs.append((int(m.group(1)), m.group(2)))
+    return pairs, [f for f in _TS_FUNCTION.findall(text) if _EX.fullmatch(f)]
+
+
 def exercises(path: Path) -> list[tuple[int, str]]:
     """The (number, name) pairs a checks file declares, sorted by number. Nothing is imported or run."""
     path = Path(path)
@@ -72,6 +107,9 @@ def exercises(path: Path) -> list[tuple[int, str]]:
     def bad(what):
         return ValueError(f"{path.name}: {what}")
 
+    if path.suffix == ".ts":
+        pairs, functions = _typescript(path, bad)
+        return _checked(pairs, functions, bad)
     try:
         tree = ast.parse(path.read_text())
     except SyntaxError as e:
@@ -100,7 +138,11 @@ def exercises(path: Path) -> list[tuple[int, str]]:
                 decorated.append(tuple(args))
     if table is not None and decorated:
         raise bad("uses both a table and decorators")
-    pairs = table if table is not None else decorated
+    return _checked(table if table is not None else decorated, functions, bad)
+
+
+def _checked(pairs: list, functions: list, bad) -> list[tuple[int, str]]:
+    """The pairs sorted, once each number and name is unique and each matches an exN function."""
     numbers, names = [n for n, _ in pairs], [name for _, name in pairs]
     for n in numbers:
         if numbers.count(n) > 1:

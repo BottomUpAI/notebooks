@@ -46,6 +46,7 @@ SUBJECTS = {
     "Shaders": ("shaders",),
     "NES": ("nes",),
     "Lean": ("lean",),
+    "Atproto": ("atproto",),
 }
 
 NB_PREFIX = "nb::"
@@ -101,7 +102,7 @@ def progress(nb_path: Path) -> tuple[int, int, tuple[str, ...]]:
     (see lesson.py); when it names none, they are the ones the notebook's cells check, and no names come back."""
     import lesson
     asked, done = _scan(nb_path)
-    checks = nb_path.parent / f"checks{nb_path.name[:2]}.py"
+    checks = lesson.checks_file(nb_path)   # checksNN.py, or checksNN.ts in a TypeScript notebook
     names = dict(lesson.exercises(checks)) if asked and checks.exists() else {}   # no check cells: not a lesson
     if not names:
         return len(done), len(asked), ()
@@ -198,6 +199,7 @@ def collect(root: Path, dsa_anki: Counter | None, nb_anki: Counter | None,
         "Shaders": lambda d: check_rows("Shaders", d, True, nb_anki),
         "NES": lambda d: check_rows("NES", d, False, nb_anki),
         "Lean": lambda d: check_rows("Lean", d, False, nb_anki) + lean_rows(d, lean_anki),
+        "Atproto": lambda d: check_rows("Atproto", d, False, nb_anki),   # owes no cards until there's a TS card kind
     }
     rows, problems = [], []
     for name, subjects in SUBJECTS.items():
