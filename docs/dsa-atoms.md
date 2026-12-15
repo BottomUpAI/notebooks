@@ -36,9 +36,9 @@ The two forms differ only in which side of `j` the stretch sits on (after `j` vs
 | Building results: append | atom | traversal | `arrays/07-building-results` | | drilled |
 | Building results: preallocate `[0] * n` and fill by index | atom | traversal | `arrays/07-building-results` | Concatenation of Array | drilled |
 | Building results: fill from both ends | composition | preallocate, two pointers from the ends | `arrays/07-building-results` | Squares of a Sorted Array, Merge Sorted Array | drilled |
-| Running sums | atom | carried state | `arrays/08-running-values` | | drafted |
-| Running max/min (initialize from `xs[0]` or `±inf`) | atom | carried state, invariants | `arrays/08-running-values` | Best Time to Buy and Sell Stock | drafted |
-| Prefix sums: `prefix[i]` = sum of `xs[:i]`, range sum as a difference | composition | running sums, ranges | `arrays/08-running-values` | Range Sum Query, Subarray Sum Equals K | drafted |
+| Running sums | atom | carried state | `arrays/08-running-values` | | drilled |
+| Running max/min (initialize from `xs[0]` or `±inf`) | atom | carried state, invariants | `arrays/08-running-values` | Best Time to Buy and Sell Stock | drilled |
+| Prefix sums: `prefix[i]` = sum of `xs[:i]`, range sum as a difference | composition | running sums, ranges | `arrays/08-running-values` | Range Sum Query, Subarray Sum Equals K | drilled |
 
 ### Array tricks
 
