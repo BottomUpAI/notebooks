@@ -36,9 +36,9 @@ The two forms differ only in which side of `j` the stretch sits on (after `j` vs
 | Building results: append | atom | traversal | `arrays/07-building-results` | | drilled |
 | Building results: preallocate `[0] * n` and fill by index | atom | traversal | `arrays/07-building-results` | Concatenation of Array | drilled |
 | Building results: fill from both ends | composition | preallocate, two pointers from the ends | `arrays/07-building-results` | Squares of a Sorted Array, Merge Sorted Array | drilled |
-| Running sums | atom | carried state | `arrays/08-running-values` | | drilled |
-| Running max/min (initialize from `xs[0]` or `±inf`) | atom | carried state, invariants | `arrays/08-running-values` | Best Time to Buy and Sell Stock | drilled |
-| Prefix sums: `prefix[i]` = sum of `xs[:i]`, range sum as a difference | composition | running sums, ranges | `arrays/08-running-values` | Range Sum Query, Subarray Sum Equals K | drilled |
+| Running sums | atom | carried state | `arrays/08-running-values` | | drafted |
+| Running max/min (initialize from `xs[0]` or `±inf`) | atom | carried state, invariants | `arrays/08-running-values` | Best Time to Buy and Sell Stock | drafted |
+| Prefix sums: `prefix[i]` = sum of `xs[:i]`, range sum as a difference | composition | running sums, ranges | `arrays/08-running-values` | Range Sum Query, Subarray Sum Equals K | drafted |
 
 ### Array tricks
 
@@ -46,12 +46,12 @@ Each trick notebook states its invariant first and includes a case where the tri
 
 | Trick | Kind | Needs | Taught in | Problem | Status |
 |---|---|---|---|---|---|
-| Prefix and suffix products | composition | prefix sums, fill from both ends | `arrays/09-prefix-suffix` | Product of Array Except Self | drilled |
-| Triple reversal | composition | in-place reversal, index arithmetic | `arrays/10-triple-reversal` | Rotate Array | drilled |
-| Dutch flag (three pointers); the two-color case is just the write pointer | composition | write pointer, swaps, invariants | `arrays/11-dutch-flag` | Sort Colors | drilled |
-| Two states in one cell | composition | neighbors by index, preallocate | `arrays/12-two-states` | Game of Life | drilled |
-| Running maxima from both ends | composition | running max/min, two pointers from the ends | `arrays/13-maxima-both-ends` | Trapping Rain Water | drilled |
-| The index as a hash, in place | composition | swaps, index arithmetic, invariants | `arrays/14-index-as-hash` | First Missing Positive | drilled |
+| Prefix and suffix products | composition | prefix sums, fill from both ends | `arrays/09-prefix-suffix` | Product of Array Except Self | drafted |
+| Triple reversal | composition | in-place reversal, index arithmetic | `arrays/10-triple-reversal` | Rotate Array | drafted |
+| Dutch flag (three pointers); the two-color case is just the write pointer | composition | write pointer, swaps, invariants | `arrays/11-dutch-flag` | Sort Colors | drafted |
+| Two states in one cell | composition | neighbors by index, preallocate | `arrays/12-two-states` | Game of Life | drafted |
+| Running maxima from both ends | composition | running max/min, two pointers from the ends | `arrays/13-maxima-both-ends` | Trapping Rain Water | drafted |
+| The index as a hash, in place | composition | swaps, index arithmetic, invariants | `arrays/14-index-as-hash` | First Missing Positive | drafted |
 
 ### Whole problems
 
