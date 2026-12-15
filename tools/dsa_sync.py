@@ -36,6 +36,7 @@ from pathlib import Path
 
 import nbformat
 
+import dsa_spec
 import scale
 from teach import _load, reference_md
 
@@ -80,7 +81,7 @@ def desired_cells(module: str) -> list:
         if ex.section and ex.section != current:
             current = ex.section
             out.append(_cell("md", f"## {ex.section}\n\n{sections.get(ex.section, '')}".rstrip(), "section", ex.section))
-        prompt = ex.prompt
+        prompt = f"{dsa_spec.block(ex.spec)}\n\n{ex.prompt}" if ex.spec else ex.prompt
         if shown and ex.rating is not None:
             prompt = f"*{scale.line(ex.rating)}*\n\n{prompt}"
         if ex.requires:

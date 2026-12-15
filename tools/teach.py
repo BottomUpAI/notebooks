@@ -45,6 +45,7 @@ class Exercise:
     contract: str = ""   # "`f(x)`: what it returns", restated in the prompt of any exercise that uses it
     timeout: float = 2.0
     rating: int | None = None   # difficulty, 0 up (tools/scale.py); None: not rated yet
+    spec: dict | None = None    # the given block: sig, where, in_place (tools/dsa_spec.py)
 
 
 @dataclass

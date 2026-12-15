@@ -30,7 +30,9 @@ A card or exercise holds it as `spec`:
 what disagrees with the block; tests/test_dsa_spec.py runs it over every DSA card.
 `draft(setup, solution, tests, name)` writes a first block from what the tests pass.
 
-Run `uv run python tools/dsa_spec.py <cards.json>` to list each card's problems.
+Run `uv run python tools/dsa_spec.py <cards.json> ...` to list each card's problems, and
+`uv run python tools/dsa_spec.py push <cards.json> ... [--dry-run]` to put the blocks on the
+notes already in Anki (Anki open; tools/add_cell_cards.py writes them on new notes).
 """
 
 from __future__ import annotations
@@ -105,6 +107,37 @@ def front(card: dict) -> str:
     """The text a card shows: its block, then its prose. A card without a spec is its prose."""
     spec = card.get("spec")
     return f"{block(spec)}\n\n{card['front']}" if spec else card["front"]
+
+
+def renamed(card: dict, v: dict) -> tuple[dict | None, str]:
+    """A variant's block and reference: its own spec if it has one, else the card's with the
+    parameters renamed the way the drill renames them for this variant (`last_argmin(laps)`)."""
+    from cell_cards import param_renames, rename
+    names = param_renames(card["solution"], v["front"])
+    solution = rename(card["solution"], names)
+    if v.get("spec") or not card.get("spec"):
+        return v.get("spec"), solution
+    s = card["spec"]
+    where = [{"text": rename(w["text"], names), "check": rename(w["check"], names)} if isinstance(w, dict)
+             else rename(w, names) for w in s.get("where", [])]
+    return {"sig": rename(s["sig"], names), "where": where,
+            "in_place": [names.get(p, p) for p in s.get("in_place", [])]}, solution
+
+
+def variant_front(card: dict, v: dict) -> str:
+    spec, _ = renamed(card, v)
+    return front({"front": v["front"], "spec": spec})
+
+
+def all_problems(card: dict) -> list[str]:
+    """problems() for the card and for each of its variants (labelled)."""
+    if not card.get("spec"):
+        return ["no spec"]
+    out = list(problems(card["spec"], card["setup"], card["solution"], card["tests"]))
+    for j, v in enumerate(card.get("variants", [])):
+        spec, solution = renamed(card, v)
+        out += [f"variant {j}: {p}" for p in problems(spec, v["setup"], solution, v["tests"])]
+    return out
 
 
 def strip_fences(text: str) -> str:
@@ -271,7 +304,7 @@ def problems(spec: dict, setup: str, solution: str, tests, rename: dict | None =
                 once(f"{p} is not {s.hints[p]} in {s.name}({_short(c.args)})")
         for text, code in checks:
             try:
-                ok = eval(code, {"__builtins__": __builtins__}, dict(c.args))
+                ok = eval(code, {"__builtins__": __builtins__, **c.args})   # globals: a generator sees them
             except Exception as e:
                 ok = False
                 text = f"{text} (raised {type(e).__name__}: {e})"
@@ -370,6 +403,7 @@ def _numbers(v) -> list:
 
 
 def _range_line(name: str, nums: list) -> str | None:
+    nums = [n for n in nums if n == n and abs(n) != float("inf")]   # no bound covers inf or nan
     if not nums:
         return None
     lo, hi = min(nums), max(nums)
@@ -429,18 +463,75 @@ def _relation(p: str, params: list[str], calls: list[Call]) -> str | None:
     return None
 
 
+def variants_with_fronts(card: dict) -> list[dict]:
+    """The Variants field's list: each variant as stored, its front with its block, its spec dropped."""
+    return [{**{k: x for k, x in v.items() if k != "spec"}, "front": variant_front(card, v)}
+            for v in card.get("variants", [])]
+
+
+def _committed(path: str) -> list:
+    """The file as of the last commit, so a card whose prose changed since is still found by its old front."""
+    import subprocess
+    from pathlib import Path
+    p = Path(path).resolve()
+    r = subprocess.run(["git", "show", f"HEAD:./{p.name}"], cwd=p.parent, capture_output=True, text=True)
+    try:
+        return json.loads(r.stdout) if r.returncode == 0 else []
+    except ValueError:
+        return []
+
+
+def push(paths: list[str], dry_run: bool = False) -> int:
+    """Bring the Anki notes of these cards up to date with their blocks (Anki open).
+    A note is found by its Front: the prose alone (before it had a block) or with any block,
+    and by the committed version of the file when the prose has changed since: so push
+    before committing a reworded front."""
+    import exec_cards
+    from cell_cards import CELL_MODEL
+    from code_checks import encode
+    ids = exec_cards.anki("findNotes", query=f"note:{CELL_MODEL}")
+    by_prose: dict[str, list] = {}
+    for n in exec_cards.anki("notesInfo", notes=ids):
+        text = exec_cards.decode(n["fields"]["Front"]["value"])
+        prose = text.split(FENCE + "\n\n", 1)[1] if text.startswith(FENCE) and FENCE + "\n\n" in text else text
+        by_prose.setdefault(prose, []).append(n)
+    changed = missing = 0
+    for path in paths:
+        committed = _committed(path)
+        for i, c in enumerate(json.load(open(path))):
+            if "solution" not in c or not c.get("spec"):
+                continue
+            notes = by_prose.get(c["front"], [])
+            if not notes and i < len(committed):     # its prose was reworded since the last commit
+                notes = by_prose.get(committed[i].get("front"), [])
+            if len(notes) != 1:
+                print(f"{path}#{i}: {len(notes)} notes with this front; left alone: {c['front'][:70]}")
+                missing += 1
+                continue
+            n = notes[0]
+            fields = {"Front": encode(front(c))}
+            if c.get("variants"):
+                fields["Variants"] = encode(json.dumps(variants_with_fronts(c)))
+            if all(n["fields"][k]["value"] == v for k, v in fields.items()):
+                continue
+            changed += 1
+            if not dry_run:
+                exec_cards.anki("updateNoteFields", note={"id": n["noteId"], "fields": fields})
+    print(f"{'Would update' if dry_run else 'Updated'} {changed} note(s); {missing} not found.")
+    return 1 if missing else 0
+
+
 def main(argv: list[str]) -> int:
+    if argv[:1] == ["push"]:
+        dry = "--dry-run" in argv
+        return push([a for a in argv[1:] if a != "--dry-run"], dry)
     bad = 0
     for path in argv:
         cards = json.load(open(path))
         for i, c in enumerate(cards):
             if "solution" not in c:
                 continue
-            if not c.get("spec"):
-                print(f"{path}#{i}: no spec")
-                bad += 1
-                continue
-            for p in problems(c["spec"], c["setup"], c["solution"], c["tests"]):
+            for p in all_problems(c):
                 print(f"{path}#{i}: {p}")
                 bad += 1
     print(f"{bad} problem(s)" if bad else "Every block agrees with its tests.")

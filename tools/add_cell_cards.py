@@ -4,7 +4,8 @@ Run: uv run tools/add_cell_cards.py arrays/cards01.json [--deck "Boot Camp::ML"]
 
 The file is a list of {front, setup, solution, tests, notes, source, tags}, plus an
 optional `rating` (tools/scale.py; it becomes the tag rating::N), an
-optional `pythonic` form and optional `variants` ([{front, setup, tests}], rewordings
+optional `spec` (the given block, tools/dsa_spec.py: shown above the front and checked
+against the tests), an optional `pythonic` form and optional `variants` ([{front, setup, tests}], rewordings
 shown in place of the card's own), or instead of variants a `family` name from
 tools/card_families.py, which generates a fresh instance at each review (the card's
 own front and tests are then only the fallback). `solution` is the loop form (the
@@ -18,6 +19,7 @@ import argparse
 import json
 import sys
 
+import dsa_spec
 import exec_cards
 import scale
 from card_families import FAMILIES
@@ -34,7 +36,9 @@ def _solution(d: dict) -> str:
 def _variants_field(d: dict) -> str:
     if d.get("family"):
         return encode(json.dumps({"family": d["family"]}))
-    return encode(json.dumps(d["variants"])) if d.get("variants") else ""
+    if not d.get("variants"):
+        return ""
+    return encode(json.dumps(dsa_spec.variants_with_fronts(d)))
 
 
 def main(argv: list[str]) -> int:
@@ -54,6 +58,12 @@ def main(argv: list[str]) -> int:
         print(f"❌ reference fails its own tests: {front}\n{fail}\n")
     if bad:
         print(f"Nothing added ({len(bad)} broken of {len(drafts)}).")
+        return 1
+    unsaid = [(d["front"], p) for d in drafts if d.get("spec") for p in dsa_spec.all_problems(d)]
+    for front, p in unsaid:
+        print(f"❌ the given block and the tests disagree: {front[:80]}\n  {p}\n")
+    if unsaid:
+        print("Nothing added (tools/dsa_spec.py says what each block promises).")
         return 1
     unknown = sorted({d["family"] for d in drafts if d.get("family") and d["family"] not in FAMILIES})
     both = [d["front"] for d in drafts if d.get("family") and d.get("variants")]
@@ -75,7 +85,7 @@ def main(argv: list[str]) -> int:
         "deckName": a.deck,
         "modelName": CELL_MODEL,
         "fields": {
-            "Front": encode(d["front"]), "Setup": encode(d["setup"]),
+            "Front": encode(dsa_spec.front(d)), "Setup": encode(d["setup"]),
             "Solution": encode(_solution(d)), "Tests": encode(d["tests"]),
             "Notes": encode(d.get("notes", "")), "Source": encode(d.get("source", "")),
             "Variants": _variants_field(d),

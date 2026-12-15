@@ -38,8 +38,8 @@ OVR={
  'max-records': "Write `records(xs)`: how many items are strictly larger than everything before them. The first item always counts, and an empty list has none: `records([3, 1, 4, 4, 5])` is `3`. Choose the start so the first item needs no special case. Meaning line and three answers first.",
  'max-smallest-or': "Write `smallest_or(xs, default)`: the smallest item of `xs`, or `default` when `xs` is empty. The caller must never get the start value back, so decide how the code knows nothing was read. No `min()`. Meaning line and three answers first.",
  'max-rise': "`prices` holds one price per day. Write `max_rise(prices)`: the largest `prices[j] - prices[i]` with `i < j` (buy, then sell later), or `0` if no pair rises. `max_rise([7, 1, 5, 3, 6])` is `5`. Two values are carried, so write a meaning line for each, then the three answers.",
- 'pfx-span': "`prefix` is the prefix-sum list of some `xs`: `prefix[i]` is the sum of `xs[:i]`. Write `span_sum(prefix, lo, hi)`: the sum of `xs[lo:hi]`, for `0 <= lo <= hi <= len(xs)`, without seeing `xs`. No loop. Before the code, write one comment saying what `prefix[hi]` and `prefix[lo]` each hold.",
- 'pfx-closed': "`prefix` is the prefix-sum list of some `xs`: `prefix[i]` is the sum of `xs[:i]`. Write `closed_span_sum(prefix, lo, hi)`: the sum of `xs[lo]` through `xs[hi]`, both included, for `0 <= lo <= hi < len(xs)`. The range is closed: convert it to boundaries in a comment first, then subtract.",
+ 'pfx-span': "`prefix` is the prefix-sum list of some `xs`: `prefix[i]` is the sum of `xs[:i]`. Write `span_sum(prefix, lo, hi)`: the sum of `xs[lo:hi]`, without seeing `xs`. No loop. Before the code, write one comment saying what `prefix[hi]` and `prefix[lo]` each hold.",
+ 'pfx-closed': "`prefix` is the prefix-sum list of some `xs`: `prefix[i]` is the sum of `xs[:i]`. Write `closed_span_sum(prefix, lo, hi)`: the sum of `xs[lo]` through `xs[hi]`, both included. The range is closed: convert it to boundaries in a comment first, then subtract.",
  'sfx-max': "Write `suffix_max(xs)`: a new list the same length as `xs`, in which item `i` is the largest of `xs[i:]`. `[3, 9, 2, 5]` gives `[9, 9, 5, 5]`, and an empty list gives `[]`. There is no extra slot for the empty stretch. No `max()` on a list or slice. First, one line for `out[i]` and one for the value you carry.",
  'sfx-leaders': "An item is a leader if it's strictly larger than everything after it; the last item always is. Write `count_leaders(xs)`, how many leaders `xs` has: `count_leaders([5, 3, 4, 1])` is `3` (5, 4 and 1). Build no list: keep one carried value and a count. First, one line for each of the two.",
  'exc-sum': "Write `others_sum(xs)`: a new list in which item `i` is the sum of every item of `xs` except `xs[i]`. `[1, 2, 3]` gives `[5, 4, 3]`. One pass for the whole, one pass to take each item back out. First, one line for `total` and one for `out[i]`.",
@@ -183,6 +183,7 @@ for f in sorted(glob.glob('arrays/ex*.py')):
           
            "tags":["dsa","arrays",topic,"atom::"+m.ATOMS[secs.index(e.section)],"src::notebook-exercise"]}
         if e.pythonic: c["pythonic"]=e.pythonic
+        if e.spec: c["spec"]=e.spec   # the given block (tools/dsa_spec.py)
         if e.rating is not None: c["rating"]=e.rating   # the card inherits the exercise's rating
         c=card_rewrites.apply(c,f"{nn}-exercises#{len(out)}")   # definition-line wording for 02-08
         out.append(c)

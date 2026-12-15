@@ -102,9 +102,10 @@ PREFIX_SETUP = "xs = [3, 1, 4, 1, 5]\nprefix = [0, 3, 4, 8, 9, 14]"
 EXERCISES = {
     # ---------- 1. Running sums ----------
     "sum-running": Exercise(
+        spec={"sig": "running_sums(xs: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S1,
-        prompt="Write `running_sums(xs)`: a new list whose item `i` is the sum of `xs[0]` through `xs[i]`, with the loop above. `[1, 2, 3]` gives `[1, 3, 6]`, and `xs` is left alone. Meaning line and three answers first.",
+        prompt="Write `running_sums(xs)`: a new list whose item `i` is the sum of `xs[0]` through `xs[i]`, with the loop above. `[1, 2, 3]` gives `[1, 3, 6]`. Meaning line and three answers first.",
         setup="",
         tests=f"""assert running_sums([1, 2, 3]) == [1, 3, 6]
 
@@ -135,6 +136,7 @@ def running_sums(xs):
         notes="`accumulate` is this loop: it carries the total and yields it after each item. Here the total includes the current item by the time it's appended.",
     ),
     "sum-reach": Exercise(
+        spec={"sig": "first_reach(xs: list[int], goal: int) -> int | None", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "-50 <= goal <= 50"]},
         rating=2,
         section=S1,
         prompt="Write `first_reach(xs, goal)`: the smallest `k` such that the first `k` items sum to at least `goal`, or `None` if no prefix gets there. `first_reach([3, 1, 4], 4)` is `2`, and `first_reach([3, 1, 4], 0)` is `0`. The answer is a count, not an index. Meaning line and three answers first.",
@@ -176,6 +178,7 @@ def first_reach(xs, goal):
         notes="`k` counts items, so `t` is the sum of `xs[:k]` and the empty prefix is a real candidate: a goal of 0 or less is reached before reading anything. `accumulate(xs, initial=0)` yields that empty total first, which is section 3's layout.",
     ),
     "sum-balance": Exercise(
+        spec={"sig": "balance_point(xs: list[int]) -> int | None", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=3,
         section=S1,
         prompt="Write `balance_point(xs)`: the first index `i` where the items before `i` and the items after `i` have the same sum, or `None`. `balance_point([2, 1, 5, 3])` is `2`, with 2 + 1 on the left and 3 on the right. Either side can be empty, and an empty side sums to 0. One pass after a `sum(xs)`; meaning line and three answers first.",
@@ -213,9 +216,10 @@ def balance_point(xs):
     ),
     # ---------- 2. Running max and min ----------
     "max-arg": Exercise(
+        spec={"sig": "argmax(xs: list[int]) -> int", "where": ["1 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S2,
-        prompt="Write `argmax(xs)`: the index of the largest item of a non-empty `xs`, the first one on a tie, with the loop above. No `max()` and no `.index()`. Meaning line and three answers first.",
+        prompt="Write `argmax(xs)`: the index of the largest item of `xs`, the first one on a tie, with the loop above. No `max()` and no `.index()`. Meaning line and three answers first.",
         setup="",
         tests=f"""assert argmax([1, 3, 2]) == 1
 
@@ -245,6 +249,7 @@ def argmax(xs):
         notes="`max` with a key returns the first of several equal winners, the same tie rule as the strict `>`.",
     ),
     "max-records": Exercise(
+        spec={"sig": "records(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S2,
         prompt="Write `records(xs)`: how many items are strictly larger than everything before them. The first item always counts, and an empty list has none: `records([3, 1, 4, 4, 5])` is `3`. One thing changes: the start, chosen so the first item needs no special case. Meaning line and three answers first.",
@@ -277,6 +282,7 @@ def records(xs):
         notes="With `-inf` as the start, the first item beats it like any other record, and an empty list falls out as 0. A start of 0 would miss every record in an all-negative list.",
     ),
     "max-smallest-or": Exercise(
+        spec={"sig": "smallest_or(xs: list[float], default: int) -> float", "where": ["0 <= len(xs) <= 10", {"text": "-10 <= xs[i] <= 10, or xs[i] is float('inf')", "check": "all(-10 <= x <= 10 or x == float('inf') for x in xs)"}, "-10 <= default <= 10"]},
         rating=2,
         section=S2,
         prompt="Write `smallest_or(xs, default)`: the smallest item of `xs`, or `default` when `xs` is empty. One thing changes: the caller must never get the start value back, so decide how the code knows nothing was read. No `min()`. Meaning line and three answers first.",
@@ -311,6 +317,7 @@ def smallest_or(xs, default):
         notes="`None` says nothing was read, and no item can be mistaken for it. Starting from `default` would let it win against larger items, and testing for `inf` at the end breaks on a list that holds `inf`.",
     ),
     "max-rise": Exercise(
+        spec={"sig": "max_rise(prices: list[int]) -> int", "where": ["0 <= len(prices) <= 10", "-10 <= prices[i] <= 10"]},
         rating=3,
         section=S2,
         prompt="`prices` holds one price per day. Write `max_rise(prices)`: the largest `prices[j] - prices[i]` with `i < j` (buy, then sell later), or `0` if no pair rises. `max_rise([7, 1, 5, 3, 6])` is `5`. Two values are carried now, so write a meaning line for each, then the three answers.",
@@ -350,6 +357,7 @@ def max_rise(prices):
     ),
     # ---------- 3. Prefix sums ----------
     "pfx-build": Exercise(
+        spec={"sig": "prefix_sums(xs: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S3,
         prompt="Write `prefix_sums(xs)`: a list `prefix` of length `len(xs) + 1` in which `prefix[i]` is the sum of `xs[:i]`, with the loop above. `[3, 1, 4]` gives `[0, 3, 4, 8]`. Meaning line and three answers first.",
@@ -383,9 +391,10 @@ def prefix_sums(xs):
         contract="`prefix_sums(xs)` returns a list `p` of length `len(xs) + 1` in which `p[i]` is the sum of `xs[:i]`",
     ),
     "pfx-span": Exercise(
+        spec={"sig": "span_sum(prefix: list[int], lo: int, hi: int) -> int", "where": ["1 <= len(prefix) <= 10", "prefix[0] == 0", "-100 <= prefix[i] <= 100", "0 <= lo <= hi < len(prefix)"]},
         rating=1,
         section=S3,
-        prompt="`prefix` is the prefix-sum list of some `xs`. Write `span_sum(prefix, lo, hi)`: the sum of `xs[lo:hi]`, for `0 <= lo <= hi <= len(xs)`, without seeing `xs`. No loop. Before the code, write one comment saying what `prefix[hi]` and `prefix[lo]` each hold.",
+        prompt="`prefix` is the prefix-sum list of some `xs`. Write `span_sum(prefix, lo, hi)`: the sum of `xs[lo:hi]`, without seeing `xs`. No loop. Before the code, write one comment saying what `prefix[hi]` and `prefix[lo]` each hold.",
         setup=PREFIX_SETUP,
         tests="""assert span_sum(prefix, 0, 5) == 14
 
@@ -399,6 +408,10 @@ assert span_sum(prefix, 2, 2) == 0
 
 assert span_sum(prefix, 0, 0) == 0
 
+assert span_sum([0], 0, 0) == 0
+
+assert span_sum([0, -2, 1, -4], 1, 3) == -2
+
 assert all(span_sum(prefix, lo, hi) == sum(xs[lo:hi]) for lo in range(6) for hi in range(lo, 6))""",
         solution="""# prefix[hi] is the sum of xs[:hi] and prefix[lo] is the sum of xs[:lo]; what's left is xs[lo:hi]
 def span_sum(prefix, lo, hi):
@@ -406,9 +419,10 @@ def span_sum(prefix, lo, hi):
         notes="No special case for `lo = 0` and none for an empty range: `prefix[0]` is 0, and `prefix[lo] - prefix[lo]` is 0.",
     ),
     "pfx-closed": Exercise(
+        spec={"sig": "closed_span_sum(prefix: list[int], lo: int, hi: int) -> int", "where": ["2 <= len(prefix) <= 10", "prefix[0] == 0", "-100 <= prefix[i] <= 100", "0 <= lo <= hi < len(prefix) - 1"]},
         rating=1,
         section=S3,
-        prompt="Same `prefix`. Write `closed_span_sum(prefix, lo, hi)`: the sum of `xs[lo]` through `xs[hi]`, both included, for `0 <= lo <= hi < len(xs)`. One thing changes: the range is closed, as in 03. Convert it to boundaries in a comment first, then subtract.",
+        prompt="Same `prefix`. Write `closed_span_sum(prefix, lo, hi)`: the sum of `xs[lo]` through `xs[hi]`, both included. One thing changes: the range is closed, as in 03. Convert it to boundaries in a comment first, then subtract.",
         setup=PREFIX_SETUP,
         tests="""assert closed_span_sum(prefix, 0, 4) == 14
 
@@ -420,6 +434,10 @@ assert closed_span_sum(prefix, 0, 0) == 3
 
 assert closed_span_sum(prefix, 4, 4) == 5
 
+assert closed_span_sum([0, 5], 0, 0) == 5
+
+assert closed_span_sum([0, -2, 1, -4], 1, 2) == -2
+
 assert all(closed_span_sum(prefix, lo, hi) == sum(xs[lo:hi + 1]) for lo in range(5) for hi in range(lo, 5))""",
         solution="""# the closed range [lo, hi] is the half-open [lo, hi + 1): everything before hi + 1, minus everything before lo
 def closed_span_sum(prefix, lo, hi):
@@ -427,10 +445,11 @@ def closed_span_sum(prefix, lo, hi):
         notes="The `+ 1` belongs to the conversion from a closed range to boundaries, and it's written once, where the range comes in. The subtraction itself doesn't change.",
     ),
     "pfx-window": Exercise(
+        spec={"sig": "best_window(xs: list[int], k: int) -> int", "where": ["1 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "1 <= k <= len(xs)"]},
         rating=3,
         section=S3,
         requires=("pfx-build",),
-        prompt="Write `best_window(xs, k)`: the largest sum of `k` items in a row, for `1 <= k <= len(xs)`. `best_window([1, 5, 2, 6, 1], 2)` is `8`. Build the prefix sums once, and then each window is one subtraction; a window can start at any `lo` that leaves room for `k` items. Meaning line and three answers first, and say what the last `lo` is and why.",
+        prompt="Write `best_window(xs, k)`: the largest sum of `k` items in a row. `best_window([1, 5, 2, 6, 1], 2)` is `8`. Build the prefix sums once, and then each window is one subtraction; a window can start at any `lo` that leaves room for `k` items. Meaning line and three answers first, and say what the last `lo` is and why.",
         setup="",
         tests=f"""assert best_window([1, 5, 2, 6, 1], 2) == 8
 

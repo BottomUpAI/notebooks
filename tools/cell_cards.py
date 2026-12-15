@@ -48,6 +48,7 @@ import re
 from dataclasses import dataclass, field, replace
 
 import drill_core
+import dsa_spec
 import exec_cards
 import family_log
 import scale
@@ -171,7 +172,7 @@ def _show_front(text: str) -> None:
         from IPython.display import Markdown, display
         display(Markdown(text))
     else:
-        print(text)
+        print(dsa_spec.strip_fences(text))
 
 
 SIGNATURE = re.compile(r"`(\w+)\(([^)`]*)\)")

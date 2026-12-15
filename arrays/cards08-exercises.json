@@ -1,6 +1,6 @@
 [
  {
-  "front": "Write `running_sums(xs)`: a new list whose item `i` is the sum of `xs[0]` through `xs[i]`. `[1, 2, 3]` gives `[1, 3, 6]`, and `xs` is left alone. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
+  "front": "Write `running_sums(xs)`: a new list whose item `i` is the sum of `xs[0]` through `xs[i]`. `[1, 2, 3]` gives `[1, 3, 6]`. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
   "setup": "",
   "solution": "# t   = sum of the items read so far; starts at 0\n# out = every total up to here, one per item read; starts empty\ndef running_sums(xs):\n    out = []\n    t = 0\n    for x in xs:\n        t += x\n        out.append(t)\n    return out",
   "tests": "assert running_sums([1, 2, 3]) == [1, 3, 6]\n\nassert running_sums([5]) == [5]\n\nassert running_sums([2, -2, 2]) == [2, 0, 2]\n\nassert running_sums([]) == []\n\nassert unchanged(running_sums, [1, 2, 3]) == [1, 3, 6]\n\nagainst(running_sums, lambda xs: [sum(xs[:i + 1]) for i in range(len(xs))], lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
@@ -14,6 +14,13 @@
    "src::notebook-exercise"
   ],
   "pythonic": "from itertools import accumulate\n\ndef running_sums(xs):\n    return list(accumulate(xs))",
+  "spec": {
+   "sig": "running_sums(xs: list[int]) -> list[int]",
+   "where": [
+    "0 <= len(xs) <= 10",
+    "-10 <= xs[i] <= 10"
+   ]
+  },
   "rating": 2
  },
  {
@@ -31,6 +38,14 @@
    "src::notebook-exercise"
   ],
   "pythonic": "from itertools import accumulate\n\ndef first_reach(xs, goal):\n    return next((k for k, t in enumerate(accumulate(xs, initial=0)) if t >= goal), None)",
+  "spec": {
+   "sig": "first_reach(xs: list[int], goal: int) -> int | None",
+   "where": [
+    "0 <= len(xs) <= 10",
+    "-10 <= xs[i] <= 10",
+    "-50 <= goal <= 50"
+   ]
+  },
   "rating": 2
  },
  {
@@ -47,10 +62,17 @@
    "atom::running-sums",
    "src::notebook-exercise"
   ],
+  "spec": {
+   "sig": "balance_point(xs: list[int]) -> int | None",
+   "where": [
+    "0 <= len(xs) <= 10",
+    "-10 <= xs[i] <= 10"
+   ]
+  },
   "rating": 3
  },
  {
-  "front": "Write `argmax(xs)`: the index of the largest item of a non-empty `xs`, the first one on a tie. No `max()` and no `.index()`. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
+  "front": "Write `argmax(xs)`: the index of the largest item of `xs`, the first one on a tie. No `max()` and no `.index()`. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
   "setup": "",
   "solution": "# best = index of the first largest item in xs[:i]; starts at 0, with i from 1\n# a tie keeps the earlier one, so only a strictly larger item replaces it\ndef argmax(xs):\n    best = 0\n    for i in range(1, len(xs)):\n        if xs[i] > xs[best]:\n            best = i\n    return best",
   "tests": "assert argmax([1, 3, 2]) == 1\n\nassert argmax([3, 1, 3]) == 0\n\nassert argmax([-5, -2, -9]) == 1\n\nassert argmax([1, 2, 3]) == 2\n\nassert argmax([7]) == 0\n\nassert unchanged(argmax, [1, 3, 2]) == 1\n\nagainst(argmax, lambda xs: xs.index(max(xs)), lambda r: ([r.randint(-9, 9) for _ in range(r.randint(1, 9))],))",
@@ -64,6 +86,13 @@
    "src::notebook-exercise"
   ],
   "pythonic": "def argmax(xs):\n    return max(range(len(xs)), key=lambda i: xs[i])",
+  "spec": {
+   "sig": "argmax(xs: list[int]) -> int",
+   "where": [
+    "1 <= len(xs) <= 10",
+    "-10 <= xs[i] <= 10"
+   ]
+  },
   "rating": 2
  },
  {
@@ -80,6 +109,13 @@
    "atom::running-max-min",
    "src::notebook-exercise"
   ],
+  "spec": {
+   "sig": "records(xs: list[int]) -> int",
+   "where": [
+    "0 <= len(xs) <= 10",
+    "-10 <= xs[i] <= 10"
+   ]
+  },
   "rating": 2
  },
  {
@@ -97,6 +133,17 @@
    "src::notebook-exercise"
   ],
   "pythonic": "def smallest_or(xs, default):\n    return min(xs, default=default)",
+  "spec": {
+   "sig": "smallest_or(xs: list[float], default: int) -> float",
+   "where": [
+    "0 <= len(xs) <= 10",
+    {
+     "text": "-10 <= xs[i] <= 10, or xs[i] is float('inf')",
+     "check": "all(-10 <= x <= 10 or x == float('inf') for x in xs)"
+    },
+    "-10 <= default <= 10"
+   ]
+  },
   "rating": 2
  },
  {
@@ -113,6 +160,13 @@
    "atom::running-max-min",
    "src::notebook-exercise"
   ],
+  "spec": {
+   "sig": "max_rise(prices: list[int]) -> int",
+   "where": [
+    "0 <= len(prices) <= 10",
+    "-10 <= prices[i] <= 10"
+   ]
+  },
   "rating": 3
  },
  {
@@ -130,13 +184,20 @@
    "src::notebook-exercise"
   ],
   "pythonic": "from itertools import accumulate\n\ndef prefix_sums(xs):\n    return list(accumulate(xs, initial=0))",
+  "spec": {
+   "sig": "prefix_sums(xs: list[int]) -> list[int]",
+   "where": [
+    "0 <= len(xs) <= 10",
+    "-10 <= xs[i] <= 10"
+   ]
+  },
   "rating": 2
  },
  {
-  "front": "`prefix` is the prefix-sum list of some `xs`: `prefix[i]` is the sum of `xs[:i]`. Write `span_sum(prefix, lo, hi)`: the sum of `xs[lo:hi]`, for `0 <= lo <= hi <= len(xs)`, without seeing `xs`. No loop. Before the code, write one comment saying what `prefix[hi]` and `prefix[lo]` each hold.",
+  "front": "`prefix` is the prefix-sum list of some `xs`: `prefix[i]` is the sum of `xs[:i]`. Write `span_sum(prefix, lo, hi)`: the sum of `xs[lo:hi]`, without seeing `xs`. No loop. Before the code, write one comment saying what `prefix[hi]` and `prefix[lo]` each hold.",
   "setup": "xs = [3, 1, 4, 1, 5]\nprefix = [0, 3, 4, 8, 9, 14]",
   "solution": "# prefix[hi] is the sum of xs[:hi] and prefix[lo] is the sum of xs[:lo]; what's left is xs[lo:hi]\ndef span_sum(prefix, lo, hi):\n    return prefix[hi] - prefix[lo]",
-  "tests": "assert span_sum(prefix, 0, 5) == 14\n\nassert span_sum(prefix, 1, 3) == 5\n\nassert span_sum(prefix, 0, 1) == 3\n\nassert span_sum(prefix, 4, 5) == 5\n\nassert span_sum(prefix, 2, 2) == 0\n\nassert span_sum(prefix, 0, 0) == 0\n\nassert all(span_sum(prefix, lo, hi) == sum(xs[lo:hi]) for lo in range(6) for hi in range(lo, 6))",
+  "tests": "assert span_sum(prefix, 0, 5) == 14\n\nassert span_sum(prefix, 1, 3) == 5\n\nassert span_sum(prefix, 0, 1) == 3\n\nassert span_sum(prefix, 4, 5) == 5\n\nassert span_sum(prefix, 2, 2) == 0\n\nassert span_sum(prefix, 0, 0) == 0\n\nassert span_sum([0], 0, 0) == 0\n\nassert span_sum([0, -2, 1, -4], 1, 3) == -2\n\nassert all(span_sum(prefix, lo, hi) == sum(xs[lo:hi]) for lo in range(6) for hi in range(lo, 6))",
   "notes": "No special case for `lo = 0` and none for an empty range: `prefix[0]` is 0, and `prefix[lo] - prefix[lo]` is 0.",
   "source": "dsa/arrays/08-running-values",
   "tags": [
@@ -146,13 +207,22 @@
    "atom::prefix-sums",
    "src::notebook-exercise"
   ],
+  "spec": {
+   "sig": "span_sum(prefix: list[int], lo: int, hi: int) -> int",
+   "where": [
+    "1 <= len(prefix) <= 10",
+    "prefix[0] == 0",
+    "-100 <= prefix[i] <= 100",
+    "0 <= lo <= hi < len(prefix)"
+   ]
+  },
   "rating": 1
  },
  {
-  "front": "`prefix` is the prefix-sum list of some `xs`: `prefix[i]` is the sum of `xs[:i]`. Write `closed_span_sum(prefix, lo, hi)`: the sum of `xs[lo]` through `xs[hi]`, both included, for `0 <= lo <= hi < len(xs)`. The range is closed: convert it to boundaries in a comment first, then subtract.",
+  "front": "`prefix` is the prefix-sum list of some `xs`: `prefix[i]` is the sum of `xs[:i]`. Write `closed_span_sum(prefix, lo, hi)`: the sum of `xs[lo]` through `xs[hi]`, both included. The range is closed: convert it to boundaries in a comment first, then subtract.",
   "setup": "xs = [3, 1, 4, 1, 5]\nprefix = [0, 3, 4, 8, 9, 14]",
   "solution": "# the closed range [lo, hi] is the half-open [lo, hi + 1): everything before hi + 1, minus everything before lo\ndef closed_span_sum(prefix, lo, hi):\n    return prefix[hi + 1] - prefix[lo]",
-  "tests": "assert closed_span_sum(prefix, 0, 4) == 14\n\nassert closed_span_sum(prefix, 1, 2) == 5\n\nassert closed_span_sum(prefix, 2, 2) == 4\n\nassert closed_span_sum(prefix, 0, 0) == 3\n\nassert closed_span_sum(prefix, 4, 4) == 5\n\nassert all(closed_span_sum(prefix, lo, hi) == sum(xs[lo:hi + 1]) for lo in range(5) for hi in range(lo, 5))",
+  "tests": "assert closed_span_sum(prefix, 0, 4) == 14\n\nassert closed_span_sum(prefix, 1, 2) == 5\n\nassert closed_span_sum(prefix, 2, 2) == 4\n\nassert closed_span_sum(prefix, 0, 0) == 3\n\nassert closed_span_sum(prefix, 4, 4) == 5\n\nassert closed_span_sum([0, 5], 0, 0) == 5\n\nassert closed_span_sum([0, -2, 1, -4], 1, 2) == -2\n\nassert all(closed_span_sum(prefix, lo, hi) == sum(xs[lo:hi + 1]) for lo in range(5) for hi in range(lo, 5))",
   "notes": "The `+ 1` belongs to the conversion from a closed range to boundaries, and it's written once, where the range comes in. The subtraction itself doesn't change.",
   "source": "dsa/arrays/08-running-values",
   "tags": [
@@ -162,10 +232,19 @@
    "atom::prefix-sums",
    "src::notebook-exercise"
   ],
+  "spec": {
+   "sig": "closed_span_sum(prefix: list[int], lo: int, hi: int) -> int",
+   "where": [
+    "2 <= len(prefix) <= 10",
+    "prefix[0] == 0",
+    "-100 <= prefix[i] <= 100",
+    "0 <= lo <= hi < len(prefix) - 1"
+   ]
+  },
   "rating": 1
  },
  {
-  "front": "`prefix_sums(xs)` is given: it returns a list `p` of length `len(xs) + 1` in which `p[i]` is the sum of `xs[:i]`. Write `best_window(xs, k)`: the largest sum of `k` items in a row, for `1 <= k <= len(xs)`. `best_window([1, 5, 2, 6, 1], 2)` is `8`. Build the prefix sums once, and then each window is one subtraction; a window can start at any `lo` that leaves room for `k` items. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Also say what the last `lo` is and why.",
+  "front": "`prefix_sums(xs)` is given: it returns a list `p` of length `len(xs) + 1` in which `p[i]` is the sum of `xs[:i]`. Write `best_window(xs, k)`: the largest sum of `k` items in a row. `best_window([1, 5, 2, 6, 1], 2)` is `8`. Build the prefix sums once, and then each window is one subtraction; a window can start at any `lo` that leaves room for `k` items. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Also say what the last `lo` is and why.",
   "setup": "def prefix_sums(xs):\n    n = len(xs)\n    prefix = [0] * (n + 1)\n    for i in range(n):\n        prefix[i + 1] = prefix[i] + xs[i]\n    return prefix",
   "solution": "# lo   = start of the next window to try; starts at 1\n# best = largest sum among the windows that start before lo; starts as the window at 0, which exists because k <= n\n# the last window starts at n - k, because lo + k can be at most n\ndef best_window(xs, k):\n    prefix = prefix_sums(xs)\n    n = len(xs)\n    best = prefix[k] - prefix[0]\n    for lo in range(1, n - k + 1):\n        s = prefix[lo + k] - prefix[lo]\n        if s > best:\n            best = s\n    return best",
   "tests": "assert best_window([1, 5, 2, 6, 1], 2) == 8\n\nassert best_window([1, 2, 3], 3) == 6\n\nassert best_window([4], 1) == 4\n\nassert best_window([-3, -1, -2], 1) == -1\n\nassert best_window([-3, -1, -2], 2) == -3\n\nassert best_window([1, 2, 3, 10], 1) == 10\n\nassert best_window([10, 1, 1], 2) == 11\n\nassert unchanged(best_window, [1, 5, 2], 2) == 7\n\nagainst(best_window, lambda xs, k: max(sum(xs[lo:lo + k]) for lo in range(len(xs) - k + 1)), lambda r: (lambda xs: (xs, r.randint(1, len(xs))))([r.randint(-9, 9) for _ in range(r.randint(1, 9))]))",
@@ -179,6 +258,14 @@
    "src::notebook-exercise"
   ],
   "pythonic": "def best_window(xs, k):\n    return max(sum(xs[lo:lo + k]) for lo in range(len(xs) - k + 1))",
+  "spec": {
+   "sig": "best_window(xs: list[int], k: int) -> int",
+   "where": [
+    "1 <= len(xs) <= 10",
+    "-10 <= xs[i] <= 10",
+    "1 <= k <= len(xs)"
+   ]
+  },
   "rating": 3
  }
 ]
