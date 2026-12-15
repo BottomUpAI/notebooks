@@ -1,0 +1,6 @@
+title: Rust
+notebooks:
+  # Exercises not started yet. A draft is not published.
+  01-a-reference-and-what-it-points-to:
+    status: draft
+    by: nathan-and-claude

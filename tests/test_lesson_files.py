@@ -53,6 +53,7 @@ NAMES = {
     ROOT / "lean" / "checks04.py": table("1 zero-pow-zero, 2 zero-pow-succ, 3 pow-one, 4 one-pow, 5 pow-two, 6 pow-add, 7 mul-pow, 8 pow-pow, 9 add-sq"),
     ROOT / "lean" / "checks03.py": table("1 mul-one, 2 zero-mul, 3 succ-mul, 4 mul-comm, 5 one-mul, 6 two-mul, 7 mul-add, 8 add-mul, 9 mul-assoc"),
     ROOT / "atproto" / "checks01.ts": table("1 normalize, 2 txt-name, 3 did-from-txt, 4 resolve-dns, 5 well-known-url, 6 resolve-http, 7 resolve, 8 sdk-resolver"),
+    ROOT / "rust" / "checks01.py": table("1 use-inside-the-scope, 2 return-the-owned-value, 3 last-word, 4 after-prefix, 5 shorter, 6 move-the-use, 7 tie-to-the-right-input"),
 }
 ML_FILES = sorted(p for folder in ML for p in folder.glob("checks[0-9][0-9].py"))
 

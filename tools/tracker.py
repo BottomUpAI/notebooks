@@ -47,11 +47,12 @@ SUBJECTS = {
     "NES": ("nes",),
     "Lean": ("lean",),
     "Atproto": ("atproto",),
+    "Rust": ("rust",),
 }
 
 NB_PREFIX = "nb::"
 LEAN_PREFIX = "src::nng::"
-CHECK = re.compile(r"check\.ex(\d+)\(|^%%prove[ \t]+(\d+)[ \t]*$", re.M)   # a Lean cell is `%%prove N` and the proof
+CHECK = re.compile(r"check\.ex(\d+)\(|^%%(?:prove|rust)[ \t]+(\d+)[ \t]*$", re.M)   # a Lean cell is `%%prove N` and the proof; a Rust cell `%%rust N`
 CODE = re.compile(r"""("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|#.*""")   # a one-line string, or a comment
 
 
@@ -200,6 +201,7 @@ def collect(root: Path, dsa_anki: Counter | None, nb_anki: Counter | None,
         "NES": lambda d: check_rows("NES", d, False, nb_anki),
         "Lean": lambda d: check_rows("Lean", d, False, nb_anki) + lean_rows(d, lean_anki),
         "Atproto": lambda d: check_rows("Atproto", d, False, nb_anki),   # owes no cards until there's a TS card kind
+        "Rust": lambda d: check_rows("Rust", d, False, nb_anki),   # owes no cards until the Rust card kind exists
     }
     rows, problems = [], []
     for name, subjects in SUBJECTS.items():

@@ -214,7 +214,7 @@ def tree(tmp_path):
     root = tmp_path / "root"
     finished(root / "cnns" / "01-mlp.ipynb")
     lean_cards(root / "lean")
-    for subject in ("arrays", "optimization", "linear-algebra", "tensors", "rays", "atproto"):
+    for subject in ("arrays", "optimization", "linear-algebra", "tensors", "rays", "atproto", "rust"):
         (root / subject).mkdir()
     finished(root / "shaders" / "00-pixel.ipynb")
     finished(root / "nes" / "00-meet.ipynb")
