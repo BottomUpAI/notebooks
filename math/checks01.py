@@ -42,8 +42,7 @@ QUESTIONS = {
     21: (Spec("identity", ask="ln(x y)"), "ln(x) + ln(y)"),
     22: (Spec("identity", ask="ln(x/y)"), "ln(x) - ln(y)"),
     23: (Spec("identity", ask="ln(x^n)"), "n ln(x)"),
-    # No ask: math_check reads log(x, b) as ln(x)/ln(b) even unevaluated, so it can't tell them apart.
-    24: (Spec("identity"), "ln(x)/ln(b)"),
+    24: (Spec("identity", ask="log(x, b)"), "ln(x)/ln(b)"),
     25: (Spec("value", ask="log(1)"), "0"),
     26: (Spec("identity", ask="log(b, b)"), "1"),
     27: (Spec("identity", ask="log(x y)"), "log(x) + log(y)"),

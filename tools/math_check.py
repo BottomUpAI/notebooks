@@ -43,12 +43,11 @@ class MathParseError(ValueError):
 
 def _log(x, base=None, evaluate=True):
     """`log(x)` is base 10, as MathAcademy writes it; `ln` is the natural log. Unevaluated, it
-    stays a quotient of logs, so the form rules can still see a `log(100)` left unevaluated."""
+    stays one log-with-base node, `log(x, b)`, distinct from `ln(x)/ln(b)`: the no-ask rule can
+    then refuse the question typed back on a change-of-base card, and the evaluated rule still
+    sees a `log(100)` left unevaluated."""
     base = 10 if base is None else base
-    if evaluate:
-        return sympy.log(x, base)
-    return sympy.Mul(sympy.log(x, evaluate=False),
-                     sympy.Pow(sympy.log(base, evaluate=False), -1, evaluate=False), evaluate=False)
+    return sympy.log(x, base) if evaluate else sympy.log(x, base, evaluate=False)
 
 
 def _permutations(n, r, **_):
@@ -656,7 +655,7 @@ def _evaluates(node) -> bool:
     log_quotient = (isinstance(node, sympy.Mul) and len(node.args) == 2
                     and isinstance(node.args[0], sympy.log) and _reciprocal(node.args[1])
                     and isinstance(node.args[1].base, sympy.log))
-    if log_quotient and node.is_number:   # `log(100)` is log(100)/log(10) unevaluated
+    if log_quotient and node.is_number:   # `ln(100)/ln(10)` typed out is still log(100)
         return not sympy.log(node.args[0].args[0].doit(), node.args[1].base.args[0].doit()).has(sympy.log)
     return False
 

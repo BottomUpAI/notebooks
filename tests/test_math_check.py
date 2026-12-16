@@ -358,3 +358,17 @@ def test_render_writes_ln_and_bars_as_typed():
     assert mc.parse(mc.render(mc.parse("log(x)"))) == mc.parse("log(x)")
     assert mc.parse(mc.render(mc.parse("ln|x| + 2"))) == mc.parse("ln|x| + 2")
     assert mc.latex(mc.parse("ln(x)")) == r"\ln{\left(x \right)}"
+
+def test_change_of_base_card_refuses_the_question_itself():
+    card = spec(check="identity", ask="log(x, b)")
+    r = mc.check(card, "log(x, b)", "ln(x)/ln(b)")
+    assert not r.ok and r.hint == mc.MESSAGES["no-ask"]
+    assert mc.check(card, "ln(x)/ln(b)", "ln(x)/ln(b)").ok
+    assert not mc.check(card, "ln(b)/ln(x)", "ln(x)/ln(b)").ok
+
+def test_a_log_with_a_base_is_still_evaluated_on_a_value_card():
+    card = spec(check="value", ask="log(8, 2)")
+    assert mc.check(spec(check="value"), "log(8, 2)", "3").hint == mc.MESSAGES["evaluated"]
+    assert mc.check(card, "log(8, 2)", "3").hint == mc.MESSAGES["no-ask"]
+    assert mc.check(card, "3", "3").ok
+    assert mc.check(spec(check="value"), "log(100)", "2").hint == mc.MESSAGES["evaluated"]

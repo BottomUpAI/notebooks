@@ -66,8 +66,6 @@ Equal is not enough: the answer has to be in the card's simplified form, as Math
 
 A value card whose answer has no value takes the word `undefined`; anything else there gets "this one has no value". Where a fact has more than one standard form (`cos(2x)` has three), the card names the one it asks for, or it is one card per form.
 
-**Known gap:** `log(x, b)` is read as `ln(x)/ln(b)` even before evaluating, so no rule can tell the two apart. A card that asks for the change-of-base form accepts `log(x, b)` itself; Math 1's exercise 24 has no `ask` for that reason.
-
 ## The sections
 
 One notebook each, in MathAcademy's rough order:
