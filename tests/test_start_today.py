@@ -11,6 +11,11 @@ def test_the_numbers_are_the_plus_on_each_kind_line():
     assert day_cards.numbers(BARE) == {"tensors": 0, "dsa": 5, "ml": 3}
 
 
+def test_a_math_line_reads_as_the_math_kind():
+    text = "## Givens\n\n- [ ] Anki review:\n  - [ ] Math: 12 + 3\n  - [ ] Rust: 2 + 1\n- [ ] MathAcademy:\n"
+    assert day_cards.numbers(text) == {"math": 3, "rust": 1}
+
+
 def test_the_older_start_call_is_still_read():
     old = '- [ ] Anki review: `start(new={"dsa": 8, "ml": 0}, kinds=ALL, mix=True)`\n  - [ ] DSA:\n'
     assert day_cards.numbers(old) == {"dsa": 8, "ml": 0}

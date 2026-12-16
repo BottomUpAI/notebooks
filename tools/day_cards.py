@@ -16,7 +16,7 @@ from __future__ import annotations
 import ast
 import re
 
-KEYS = {"Tensors": "tensors", "Lean": "lean", "DSA": "dsa", "ML": "ml", "Shaders": "shader", "Rust": "rust"}
+KEYS = {"Tensors": "tensors", "Lean": "lean", "DSA": "dsa", "ML": "ml", "Shaders": "shader", "Rust": "rust", "Math": "math"}
 HEAD = re.compile(r"^- \[[ xX]\] Anki review\b")
 LINE = re.compile(r"^  - \[[ xX]\] (\w+):\s*\d+\s*\+\s*(\d+)")
 CALL = re.compile(r"`start\(new=(\{[^}]*\})")

@@ -310,6 +310,7 @@ def test_family_goes_by_try_cells_then_by_subject():
     assert ask.family("anything/01", [code("%%try by-value\ndef f(): ...")]) == "dsa"
     assert [ask.family(f"{s}/01", []) for s in ("arrays", "cnns", "tensors", "shaders", "nes", "lean", "arena-preparation", "other")] == \
         ["dsa", "ml", "ml", "shader", "nes", "lean", "ml", ""]
+    assert ask.family("math/01", []) == "math"
 
 
 # ---------- DSA: the reference is withheld and his latest code is rechecked ----------

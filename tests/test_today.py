@@ -45,6 +45,11 @@ def test_the_day_file_gives_the_drill_call_the_card_lines_and_the_notebooks_in_o
                              ("cnns/02-convolution-and-pooling.ipynb", "CNNs 2, first half: sections 1-4 deep", True)]
 
 
+def test_a_math_card_line_is_a_card_line_of_the_page():
+    text = DAY.replace("  - [ ] DSA: 13 + 3\n", "  - [ ] DSA: 13 + 3\n  - [ ] Math: 12 + 3\n")
+    assert today.day_plan(text)["cards"] == [("x", "Tensors: 15 + 3, 18 done"), (" ", "DSA: 13 + 3"), (" ", "Math: 12 + 3")]
+
+
 def test_an_empty_day_file_is_an_empty_plan():
     assert today.day_plan("") == {"start": "", "cards": [], "items": []}
 
