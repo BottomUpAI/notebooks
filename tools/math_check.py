@@ -13,11 +13,16 @@ products. Single letters are symbols. `parse` uses `evaluate=True` unless told o
 
 from __future__ import annotations
 
+import json
 import math
+import random
 import re
+from dataclasses import dataclass, field, fields
 
 import sympy
+from sympy.core.function import AppliedUndef
 from sympy.matrices.expressions import MatrixExpr
+from sympy.printing.str import StrPrinter
 from sympy.parsing.sympy_parser import (
     convert_xor, factorial_notation, function_exponentiation, implicit_application,
     implicit_multiplication, parse_expr, standard_transformations)
@@ -36,9 +41,14 @@ class MathParseError(ValueError):
     """What he typed can't be read as math."""
 
 
-def _log(x, base=None, **_):
-    """`log(x)` is base 10, as MathAcademy writes it; `ln` is the natural log."""
-    return sympy.log(x, 10 if base is None else base)
+def _log(x, base=None, evaluate=True):
+    """`log(x)` is base 10, as MathAcademy writes it; `ln` is the natural log. Unevaluated, it
+    stays a quotient of logs, so the form rules can still see a `log(100)` left unevaluated."""
+    base = 10 if base is None else base
+    if evaluate:
+        return sympy.log(x, base)
+    return sympy.Mul(sympy.log(x, evaluate=False),
+                     sympy.Pow(sympy.log(base, evaluate=False), -1, evaluate=False), evaluate=False)
 
 
 def _permutations(n, r, **_):
@@ -89,6 +99,38 @@ def _matching(text: str, start: int) -> int:
     return -1
 
 
+def _opening(text: str, close: int) -> int:
+    """Index of the bracket opening the one closing at `close`, or -1."""
+    depth = 0
+    for i in range(close, -1, -1):
+        if text[i] in ")]":
+            depth += 1
+        elif text[i] in "([":
+            depth -= 1
+            if depth == 0:
+                return i
+    return -1
+
+
+def _call_start(text: str, start: int) -> int:
+    """Move back over a call's name, which belongs to the operand: `sin(x)'`, `_T(A)^T`."""
+    while start > 0 and (text[start - 1].isalnum() or text[start - 1] == "_"):
+        start -= 1
+    return start
+
+
+def _transposes(text: str, matrix_names: list[str]) -> str:
+    """`X^T` becomes `_T(X)`, so an unevaluated reading keeps `(AB)^T` as typed."""
+    names = "|".join(re.escape(k) for k in matrix_names) or "(?!)"
+    while (m := re.search(rf"(?:[)\]]|(?<![A-Za-z_])(?:{names}))\s*\^\s*T\b", text)):
+        end = m.start() + len(m[0].split("^")[0].rstrip())
+        start = _call_start(text, _opening(text, end - 1)) if text[end - 1] in ")]" else m.start()
+        if start < 0:
+            break
+        text = f"{text[:start]} _T({text[start:end]}){text[m.end():]}"
+    return text
+
+
 def _split_top_level(text: str, sep: str = ",") -> list[str]:
     parts, depth, start = [], 0, 0
     for i, ch in enumerate(text):
@@ -106,7 +148,7 @@ def _split_top_level(text: str, sep: str = ",") -> list[str]:
 def _probability_symbols(text: str, placeholders: dict) -> str:
     """`P(A|B)`, `P(A and B)`, `P(A)` are names of probabilities, not products or calls."""
     out, i = [], 0
-    for m in re.finditer(r"\bP\s*\(", text):
+    for m in re.finditer(r"(?<![A-Za-z_])P\s*\(", text):   # `2P(A)` too
         if m.start() < i:
             continue
         close = _matching(text, m.end() - 1)
@@ -125,7 +167,7 @@ def _pipes_to_abs(text: str) -> str:
     previous = None
     while previous != text:
         previous = text
-        text = re.sub(r"\|([^|]+)\|", r"abs(\1)", text)
+        text = re.sub(r"\|([^|]+)\|", r"(abs(\1))", text)   # `ln|x|` must not fuse to `lnabs`
     return text
 
 
@@ -143,7 +185,7 @@ def _matrix_literals(text: str) -> str:
     return "".join(out)
 
 
-def _as_interval(text: str, names, evaluate):
+def _as_interval(text: str, names, evaluate, var):
     """An interval or union of intervals, or None when the text is something else."""
     pieces = [p.strip() for p in re.split(r"\s+U\s+|∪", text)]
     result = []
@@ -154,9 +196,32 @@ def _as_interval(text: str, names, evaluate):
         ends = _split_top_level(piece[1:-1])
         if len(ends) != 2:
             return None
-        low, high = (_parse_core(e, names, evaluate) for e in ends)
+        low, high = (_parse_core(e, names, evaluate, var) for e in ends)
         result.append(sympy.Interval(low, high, left_open=piece[0] == "(", right_open=piece[-1] == ")"))
     return sympy.Union(*result)
+
+
+def _primes(text: str, functions: list[str], var: str) -> str:
+    """`f` alone is f(x); `f'` is its derivative, `f'(g(x))` the derivative at g(x); `(f g)'` is
+    the derivative of what's in the brackets, left unevaluated until a check calls `doit`."""
+    for name in functions:
+        text = re.sub(rf"(?<![A-Za-z_]){name}\b(?!\s*[('])", f"{name}({var})", text)
+        text = re.sub(rf"(?<![A-Za-z_]){name}('+)\s*\(", lambda m: f" _D({name}, {len(m[1])}, ", text)
+        text = re.sub(rf"(?<![A-Za-z_]){name}('+)", lambda m: f" _D({name}, {len(m[1])}, {var})", text)
+    while (m := re.search(r"\)('+)", text)):
+        start = _call_start(text, _opening(text, m.start()))
+        if start < 0:
+            break
+        text = f"{text[:start]} _d({text[start:m.start() + 1]}, {len(m[1])}){text[m.end():]}"
+    if "'" in text:
+        raise MathParseError("a ' can only follow a declared function or a closing bracket")
+    return text
+
+
+def _derivative_helpers(var: str) -> dict:
+    x, t = sympy.Symbol(var), sympy.Dummy("t")
+    return {"_d": lambda expr, k, **_: sympy.Derivative(expr, (x, k)),
+            "_D": lambda f, k, at, **_: sympy.Lambda(t, sympy.Derivative(f(t), (t, k)))(at)}
 
 
 def _check_names(text: str, allowed: set[str]) -> None:
@@ -165,7 +230,7 @@ def _check_names(text: str, allowed: set[str]) -> None:
             raise MathParseError(f"unknown name: {name}")
 
 
-def _parse_core(text: str, names, evaluate: bool):
+def _parse_core(text: str, names, evaluate: bool, var: str = "x"):
     names = names or {}
     text = typed = text.strip()
     if not text:
@@ -182,16 +247,21 @@ def _parse_core(text: str, names, evaluate: bool):
     if re.search(r"\blambda\b", text):
         placeholders["_lambda"] = sympy.Symbol("lambda")
         text = re.sub(r"\blambda\b", "(_lambda)", text)
+    functions = [k for k, v in names.items() if isinstance(v, sympy.FunctionClass)]
+    if functions or "'" in text:
+        text = _primes(text, functions, var)
+        placeholders.update(_derivative_helpers(var))
     matrix_names = [k for k, v in names.items() if isinstance(v, (MatrixExpr, sympy.MatrixBase))]
-    ends_matrix = "|".join(["\\)", "\\]"] + [rf"\b{re.escape(k)}" for k in matrix_names])
-    text = re.sub(rf"({ends_matrix})\s*\^\s*T\b", r"\1.T", text)
-    text = re.sub(r"\.T(?=\s*[A-Za-z0-9(\[])", ".T*", text)   # `B^T A^T`: the product is explicit
-    _check_names(text, set(_BASE) | set(names) | set(placeholders) | {"T"})
+    text = re.sub(r"\b[A-Z]{2,}\b",   # `AB` with A and B declared matrices is their product
+                  lambda m: " ".join(m[0]) if set(m[0]) <= set(matrix_names) else m[0], text)
+    text = _transposes(text, matrix_names)
+    _check_names(text, set(_BASE) | set(names) | set(placeholders) | {"_T"})
     text = _matrix_literals(text)
     local = {**_BASE, **names, **placeholders}
 
     def read(evaluate_now: bool):
-        return parse_expr(text, local_dict=local, global_dict=dict(_GLOBALS),
+        transpose = (lambda m: m.T) if evaluate_now else sympy.Transpose
+        return parse_expr(text, local_dict={**local, "_T": transpose}, global_dict=dict(_GLOBALS),
                           transformations=TRANSFORMATIONS, evaluate=evaluate_now)
     try:
         result = read(False)   # builds the tree without computing, so the size check comes first
@@ -200,8 +270,10 @@ def _parse_core(text: str, names, evaluate: bool):
             result = read(True)
     except MathParseError:
         raise
-    except Exception as err:   # SymPy raises SyntaxError, TypeError, TokenError ... for bad input
-        raise MathParseError(f"can't read {typed!r}: {err}") from err
+    except SyntaxError as err:
+        raise MathParseError(f"can't read {typed!r}: {err.msg}") from err
+    except Exception as err:   # TokenError, TypeError ...: their text names SymPy's internals
+        raise MathParseError(f"can't read {typed!r}: check the brackets, commas and operators") from err
     if not isinstance(result, (sympy.Basic, sympy.MatrixBase)):
         raise MathParseError(f"can't read {typed!r} as a math expression")
     return result
@@ -245,22 +317,306 @@ def _check_size(tree) -> None:
     _magnitude(tree)
 
 
-def parse(text: str, names: dict[str, object] | None = None, evaluate: bool = True):
+def parse(text: str, names: dict[str, object] | None = None, evaluate: bool = True, var: str = "x"):
     """Read `text` as one math expression; `names` maps the extra symbols a card declares
-    (`{"f": Function("f")}`, `{"A": MatrixSymbol("A", n, n)}`). Raises MathParseError."""
+    (`{"f": Function("f")}`, `{"A": MatrixSymbol("A", n, n)}`). A declared function typed bare
+    (`f`, `f'`) is applied to `var`. Raises MathParseError."""
     if not isinstance(text, str) or not text.strip():
         raise MathParseError("nothing to read")
-    interval = _as_interval(text.strip(), names, evaluate) if re.search(r"[,]", text) else None
-    return interval if interval is not None else _parse_core(text, names, evaluate)
+    interval = _as_interval(text.strip(), names, evaluate, var) if re.search(r"[,]", text) else None
+    return interval if interval is not None else _parse_core(text, names, evaluate, var)
+
+
+class _Printer(StrPrinter):
+    """Matrices, intervals and derivatives in the notation he types, on one line."""
+
+    def _print_MatrixBase(self, m):
+        return "[" + ", ".join("[" + ", ".join(map(self._print, row)) + "]" for row in m.tolist()) + "]"
+
+    _print_ImmutableDenseMatrix = _print_MutableDenseMatrix = _print_MatrixBase
+
+    def _print_Interval(self, i):
+        return f"{'(' if i.left_open else '['}{self._print(i.start)}, {self._print(i.end)}{')' if i.right_open else ']'}"
+
+    def _print_Union(self, u):
+        return " U ".join(map(self._print, u.args))
+
+    def _print_Derivative(self, d):
+        (var, k), = d.variable_count if len(d.variable_count) == 1 else ((None, 0),)
+        if isinstance(d.expr, AppliedUndef) and d.expr.args == (var,):
+            return f"{d.expr.func}{chr(39) * k}({self._print(var)})"
+        return f"({self._print(d.expr)}){chr(39) * k}" if k else super()._print_Derivative(d)
 
 
 def render(expr) -> str:
     """One line in the notation he types, so the echo shows how his answer was read."""
     try:
-        return sympy.sstr(expr).replace("**", "^")
+        return re.sub(r"\.T\b", "^T", _Printer().doprint(expr).replace("**", "^"))
     except ValueError:   # Python's limit on printing a huge integer
         return "(a number too large to show)"
 
 
 def latex(expr) -> str:
     return sympy.latex(expr)
+
+
+# Checks and form rules ------------------------------------------------------------------------
+
+CHECKS = ("value", "identity", "antiderivative", "rule", "matrix", "interval")
+FORMS = ("exact", "lowest", "rationalized", "evaluated", "expanded", "factored")
+MESSAGES = {
+    "no-ask": "that's the question: give the other side",
+    "exact": "exact values only: no decimals",
+    "lowest": "reduce it to lowest terms",
+    "rationalized": "rationalize the denominator",
+    "evaluated": "evaluate it: that's still the question",
+    "expanded": "expand it",
+    "factored": "factor it",
+}
+UNDEFINED = "that's undefined: is something divided by zero?"
+SAMPLES, ENOUGH, TOLERANCE, SEED = 40, 5, 1e-9, 2026_12_16
+_EXACT_FUNCTIONS = tuple(getattr(sympy, n) for n in TRIG) + tuple(
+    getattr(sympy, "a" + n) for n in TRIG) + (sympy.log, sympy.exp)
+
+
+@dataclass
+class Spec:
+    check: str
+    var: str = "x"
+    ask: str = ""
+    forms: list[str] = field(default_factory=list)
+    names: dict[str, str] = field(default_factory=dict)
+    integrand: str = ""
+
+    def __post_init__(self):
+        if self.check not in CHECKS:
+            raise ValueError(f"unknown check {self.check!r}: use one of {', '.join(CHECKS)}")
+        for form in self.forms:
+            if form not in FORMS and not re.fullmatch(r"only:\w+(,\w+)*", form):
+                raise ValueError(f"unknown form rule {form!r}")
+        if self.check == "antiderivative" and not self.integrand:
+            raise ValueError("an antiderivative check needs an integrand")
+
+
+def spec_from_json(text: str) -> Spec:
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as err:
+        raise ValueError(f"the spec isn't valid JSON: {err}") from err
+    if not isinstance(data, dict):
+        raise ValueError("the spec must be a JSON object")
+    unknown = set(data) - {f.name for f in fields(Spec)}
+    if unknown:
+        raise ValueError(f"unknown spec keys: {', '.join(sorted(unknown))}")
+    if "check" not in data:
+        raise ValueError("the spec needs a check")
+    return Spec(**data)
+
+
+@dataclass
+class Result:
+    ok: bool
+    hint: str | None
+    slip: bool
+    read: str
+    undecided: bool = False
+
+
+def _declared(spec: Spec) -> dict:
+    kinds = {"function": sympy.Function, "matrix": lambda n: sympy.MatrixSymbol(n, 3, 3)}
+    return {name: kinds.get(kind, sympy.Symbol)(name) for name, kind in spec.names.items()}
+
+
+def check(spec: Spec, answer: str, expected: str) -> Result:
+    """Grade one typed answer: equal to `expected` first, then in the card's form."""
+    names = _declared(spec)
+    try:
+        typed = parse(answer, names, var=spec.var)
+    except MathParseError as err:
+        return Result(False, str(err), True, "")
+    read = render(typed)
+
+    def fail(hint, undecided=False):
+        return Result(False, hint, False, read, undecided)
+    if typed.has(sympy.zoo, sympy.nan):
+        return fail(UNDEFINED)
+    want = parse(expected, names, var=spec.var)
+    kind = _kind(want)
+    if _kind(typed) != kind:
+        return fail(f"the answer is {kind}")
+    if spec.check in ("identity", "antiderivative"):
+        hint, undecided = _sampled(spec, names, typed, want)
+        if hint:
+            return fail(hint, undecided)
+    elif not _equal(typed, want, spec.check):
+        return fail(None)
+    try:
+        shape = parse(answer, names, evaluate=False, var=spec.var)
+    except MathParseError:   # an unevaluated reading SymPy can't build: judge the evaluated one
+        shape = typed
+    for rule in _rules(spec):
+        if _breaks(rule, shape, typed, spec, names):
+            return fail(MESSAGES.get(rule) or "use only " + ", ".join(rule[5:].split(",")))
+    return Result(True, None, False, read)
+
+
+def _kind(expr) -> str:
+    if isinstance(expr, (sympy.MatrixBase, MatrixExpr)):
+        return "a matrix"
+    return "an interval" if isinstance(expr, sympy.Set) else "a single expression"
+
+
+def _is_zero(d) -> bool:
+    if isinstance(d, sympy.MatrixBase):
+        return all(_is_zero(entry) for entry in d)
+    return d == 0 or isinstance(d, sympy.ZeroMatrix) or getattr(d, "is_zero", None) is True
+
+
+def _equal(typed, want, kind: str) -> bool:
+    """Exact comparison for the checks that don't sample."""
+    if typed == want:
+        return True
+    if kind == "interval":
+        return typed.symmetric_difference(want).is_empty is True
+    if isinstance(typed, sympy.MatrixBase):
+        return typed.shape == want.shape and all(
+            _is_zero(sympy.simplify(a - b)) for a, b in zip(typed, want))
+    try:
+        return _is_zero(sympy.simplify((typed - want).doit()))
+    except (TypeError, ValueError, sympy.ShapeError):
+        return False
+
+
+def _rules(spec: Spec) -> list[str]:
+    always = ["exact", "lowest"] + (["rationalized", "evaluated"] if spec.check == "value" else [])
+    rules = (["no-ask"] if spec.ask else []) + always + spec.forms
+    return list(dict.fromkeys(rules))
+
+
+def _nodes(expr):
+    if isinstance(expr, sympy.MatrixBase):
+        for entry in expr:
+            yield from _nodes(entry)
+    elif isinstance(expr, sympy.Basic):
+        yield from sympy.preorder_traversal(expr)
+
+
+def _breaks(rule: str, shape, typed, spec: Spec, names) -> bool:
+    nodes = list(_nodes(shape))
+    if rule == "no-ask":
+        ask = parse(spec.ask, names, evaluate=False, var=spec.var)
+        return any(node == ask for node in nodes)
+    if rule == "exact":
+        return any(isinstance(node, sympy.Float) for node in nodes)
+    if rule == "lowest":
+        return any(math.gcd(_content(n), _denominator(n)) > 1 for n in nodes if isinstance(n, sympy.Mul))
+    if rule == "rationalized":
+        return any(_radical_below(n) for n in nodes if isinstance(n, sympy.Pow))
+    if rule == "evaluated":
+        return any(_evaluates(n) for n in nodes)
+    if rule == "expanded":
+        return typed != sympy.expand(typed)
+    if rule == "factored":
+        return typed != sympy.factor(typed)
+    allowed = {"log" if n == "ln" else n for n in rule[5:].split(",")}
+    return any(isinstance(n, sympy.Function) and type(n).__name__ not in allowed for n in nodes)
+
+
+def _content(node) -> int:
+    """The whole-number factor of a numerator: 6 in 6x, 2 in 2x + 4."""
+    if isinstance(node, sympy.Rational):
+        return abs(int(node.p))
+    if isinstance(node, sympy.Mul):
+        return math.prod(_content(a) for a in node.args if not _reciprocal(a))
+    if isinstance(node, sympy.Add):
+        return math.gcd(*(_content(a) for a in node.args))
+    if isinstance(node, sympy.Pow) and node.exp.is_Integer and node.exp > 0:
+        return _content(node.base) ** int(node.exp)
+    return 1
+
+
+def _reciprocal(node) -> bool:
+    return isinstance(node, sympy.Pow) and node.exp.is_Integer and node.exp < 0
+
+
+def _denominator(mul) -> int:
+    return math.prod(_content(a.base) ** int(-a.exp) for a in mul.args if _reciprocal(a)) * math.prod(
+        int(a.q) for a in mul.args if isinstance(a, sympy.Rational))
+
+
+def _radical(node) -> bool:
+    exponent = node.exp.doit() if isinstance(node, sympy.Pow) else None
+    return exponent is not None and exponent.is_Rational and not exponent.is_Integer
+
+
+def _radical_below(power) -> bool:
+    exponent = power.exp.doit()
+    if exponent.is_Rational and exponent < 0:
+        return not exponent.is_Integer or any(_radical(n) for n in sympy.preorder_traversal(power.base))
+    return False
+
+
+def _evaluates(node) -> bool:
+    """A function SymPy can take to an exact value is still the question (`sec(pi/3)`)."""
+    if isinstance(node, _EXACT_FUNCTIONS) and node.is_number:
+        return not isinstance(node.doit(), type(node))
+    log_quotient = (isinstance(node, sympy.Mul) and len(node.args) == 2
+                    and isinstance(node.args[0], sympy.log) and _reciprocal(node.args[1])
+                    and isinstance(node.args[1].base, sympy.log))
+    if log_quotient and node.is_number:   # `log(100)` is log(100)/log(10) unevaluated
+        return not sympy.log(node.args[0].args[0].doit(), node.args[1].base.args[0].doit()).has(sympy.log)
+    return False
+
+
+def _sampled(spec: Spec, names, typed, want) -> tuple[str | None, bool]:
+    """Compare at random points: (hint, undecided), hint None when 5 or more usable points agree.
+    For an antiderivative, compare its derivative with the integrand, and require the answer
+    itself to be defined wherever the integrand is (that is what catches ln(x) for ln|x|)."""
+    x = sympy.Symbol(spec.var)
+    real = sympy.Symbol(spec.var, real=True)
+    if spec.check == "antiderivative":
+        typed = typed.subs(x, real)
+        ours, theirs = sympy.diff(typed, real), parse(spec.integrand, names, var=spec.var).subs(x, real)
+    else:
+        ours, theirs = typed, want
+    symbols = sorted((typed.free_symbols | ours.free_symbols | theirs.free_symbols) - {real}, key=str) + [real]
+    rng, usable = random.Random(SEED), 0
+    for _ in range(SAMPLES):
+        point = {s: _draw(rng) for s in symbols}
+        where = ", ".join(f"{s} = {float(v):g}" for s, v in point.items())
+        b = _number(theirs, point)
+        if b is None:
+            continue
+        if spec.check == "antiderivative" and _number(typed, point) is None:
+            return f"yours isn't defined at {where}, where the integrand is: is an absolute value missing?", False
+        a = _number(ours, point)
+        if a is None:
+            continue
+        if abs(a - b) > TOLERANCE * max(1.0, abs(a), abs(b)):
+            if spec.check == "antiderivative":
+                return (f"the derivative of yours is {render(sympy.simplify(ours).subs(real, x))}; "
+                        f"the integrand is {render(theirs.subs(real, x))}"), False
+            return f"at {where} yours gives {a:.4g}, the answer gives {b:.4g}", False
+        usable += 1
+    if usable < ENOUGH:
+        return "too few points where both sides are defined to check this one", True
+    return None, False
+
+
+def _draw(rng: random.Random):
+    """A point with |value| between 0.01 and 10, either sign, spread evenly over the scales,
+    so a function defined only on [-1, 1] (arcsin) still gets enough usable points."""
+    return sympy.Rational(f"{rng.choice((-1, 1)) * 10 ** rng.uniform(-2, 1):.3g}")
+
+
+def _number(expr, point) -> float | None:
+    """The value at `point` if it is finite and real, else None."""
+    try:
+        value = complex(sympy.N(expr.subs(point), 30))
+    except (TypeError, ValueError, ZeroDivisionError, OverflowError):
+        return None
+    if not (math.isfinite(value.real) and math.isfinite(value.imag)):
+        return None
+    if abs(value.imag) > TOLERANCE * max(1.0, abs(value.real)):
+        return None
+    return value.real

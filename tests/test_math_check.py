@@ -89,3 +89,168 @@ def test_ordinary_big_numbers_and_render_never_raise():
 def sympy_big():
     from sympy import Integer
     return Integer(10)**5000
+
+
+def test_probability_after_a_number():
+    assert mc.parse("2P(A)") == 2 * Symbol("P(A)")
+    assert mc.parse("1 - P(A)") == 1 - Symbol("P(A)")
+
+
+@pytest.mark.parametrize("typed", ["2P(A, B, C)", "sec x)", "f(x", "P(n)"])
+def test_errors_never_name_internal_helpers(typed):
+    with pytest.raises(mc.MathParseError) as err:
+        mc.parse(typed)
+    assert "_" not in str(err.value) and "index" not in str(err.value)
+
+
+# Checks and form rules
+
+def spec(**kw): return mc.Spec(**{"forms": [], "names": {}, **kw})
+
+def test_value_passes_exact_simplified():
+    assert mc.check(spec(check="value", ask="sec(pi/3)"), "2", "2").ok
+
+@pytest.mark.parametrize("typed, hint", [
+    ("0.5", "exact values only: no decimals"),
+    ("2/4", "reduce it to lowest terms"),
+    ("1/sqrt(2)", "rationalize the denominator"),
+])
+def test_value_form_rules(typed, hint):
+    r = mc.check(spec(check="value"), typed, {"0.5": "1/2", "2/4": "1/2", "1/sqrt(2)": "sqrt(2)/2"}[typed])
+    assert not r.ok and r.hint == hint and not r.slip
+
+def test_value_retyping_the_question_fails():
+    r = mc.check(spec(check="value", ask="sec(pi/3)"), "sec(pi/3)", "2")
+    assert not r.ok and r.hint == "that's the question: give the other side"
+
+def test_identity_equivalent_form_passes_and_wrong_fails():
+    assert mc.check(spec(check="identity", ask="sin(2x)"), "2sin(x)cos(x)", "2sin(x)cos(x)").ok
+    assert not mc.check(spec(check="identity", ask="sin(2x)"), "2sin(x)", "2sin(x)cos(x)").ok
+
+def test_identity_only_rule():
+    r = mc.check(spec(check="identity", ask="cos(2x)", forms=["only:cos"]), "1 - 2sin(x)^2", "2cos(x)^2 - 1")
+    assert not r.ok and r.hint == "use only cos"
+
+def test_antiderivative_any_constant_passes():
+    s = spec(check="antiderivative", integrand="sec(x)tan(x)")
+    assert mc.check(s, "sec(x)", "sec(x)").ok and mc.check(s, "sec(x) + 5", "sec(x)").ok
+
+def test_antiderivative_needs_abs():
+    s = spec(check="antiderivative", integrand="1/x")
+    assert not mc.check(s, "ln(x)", "ln|x|").ok and mc.check(s, "ln|x|", "ln|x|").ok
+
+def test_undefined_points_are_skipped():
+    assert mc.check(spec(check="identity", ask="tan(x)"), "sin(x)/cos(x)", "sin(x)/cos(x)").ok
+
+def test_too_few_usable_points_is_undecided():
+    r = mc.check(spec(check="identity"), "sqrt(-1 - x^2)", "sqrt(-1 - x^2)")
+    assert r.undecided and not r.ok
+
+def test_rule_over_function_symbols():
+    s = spec(check="rule", names={"f": "function", "g": "function"}, ask="(f g)'")
+    assert mc.check(s, "f' g + f g'", "f' g + f g'").ok
+    assert not mc.check(s, "f' g'", "f' g + f g'").ok
+
+def test_matrix_order_matters():
+    s = spec(check="rule", names={"A": "matrix", "B": "matrix"}, ask="(AB)^T")
+    assert mc.check(s, "B^T A^T", "B^T A^T").ok and not mc.check(s, "A^T B^T", "B^T A^T").ok
+
+def test_matrix_entries():
+    s = spec(check="matrix", names={"a": "symbol", "b": "symbol", "c": "symbol", "d": "symbol"})
+    good = "[[d, -b], [-c, a]]/(a*d - b*c)"
+    assert mc.check(s, good, good).ok and not mc.check(s, "[[a, -b], [-c, d]]/(a*d - b*c)", good).ok
+
+def test_interval():
+    s = spec(check="interval")
+    want = "[0, pi/2) U (pi/2, pi]"
+    assert mc.check(s, want, want).ok and not mc.check(s, "[0, pi]", want).ok
+
+def test_parse_error_is_a_slip_with_no_reading():
+    r = mc.check(spec(check="value"), "sinn(x)", "1")
+    assert not r.ok and r.slip and r.read == "" and "sinn" in r.hint
+
+def test_reading_is_always_reported():
+    assert mc.check(spec(check="identity"), "1/2x", "1/(2x)").read == "x/2"
+
+def test_spec_from_json_rejects_unknown_check():
+    with pytest.raises(ValueError, match="check"):
+        mc.spec_from_json('{"check": "guess"}')
+
+
+# Beyond the brief: the rulings on evaluation, sampling and undefined answers
+
+@pytest.mark.parametrize("typed", ["cos(pi/3)", "log(100)", "ln(e)", "asin(1/2) + 1"])
+def test_value_left_unevaluated_fails(typed):
+    want = {"cos(pi/3)": "1/2", "log(100)": "2", "ln(e)": "1", "asin(1/2) + 1": "pi/6 + 1"}[typed]
+    r = mc.check(spec(check="value"), typed, want)
+    assert not r.ok and r.hint == "evaluate it: that's still the question"
+
+def test_wrong_value_is_told_wrong_not_unsimplified():
+    r = mc.check(spec(check="value"), "2/6", "1/2")
+    assert not r.ok and r.hint != "reduce it to lowest terms"
+
+@pytest.mark.parametrize("typed", ["1/0", "0/0"])
+def test_undefined_answer_never_passes(typed):
+    for kind, want in [("value", "1"), ("identity", "x")]:
+        r = mc.check(spec(check=kind), typed, want)
+        assert not r.ok and not r.undecided and "undefined" in r.hint
+
+def test_identity_disagreement_names_a_point():
+    r = mc.check(spec(check="identity"), "2sin(x)", "2sin(x)cos(x)")
+    assert r.hint.startswith("at x = ") and "yours gives" in r.hint and "the answer gives" in r.hint
+
+def test_antiderivative_missing_abs_hint():
+    r = mc.check(spec(check="antiderivative", integrand="1/x"), "ln(x)", "ln|x|")
+    assert r.hint.startswith("yours isn't defined at x = -")
+    assert r.hint.endswith("where the integrand is: is an absolute value missing?")
+
+def test_antiderivative_wrong_derivative_hint():
+    r = mc.check(spec(check="antiderivative", integrand="sec(x)tan(x)"), "tan(x)", "sec(x)")
+    assert not r.ok and r.hint.startswith("the derivative of yours is ")
+
+def test_checks_are_deterministic():
+    s = spec(check="identity")
+    assert mc.check(s, "2sin(x)", "sin(2x)") == mc.check(s, "2sin(x)", "sin(2x)")
+
+def test_retyping_a_rule_question_fails():
+    s = spec(check="rule", names={"f": "function", "g": "function"}, ask="(f g)'")
+    assert mc.check(s, "(f g)'", "f' g + f g'").hint == "that's the question: give the other side"
+
+def test_expanded_and_factored():
+    assert mc.check(spec(check="identity", forms=["expanded"]), "(x+1)^2", "x^2 + 2x + 1").hint == "expand it"
+    assert mc.check(spec(check="identity", forms=["factored"]), "x^2 - 1", "(x-1)(x+1)").hint == "factor it"
+
+def test_spec_from_json():
+    s = mc.spec_from_json('{"check": "antiderivative", "integrand": "1/x", "forms": ["only:ln"]}')
+    assert s.check == "antiderivative" and s.integrand == "1/x" and s.var == "x"
+    for bad, word in [('{"check": "value", "colour": 1}', "colour"), ('{"check": "value", "forms": ["neat"]}', "neat"),
+                      ('{"check": "antiderivative"}', "integrand"), ("[1]", "object"), ("{", "JSON")]:
+        with pytest.raises(ValueError, match=word):
+            mc.spec_from_json(bad)
+
+def test_declared_names_after_a_number():
+    from sympy import Derivative, Function, Transpose
+    f, A = Function("f"), MatrixSymbol("A", 3, 3)
+    assert mc.parse("2A^T", {"A": A}) == 2 * A.T
+    assert mc.parse("(A A)^T", {"A": A}, evaluate=False) == Transpose(A * A)
+    assert mc.parse("2f'", {"f": f}) == 2 * Derivative(f(x), x)
+    assert mc.parse("2f", {"f": f}) == 2 * f(x)
+
+def test_narrow_domains_still_get_enough_points():
+    assert mc.check(spec(check="antiderivative", integrand="1/sqrt(1 - x^2)"), "arcsin(x)", "arcsin(x)").ok
+
+@pytest.mark.parametrize("typed, shown", [
+    ("[[d, -b], [-c, a]]", "[[d, -b], [-c, a]]"), ("[0, pi/2) U (pi/2, pi]", "[0, pi/2) U (pi/2, pi]"),
+    ("f' g + f g'", "f(x)*g'(x) + g(x)*f'(x)"), ("(f g)'", "(f(x)*g(x))'"), ("f''", "f''(x)"),
+])
+def test_render_is_one_line_in_typed_notation(typed, shown):
+    from sympy import Function
+    assert mc.render(mc.parse(typed, {"f": Function("f"), "g": Function("g")})) == shown
+
+def test_antiderivative_with_a_named_constant():
+    assert mc.check(spec(check="antiderivative", integrand="1/x"), "ln|x| + c", "ln|x|").ok
+
+def test_prime_after_a_call():
+    from sympy import Derivative
+    assert mc.parse("sin(x)'") == Derivative(sin(x), x)
+    assert mc.parse("(x^2)'").doit() == 2 * x
