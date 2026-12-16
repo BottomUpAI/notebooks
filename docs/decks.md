@@ -13,6 +13,7 @@ Boot Camp
 ├── Research       (methods, statistics, experiment design, writing)
 ├── Formal         (Lean, proof)
 ├── Graphics       (shaders)
+├── Math           (identities, rules, tables and exact values: trig through calculus, counting and probability)
 └── Interview
     ├── System design
     ├── Coding
@@ -142,6 +143,20 @@ New cards come one notebook at a time, the earliest notebook first (`cell_cards.
 ## Rust cards (`exec-cell-v1`, tag `exec::rust`)
 
 Added Dec 15, 2026, with Rust 1. Deck `Boot Camp::Rust`; the cell cards' note type with the tag `exec::rust`, as the shader cards do. Every answer is checked by `rustc` (edition 2024, standard library only) through `tools/rust_checks.py`, the same rules the Rust notebooks' `%%rust N` cells use. The Tests field is text with one header line per part: `// pass` callers (the body of a `fn main()` put after the answer; it must compile and run without a panic), `// fail: why` callers (must be rejected; this is how a signature that is too loose is caught), or `// stdout` for a whole program and what it must print, plus optional `// keep:` and `// forbid:` lines. No card asks what a program prints or which error rustc gives. A miss that is only a parse error or a name typed wrong (E0425, E0433, E0412, E0423, E0432) is a typing slip; a borrow or lifetime error is a real miss. Add with `uv run tools/add_rust_cards.py rust/cardsNN.json --dry-run`, then without; it refuses the file if any reference or variant fails its own checks. Drilled as the `rust` kind (`"rust"` in `start(new={...})`).
+
+## Math cards (`exec-cell-v1`, tag `exec::math`)
+
+Added Dec 16, 2026, with Math 1. Identities, rules, tables and exact values, from trigonometry through single-variable calculus, plus counting and probability and a few linear algebra identities: facts to remember, never problems to work. Every answer is one expression typed in plain math notation (`2sin(x)cos(x)`, `ln|x|`, `sqrt(2)/2`) and checked by SymPy through `tools/math_check.py`, the module the math notebooks' checks use. After each answer the drill shows what it read, so `1/2x` shows as `x/2`; a misreading is a miss, and only an answer that doesn't parse or an unknown name is a typing slip. Deck `Boot Camp::Math`; the cell cards' note type with the tag `exec::math`, plus `nb::math/NN`.
+
+| Field | What goes in it |
+|---|---|
+| `Front` | The question, with its symbols and the form it wants where there's any doubt ("exact", "in terms of cos only"). |
+| `Solution` | The reference expression, in the notation he types. |
+| `Tests` | The spec, as JSON (`math_check.Spec`): the check (`value`, `identity`, `antiderivative`, `rule`, `matrix`, `interval`), the question's own expression as `ask`, and any form rules. |
+| `Notes` | One line: the reason for the fact (sec′ = sec·tan because sec = 1/cos). |
+| `Variants` | Optional JSON list of `{front, solution, tests}`, or `{"family": "<name>"}` for a generated table card (`tools/math_families.py`), which shows a fresh instance at each review. |
+
+**Adding.** Claude drafts `math/cardsNN.json` from a finished notebook (a list of `{front, solution, tests, notes, source, tags, nb}` plus optional `rating`, `variants` or `family`). Check with `uv run tools/add_math_cards.py math/cardsNN.json --dry-run`, then run it without `--dry-run`. It refuses the whole file if any reference or variant fails its own spec. Drilled as the `math` kind (`"math"` in `start(new={...})`). The notation, the checks, the form rules and their messages, and the thirteen sections are in [`math.md`](math.md).
 
 ## Lean cards (`exec-lean-v1`)
 

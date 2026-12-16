@@ -53,6 +53,7 @@ NAMES = {
     ROOT / "lean" / "checks04.py": table("1 zero-pow-zero, 2 zero-pow-succ, 3 pow-one, 4 one-pow, 5 pow-two, 6 pow-add, 7 mul-pow, 8 pow-pow, 9 add-sq"),
     ROOT / "lean" / "checks03.py": table("1 mul-one, 2 zero-mul, 3 succ-mul, 4 mul-comm, 5 one-mul, 6 two-mul, 7 mul-add, 8 add-mul, 9 mul-assoc"),
     ROOT / "atproto" / "checks01.ts": table("1 normalize, 2 txt-name, 3 did-from-txt, 4 resolve-dns, 5 well-known-url, 6 resolve-http, 7 resolve, 8 sdk-resolver"),
+    ROOT / "math" / "checks01.py": table("1 typing-implicit-product, 2 typing-fraction, 3 typing-function-power, 4 typing-inverse-trig, 5 typing-e-power, 6 typing-logs, 7 typing-root-abs-pi, 8 exact-value, 9 lowest-terms, 10 rationalized-denominator, 11 evaluated-function, 12 product-rule, 13 quotient-rule, 14 power-of-a-power, 15 power-of-a-product, 16 zero-exponent, 17 negative-exponent, 18 fractional-exponent, 19 ln-of-exp, 20 exp-of-ln, 21 log-product-rule, 22 log-quotient-rule, 23 log-power-rule, 24 change-of-base, 25 log-of-one, 26 log-of-the-base, 27 vary-base-ten-product, 28 vary-two-ln, 29 vary-base-two-inverse"),
     ROOT / "rust" / "checks01.py": table("1 use-inside-the-scope, 2 return-the-owned-value, 3 last-word, 4 after-prefix, 5 shorter, 6 move-the-use, 7 tie-to-the-right-input"),
 }
 ML_FILES = sorted(p for folder in ML for p in folder.glob("checks[0-9][0-9].py"))

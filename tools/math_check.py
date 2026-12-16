@@ -335,7 +335,7 @@ def parse(text: str, names: dict[str, object] | None = None, evaluate: bool = Tr
 
 
 class _Printer(StrPrinter):
-    """Matrices, intervals and derivatives in the notation he types, on one line."""
+    """Matrices, intervals, derivatives, ln and |x| in the notation he types, on one line."""
 
     def _print_MatrixBase(self, m):
         return "[" + ", ".join("[" + ", ".join(map(self._print, row)) + "]" for row in m.tolist()) + "]"
@@ -344,6 +344,12 @@ class _Printer(StrPrinter):
 
     def _print_Interval(self, i):
         return f"{'(' if i.left_open else '['}{self._print(i.start)}, {self._print(i.end)}{')' if i.right_open else ']'}"
+
+    def _print_log(self, e):   # `log` alone is base 10 in his notation
+        return f"ln({self._print(e.args[0])})"
+
+    def _print_Abs(self, e):
+        return f"|{self._print(e.args[0])}|"
 
     def _print_Determinant(self, d):
         return f"det({self._print(d.arg)})"
@@ -367,7 +373,7 @@ def render(expr) -> str:
 
 
 def latex(expr) -> str:
-    return sympy.latex(expr)
+    return sympy.latex(expr, ln_notation=True)
 
 
 # Checks and form rules ------------------------------------------------------------------------

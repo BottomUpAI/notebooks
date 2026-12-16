@@ -350,3 +350,11 @@ def test_undefined_is_a_value_answer_only_where_the_reference_is_undefined():
     assert not r.ok and not r.slip and "undefined" in r.hint
     r = mc.check(mc.spec_from_json('{"check": "value", "ask": "sec(pi/3)"}'), "undefined", "2")
     assert not r.ok and not r.slip and r.read == "undefined"
+
+def test_render_writes_ln_and_bars_as_typed():
+    """`log` alone is base 10 in his notation, so the natural log is shown as ln; Abs as bars."""
+    assert mc.render(mc.parse("ln(x) + ln(y)")) == "ln(x) + ln(y)"
+    assert mc.render(mc.parse("|x|")) == "|x|"
+    assert mc.parse(mc.render(mc.parse("log(x)"))) == mc.parse("log(x)")
+    assert mc.parse(mc.render(mc.parse("ln|x| + 2"))) == mc.parse("ln|x| + 2")
+    assert mc.latex(mc.parse("ln(x)")) == r"\ln{\left(x \right)}"
