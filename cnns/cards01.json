@@ -126,7 +126,7 @@
     ]
   },
   {
-    "front": "Write the class `Shift(n)`, an `nn.Module` that adds a learnable vector of length `n` to its input. The vector is named `bias` and starts at zero.",
+    "front": "Write the class `Shift(n)`, an `nn.Module` with both methods, `__init__` and `forward`. `__init__` stores a learnable vector of length `n`, starting at zero, as `self.bias`. `forward(x)` returns `x` plus that vector.",
     "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nimport einops\nfrom einops import rearrange, reduce, repeat, einsum\ntorch.manual_seed(0)\n",
     "solution": "class Shift(nn.Module):\n    def __init__(self, n):\n        super().__init__()\n        self.bias = nn.Parameter(torch.zeros(n))\n\n    def forward(self, x):\n        return x + self.bias",
     "tests": "s = Shift(3)\nassert [name for name, _ in s.named_parameters()] == [\"bias\"]\nassert s.bias.shape == (3,) and s.bias.requires_grad\nassert torch.equal(s.bias.detach(), torch.zeros(3))\n\ns = Shift(4)\nx = torch.randn(2, 4)\nassert torch.equal(s(x), x)\nwith torch.no_grad():\n    s.bias += torch.tensor([1.0, 2.0, 3.0, 4.0])\nassert torch.allclose(s(x), x + torch.tensor([1.0, 2.0, 3.0, 4.0]))",
