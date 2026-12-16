@@ -237,7 +237,12 @@ def _parse_core(text: str, names, evaluate: bool, var: str = "x"):
         raise MathParseError("nothing to read")
     placeholders: dict[str, object] = {}
     text = _probability_symbols(text, placeholders)
-    text = re.sub(r"(\d+(?:\.\d+)?)\s*deg\b", r"(\1*pi/180)", text)
+    if re.search(r"\d\s*deg\b", text):   # `30deg` is notation, read as pi/6 even unevaluated
+        placeholders["_deg"] = lambda n, **_: n * sympy.pi / 180
+        text = re.sub(r"(\d+(?:\.\d+)?)\s*deg\b", r" _deg(\1)", text)
+    if re.search(r"(?<![A-Za-z_])C\b(?!\s*\()", text):   # `+ C` is a constant; `C(n, r)` choose
+        placeholders["_C"] = sympy.Symbol("C")
+        text = re.sub(r"(?<![A-Za-z_])C\b(?!\s*\()", "(_C)", text)
     text = _pipes_to_abs(text)
     if "|" in text:
         raise MathParseError("unmatched |")
@@ -260,8 +265,9 @@ def _parse_core(text: str, names, evaluate: bool, var: str = "x"):
     local = {**_BASE, **names, **placeholders}
 
     def read(evaluate_now: bool):
-        transpose = (lambda m: m.T) if evaluate_now else sympy.Transpose
-        return parse_expr(text, local_dict={**local, "_T": transpose}, global_dict=dict(_GLOBALS),
+        exact = {"_T": lambda m: m.T} if evaluate_now else {   # `(AB)^T`, `det(AB)` stay as typed
+            "_T": sympy.Transpose, "det": lambda m, **_: sympy.Determinant(m)}
+        return parse_expr(text, local_dict={**local, **exact}, global_dict=dict(_GLOBALS),
                           transformations=TRANSFORMATIONS, evaluate=evaluate_now)
     try:
         result = read(False)   # builds the tree without computing, so the size check comes first
@@ -337,6 +343,9 @@ class _Printer(StrPrinter):
 
     def _print_Interval(self, i):
         return f"{'(' if i.left_open else '['}{self._print(i.start)}, {self._print(i.end)}{')' if i.right_open else ']'}"
+
+    def _print_Determinant(self, d):
+        return f"det({self._print(d.arg)})"
 
     def _print_Union(self, u):
         return " U ".join(map(self._print, u.args))
@@ -449,6 +458,10 @@ def check(spec: Spec, answer: str, expected: str) -> Result:
         if hint:
             return fail(hint, undecided)
     elif not _equal(typed, want, spec.check):
+        matrices = sorted(_matrix_symbols(typed, want), key=str)
+        if spec.check == "rule" and matrices:
+            names = ", ".join(map(str, matrices))
+            return fail(f"with sample matrices for {names}, the two sides differ")
         return fail(None)
     try:
         shape = parse(answer, names, evaluate=False, var=spec.var)
@@ -482,9 +495,37 @@ def _equal(typed, want, kind: str) -> bool:
         return typed.shape == want.shape and all(
             _is_zero(sympy.simplify(a - b)) for a, b in zip(typed, want))
     try:
-        return _is_zero(sympy.simplify((typed - want).doit()))
+        if _is_zero(sympy.simplify((typed - want).doit())):
+            return True
     except (TypeError, ValueError, sympy.ShapeError):
         return False
+    return kind == "rule" and bool(_matrix_symbols(typed, want)) and _matrices_agree(typed, want)
+
+
+def _matrix_symbols(*exprs) -> set:
+    return {a for e in exprs if isinstance(e, sympy.Basic) for a in e.atoms(sympy.MatrixSymbol)}
+
+
+def _matrices_agree(typed, want, trials: int = 4) -> bool:
+    """A true matrix fact SymPy can't prove (`det(AB) = det(A)det(B)`) must not fail: put
+    random invertible integer matrices in for the symbols and compare exactly."""
+    rng = random.Random(SEED)
+    symbols = _matrix_symbols(typed, want)
+    for _ in range(trials):
+        sample = {}
+        for m in symbols:
+            while (value := sympy.ImmutableMatrix(*m.shape, [rng.randint(-5, 5) for _ in range(
+                    m.rows * m.cols)])).det() == 0:
+                pass
+            sample[m] = value
+        try:
+            a, b = (sympy.sympify(e.subs(sample).doit()) for e in (typed, want))
+            if not _is_zero(sympy.simplify(sympy.Matrix(a) - sympy.Matrix(b))
+                            if isinstance(a, sympy.MatrixBase) else sympy.simplify(a - b)):
+                return False
+        except (TypeError, ValueError, sympy.ShapeError):
+            return False
+    return True
 
 
 def _rules(spec: Spec) -> list[str]:

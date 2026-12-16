@@ -254,3 +254,38 @@ def test_prime_after_a_call():
     from sympy import Derivative
     assert mc.parse("sin(x)'") == Derivative(sin(x), x)
     assert mc.parse("(x^2)'").doit() == 2 * x
+
+
+# Coordinator rulings after the first review
+
+def test_plus_capital_c_is_a_constant():
+    assert mc.check(spec(check="antiderivative", integrand="sec(x)tan(x)"), "sec(x) + C", "sec(x)").ok
+    assert mc.parse("C(5, 2)") == 10
+
+@pytest.mark.parametrize("ask, typed, want, ok", [
+    ("det(AB)", "det(A)det(B)", "det(A)det(B)", True),
+    ("det(AB)", "det(A) + det(B)", "det(A)det(B)", False),
+    ("(AB)^-1", "B^-1 A^-1", "B^-1 A^-1", True),
+    ("(AB)^-1", "A^-1 B^-1", "B^-1 A^-1", False),
+    ("det(A^T)", "det(A)", "det(A)", True),
+])
+def test_matrix_rules_never_fail_a_true_fact(ask, typed, want, ok):
+    s = spec(check="rule", names={"A": "matrix", "B": "matrix"}, ask=ask)
+    r = mc.check(s, typed, want)
+    assert r.ok is ok and (ok or r.hint)
+
+def test_matrix_rule_proved_only_by_samples():
+    from sympy import Trace, simplify
+    assert simplify(Trace(A3 * B3) - Trace(B3 * A3)) != 0   # SymPy can't prove it
+    assert mc._equal(Trace(A3 * B3), Trace(B3 * A3), "rule")
+    assert not mc._equal(Trace(A3 * B3), Trace(A3) * Trace(B3), "rule")
+
+A3, B3 = MatrixSymbol("A", 3, 3), MatrixSymbol("B", 3, 3)
+
+def test_degrees_are_notation_not_a_fraction():
+    assert mc.check(spec(check="value"), "30deg", "30deg").ok
+    assert mc.check(spec(check="value"), "30deg", "pi/6").ok
+    assert mc.check(spec(check="value"), "0.5deg", "pi/360").hint == "exact values only: no decimals"
+
+def test_render_det():
+    assert mc.render(mc.parse("det(A)det(B)", {"A": A3, "B": B3})) == "det(A)*det(B)"
