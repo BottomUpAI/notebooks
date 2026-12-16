@@ -17,6 +17,27 @@ import lesson  # noqa: E402  (tools/lesson.py: how every check reports, and wher
 
 exercise = lesson.exercise
 
+# The pretest at the top of the notebook (docs/predictions.md). Each question comes back as an exercise.
+from predict import prediction  # noqa: E402
+
+NB = "rays/01"
+pre1 = prediction(NB, "pre-1", "quarter-of-segment", answer="b",
+                  why="The step from L1 to L2 is L2 - L1, and a quarter of it is taken from L1. "
+                      "(c) has the weights the wrong way round: it is three quarters of the way. As a blend, the quarter point is "
+                      "0.75 * L1 + 0.25 * L2, more of the endpoint it is nearer to. "
+                      "Sections 3 and 4, exercises 3 and 4.")
+pre2 = prediction(NB, "pre-2", "u-at-screen", answer="b",
+                  why="The x at parameter u is u * 4, and that is 1 at u = 1/4. Section 5, exercise 5.")
+pre3 = prediction(NB, "pre-3", "stack-shape", answer="b",
+                  why="stack makes a new axis in front to line the two up on: two points, each with three "
+                      "coordinates. (a) is torch.cat, which joins end to end. Section 6, exercise 6.")
+pre4 = prediction(NB, "pre-4", "every-direction-x", answer="b",
+                  why="Positions go ray, point, coordinate: every ray (:), point 1 (the direction), "
+                      "coordinate 0 (x). Section 8, exercises 7 and 8.")
+pre5 = prediction(NB, "pre-5", "linspace-count", answer="b",
+                  why="The third argument counts the numbers, and both ends are in: five numbers, four gaps "
+                      "of 0.5. Section 10, exercise 10.")
+
 
 def _labeled():
     """The notebook's labeled batch: cell (n, p, c) holds 100 * n + 10 * p + c."""
