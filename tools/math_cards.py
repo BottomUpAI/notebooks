@@ -44,6 +44,7 @@ class MathCard:
     variants: list = field(default_factory=list, repr=False)
     family: str = ""
     rating: int | None = None
+    axes: dict = field(default_factory=dict, repr=False)   # what a family instance varied, for family_log
 
 
 def _timed(spec, answer: str, expected: str):
@@ -145,7 +146,8 @@ class MathKind(Kind):
                 inst = math_families.instance(card.family, rng)
             except Exception as e:
                 raise BrokenCard(f"Card {card.card_id}: family {card.family!r}: {e}") from None
-            shown = replace(card, front=inst["front"], solution=inst["solution"], tests=inst["tests"])
+            shown = replace(card, front=inst["front"], solution=inst["solution"], tests=inst["tests"],
+                            axes=inst["axes"])
         else:
             v = rng.choice([None, *card.variants])
             shown = card if v is None else replace(card, front=v["front"], solution=v["solution"], tests=v["tests"])

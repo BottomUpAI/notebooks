@@ -697,8 +697,8 @@ def _sampled(spec: Spec, names, typed, want) -> tuple[str | None, bool]:
     for _ in range(SAMPLES):
         point = {s: _draw(rng) for s in symbols}
         where = ", ".join(f"{s} = {float(v):g}" for s, v in point.items())
-        b = _number(theirs, point)
-        if b is None:
+        b = _defined(theirs, point)
+        if b is None:   # the expected side, or any piece of it (each log, root, function), isn't defined
             continue
         a = _number(typed, point)
         if a is None:   # ln(x) where ln|x| is defined: never skipped
@@ -723,6 +723,15 @@ def _draw(rng: random.Random):
     """A point with |value| between 0.01 and 10, either sign, spread evenly over the scales,
     so a function defined only on [-1, 1] (arcsin) still gets enough usable points."""
     return sympy.Rational(f"{rng.choice((-1, 1)) * 10 ** rng.uniform(-2, 1):.3g}")
+
+
+def _defined(expr, point) -> float | None:
+    """The value at `point` when every subexpression is finite and real there, else None:
+    `ln(x) - ln(y)` is real at x, y < 0 (the i*pi parts cancel), but it isn't defined there."""
+    for node in sympy.preorder_traversal(expr):
+        if not node.is_Atom and node is not expr and _number(node, point) is None:
+            return None
+    return _number(expr, point)
 
 
 def _number(expr, point) -> float | None:

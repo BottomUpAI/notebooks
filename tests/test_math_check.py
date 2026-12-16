@@ -390,3 +390,19 @@ def test_exp_and_e_to_a_power_are_the_same_question(ask, typed):
 
 def test_render_keeps_the_base_of_a_log():
     assert mc.render(mc.parse("log(x, b)", evaluate=False)) == "ln(x)/ln(b)"
+
+
+# Final review fixes
+
+def test_domain_guard_sees_every_subexpression_of_the_expected_side():
+    """ln(x) - ln(y) is real at x, y < 0 (the i*pi parts cancel), but neither log is defined there."""
+    s = spec(check="identity", ask="ln(x/y)")
+    r = mc.check(s, "ln(x)/ln(y)", "ln(x) - ln(y)")
+    assert not r.ok and not r.undecided and "absolute value" not in r.hint
+    assert mc.check(s, "ln(x) + ln(1/y)", "ln(x) - ln(y)").ok
+
+def test_domain_guard_still_catches_a_missing_absolute_value():
+    r = mc.check(spec(check="identity", ask="ln(x^2)"), "2ln(x)", "2ln|x|")
+    assert not r.ok and r.hint.endswith("is an absolute value missing?")
+    r = mc.check(spec(check="antiderivative", integrand="1/x"), "ln(x)", "ln|x|")
+    assert not r.ok and r.hint.endswith("is an absolute value missing?")
