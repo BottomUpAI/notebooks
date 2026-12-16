@@ -38,6 +38,11 @@ def questions_log() -> Path:
     return PRIVATE / "drill" / "notebook-questions.jsonl"
 
 
+def predictions_log() -> Path:
+    """Each multiple-choice prediction and pretest answer (tools/predict.py), one line per commitment."""
+    return PRIVATE / "drill" / "predictions.jsonl"
+
+
 def env_file() -> Path:
     return PRIVATE / ".env"
 

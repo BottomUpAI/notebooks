@@ -372,6 +372,9 @@ Rows: entry by entry, two tensors; every product, one total; a shared letter, ke
 9. `sentence-to-pattern` E: `out[i, j, k] = a[i, j] * b[j, k]` written as a pattern.
 10. `pattern-shape` F: the shape a pattern gives, from the shapes that go in, without running it.
 11. `torch-einsum-string` E: the same pattern as `torch.einsum` spells it.
+12. `exp-adds` E: `t.exp(a) * t.exp(b)` written as one `exp`: multiplying powers of e adds the exponents (10² · 10³ = 10⁵). Likely wrong move: `t.exp(a * b)`.
+13. `log-of-exp-product` C: `t.log(t.exp(a) * t.exp(b))` with no `exp` or `log`: 12, then `log` takes the `exp` back off.
+14. `sum-through-exp` C: `t.log(einsum(t.exp(x), t.exp(y), "i, j -> i j"))` without einsum, `exp` or `log`: 5 (one cell of the pattern), then 13 cell by cell, then the all-pairs sum of `06#table`. Why it's roundabout comes last: einsum can only multiply and sum, so a table of sums has to go through `exp` and `log`. The ladder under an early card that chained all of this in one step (Dec 16; `docs/predictions.md`, "Repeated misses").
 
 ### `11-einsum-products`
 
@@ -606,7 +609,7 @@ New cards drafted from notebook 01 are in `tensors/cards01.json`: 12 cards with 
 | 1794796290121 | x: (5,), y: (3,). out = einsum(x, y, "i, j -> i j"). Write out[2, 1] using x and y. | `tensors/10#pattern-to-cell` |  |
 | 1794796290125 | x: (5,), y: (3,). The same value as einsum(x, y, "i, j ->"), without einsum. | `tensors/10#no-shared-letter` |  |
 | 1794796290126 | a: (3, 4), b: (4, 5). out = einsum(a, b, "i j, j k -> i k"). Write out[0, 2] using a row of a and a column of b. | `tensors/11#matrix-product-cell` |  |
-| 1794796290127 | x: (5,), y: (3,). The same value as t.log(einsum(t.exp(x), t.exp(y), "i, j -> i j")), without einsum, exp or log. | `tensors/10#pattern-to-cell` | the answer is 06#table; the question is reading the pattern |
+| 1794796290127 | x: (5,), y: (3,). The same value as t.log(einsum(t.exp(x), t.exp(y), "i, j -> i j")), without einsum, exp or log. | `tensors/10#sum-through-exp` | rungs 12 and 13 below it (Dec 16); the answer is 06#table |
 | 1794796290128 | a: (3, 4), v: (4,). The same value as einsum(a, v, "i j, j -> i j"), without einsum. | `tensors/10#keep-the-letter` |  |
 | 1794796290130 | a: (3, 4), v: (3,). The same value as einsum(a, v, "i j, i -> i j"), without einsum. | `tensors/10#keep-the-letter` |  |
 | 1794796290132 | a: (3, 4), b: (3, 4). The same value as einsum(a, b, "i j, i j ->"), without einsum. | `tensors/11#dot` |  |
