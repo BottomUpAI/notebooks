@@ -13,6 +13,7 @@ products. Single letters are symbols. `parse` uses `evaluate=True` unless told o
 
 from __future__ import annotations
 
+import math
 import re
 
 import sympy
@@ -35,17 +36,24 @@ class MathParseError(ValueError):
     """What he typed can't be read as math."""
 
 
-def _log(x, base=None):
+def _log(x, base=None, **_):
     """`log(x)` is base 10, as MathAcademy writes it; `ln` is the natural log."""
     return sympy.log(x, 10 if base is None else base)
 
 
-def _permutations(n, r):
+def _permutations(n, r, **_):
     return sympy.ff(n, r)
 
 
-def _integral(f, *variables):
+def _integral(f, *variables, **_):
     return sympy.Integral(f, *variables)
+
+
+def _factorial(n):
+    """factorial_notation calls this while reading, so the size check has to be here."""
+    if getattr(n, "is_number", False) and float(n) > 5000:
+        raise MathParseError("that number is too large")
+    return sympy.factorial(n)
 
 
 _FUNCTIONS = {
@@ -61,7 +69,7 @@ _BASE = {**_FUNCTIONS, **_CONSTANTS, **_GREEK}
 # What parse_expr needs to build numbers and symbols; nothing else from sympy is in scope,
 # so `I`, `N`, `S`, `Q` are plain letters here.
 _GLOBALS = {"Integer": sympy.Integer, "Float": sympy.Float, "Rational": sympy.Rational,
-            "Symbol": sympy.Symbol, "Function": sympy.Function, "factorial": sympy.factorial,
+            "Symbol": sympy.Symbol, "Function": sympy.Function, "factorial": _factorial,
             "factorial2": sympy.factorial2,
             "Add": sympy.Add, "Mul": sympy.Mul, "Pow": sympy.Pow}   # the last three: evaluate=False
 
@@ -108,7 +116,7 @@ def _probability_symbols(text: str, placeholders: dict) -> str:
         if _PROBABILITY_INSIDE.search(inside):
             key = f"_pq{len(placeholders)}"
             placeholders[key] = sympy.Symbol("P(" + " ".join(inside.split()) + ")")
-            out.append(text[i:m.start()] + key)
+            out.append(text[i:m.start()] + f"({key})")   # parenthesized so neighbors never fuse
             i = close + 1
     return "".join(out) + text[i:]
 
@@ -159,7 +167,7 @@ def _check_names(text: str, allowed: set[str]) -> None:
 
 def _parse_core(text: str, names, evaluate: bool):
     names = names or {}
-    text = text.strip()
+    text = typed = text.strip()
     if not text:
         raise MathParseError("nothing to read")
     placeholders: dict[str, object] = {}
@@ -173,7 +181,7 @@ def _parse_core(text: str, names, evaluate: bool):
     text = re.sub(rf"\barc({inverse})\b", r"a\1", text)
     if re.search(r"\blambda\b", text):
         placeholders["_lambda"] = sympy.Symbol("lambda")
-        text = re.sub(r"\blambda\b", "_lambda", text)
+        text = re.sub(r"\blambda\b", "(_lambda)", text)
     matrix_names = [k for k, v in names.items() if isinstance(v, (MatrixExpr, sympy.MatrixBase))]
     ends_matrix = "|".join(["\\)", "\\]"] + [rf"\b{re.escape(k)}" for k in matrix_names])
     text = re.sub(rf"({ends_matrix})\s*\^\s*T\b", r"\1.T", text)
@@ -181,16 +189,60 @@ def _parse_core(text: str, names, evaluate: bool):
     _check_names(text, set(_BASE) | set(names) | set(placeholders) | {"T"})
     text = _matrix_literals(text)
     local = {**_BASE, **names, **placeholders}
+
+    def read(evaluate_now: bool):
+        return parse_expr(text, local_dict=local, global_dict=dict(_GLOBALS),
+                          transformations=TRANSFORMATIONS, evaluate=evaluate_now)
     try:
-        result = parse_expr(text, local_dict=local, global_dict=dict(_GLOBALS),
-                            transformations=TRANSFORMATIONS, evaluate=evaluate)
+        result = read(False)   # builds the tree without computing, so the size check comes first
+        _check_size(result)
+        if evaluate:
+            result = read(True)
     except MathParseError:
         raise
     except Exception as err:   # SymPy raises SyntaxError, TypeError, TokenError ... for bad input
-        raise MathParseError(f"can't read {text!r}: {err}") from err
+        raise MathParseError(f"can't read {typed!r}: {err}") from err
     if not isinstance(result, (sympy.Basic, sympy.MatrixBase)):
-        raise MathParseError(f"can't read {text!r} as a math expression")
+        raise MathParseError(f"can't read {typed!r} as a math expression")
     return result
+
+
+MAX_DIGITS = 1000
+
+
+def _magnitude(node) -> float:
+    """Upper estimate of log10 |value| of a number-like subtree, without computing it."""
+    if isinstance(node, sympy.MatrixBase):
+        return max([_magnitude(entry) for entry in node] or [0.0])
+    if not isinstance(node, sympy.Basic):
+        return 0.0
+    if node.is_Number:
+        return math.log10(abs(float(node))) if node != 0 and abs(node) < 10**300 else (
+            0.0 if node == 0 else float(len(str(abs(int(node)))) if node.is_Integer else 300))
+    if isinstance(node, sympy.Pow):
+        base, exponent = (_magnitude(a) for a in node.args)
+        if exponent > 6:   # an exponent past a million
+            if base > 0 or not node.args[0].is_Number:
+                raise MathParseError("that number is too large")
+            return 0.0
+        size = max(base, 0.0) * (10 ** exponent if node.args[1].is_Number else 1.0)
+        if node.args[1].is_Number and node.args[1] < 0:
+            return 0.0
+        return _checked(size)
+    if isinstance(node, sympy.Mul):
+        return _checked(sum(_magnitude(a) for a in node.args))
+    parts = [_magnitude(a) for a in node.args]
+    return max(parts, default=0.0)
+
+
+def _checked(digits: float) -> float:
+    if digits > MAX_DIGITS:
+        raise MathParseError("that number is too large")
+    return digits
+
+
+def _check_size(tree) -> None:
+    _magnitude(tree)
 
 
 def parse(text: str, names: dict[str, object] | None = None, evaluate: bool = True):
@@ -204,7 +256,10 @@ def parse(text: str, names: dict[str, object] | None = None, evaluate: bool = Tr
 
 def render(expr) -> str:
     """One line in the notation he types, so the echo shows how his answer was read."""
-    return sympy.sstr(expr).replace("**", "^")
+    try:
+        return sympy.sstr(expr).replace("**", "^")
+    except ValueError:   # Python's limit on printing a huge integer
+        return "(a number too large to show)"
 
 
 def latex(expr) -> str:

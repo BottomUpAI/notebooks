@@ -58,3 +58,34 @@ def test_render_shows_the_reading():
 
 def test_latex():
     assert mc.latex(mc.parse("x/2")) == r"\frac{x}{2}"
+
+
+def test_adjacent_probability_symbols_do_not_fuse():
+    P = Symbol
+    assert mc.parse("P(B|A)P(A)/P(B)") == P("P(B|A)") * P("P(A)") / P("P(B)")
+    assert mc.parse("P(A|B)P(B)") == P("P(A|B)") * P("P(B)")
+    assert mc.parse("lambda P(A)") == P("lambda") * P("P(A)")
+    with pytest.raises(mc.MathParseError) as err:
+        mc.parse("P(A|B)P(B) +")
+    assert "_pq" not in str(err.value)
+
+
+@pytest.mark.parametrize("typed", ["9^9^9^9", "10^10^10", "9**9**9", "2^100000", "100000!"])
+def test_huge_numbers_are_rejected_quickly(typed):
+    import time
+    start = time.time()
+    with pytest.raises(mc.MathParseError, match="too large"):
+        mc.parse(typed)
+    assert time.time() - start < 1
+
+
+def test_ordinary_big_numbers_and_render_never_raise():
+    assert mc.parse("2^100") == 2**100
+    assert mc.parse("x^100") == x**100
+    assert mc.parse("10!") == 3628800
+    assert isinstance(mc.render(sympy_big()), str)
+
+
+def sympy_big():
+    from sympy import Integer
+    return Integer(10)**5000
