@@ -40,6 +40,9 @@ INVENTORY = ROOT / "arena-preparation" / "exercises.json"
 COVERAGE = ROOT / "arena-preparation" / "coverage.json"
 CACHE = Path.home() / ".cache" / "arena-materials"
 UPSTREAM = "https://github.com/ARENA-education/ARENA_materials.git"
+# Subjects a demand list plans that have no folder yet. coverage.json may name their notebooks; the test
+# rejects any other subject without an index.yaml, to catch typos. Remove a name once its folder exists.
+PLANNED_SUBJECTS = {"backprop"}
 BLOB = "https://github.com/ARENA-education/ARENA_materials/blob"
 
 PAGE = re.compile(r"^\d+_\[(?P<code>[\d.]+)\]_(?P<title>.+)\.md$")

@@ -73,4 +73,5 @@ def test_coverage_names_only_known_exercises_and_notebooks():
     assert set(cover) <= ids
     for prep in cover.values():
         for key in prep:
-            assert (ROOT / key.split("/")[0] / "index.yaml").exists(), key
+            subject = key.split("/")[0]
+            assert (ROOT / subject / "index.yaml").exists() or subject in inv.PLANNED_SUBJECTS, key
