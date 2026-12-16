@@ -101,3 +101,11 @@ def test_exercise_cells_are_blank_and_the_title_is_house_style():
     for s in blanks:
         n = int(s.split()[2])
         assert s == f'# Exercise {n}\ncheck.ex{n}("...")', s
+
+
+def test_typing_the_question_back_in_another_spelling_is_refused():
+    check = checks()
+    line = "Exercise 20: not yet. that's the question: give the other side\n"
+    assert printed(check.ex20, "exp(ln(x))") == line and printed(check.ex20, "e^ln(x)") == line
+    assert printed(check.ex20, "x") == "Exercise 20: correct.\n"
+    assert printed(check.ex19, "ln(exp(x))") == "Exercise 19: not yet. that's the question: give the other side\n"

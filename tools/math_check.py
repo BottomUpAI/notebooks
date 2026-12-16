@@ -279,7 +279,7 @@ def _parse_core(text: str, names, evaluate: bool, var: str = "x"):
     except SyntaxError as err:
         raise MathParseError(f"can't read {typed!r}: {err.msg}") from err
     except Exception as err:   # TokenError, TypeError ...: their text names SymPy's internals
-        raise MathParseError(f"can't read {typed!r}: check the brackets, commas and operators") from err
+        raise MathParseError(f"can't read {typed!r}: check the parentheses, commas and operators") from err
     if not isinstance(result, (sympy.Basic, sympy.MatrixBase)):
         raise MathParseError(f"can't read {typed!r} as a math expression")
     return result
@@ -345,6 +345,8 @@ class _Printer(StrPrinter):
         return f"{'(' if i.left_open else '['}{self._print(i.start)}, {self._print(i.end)}{')' if i.right_open else ']'}"
 
     def _print_log(self, e):   # `log` alone is base 10 in his notation
+        if len(e.args) == 2:   # an unevaluated log with a base
+            return f"ln({self._print(e.args[0])})/ln({self._print(e.args[1])})"
         return f"ln({self._print(e.args[0])})"
 
     def _print_Abs(self, e):
@@ -577,8 +579,8 @@ def _breaks(rule: str, shape, typed, want, spec: Spec) -> bool:
     evaluated one, `want` the evaluated expected answer."""
     nodes, names = list(_nodes(shape)), _declared(spec)
     if rule == "no-ask":
-        ask = parse(spec.ask, names, evaluate=False, var=spec.var)
-        if any(node == ask for node in nodes):
+        ask = _plain_exp(parse(spec.ask, names, evaluate=False, var=spec.var))
+        if any(node == ask for node in _nodes(_plain_exp(shape))):
             return True
         # Rearranged (`sin(x*2)`, `sin(x+x)`): compare evaluated readings too, unless evaluating
         # already turns the question into part of the answer (`sec(pi/3)` is 2, `(AB)^T` is B^T A^T).
@@ -602,6 +604,20 @@ def _breaks(rule: str, shape, typed, want, spec: Spec) -> bool:
     allowed = {"log" if n == "ln" else n for n in rule[5:].split(",")} | {"Abs"} | {
         k for k, v in spec.names.items() if v == "function"}   # |x| and the card's own f, g are notation
     return any(isinstance(n, sympy.Function) and type(n).__name__ not in allowed for n in nodes)
+
+
+def _plain_exp(expr):
+    """`exp(u)` as `e^u`, left unevaluated, so the two spellings of one question compare equal."""
+    if not isinstance(expr, sympy.Basic) or not any(
+            n.func is sympy.exp for n in sympy.preorder_traversal(expr)):   # matrices, sets: untouched
+        return expr
+    if expr.func is sympy.exp:   # not isinstance: SymPy counts `E**u` as an exp too
+        return sympy.Pow(sympy.E, _plain_exp(expr.args[0]), evaluate=False)
+    args = [_plain_exp(a) for a in expr.args]
+    try:
+        return expr.func(*args, evaluate=False)
+    except TypeError:   # a node that takes no evaluate flag
+        return expr.func(*args)
 
 
 def _content(node) -> int:
@@ -650,6 +666,8 @@ def _radical_below(power) -> bool:
 
 def _evaluates(node) -> bool:
     """A function SymPy can take to an exact value is still the question (`sec(pi/3)`)."""
+    if isinstance(node, sympy.log) and len(node.args) == 2 and node.is_number:
+        return not node.doit().has(sympy.log)   # `log(8, 2)` is 3; `log(2)` has no closed form
     if isinstance(node, _EXACT_FUNCTIONS) and node.is_number:
         return not isinstance(node.doit(), type(node))
     log_quotient = (isinstance(node, sympy.Mul) and len(node.args) == 2

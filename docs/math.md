@@ -8,16 +8,16 @@ The math notebooks and the `math` card kind: identities, rules, tables and exact
 
 ## Notation
 
-He types plain math. `math_check.parse` reads it with SymPy: `^` is a power, a product needs no sign (`2x`, `x sin(x)`), and a function may take its input without brackets (`sin x`). Multi-letter names are only the ones in the table below or the ones a card declares; any other (`mn`, `xy`) is an unknown name, not a product. After every answer the check shows what it read (`1/2x` shows as `x/2`), and a misreading is a miss.
+He types plain math. `math_check.parse` reads it with SymPy: `^` is a power, a product needs no sign (`2x`, `x sin(x)`), and a function may take its input without parentheses (`sin x`). Multi-letter names are only the ones in the table below or the ones a card declares; any other (`mn`, `xy`) is an unknown name, not a product. After every answer the check shows what it read (`1/2x` shows as `x/2`), and a misreading is a miss.
 
 | What | Typed as |
 |---|---|
 | a power, a product | `x^2`, `3x^2 y` (a space or `*` between letters) |
-| a fraction | `(x + 1)/(2x)`: brackets around any top or bottom of more than one piece |
+| a fraction | `(x + 1)/(2x)`: parentheses around any top or bottom of more than one piece |
 | a power of a trig function | `sin^2(x)`, meaning (sin x)² |
 | inverse trig | `arcsin(x)` or `sin^-1(x)` (both mean arcsin, as MathAcademy writes it); `asin(x)` too |
 | logs | `ln(x)` natural; `log(x)` base 10, as MathAcademy uses it; `log(x, b)` base b |
-| e | `e^x` or `exp(x)`; an exponent of more than one piece in brackets, `e^(2x)` |
+| e | `e^x` or `exp(x)`; an exponent of more than one piece in parentheses, `e^(2x)` |
 | absolute value | `abs(x)` or `|x|` |
 | roots, pi | `sqrt(x)`; other roots as fractional powers, `x^(1/3)`; `pi` |
 | degrees | `30deg`, where a card asks in degrees |

@@ -372,3 +372,21 @@ def test_a_log_with_a_base_is_still_evaluated_on_a_value_card():
     assert mc.check(card, "log(8, 2)", "3").hint == mc.MESSAGES["no-ask"]
     assert mc.check(card, "3", "3").ok
     assert mc.check(spec(check="value"), "log(100)", "2").hint == mc.MESSAGES["evaluated"]
+
+@pytest.mark.parametrize("typed, expected", [("log(2)", "log(2)"), ("log(3, 2)", "ln(3)/ln(2)"),
+                                             ("1 + log(5)", "1 + log(5)")])
+def test_a_log_with_no_closed_form_is_already_evaluated(typed, expected):
+    assert mc.check(spec(check="value"), typed, expected).ok
+
+def test_a_log_with_a_closed_form_still_must_be_evaluated():
+    assert mc.check(spec(check="value"), "log(8, 2)", "3").hint == mc.MESSAGES["evaluated"]
+
+@pytest.mark.parametrize("ask, typed", [("e^ln(x)", "exp(ln(x))"), ("e^ln(x)", "e^ln(x)"),
+                                        ("exp(ln(x))", "e^ln(x)"), ("ln(e^x)", "ln(exp(x))")])
+def test_exp_and_e_to_a_power_are_the_same_question(ask, typed):
+    card = spec(check="identity", ask=ask)
+    assert mc.check(card, typed, "x").hint == mc.MESSAGES["no-ask"]
+    assert mc.check(card, "x", "x").ok
+
+def test_render_keeps_the_base_of_a_log():
+    assert mc.render(mc.parse("log(x, b)", evaluate=False)) == "ln(x)/ln(b)"
