@@ -169,8 +169,7 @@ def page(day: date, plan: dict, started: list, waiting: list, root: Path) -> str
     """The page, as Markdown."""
     out = [f"# {day:%A}, {day:%B} {day.day}", "", "Take these in order. Each link opens here, in this JupyterLab.", ""]
     out += ["## 1. The drill", "", f"[Every card that is due, mixed]({DRILL})", ""]
-    if plan["start"]:
-        out += ["```python", plan["start"], "```", ""]
+    # The drill reads today's numbers itself (start_today(), Dec 16), so the call isn't shown to copy.
     out += [f"- [{box}] {words}" for box, words in plan["cards"]] + ([""] if plan["cards"] else [])
     out += ["## 2. MathAcademy", "", f"[MathAcademy]({MATHACADEMY})", ""]
     out += ["## 3. Today's notebooks", ""]
