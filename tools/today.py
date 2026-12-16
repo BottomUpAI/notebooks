@@ -63,9 +63,7 @@ def day_plan(text: str) -> dict:
         if not item:
             continue
         done, words = item.group(1) != " ", item.group(2)
-        if section == "Givens" and words.startswith("Anki review"):   # bare since Dec 16: just its `start(...)` call
-            call = START.search(words)
-            plan["start"] = call.group(1) if call else ""
+        if section == "Givens" and words.startswith("Anki review"):   # bare since Dec 16; the numbers are on its card lines
             continue
         found = NOTEBOOK.search(words)
         if not found:
@@ -76,6 +74,11 @@ def day_plan(text: str) -> dict:
             continue
         said = " ".join(COMMAND.sub("", words).split()).rstrip(":").strip()
         plan["items"].append((found.group(1), said, done))
+    if not plan["start"]:
+        import day_cards
+
+        new = day_cards.numbers(text)
+        plan["start"] = day_cards.as_call(new) if new else ""
     return plan
 
 

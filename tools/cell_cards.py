@@ -625,28 +625,19 @@ def start(new=0, dry_run: bool = False, deck: str | None = None, kinds=None, mix
         print(f"No {' or '.join(names)} cards due. {how} pulls in new ones.")
 
 
-TODAY_CALL = re.compile(r"^- \[[ xX]\] Anki review:.*?`start\((new=\{[^}]*\})[^`]*\)`", re.M)
-
-
 def today_numbers(day=None) -> dict | None:
-    """How many new cards of each kind today's day file asks for (the `start(new={...})` call standup writes
-    on its Anki line), or None when there is no day file or no call in it."""
-    import ast
+    """How many new cards of each kind today's day file asks for (the `+ N` on its Anki lines,
+    tools/day_cards.py), or None when there is no day file or no numbers in it."""
     from datetime import date
 
+    import day_cards
     import paths
 
     day = day or date.today()
     path = paths.day_file_root() / f"{day.year}" / f"{day.month:02d}" / f"{day.day:02d}.md"
     try:
-        found = TODAY_CALL.search(path.read_text())
+        return day_cards.numbers(path.read_text())
     except OSError:
-        return None
-    if not found:
-        return None
-    try:
-        return ast.literal_eval(found.group(1)[len("new="):])
-    except (ValueError, SyntaxError):
         return None
 
 

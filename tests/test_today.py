@@ -129,3 +129,8 @@ def test_the_bare_anki_line_still_gives_the_drill_call():
 def test_the_page_links_mathacademy_after_the_drill(tmp_path):
     text = today.page(date(2026, 12, 16), {"start": "", "cards": [], "items": []}, [], [], tmp_path)
     assert text.index("## 1. The drill") < text.index("[MathAcademy](https://mathacademy.com/learn)") < text.index("## 3. Today's notebooks")
+
+
+def test_a_bare_anki_line_takes_its_numbers_from_the_card_lines():
+    plan = today.day_plan("## Givens\n\n- [ ] Anki review:\n  - [ ] DSA: 27 + 5\n  - [ ] ML: 9 + 3\n")
+    assert plan["start"] == 'start(new={"dsa": 5, "ml": 3}, kinds=ALL, mix=True)'
