@@ -21,7 +21,9 @@ ARENA renames the exercise; `sync` lists ids that appeared or disappeared.
 Coverage, arena-preparation/coverage.json, is written by hand: exercise id -> the preparation
 notebooks whose exercises add up to what it demands, as `<subject>/<NN>` (`cnns/02`). The report
 reads each notebook's status from its subject's index.yaml. An exercise is `ready` when every
-notebook listed for it is complete, `prep` when some are not, and `-` when nothing is listed yet.
+notebook listed for it is complete, `plan` when one is not built yet (a demand list names it but no
+index.yaml does), `prep` when they are all built and some are not finished, and `-` when nothing is
+listed. A third-party notebook is named in full: `arena-preparation/einops-basics`.
 """
 
 from __future__ import annotations
@@ -166,20 +168,23 @@ def load() -> dict:
 
 
 def notebook_status(key: str) -> str:
-    """`cnns/02` -> the status index.yaml gives 02-..., or `missing`."""
-    subject, number = key.split("/")
+    """`cnns/02` or `arena-preparation/einops-basics` -> its status in index.yaml, or `planned` when the
+    subject's index does not list it yet (a notebook a demand list plans but nobody has built)."""
+    subject, name = key.split("/")
     index = ROOT / subject / "index.yaml"
-    if not index.exists():
-        return "missing"
-    text = index.read_text()
-    m = re.search(rf"^  {re.escape(number)}-[^:\n]+:\n(?:    .*\n)*?    status: (\S+)", text, re.M)
-    return m[1] if m else "missing"
+    text = index.read_text() if index.exists() else ""
+    stem = rf"{re.escape(name)}-[^:\n]+" if name.isdigit() else re.escape(name)
+    m = re.search(rf"^  {stem}:\n(?:    .*\n|  #.*\n)*?    status: (\S+)", text, re.M)
+    return m[1] if m else "planned"
 
 
 def state(prep: list[str]) -> str:
     if not prep:
         return "-"
-    return "ready" if all(notebook_status(k) == "complete" for k in prep) else "prep"
+    statuses = [notebook_status(k) for k in prep]
+    if all(st == "complete" for st in statuses):
+        return "ready"
+    return "plan" if "planned" in statuses else "prep"
 
 
 def span(exercises: list[dict]) -> str:

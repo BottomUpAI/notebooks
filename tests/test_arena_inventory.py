@@ -67,10 +67,10 @@ def test_minutes():
 
 
 def test_coverage_names_only_known_exercises_and_notebooks():
-    """Every id in coverage.json is in the inventory, and every notebook it names exists."""
+    """Every id in coverage.json is in the inventory, and every notebook it names is in a subject that exists."""
     ids = {e["id"] for e in inv.load()["exercises"]}
     cover = json.loads(inv.COVERAGE.read_text())
     assert set(cover) <= ids
     for prep in cover.values():
         for key in prep:
-            assert inv.notebook_status(key) != "missing", key
+            assert (ROOT / key.split("/")[0] / "index.yaml").exists(), key
