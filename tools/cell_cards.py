@@ -631,6 +631,32 @@ def start(new=0, dry_run: bool = False, deck: str | None = None, kinds=None, mix
         print(f"No {' or '.join(names)} cards due. {how} pulls in new ones.")
 
 
+def today_numbers(day=None) -> dict | None:
+    """How many new cards of each kind today's day file asks for (the `+ N` on its Anki lines,
+    tools/day_cards.py), or None when there is no day file or no numbers in it."""
+    from datetime import date
+
+    import day_cards
+    import paths
+
+    day = day or date.today()
+    path = paths.day_file_root() / f"{day.year}" / f"{day.month:02d}" / f"{day.day:02d}.md"
+    try:
+        return day_cards.numbers(path.read_text())
+    except OSError:
+        return None
+
+
+def start_today(dry_run: bool = False, ratings: bool = True) -> None:
+    """Start the day's drill: every kind, mixed, with the new cards today's day file asks for (his call, Dec 16:
+    no call to copy). Without numbers for today, only due cards come up."""
+    new = today_numbers()
+    if new is None:
+        print("No card numbers in today's day file (standup writes them), so only due cards come up.\n")
+        new = 0
+    start(new=new, dry_run=dry_run, kinds=ALL, mix=True, ratings=ratings)
+
+
 def next_card() -> None:
     SESSION.next_card()
 
@@ -707,4 +733,4 @@ def load_ipython_extension(ip) -> None:
         submit_cell(cell)
 
     ip.register_magic_function(submit_magic, magic_kind="cell", magic_name="submit")
-    ip.push({"start": start, "ALL": ALL, **COMMANDS})
+    ip.push({"start": start, "start_today": start_today, "ALL": ALL, **COMMANDS})

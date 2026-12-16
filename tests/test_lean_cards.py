@@ -381,7 +381,7 @@ def test_the_drill_notebook_starts_every_kind_mixed():
     import pathlib
     nb = json.loads((pathlib.Path(__file__).parent.parent / "tools" / "drill.ipynb").read_text())
     code = ["".join(c["source"]) for c in nb["cells"] if c["cell_type"] == "code"]
-    assert code[0].startswith("%run bootstrap.py") and "kinds=ALL" in code[1] and code[2].startswith("%%submit")
+    assert code[0].startswith("%run bootstrap.py") and ("kinds=ALL" in code[1] or code[1].startswith("start_today()")) and code[2].startswith("%%submit")
 
 
 # A proof that runs so far and isn't finished: he sees the goals left and goes on, with no miss.

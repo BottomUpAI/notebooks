@@ -33,7 +33,7 @@
   "nb": "tensors/11"
  },
  {
-  "front": "`x: (5,)`, `y: (3,)`. The same value as `t.log(einsum(t.exp(x), t.exp(y), \"i, j -> i j\"))`, without `einsum`, `exp` or `log`.",
+  "front": "`x: (5,)`, `y: (3,)`. This expression takes the long way round to something simple:\n\n`t.log(einsum(t.exp(x), t.exp(y), \"i, j -> i j\"))`\n\nWrite the same value the short way, without `einsum`, `exp` or `log`.",
   "setup": "import torch as t\nfrom einops import einsum\nx = t.tensor([0.1, 0.2, 0.3, 0.5, 0.8])\ny = t.tensor([1., 2., 4.])",
   "answer": "x[:, None] + y",
   "alts": [
@@ -41,7 +41,7 @@
    "x[:, None] + y[None, :]"
   ],
   "compare": "allclose",
-  "notes": "`out[i, j] = log(exp(x[i]) · exp(y[j])) = log(exp(x[i] + y[j])) = x[i] + y[j]`. Read it inside out: `exp` makes `exp(x[i])` and `exp(y[j])`; `einsum` multiplies them, and multiplying powers of e adds the exponents (10² · 10³ = 10⁵); `log` undoes the `exp`. No index is dropped, so nothing is summed. `einsum` alone can only multiply; the `exp`/`log` round trip is how adding gets in. The same fact is why logits add where probabilities multiply.",
+  "notes": "It is every `x[i]` added to every `y[j]`: `out[i, j] = x[i] + y[j]`, which is `x[:, None] + y`. To see it, read the expression inside out. `exp` turns each value into a power of e. `\"i, j -> i j\"` keeps both indices, so `einsum` multiplies every pair and sums nothing: `out[i, j] = exp(x[i]) · exp(y[j])`. Multiplying powers of e adds their exponents (10² · 10³ = 10⁵), so that is `exp(x[i] + y[j])`, and `log` takes the `exp` back off.\n\nWhy the original is so roundabout: `einsum` can only multiply and sum, so to build a table of sums it has to go through `exp` and `log`. The same fact is why log-probabilities add where probabilities multiply.",
   "nb": "tensors/10"
  },
  {

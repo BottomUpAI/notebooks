@@ -79,7 +79,8 @@ def test_the_page_lists_the_drill_then_todays_notebooks_then_what_is_started(tmp
     text = today.page(date(2026, 12, 5), today.day_plan(DAY), started, [("nes/02-new.ipynb", "New", "")], tmp_path)
     assert text.startswith("# Saturday, December 5\n")
     drill, mine, half = (text.index(s) for s in ("(tools/drill.ipynb)", "- [ ] [Arrays 13: running maxima](arrays/13-maxima-both-ends.ipynb): DSA", "- [Half](nes/01-half.ipynb): 1 of 2 exercises"))
-    assert drill < text.index('start(new={"code": 3}, kinds=ALL, mix=True)') < text.index("- [x] Tensors: 15 + 3, 18 done") < mine < half
+    assert "start(new=" not in text      # the drill reads its numbers itself (Dec 16)
+    assert drill < text.index("- [x] Tensors: 15 + 3, 18 done") < mine < half
     assert "- [x] [cnns/02-convolution-and-pooling.ipynb](cnns/02-convolution-and-pooling.ipynb)" in text    # a missing notebook keeps its path
     assert text.count("13-maxima-both-ends.ipynb") == 1          # on today's list, so not repeated under started
     assert "Not started yet (1)" in text and "- [New](nes/02-new.ipynb)" in text
@@ -116,3 +117,20 @@ def test_a_notebook_is_named_with_its_series_unless_its_heading_is_in_house_styl
     assert today.label(tmp_path, tmp_path / "nes" / "00-meet-mario.ipynb") == "NES 0: meet Mario"
     assert today.label(tmp_path, tmp_path / "arrays" / "08-running-values.ipynb") == "Arrays 8: running values"
     assert today.label(tmp_path, tmp_path / "loose" / "x.ipynb") == "No index here"
+
+
+def test_the_bare_anki_line_still_gives_the_drill_call():
+    bare = "## Givens\n\n- [ ] Anki review: `start(new={\"dsa\": 5}, kinds=ALL, mix=True)`\n  - [ ] DSA: 27 + 5\n- [ ] MathAcademy:\n"
+    plan = today.day_plan(bare)
+    assert plan["start"] == 'start(new={"dsa": 5}, kinds=ALL, mix=True)'
+    assert plan["cards"] == [(" ", "DSA: 27 + 5")] and plan["items"] == []
+
+
+def test_the_page_links_mathacademy_after_the_drill(tmp_path):
+    text = today.page(date(2026, 12, 16), {"start": "", "cards": [], "items": []}, [], [], tmp_path)
+    assert text.index("## 1. The drill") < text.index("[MathAcademy](https://mathacademy.com/learn)") < text.index("## 3. Today's notebooks")
+
+
+def test_a_bare_anki_line_takes_its_numbers_from_the_card_lines():
+    plan = today.day_plan("## Givens\n\n- [ ] Anki review:\n  - [ ] DSA: 27 + 5\n  - [ ] ML: 9 + 3\n")
+    assert plan["start"] == 'start(new={"dsa": 5, "ml": 3}, kinds=ALL, mix=True)'

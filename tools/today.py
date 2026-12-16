@@ -7,7 +7,7 @@
 On a Mac with Chrome, JupyterLab opens in one bare Chrome window (no tabs, no address bar;
 ⌃⌘F for full screen), so nothing else is in reach while working through the page.
 
-The page is a list of links, in the order to take them: the drill, then the notebooks today's
+The page is a list of links, in the order to take them: the drill, MathAcademy, then the notebooks today's
 day file names (the DSA given, then Deep, Medium and Light), then every notebook that is
 started and not finished, so nothing drops out of sight. A link opens in the same JupyterLab.
 Then the cards by notebook (tools/notebook_cards.py): each notebook's cards, not yet shown,
@@ -32,6 +32,7 @@ import paths
 
 PAGE = "today.ipynb"
 DRILL = "tools/drill.ipynb"
+MATHACADEMY = "https://mathacademy.com/learn"   # linked from the page, not the day file (his call, Dec 16)
 NOTEBOOK = re.compile(r"(?:jupyter lab |`)([\w./-]+\.ipynb)")   # a command, or just the path in backticks
 START = re.compile(r"`(start\([^`]*\))`")
 ITEM = re.compile(r"^- \[( |x|X)\] (.*)$")
@@ -62,6 +63,8 @@ def day_plan(text: str) -> dict:
         if not item:
             continue
         done, words = item.group(1) != " ", item.group(2)
+        if section == "Givens" and words.startswith("Anki review"):   # bare since Dec 16; the numbers are on its card lines
+            continue
         found = NOTEBOOK.search(words)
         if not found:
             continue
@@ -71,6 +74,11 @@ def day_plan(text: str) -> dict:
             continue
         said = " ".join(COMMAND.sub("", words).split()).rstrip(":").strip()
         plan["items"].append((found.group(1), said, done))
+    if not plan["start"]:
+        import day_cards
+
+        new = day_cards.numbers(text)
+        plan["start"] = day_cards.as_call(new) if new else ""
     return plan
 
 
@@ -164,10 +172,10 @@ def page(day: date, plan: dict, started: list, waiting: list, root: Path) -> str
     """The page, as Markdown."""
     out = [f"# {day:%A}, {day:%B} {day.day}", "", "Take these in order. Each link opens here, in this JupyterLab.", ""]
     out += ["## 1. The drill", "", f"[Every card that is due, mixed]({DRILL})", ""]
-    if plan["start"]:
-        out += ["```python", plan["start"], "```", ""]
+    # The drill reads today's numbers itself (start_today(), Dec 16), so the call isn't shown to copy.
     out += [f"- [{box}] {words}" for box, words in plan["cards"]] + ([""] if plan["cards"] else [])
-    out += ["## 2. Today's notebooks", ""]
+    out += ["## 2. MathAcademy", "", f"[MathAcademy]({MATHACADEMY})", ""]
+    out += ["## 3. Today's notebooks", ""]
     for path, said, done in plan["items"]:
         name = label(root, root / path) if (root / path).exists() else path
         out.append(f"- [{'x' if done else ' '}] [{name}]({path})" + (f": {said}" if said else ""))
