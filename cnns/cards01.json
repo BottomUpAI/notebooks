@@ -344,11 +344,11 @@
         "init": "n_in: int, n_hidden: int, n_out: int",
         "attrs": [
           {
-            "text": "first: Linear(n_in, n_hidden)",
+            "text": "first: nn.Module",
             "check": "tuple(self.first.weight.shape) == (n_hidden, n_in)"
           },
           {
-            "text": "second: Linear(n_hidden, n_out)",
+            "text": "second: nn.Module",
             "check": "tuple(self.second.weight.shape) == (n_out, n_hidden)"
           }
         ]
@@ -429,11 +429,11 @@
         "init": "n_in: int, n_hidden: int, n_out: int",
         "attrs": [
           {
-            "text": "first: Linear(n_in, n_hidden)",
+            "text": "first: nn.Module",
             "check": "tuple(self.first.weight.shape) == (n_hidden, n_in)"
           },
           {
-            "text": "second: Linear(n_hidden, n_out)",
+            "text": "second: nn.Module",
             "check": "tuple(self.second.weight.shape) == (n_out, n_hidden)"
           }
         ],
