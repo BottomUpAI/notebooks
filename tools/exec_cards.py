@@ -550,6 +550,8 @@ def input_round(kind: Kind, cards: list, dry_run: bool, tally: dict, *, read=Non
                 continue
             if v.passed:
                 kind.show_notes(shown, "  Right.")
+                if kind.pass_line(v):
+                    print(indented(kind.pass_line(v)))
                 if not kind.same_text(typed, shown):
                     print(block("Card's version", kind.reference_text(shown)))
                 review.send()
@@ -567,7 +569,7 @@ def due_lean_cards(new: int = 0) -> list:
     return lean_cards.due_lean_cards(new)
 
 
-INPUT_KINDS = ("code", "lean")   # the kinds the input box runs, in the order it runs them
+INPUT_KINDS = ("code", "lean", "math")   # the kinds the input box runs, in the order it runs them
 CELL_NOTEBOOKS = {"dsa": "tools/drill.ipynb", "ml": "tools/drill.ipynb"}
 
 
@@ -594,6 +596,9 @@ def drill(new=0, dry_run: bool = False, lean: bool = True, *, kinds=None) -> Non
     def make(key: str) -> Kind:
         if key == "code":
             return CodeKind()
+        if key == "math":
+            import math_cards
+            return math_cards.MathKind()
         import lean_cards
         return lean_cards.LeanKind()
 

@@ -259,6 +259,7 @@ def _parse_core(text: str, names, evaluate: bool, var: str = "x"):
     matrix_names = [k for k, v in names.items() if isinstance(v, (MatrixExpr, sympy.MatrixBase))]
     text = re.sub(r"\b[A-Z]{2,}\b",   # `AB` with A and B declared matrices is their product
                   lambda m: " ".join(m[0]) if set(m[0]) <= set(matrix_names) else m[0], text)
+    text = re.sub(r"\^\s*\(\s*T\s*\)", "^T", text)   # `^(T)` is `^T`; a symbolic matrix power never returns
     text = _transposes(text, matrix_names)
     _check_names(text, set(_BASE) | set(names) | set(placeholders) | {"_T"})
     text = _matrix_literals(text)

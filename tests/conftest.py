@@ -66,3 +66,13 @@ def _no_claude_calls(monkeypatch):
     """No test reaches the API: without a client of its own, an explanation or an answer finds no key."""
     import explainer
     monkeypatch.setattr(explainer, "has_key", lambda: False)
+
+
+@pytest.fixture(autouse=True)
+def _no_math_cards_from_anki(monkeypatch):
+    """The terminal drill runs the math kind too; without Anki, none are due."""
+    try:
+        import math_cards
+    except ImportError:
+        return
+    monkeypatch.setattr(math_cards.MathKind, "due", lambda self, new=0: [])

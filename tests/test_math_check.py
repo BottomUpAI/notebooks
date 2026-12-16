@@ -334,3 +334,9 @@ def test_spec_from_json_checks_ask_and_names():
     with pytest.raises(ValueError, match="names"):
         mc.spec_from_json('{"check": "rule", "names": {"f": 1}}')
     assert mc.spec_from_json('{"check": "rule", "names": {"f": "function"}, "ask": "(f^2)\'"}').ask
+
+def test_parenthesized_transpose_reads_as_transpose():
+    s = spec(check="rule", names={"A": "matrix", "B": "matrix"}, ask="(AB)^T")
+    assert mc.check(s, "(B^(T) A^(T))", "B^T A^T").ok
+    r = mc.check(s, "(AB)^(T)", "B^T A^T")   # the question itself, not an answer
+    assert not r.ok and r.hint

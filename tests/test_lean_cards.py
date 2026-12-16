@@ -368,13 +368,13 @@ def test_the_drafted_cards_all_pass_their_own_check():
 
 
 def test_the_jupyter_drill_runs_code_and_lean_cards(monkeypatch, asked=None):
-    """drill() in Jupyter drills code and Lean by default."""
+    """drill() in Jupyter drills code, Lean and math by default."""
     import exec_cards as ec
     ran = []
     monkeypatch.setattr(ec, "in_jupyter", lambda: True)
     monkeypatch.setattr(ec.drill_core, "plan", lambda kinds, new=0, make=None: ran.extend(kinds) or [])
     ec.drill(new={"code": 6, "lean": 3})
-    assert ran == ["code", "lean"]
+    assert ran == ["code", "lean", "math"]
 
 
 def test_the_drill_notebook_starts_every_kind_mixed():

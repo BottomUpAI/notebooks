@@ -275,7 +275,7 @@ def ml_kind() -> CellKind:
     return CellKind("ml", "ml", ML_DECK)
 
 
-CELL_KINDS = ALL = ("code", "lean", "dsa", "ml", "shader", "rust")   # the kinds the cell drill runs: all of them
+CELL_KINDS = ALL = ("code", "lean", "dsa", "ml", "shader", "rust", "math")   # the kinds the cell drill runs: all of them
 ONE_LINE = ("code",)   # these show their own reference after a pass: the note, and the card's version if his differs
 
 
@@ -426,6 +426,8 @@ class Session:
         fail = "" if v.passed else r.kind.miss_line(v)
         if graded:
             print(mark(True, "Passes.") if not fail else f"{mark(False)}\n{fail}")
+            if not fail and r.kind.pass_line(v):
+                print(r.kind.pass_line(v))
             print(f"grade stays {LABEL[r.pending] if fail else self._graded(r)}")
             if self.relearning:
                 self._relearn_step(code, fail)
@@ -438,11 +440,15 @@ class Session:
             return False
         if one_line:
             print(f"{mark(True, 'Passed')} → {self._graded(r)}")
+            if r.kind.pass_line(v):
+                print(r.kind.pass_line(v))
             r.kind.show_notes(r.shown)
             if not r.kind.same_text(code, r.shown):
                 print(drill_core.block("Card's version", r.kind.answer_text(r.shown)))
         else:
             print(f"{mark(True, 'Passed')} → {self._graded(r)} (lower() if it wasn't idiomatic)")
+            if r.kind.pass_line(v):
+                print(r.kind.pass_line(v))
             self._reference()
         self._go_on()
         return True

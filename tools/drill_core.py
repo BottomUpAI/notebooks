@@ -32,7 +32,7 @@ import card_times
 GOOD, HARD, AGAIN = 3, 2, 1
 LABEL = {GOOD: "Good", HARD: "Hard", AGAIN: "Again"}
 
-KEYS = ("code", "lean", "dsa", "ml", "shader", "rust")
+KEYS = ("code", "lean", "dsa", "ml", "shader", "rust", "math")
 ALIAS = {"tensors": "code"}   # the name to type for the one-line cards; "code" is the engine's own key and still works
 REGISTRY = {  # key -> (module, a callable there that takes no arguments and returns the Kind)
     "code": ("exec_cards", "CodeKind"),
@@ -41,6 +41,7 @@ REGISTRY = {  # key -> (module, a callable there that takes no arguments and ret
     "ml": ("cell_cards", "ml_kind"),
     "shader": ("shader_cards", "ShaderKind"),
     "rust": ("rust_cards", "RustKind"),
+    "math": ("math_cards", "MathKind"),
 }
 
 
@@ -102,6 +103,10 @@ class Kind:
 
     def reference(self, card) -> str:
         raise NotImplementedError
+
+    def pass_line(self, v: Verdict) -> str:
+        """A line printed after a pass, or "" for none (math cards: how his answer was read)."""
+        return ""
 
     def unavailable(self) -> str:
         """Why this kind can't run right now, or "" when it can."""
