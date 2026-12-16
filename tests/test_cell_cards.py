@@ -980,3 +980,41 @@ def test_a_pass_says_when_the_card_comes_back_and_the_held_grade_goes_out_silent
     assert "→ Hard, back in 6 days for the card you just passed" in capsys.readouterr().out
     two.submit(SOLUTION)
     assert sent[0] == (42, 2) and "card before" not in capsys.readouterr().out
+
+
+class FakeShell:
+    def __init__(self):
+        self.replaced: list[str] = []
+
+    def set_next_input(self, text, replace=False):
+        assert replace
+        self.replaced.append(text)
+
+
+@pytest.fixture
+def shell(monkeypatch):
+    import IPython
+    sh = FakeShell()
+    monkeypatch.setattr(IPython, "get_ipython", lambda: sh)
+    return sh
+
+
+def test_a_new_card_starts_the_cell_over_with_its_block_as_comments(recorder, shell, monkeypatch):
+    front = "```\nf(xs: list[int]) -> int\n0 <= len(xs) <= 10\n```\n\nSum the list."
+    s = cell_cards.Session([cell_cards.CellCard(n, front, SETUP, SOLUTION, TESTS, "") for n in (42, 43)])
+    s.next_card()
+    monkeypatch.setattr(cell_cards, "SESSION", s)
+    cell_cards.submit_cell(RIGHT)
+    assert shell.replaced == ["%%submit\n# f(xs: list[int]) -> int\n# 0 <= len(xs) <= 10\n"]
+
+
+def test_a_miss_leaves_his_code_in_the_cell(session, shell, monkeypatch):
+    monkeypatch.setattr(cell_cards, "SESSION", session)
+    cell_cards.submit_cell("solve()")
+    assert shell.replaced == []
+
+
+def test_a_card_without_a_block_gets_a_bare_submit_cell(two, shell, monkeypatch):
+    monkeypatch.setattr(cell_cards, "SESSION", two)
+    cell_cards.submit_cell(RIGHT)
+    assert shell.replaced == ["%%submit\n"]

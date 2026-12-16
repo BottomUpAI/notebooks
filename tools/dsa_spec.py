@@ -104,8 +104,16 @@ def block(spec: dict) -> str:
     return "\n".join([FENCE, *lines(spec), FENCE])
 
 
+def _ml(card: dict) -> bool:
+    """An ML card's block is tools/ml_spec.py's: shapes, classes and parameters."""
+    return "ml" in card.get("tags", [])
+
+
 def front(card: dict) -> str:
     """The text a card shows: its block, then its prose. A card without a spec is its prose."""
+    if _ml(card):
+        import ml_spec
+        return ml_spec.front(card)
     spec = card.get("spec")
     return f"{block(spec)}\n\n{card['front']}" if spec else card["front"]
 
@@ -132,6 +140,9 @@ def variant_front(card: dict, v: dict) -> str:
 
 def all_problems(card: dict) -> list[str]:
     """problems() for the card and for each of its variants (labelled)."""
+    if _ml(card):
+        import ml_spec
+        return ml_spec.all_problems(card)
     if card.get("family") and not card.get("spec"):
         return []      # a generated family makes its own block each review (tests/test_card_families.py)
     if not card.get("spec"):
@@ -141,6 +152,17 @@ def all_problems(card: dict) -> list[str]:
         spec, solution = renamed(card, v)
         out += [f"variant {j}: {p}" for p in problems(spec, v["setup"], solution, v["tests"])]
     return out
+
+
+def leading_block(text: str) -> list[str]:
+    """The lines of the block a front opens with; [] when it opens with prose."""
+    lines = text.split("\n")
+    if not lines or lines[0].strip() != FENCE:
+        return []
+    for i, l in enumerate(lines[1:], 1):
+        if l.strip() == FENCE:
+            return lines[1:i]
+    return []
 
 
 def strip_fences(text: str) -> str:
@@ -472,6 +494,9 @@ def _relation(p: str, params: list[str], calls: list[Call]) -> str | None:
 
 def variants_with_fronts(card: dict) -> list[dict]:
     """The Variants field's list: each variant as stored, its front with its block, its spec dropped."""
+    if _ml(card):
+        import ml_spec
+        return ml_spec.variants_with_fronts(card)
     return [{**{k: x for k, x in v.items() if k != "spec"}, "front": variant_front(card, v)}
             for v in card.get("variants", [])]
 

@@ -652,6 +652,25 @@ def finish() -> None:
 COMMANDS = {"give_up": give_up, "eli5": eli5, "next_card": next_card, "lower": lower, "skip": skip, "finish": finish}
 
 
+def fresh_cell(kind: Kind, shown) -> str:
+    """The %%submit cell for a card that has just come up: the magic, then the card's block as
+    comments, so the given lines stay in front of him while he types."""
+    given = dsa_spec.leading_block(kind.front(shown)) if not kind.preformatted else []
+    return "\n".join(["%%submit", *(f"# {l}".rstrip() for l in given), ""])
+
+
+def _prefill(text: str) -> None:
+    """Ask the front end to replace the running cell's text when the run ends (JupyterLab does).
+    Outside a kernel there is nothing to replace."""
+    try:
+        from IPython import get_ipython
+        ip = get_ipython()
+        if ip is not None:
+            ip.set_next_input(text, replace=True)
+    except Exception:
+        pass
+
+
 def submit_cell(cell: str) -> None:
     """A %%submit cell that's just a command (`give_up()`, `eli5()`, ...) runs it; anything else is checked."""
     name = cell.strip().removesuffix("()")
@@ -660,6 +679,7 @@ def submit_cell(cell: str) -> None:
     # under the rule after the last pass). So the output opens with the question this run is about.
     # The commands that bring up another card show that one themselves; an eli5() for the card
     # just passed is about that card, so the question in front of him goes after it instead.
+    before = SESSION.review
     moves_on = command in (next_card, skip, finish)
     after = command is eli5 and SESSION.means_passed_card()
     if not moves_on and not after and SESSION.review is not None:
@@ -671,6 +691,9 @@ def submit_cell(cell: str) -> None:
         SESSION.submit(cell)
     if after:
         SESSION.show_again()
+    # A new card came up: the cell starts over for it. A miss leaves his code where it is.
+    if SESSION.review is not None and SESSION.review is not before:
+        _prefill(fresh_cell(SESSION.review.kind, SESSION.review.shown))
 
 
 def load_ipython_extension(ip) -> None:
