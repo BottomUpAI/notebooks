@@ -340,3 +340,13 @@ def test_parenthesized_transpose_reads_as_transpose():
     assert mc.check(s, "(B^(T) A^(T))", "B^T A^T").ok
     r = mc.check(s, "(AB)^(T)", "B^T A^T")   # the question itself, not an answer
     assert not r.ok and r.hint
+
+
+def test_undefined_is_a_value_answer_only_where_the_reference_is_undefined():
+    spec = mc.spec_from_json('{"check": "value", "ask": "tan(pi/2)"}')
+    assert mc.check(spec, "undefined", "undefined").ok
+    assert mc.check(spec, " Undefined ", "undefined").ok
+    r = mc.check(spec, "1", "undefined")
+    assert not r.ok and not r.slip and "undefined" in r.hint
+    r = mc.check(mc.spec_from_json('{"check": "value", "ask": "sec(pi/3)"}'), "undefined", "2")
+    assert not r.ok and not r.slip and r.read == "undefined"

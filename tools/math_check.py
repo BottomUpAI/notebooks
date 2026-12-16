@@ -384,6 +384,7 @@ MESSAGES = {
     "expanded": "expand it",
     "factored": "factor it",
 }
+UNDEFINED_WORD = "undefined"   # typed as the answer where the reference has no value
 UNDEFINED = "that's undefined: is something divided by zero?"
 SAMPLES, ENOUGH, TOLERANCE, SEED = 40, 5, 1e-9, 2026_12_16
 _EXACT_FUNCTIONS = tuple(getattr(sympy, n) for n in TRIG) + tuple(
@@ -451,11 +452,21 @@ def _declared(spec: Spec) -> dict:
 def check(spec: Spec, answer: str, expected: str) -> Result:
     """Grade one typed answer: equal to `expected` first, then in the card's form."""
     names = _declared(spec)
+    says_undefined = answer.strip().lower() == UNDEFINED_WORD
+    if expected.strip().lower() == UNDEFINED_WORD:   # a value card whose reference has no value
+        if spec.check != "value":
+            return Result(False, "only a value card can have the answer undefined", False, "")
+        if says_undefined:
+            return Result(True, None, False, UNDEFINED_WORD)
+    elif says_undefined:
+        return Result(False, "this one has a value", False, UNDEFINED_WORD)
     try:
         typed = parse(answer, names, var=spec.var)
     except MathParseError as err:
         return Result(False, str(err), True, "")
     read = render(typed)
+    if expected.strip().lower() == UNDEFINED_WORD:
+        return Result(False, f"this one has no value: type the word {UNDEFINED_WORD}", False, read)
 
     def fail(hint, undecided=False):
         return Result(False, hint, False, read, undecided)
