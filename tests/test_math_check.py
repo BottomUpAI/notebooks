@@ -289,3 +289,48 @@ def test_degrees_are_notation_not_a_fraction():
 
 def test_render_det():
     assert mc.render(mc.parse("det(A)det(B)", {"A": A3, "B": B3})) == "det(A)*det(B)"
+
+
+# Task review fixes
+
+def test_identity_answer_must_be_defined_where_the_answer_is():
+    s = spec(check="identity", ask="ln(x^2)")
+    r = mc.check(s, "2ln(x)", "2ln|x|")
+    assert not r.ok and r.hint.startswith("yours isn't defined at x = -")
+    assert mc.check(s, "2ln|x|", "2ln|x|").ok
+
+@pytest.mark.parametrize("typed", ["sin(x*2)", "sin(x+x)"])
+def test_rearranged_question_is_still_the_question(typed):
+    s = spec(check="identity", ask="sin(2x)")
+    assert mc.check(s, typed, "2sin(x)cos(x)").hint == "that's the question: give the other side"
+    assert mc.check(s, "2sin(x)cos(x)", "2sin(x)cos(x)").ok
+
+@pytest.mark.parametrize("kind, typed, want", [
+    ("value", "1.41", "sqrt(2)"), ("value", "0.333", "1/3"), ("identity", "1.41sin(x)", "sqrt(2)sin(x)"),
+])
+def test_unequal_decimals_are_told_exact_values_only(kind, typed, want):
+    assert mc.check(spec(check=kind), typed, want).hint == "exact values only: no decimals"
+
+def test_only_rule_allows_absolute_value():
+    s = spec(check="antiderivative", integrand="1/x", forms=["only:ln"])
+    assert mc.check(s, "ln|x| + C", "ln|x|").ok
+
+def test_identity_hint_names_the_variable_once():
+    import re
+    hint = mc.check(spec(check="identity"), "2sin(x)", "2sin(x)cos(x)").hint
+    assert re.fullmatch(r"at x = -?[\d.]+ yours gives -?[\d.e+-]+, the answer gives -?[\d.e+-]+", hint), hint
+
+@pytest.mark.parametrize("typed, want", [("sqrt(8)", "2sqrt(2)"), ("sqrt(4)", "2"), ("2^2", "4")])
+def test_value_unsimplified_radicals_and_powers(typed, want):
+    assert mc.check(spec(check="value"), typed, want).hint == "simplify the radical or power"
+
+@pytest.mark.parametrize("typed", ["2sqrt(2)", "sqrt(3)/2", "2^(1/3)", "1/4", "-1/2"])
+def test_value_simplified_forms_pass(typed):
+    assert mc.check(spec(check="value"), typed, typed).ok
+
+def test_spec_from_json_checks_ask_and_names():
+    with pytest.raises(ValueError, match="ask"):
+        mc.spec_from_json('{"check": "identity", "ask": "sin(2x"}')
+    with pytest.raises(ValueError, match="names"):
+        mc.spec_from_json('{"check": "rule", "names": {"f": 1}}')
+    assert mc.spec_from_json('{"check": "rule", "names": {"f": "function"}, "ask": "(f^2)\'"}').ask

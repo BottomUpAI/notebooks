@@ -372,12 +372,13 @@ def latex(expr) -> str:
 # Checks and form rules ------------------------------------------------------------------------
 
 CHECKS = ("value", "identity", "antiderivative", "rule", "matrix", "interval")
-FORMS = ("exact", "lowest", "rationalized", "evaluated", "expanded", "factored")
+FORMS = ("exact", "lowest", "rationalized", "simplified", "evaluated", "expanded", "factored")
 MESSAGES = {
     "no-ask": "that's the question: give the other side",
     "exact": "exact values only: no decimals",
     "lowest": "reduce it to lowest terms",
     "rationalized": "rationalize the denominator",
+    "simplified": "simplify the radical or power",
     "evaluated": "evaluate it: that's still the question",
     "expanded": "expand it",
     "factored": "factor it",
@@ -419,7 +420,17 @@ def spec_from_json(text: str) -> Spec:
         raise ValueError(f"unknown spec keys: {', '.join(sorted(unknown))}")
     if "check" not in data:
         raise ValueError("the spec needs a check")
-    return Spec(**data)
+    if not isinstance(data.get("names", {}), dict) or not all(
+            isinstance(k, str) and isinstance(v, str) for k, v in data.get("names", {}).items()):
+        raise ValueError("names must map each name to a kind, as strings")
+    spec = Spec(**data)
+    for key in ("ask", "integrand"):
+        if getattr(spec, key):
+            try:
+                parse(getattr(spec, key), _declared(spec), var=spec.var)
+            except MathParseError as err:
+                raise ValueError(f"the spec's {key} doesn't parse: {err}") from err
+    return spec
 
 
 @dataclass
@@ -450,6 +461,12 @@ def check(spec: Spec, answer: str, expected: str) -> Result:
     if typed.has(sympy.zoo, sympy.nan):
         return fail(UNDEFINED)
     want = parse(expected, names, var=spec.var)
+    try:
+        shape = parse(answer, names, evaluate=False, var=spec.var)
+    except MathParseError:   # an unevaluated reading SymPy can't build: judge the evaluated one
+        shape = typed
+    if _breaks("exact", shape, typed, want, spec):   # a decimal is told so, equal or not
+        return fail(MESSAGES["exact"])
     kind = _kind(want)
     if _kind(typed) != kind:
         return fail(f"the answer is {kind}")
@@ -460,15 +477,11 @@ def check(spec: Spec, answer: str, expected: str) -> Result:
     elif not _equal(typed, want, spec.check):
         matrices = sorted(_matrix_symbols(typed, want), key=str)
         if spec.check == "rule" and matrices:
-            names = ", ".join(map(str, matrices))
-            return fail(f"with sample matrices for {names}, the two sides differ")
+            listed = ", ".join(map(str, matrices))
+            return fail(f"with sample matrices for {listed}, the two sides differ")
         return fail(None)
-    try:
-        shape = parse(answer, names, evaluate=False, var=spec.var)
-    except MathParseError:   # an unevaluated reading SymPy can't build: judge the evaluated one
-        shape = typed
     for rule in _rules(spec):
-        if _breaks(rule, shape, typed, spec, names):
+        if _breaks(rule, shape, typed, want, spec):
             return fail(MESSAGES.get(rule) or "use only " + ", ".join(rule[5:].split(",")))
     return Result(True, None, False, read)
 
@@ -529,7 +542,7 @@ def _matrices_agree(typed, want, trials: int = 4) -> bool:
 
 
 def _rules(spec: Spec) -> list[str]:
-    always = ["exact", "lowest"] + (["rationalized", "evaluated"] if spec.check == "value" else [])
+    always = ["lowest"] + (["rationalized", "simplified", "evaluated"] if spec.check == "value" else [])
     rules = (["no-ask"] if spec.ask else []) + always + spec.forms
     return list(dict.fromkeys(rules))
 
@@ -542,24 +555,35 @@ def _nodes(expr):
         yield from sympy.preorder_traversal(expr)
 
 
-def _breaks(rule: str, shape, typed, spec: Spec, names) -> bool:
-    nodes = list(_nodes(shape))
+def _breaks(rule: str, shape, typed, want, spec: Spec) -> bool:
+    """Whether the answer breaks one form rule: `shape` is its unevaluated reading, `typed` the
+    evaluated one, `want` the evaluated expected answer."""
+    nodes, names = list(_nodes(shape)), _declared(spec)
     if rule == "no-ask":
         ask = parse(spec.ask, names, evaluate=False, var=spec.var)
-        return any(node == ask for node in nodes)
+        if any(node == ask for node in nodes):
+            return True
+        # Rearranged (`sin(x*2)`, `sin(x+x)`): compare evaluated readings too, unless evaluating
+        # already turns the question into part of the answer (`sec(pi/3)` is 2, `(AB)^T` is B^T A^T).
+        asked = parse(spec.ask, names, var=spec.var)
+        return (not any(n == asked for n in _nodes(want))
+                and any(n == asked for n in _nodes(typed)))
     if rule == "exact":
         return any(isinstance(node, sympy.Float) for node in nodes)
     if rule == "lowest":
         return any(math.gcd(_content(n), _denominator(n)) > 1 for n in nodes if isinstance(n, sympy.Mul))
     if rule == "rationalized":
         return any(_radical_below(n) for n in nodes if isinstance(n, sympy.Pow))
+    if rule == "simplified":
+        return any(_unsimplified_power(n) for n in nodes if isinstance(n, sympy.Pow))
     if rule == "evaluated":
         return any(_evaluates(n) for n in nodes)
     if rule == "expanded":
         return typed != sympy.expand(typed)
     if rule == "factored":
         return typed != sympy.factor(typed)
-    allowed = {"log" if n == "ln" else n for n in rule[5:].split(",")}
+    allowed = {"log" if n == "ln" else n for n in rule[5:].split(",")} | {"Abs"} | {
+        k for k, v in spec.names.items() if v == "function"}   # |x| and the card's own f, g are notation
     return any(isinstance(n, sympy.Function) and type(n).__name__ not in allowed for n in nodes)
 
 
@@ -590,6 +614,16 @@ def _radical(node) -> bool:
     return exponent is not None and exponent.is_Rational and not exponent.is_Integer
 
 
+def _unsimplified_power(power) -> bool:
+    """`sqrt(8)`, `sqrt(4)`, `2^2`: a power or root of an integer that SymPy would rewrite.
+    An exponent of -1 is how a fraction is written, so `1/4` is left to the other rules."""
+    base, exponent = power.base.doit(), power.exp.doit()
+    if not (base.is_Integer and exponent.is_Rational) or exponent == -1:
+        return False
+    value = sympy.Pow(base, exponent)
+    return not (isinstance(value, sympy.Pow) and value.args == (base, exponent))
+
+
 def _radical_below(power) -> bool:
     exponent = power.exp.doit()
     if exponent.is_Rational and exponent < 0:
@@ -611,16 +645,19 @@ def _evaluates(node) -> bool:
 
 def _sampled(spec: Spec, names, typed, want) -> tuple[str | None, bool]:
     """Compare at random points: (hint, undecided), hint None when 5 or more usable points agree.
-    For an antiderivative, compare its derivative with the integrand, and require the answer
-    itself to be defined wherever the integrand is (that is what catches ln(x) for ln|x|)."""
+    The answer itself must be defined wherever the expected side is (the integrand, for an
+    antiderivative, whose derivative is what's compared): that catches ln(x) for ln|x|."""
     x = sympy.Symbol(spec.var)
     real = sympy.Symbol(spec.var, real=True)
     if spec.check == "antiderivative":
         typed = typed.subs(x, real)
         ours, theirs = sympy.diff(typed, real), parse(spec.integrand, names, var=spec.var).subs(x, real)
+        symbols = sorted((typed.free_symbols | ours.free_symbols | theirs.free_symbols) - {real}, key=str) + [real]
+        where_defined = "the integrand is"
     else:
         ours, theirs = typed, want
-    symbols = sorted((typed.free_symbols | ours.free_symbols | theirs.free_symbols) - {real}, key=str) + [real]
+        symbols = sorted(typed.free_symbols | want.free_symbols, key=str)
+        where_defined = "the answer is"
     rng, usable = random.Random(SEED), 0
     for _ in range(SAMPLES):
         point = {s: _draw(rng) for s in symbols}
@@ -628,9 +665,12 @@ def _sampled(spec: Spec, names, typed, want) -> tuple[str | None, bool]:
         b = _number(theirs, point)
         if b is None:
             continue
-        if spec.check == "antiderivative" and _number(typed, point) is None:
-            return f"yours isn't defined at {where}, where the integrand is: is an absolute value missing?", False
-        a = _number(ours, point)
+        a = _number(typed, point)
+        if a is None:   # ln(x) where ln|x| is defined: never skipped
+            return (f"yours isn't defined at {where}, where {where_defined}: "
+                    "is an absolute value missing?"), False
+        if ours is not typed:
+            a = _number(ours, point)
         if a is None:
             continue
         if abs(a - b) > TOLERANCE * max(1.0, abs(a), abs(b)):
