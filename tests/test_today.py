@@ -79,7 +79,8 @@ def test_the_page_lists_the_drill_then_todays_notebooks_then_what_is_started(tmp
     text = today.page(date(2026, 12, 5), today.day_plan(DAY), started, [("nes/02-new.ipynb", "New", "")], tmp_path)
     assert text.startswith("# Saturday, December 5\n")
     drill, mine, half = (text.index(s) for s in ("(tools/drill.ipynb)", "- [ ] [Arrays 13: running maxima](arrays/13-maxima-both-ends.ipynb): DSA", "- [Half](nes/01-half.ipynb): 1 of 2 exercises"))
-    assert drill < text.index('start(new={"code": 3}, kinds=ALL, mix=True)') < text.index("- [x] Tensors: 15 + 3, 18 done") < mine < half
+    assert "start(new=" not in text      # the drill reads its numbers itself (Dec 16)
+    assert drill < text.index("- [x] Tensors: 15 + 3, 18 done") < mine < half
     assert "- [x] [cnns/02-convolution-and-pooling.ipynb](cnns/02-convolution-and-pooling.ipynb)" in text    # a missing notebook keeps its path
     assert text.count("13-maxima-both-ends.ipynb") == 1          # on today's list, so not repeated under started
     assert "Not started yet (1)" in text and "- [New](nes/02-new.ipynb)" in text
