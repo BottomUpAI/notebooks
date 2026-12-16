@@ -1,0 +1,19 @@
+{
+ "0.1/implement-make-rays-1d": ["rays/01"],
+ "0.2/implement-relu": ["cnns/01"],
+ "0.2/implement-linear": ["cnns/01"],
+ "0.2/implement-the-simple-mlp": ["cnns/01"],
+ "0.2/add-a-validation-loop": ["cnns/01"],
+ "0.2/implement-conv2d": ["cnns/02"],
+ "0.2/implement-2d-max-pooling": ["cnns/02"],
+ "0.2/implement-batchnorm2d": ["cnns/03"],
+ "0.2/implement-averagepool": ["cnns/03"],
+ "0.2/implement-residualblock": ["cnns/03"],
+ "0.3/implement-opt-fn-with-sgd": ["optimization/01"],
+ "0.3/implement-sgd": ["optimization/01"],
+ "0.3/implement-rmsprop": ["optimization/02"],
+ "0.3/implement-adam": ["optimization/02"],
+ "0.3/implement-adamw": ["optimization/02"],
+ "0.3/experiment-with-different-optimizers-params": ["optimization/02"],
+ "0.3/rewrite-sgd-to-use-parameter-groups": ["optimization/03"]
+}
