@@ -74,6 +74,8 @@ To drill them: `tools/drill.ipynb` (with plots on a miss), or `uv run tools/exec
 6. **A new subject arrives as a notebook family** reporting through `tools/lesson.py`, with its card kind plugged into `tools/drill_core.py`. No cards before its first notebook.
 7. **No exceptions.** Prose cards and design cards were removed on Dec 5, 2026 (their wording is kept in `archive/prose-cards-removed-2026-12-05.md` in the private boot-camp folder), and none are added until there is a design that gives them a notebook.
 
+8. **Clear over short (his call, Dec 16, 2026).** These aren't classic flash cards, with a bare cue on the front and a bare fact on the back: a card is read, worked out and answered by running code, so its prompt values clarity and specificity over brevity. In concise, friendly, unambiguous sentences, a front says what is given, what to produce, any constraint (what not to use, the form of the answer) and, where it helps, the point of the card ("this takes the long way round to something simple; write it the short way"). The notes open with why the answer is what it is, and only then the side lesson (why the original was roundabout, where else the fact turns up). What stays for him to work out is the problem itself, such as which axis the words mean or which move to make (Dec 4); never what is being asked.
+
 **Where things stand (audit of the 526 notes in `Boot Camp`, Dec 5):**
 
 | Cards | Notes | Unseen | Conforms? | Why not, and the fix |
