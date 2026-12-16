@@ -259,3 +259,10 @@ def test_completed_dates_are_read_from_the_index_files(tmp_path):
     (tmp_path / "arrays" / "index.yaml").write_text(
         "notebooks:\n  09-rotate:\n    status: complete\n    completed: 2026-11-05\n  10-next:\n    status: in-progress\n    started: 2026-11-06\n")
     assert cl.completed_dates(tmp_path) == {"arrays/09-rotate": date(2026, 11, 5)}
+
+
+def test_late_reads_every_kind_of_source():
+    source = {1: "cnns/01-modules-to-mlp, *Modules to a trained MLP*: preparation", 2: "shaders/00-one-pixel-at-a-time"}
+    done = {"cnns/01-modules-to-mlp": date(2026, 11, 5), "shaders/00-one-pixel-at-a-time": date(2026, 11, 6)}
+    assert cl.late(source, set(), done, TODAY) == ("LATE: cards still not shown more than 7 days after their notebook was finished: "
+                                                   "cnns 01 (13 days, 1 waiting) · shaders 00 (12 days, 1 waiting)")

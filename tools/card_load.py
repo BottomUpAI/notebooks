@@ -405,10 +405,12 @@ def completed_dates(root) -> dict[str, object]:
 
 
 def late(source: dict[int, str], seen, completed: dict, today, limit: int = LAG_DAYS) -> str:
-    """The alarm line: finished notebooks with cards still not shown `limit` days on. "" when none."""
+    """The alarm line: finished notebooks with cards still not shown `limit` days on. "" when none.
+    Every kind: `source` maps a card to its Source field (tools/notebook_cards.py reads it)."""
+    import notebook_cards
     waiting: dict[str, int] = {}
     for card, src in source.items():
-        nb = (src or "").removeprefix("dsa/")
+        nb = notebook_cards.notebook_of(src or "", set(completed))
         if card not in seen and nb in completed and (today - completed[nb]).days > limit:
             waiting[nb] = waiting.get(nb, 0) + 1
     if not waiting:
@@ -483,9 +485,11 @@ def main(argv=None) -> int:
     try:
         made, first = fetch_made(), first_seen(reviews)
         extra = flow_lines(made, first, today)
-        sources, shown = fetch_sources(list(made.get("DSA", {}))), set(first.get("DSA", {}))
-        by_nb = waiting_by_notebook(sources, shown)
-        alarm = late(sources, shown, completed_dates(Path(__file__).resolve().parent.parent), today)
+        dsa_ids = set(made.get("DSA", {}))
+        sources = fetch_sources(sorted({c for cards in made.values() for c in cards}))
+        shown = {c for cards in first.values() for c in cards}
+        by_nb = waiting_by_notebook({c: s for c, s in sources.items() if c in dsa_ids}, shown)
+        alarm = late(sources, shown, completed_dates(Path(__file__).resolve().parent.parent), today)   # every kind (Dec 15)
     except (OSError, RuntimeError, KeyError):      # the report above stands without this part
         return 0
     if extra:
