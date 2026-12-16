@@ -306,8 +306,8 @@ class Session:
         return f"Done: {t[GOOD]} good, {t[HARD]} hard, {t[AGAIN]} again."
 
 
-SHOWN_KEYS = ("tensors", "lean", "dsa", "ml", "shader", "rust")   # the kinds as they are typed in start(new={...})
-SHOWN_AS = {"code": "Tensors", "lean": "Lean", "dsa": "DSA", "ml": "ML", "shader": "Shaders", "rust": "Rust"}   # the day file's names for the kinds
+SHOWN_KEYS = ("tensors", "lean", "dsa", "ml", "shader", "rust", "math")   # the kinds as they are typed in start(new={...})
+SHOWN_AS = {"code": "Tensors", "lean": "Lean", "dsa": "DSA", "ml": "ML", "shader": "Shaders", "rust": "Rust", "math": "Math"}   # the day file's names for the kinds
 
 
 def unseen_line(kinds) -> str:

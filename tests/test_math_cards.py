@@ -68,3 +68,22 @@ def test_the_matrix_card_that_hung_now_answers():
     assert m.check(c, "(AB)^(T)").state == "failed"
     assert m.check(c, "(B^T A^T)").state == "passed"
     assert time.time() - t < 4
+
+
+def test_family_is_read_from_the_variants_field():
+    import math_cards
+    assert math_cards._family('{"family": "sec_values"}') == "sec_values"
+    assert math_cards._family("") == "" and math_cards._family("[1]") == "" and math_cards._family("{x") == ""
+
+def test_family_card_presents_a_generated_instance(monkeypatch):
+    import sys, types
+    fake = types.SimpleNamespace(instance=lambda name, rng: {
+        "front": f"{name}?", "solution": "2", "tests": '{"check": "value"}'})
+    monkeypatch.setitem(sys.modules, "math_families", fake)
+    shown = m.MathKind().present(card(family="sec_values"), random.Random(0))
+    assert shown.front == "sec_values?" and shown.solution == "2"
+
+def test_start_accepts_the_math_key():
+    plan = drill_core.plan(["math"], {"math": 1}, make=lambda key: key)
+    assert plan == [("math", 1)]
+    assert "math" in drill_core.SHOWN_KEYS and drill_core.SHOWN_AS["math"] == "Math"

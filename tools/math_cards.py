@@ -6,8 +6,8 @@ The cards use the cell cards' note type (exec-cell-v1), with their own tag and d
     Front      the question, in the small Markdown the cell cards use.
     Solution   the reference expression.
     Tests      the spec, as JSON (see math_check.Spec): the check, the question's `ask`, form rules.
-    Variants   optional JSON list of {front, solution, tests}: other instances.
-    Family     optional name of a generated family (tools/math_families.py): each showing is a
+    Variants   optional JSON list of {front, solution, tests}: other instances. Or
+               {"family": "<name>"}: a generated family (tools/math_families.py), each showing a
                fresh instance of it, built when the card is presented.
 
 Drilled in cells (tools/drill.ipynb) and in the terminal, the `math` kind. A parse error is logged
@@ -105,6 +105,15 @@ def _ratings(infos: list) -> dict:
         return {}
 
 
+def _family(raw: str) -> str:
+    """A Variants field holding {"family": name} names a generated family instead of rewordings."""
+    try:
+        spec = json.loads(raw) if raw else None
+    except ValueError:
+        return ""
+    return str(spec.get("family", "")) if isinstance(spec, dict) else ""
+
+
 class MathKind(Kind):
     """Math cards, checked by tools/math_check.py."""
     key = log_name = rules = "math"
@@ -120,9 +129,10 @@ class MathKind(Kind):
         out = []
         for c in infos:
             f = {k: exec_cards.decode(v["value"]) for k, v in c["fields"].items()}
+            raw = f.get("Variants", "")
+            family = _family(raw)
             out.append(MathCard(c["cardId"], f["Front"], f["Solution"], f["Tests"], f.get("Notes", ""),
-                                _variants(c["cardId"], f.get("Variants", "")), f.get("Family", "").strip(),
-                                ratings.get(c.get("note"))))
+                                [] if family else _variants(c["cardId"], raw), family, ratings.get(c.get("note"))))
         return out
 
     def unseen(self) -> int:
