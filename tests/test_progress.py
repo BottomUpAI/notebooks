@@ -22,7 +22,7 @@ def test_answers_are_counted_by_anki_day_and_kind_and_a_long_card_counts_as_a_ty
 
 def test_new_today_reads_the_start_call():
     assert progress.new_today('start(new={"code": 1, "lean": 3, "dsa": 9, "shader": 3}, kinds=ALL, mix=True)') == {
-        "Tensors": 1, "DSA": 9, "Lean": 3, "ML": 0, "Shaders": 3, "Rust": 0}
+        "Tensors": 1, "DSA": 9, "Lean": 3, "ML": 0, "Shaders": 3, "Rust": 0, "Math": 0}
     assert progress.new_today('start(new={"tensors": 4, "dsa": 2})')["Tensors"] == 4
     assert set(progress.new_today("").values()) == {0} and set(progress.new_today("start(new={oops})").values()) == {0}
 
@@ -105,3 +105,8 @@ def test_the_section_draws_what_it_has_and_is_empty_with_nothing(tmp_path, monke
     assert all(png.startswith(b"\x89PNG") for png in images.values())
     assert "| Full chain | Mathematical Foundations III Apr 2027 · Linear Algebra Oct 2027 · " in text
     assert "### Notebooks" not in text
+
+
+def test_math_is_a_kind_with_its_own_color():
+    assert "Math" in progress.KINDS and progress.LOG_KIND["math"] == "Math" and progress.START_KEY["Math"] == "math"
+    assert len(set(progress.COLOR.values())) == len(progress.COLOR)

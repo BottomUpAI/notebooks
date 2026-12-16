@@ -24,8 +24,8 @@ import card_times
 import paths
 
 ROOT = paths.day_file_root()   # the private folder (tools/paths.py)
-LABEL = {"code": "Tensors", "lean": "Lean", "cell": "DSA", "ml-cell": "ML", "shader": "Shaders", "rust": "Rust"}   # log kind -> the line's label
-LINE = re.compile(r"^  - \[[ xX]\] (Tensors|Lean|DSA|ML|Shaders|Rust):(.*)$")
+LABEL = {"code": "Tensors", "lean": "Lean", "cell": "DSA", "ml-cell": "ML", "shader": "Shaders", "rust": "Rust", "math": "Math"}   # log kind -> the line's label
+LINE = re.compile(r"^  - \[[ xX]\] (Tensors|Lean|DSA|ML|Shaders|Rust|Math):(.*)$")
 PLAN = re.compile(r"^\s*(\d+)\s*\+\s*(\d+)")
 DONE = re.compile(r",?\s*\d+ done\s*$")
 PARENT = "- [ ] Anki review"

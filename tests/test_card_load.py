@@ -266,3 +266,8 @@ def test_late_reads_every_kind_of_source():
     done = {"cnns/01-modules-to-mlp": date(2026, 11, 5), "shaders/00-one-pixel-at-a-time": date(2026, 11, 6)}
     assert cl.late(source, set(), done, TODAY) == ("LATE: cards still not shown more than 7 days after their notebook was finished: "
                                                    "cnns 01 (13 days, 1 waiting) · shaders 00 (12 days, 1 waiting)")
+
+
+def test_math_reviews_are_read_as_the_math_kind():
+    assert cl.LOG_KIND["math"] == "Math" and cl.KIND_DECK["Math"] == "Boot Camp::Math"
+    assert any(k[0] == "Math" for k in cl.KINDS)

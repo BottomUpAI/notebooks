@@ -57,14 +57,15 @@ KINDS = [  # (label, note type, how to drill)
     ("Lean", "exec-lean-v1", 'the "lean" number in start(new={...}) in tools/drill.ipynb'),
     ("Shaders", "exec-cell-v1", 'the "shader" number in start(new={...}) in tools/drill.ipynb'),
     ("Rust", "exec-cell-v1", 'the "rust" number in start(new={...}) in tools/drill.ipynb'),
+    ("Math", "exec-cell-v1", 'the "math" number in start(new={...}) in tools/drill.ipynb'),
 ]
 # Kinds that share a note type are told apart by deck; the rest cover all of DECK.
 KIND_DECK = {"DSA": "Boot Camp::Interview::Coding", "ML": "Boot Camp::ML", "Lean": "Boot Camp::Formal",
-             "Shaders": "Boot Camp::Graphics", "Rust": "Boot Camp::Rust"}
+             "Shaders": "Boot Camp::Graphics", "Rust": "Boot Camp::Rust", "Math": "Boot Camp::Math"}
 BUDGET_MIN = None      # minutes a day for cards, all kinds together; None until Nathan picks one
 ROLLOVER_H = 4         # Anki's day starts at 4am
 AWAY_S = 300           # longer than this on one card means he was doing something else (his rule, Nov 18)
-LOG_KIND = {"code": "Tensors", "cell": "DSA", "ml-cell": "ML", "lean": "Lean", "shader": "Shaders", "rust": "Rust"}
+LOG_KIND = {"code": "Tensors", "cell": "DSA", "ml-cell": "ML", "lean": "Lean", "shader": "Shaders", "rust": "Rust", "math": "Math"}
 CLEAN_ADD = 0.85       # settled rate at or above this: room to add
 CLEAN_SLOW = 0.70      # below this: settled cards are slipping
 SETTLED_DAYS = 7       # a review counts as settled when the card's interval before it was this long (his point, Nov 19)

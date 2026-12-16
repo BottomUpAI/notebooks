@@ -39,10 +39,10 @@ from pathlib import Path
 import paths
 
 # One color per kind of card, in a fixed order (a kind keeps its color wherever it appears).
-KINDS = ("Tensors", "DSA", "Lean", "ML", "Shaders", "Rust")
-COLOR = {"Tensors": "#257de0", "DSA": "#f47230", "Lean": "#00b894", "ML": "#f2a600", "Shaders": "#ee7fac", "Rust": "#8e6bd8"}
-LOG_KIND = {"code": "Tensors", "cell": "DSA", "ml-cell": "ML", "lean": "Lean", "shader": "Shaders", "rust": "Rust"}
-START_KEY = {"Tensors": "tensors", "DSA": "dsa", "Lean": "lean", "ML": "ml", "Shaders": "shader", "Rust": "rust"}
+KINDS = ("Tensors", "DSA", "Lean", "ML", "Shaders", "Rust", "Math")
+COLOR = {"Tensors": "#257de0", "DSA": "#f47230", "Lean": "#00b894", "ML": "#f2a600", "Shaders": "#ee7fac", "Rust": "#8e6bd8", "Math": "#d6453d"}
+LOG_KIND = {"code": "Tensors", "cell": "DSA", "ml-cell": "ML", "lean": "Lean", "shader": "Shaders", "rust": "Rust", "math": "Math"}
+START_KEY = {"Tensors": "tensors", "DSA": "dsa", "Lean": "lean", "ML": "ml", "Shaders": "shader", "Rust": "rust", "Math": "math"}
 INK, QUIET, GRID, TRACK = "#191919", "#666666", "#e6e6e6", "#e3e3e3"
 ROLLOVER_H = 4      # Anki's day starts at 4am
 AWAY_S = 300        # longer than this on one card means he was elsewhere; counted at the median

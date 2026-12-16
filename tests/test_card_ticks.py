@@ -57,3 +57,8 @@ def test_update_reads_the_log_and_writes_the_days_file(tmp_path, monkeypatch):
 
 def test_a_missing_day_file_is_left_alone():
     card_ticks.update(day=date(2031, 1, 1))     # no file, no error
+
+
+def test_math_reviews_have_a_label_and_a_line():
+    assert card_ticks.LABEL["math"] == "Math"
+    assert card_ticks.LINE.match("  - [ ] Math: 3 due + 2 new")
