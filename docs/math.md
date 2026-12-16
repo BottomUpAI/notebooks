@@ -5,6 +5,8 @@ The math notebooks and the `math` card kind: identities, rules, tables and exact
 - A notebook: `math/NN-<name>.ipynb`, opened with `uv run jupyter lab math/<file>`. Its checks, `math/checksNN.py`, call `tools/math_check.py`, the module the cards use, so an answer that passes in a notebook passes on a card. An exercise cell is `check.exN("...")`: he types the answer between the quotes. `check.read("...")` shows how a line reads without checking it.
 - Every check is declared with a stable name through `tools/lesson.py`, as in `@exercise(12, "product-rule")`, and recorded in `tests/test_lesson_files.py`. `tests/test_math_notebook.py` runs every shown solution through its check.
 - Card drafts: `math/cardsNN.json`, tagged `nb::math/NN`. The card format, the deck and the adder are in [`decks.md`](decks.md), under "Math cards".
+- A family card (`tools/math_families.py`, such as `unit-circle-value`) shows a fresh instance at each review: typeset in the notebook drill, as plain text (`sec(7*pi/6)`) in the terminal. In the notebook drill each review is logged with what the instance varied, through `tools/family_log.py`, as the other kinds' families are.
+- A pass isn't offered `lower()`: the form rules have already judged the answer's form.
 
 ## Notation
 
@@ -33,7 +35,7 @@ He types plain math. `math_check.parse` reads it with SymPy: `^` is a power, a p
 | matrix transpose, inverse, determinant | `A^T`, `A^-1`, `det(A)`, multiplied in order (`B^T A^T`) |
 | an antiderivative | with or without `+ C` |
 
-The echo is written in the same notation: the natural log as `ln`, an absolute value as `|x|`, and a base-10 log as `ln(x)/ln(10)`.
+The echo is written in the same notation: the natural log as `ln`, a base-10 log as `log(x)` (also in the typeset echo), a power of e as `e^x` or `e^(2*x)`, and an absolute value as `|x|`. It shows the evaluated reading (`sqrt(9)` shows as 3), except on a card with an `expanded` or `factored` rule, where it shows the typed shape that rule judges (`2(x-1)(x+1)` shows as `2*(x - 1)*(x + 1)`).
 
 ## Checks
 
@@ -41,11 +43,11 @@ Each card (and each notebook exercise) names one check in its spec (`math_check.
 
 | Check | Passes when |
 |---|---|
-| `value` | the answer equals an exact value |
-| `identity` | the two sides agree, by simplifying and at sample points where both are defined |
-| `antiderivative` | the derivative of the answer equals the integrand, on the integrand's whole domain (so `ln(x)` fails for ∫ 1/x dx) |
-| `rule` | like `identity`, over named function symbols (`f`, `g`, `f'`) |
-| `matrix` | each entry passes `identity` |
+| `value` | the answer equals an exact value, compared symbolically |
+| `identity` | the two sides agree at 5 or more random sample points. A point counts only where the expected side and every piece of it (each log, root and function) is finite and real; there the answer must be defined too, or it fails with "is an absolute value missing?". Simplifying alone never passes, and fewer than 5 usable points out of 40 is undecided, not a pass |
+| `antiderivative` | the derivative of the answer equals the integrand at 5 or more sample points, and the answer is defined wherever the integrand is (so `ln(x)` fails for ∫ 1/x dx) |
+| `rule` | the two sides are equal symbolically, over named function symbols (`f`, `g`, `f'`); with matrix symbols, also checked on random integer matrices |
+| `matrix` | the answer has the reference's shape and each entry simplifies to the reference's entry (symbolic, not sampled) |
 | `interval` | the answer names the same interval |
 
 ## Form rules
@@ -59,12 +61,13 @@ Equal is not enough: the answer has to be in the card's simplified form, as Math
 | `lowest` | always | reduce it to lowest terms |
 | `rationalized` | value cards, and where a spec lists it | rationalize the denominator |
 | `simplified` | value cards, and where a spec lists it | simplify the radical or power |
-| `evaluated` | value cards, and where a spec lists it | evaluate it: that's still the question |
-| `expanded` | where a spec lists it | expand it |
-| `factored` | where a spec lists it | factor it |
-| `only:<names>` | where a spec lists it (`only:cos`) | use only cos |
+| `evaluated` | value cards, and where a spec lists it: a function at a number with an exact value (`sec(pi/3)`, `log(100)`), or arithmetic left undone, like terms not combined (`1 + 1`, `pi/2 + pi/2`) or a fraction not written as one top over one bottom (`1/(1/2)`, `3*2`). A simplified number such as `2sqrt(3)/3` or `1 + sqrt(2)` is fine | evaluate it: that's still the question |
+| `expanded` | where a spec lists it: the typed answer has no product with a sum as a factor and no sum raised to a whole power (`2(2x + 3)` fails, `4x + 6` passes; a sum in a denominator is fine) | expand it |
+| `factored` | where a spec lists it: the typed answer is a product of factors that don't factor further, none with a whole-number factor left inside (`2(x-1)(x+1)` and `(1-x)(1+x)` pass; `x^2 - 1` and `(2x-2)(x+1)` fail) | factor it |
+| `no-logs` | where a spec lists it | type it without logs |
+| `only:<names>` | where a spec lists it (`only:cos`); `only:ln` also refuses a log with a base, `log(x)` or `log(x, b)` | use only cos |
 
-A value card whose answer has no value takes the word `undefined`; anything else there gets "this one has no value". Where a fact has more than one standard form (`cos(2x)` has three), the card names the one it asks for, or it is one card per form.
+A value card whose answer has no value takes the word `undefined`; anything else there gets "this one has no value". An answer the check itself can't handle (a number too large for SymPy, a card whose reference doesn't parse) is undecided, never graded, and so is a check that runs past 5 seconds. Where a fact has more than one standard form (`cos(2x)` has three), the card names the one it asks for, or it is one card per form.
 
 ## The sections
 

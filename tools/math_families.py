@@ -2,8 +2,9 @@
 
 A note opts in with {"family": "<name>"} in its Variants field (see tools/math_cards.py and
 tools/card_families.py, which this follows). A family is a function rng -> {front, solution, tests,
-notes, axes, plain}: `front` and `solution` and `tests` (the spec JSON) are what MathKind.present shows and
-checks; `plain` is the front without LaTeX, for the terminal; `axes` says what this instance varied, and tools/family_log.py records it with the grade.
+notes, axes, plain}: `front` and `solution` and `tests` (the spec JSON) are what MathKind.present
+shows and checks; `plain` is the front without LaTeX, for the terminal; `axes` says what this
+instance varied, and tools/family_log.py records it with the grade.
 tests/test_math_families.py runs every combination's reference against its own spec.
 """
 
