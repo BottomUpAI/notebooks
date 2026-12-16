@@ -389,7 +389,8 @@ def test_exp_and_e_to_a_power_are_the_same_question(ask, typed):
     assert mc.check(card, "x", "x").ok
 
 def test_render_keeps_the_base_of_a_log():
-    assert mc.render(mc.parse("log(x, b)", evaluate=False)) == "ln(x)/ln(b)"
+    assert mc.render(mc.parse("log(x, b)", evaluate=False)) == "log(x, b)"
+    assert mc.render(mc.parse("log(x, 10)", evaluate=False)) == "log(x)"
 
 
 # Final review fixes
@@ -406,3 +407,62 @@ def test_domain_guard_still_catches_a_missing_absolute_value():
     assert not r.ok and r.hint.endswith("is an absolute value missing?")
     r = mc.check(spec(check="antiderivative", integrand="1/x"), "ln(x)", "ln|x|")
     assert not r.ok and r.hint.endswith("is an absolute value missing?")
+
+@pytest.mark.parametrize("typed, want", [
+    ("1+1", "2"), ("pi/2 + pi/2", "pi"), ("1/(1/2)", "2"), ("1 - 1/2", "1/2"), ("(1/2)/3", "1/6"),
+    ("3*2", "6"), ("1/(2*3)", "1/6"), ("sqrt(2)/4 + sqrt(2)/4", "sqrt(2)/2")])
+def test_unperformed_arithmetic_is_not_evaluated(typed, want):
+    r = mc.check(spec(check="value"), typed, want)
+    assert not r.ok and r.hint == "evaluate it: that's still the question"
+
+@pytest.mark.parametrize("typed", [
+    "2sqrt(3)/3", "-sqrt(2)/2", "(sqrt(6)-sqrt(2))/4", "1 + sqrt(2)", "pi/6", "-1/2", "-3/4",
+    "-2*sqrt(3)/3", "pi/6 + 1", "2 - sqrt(3)"])
+def test_simplified_values_pass_the_evaluated_rule(typed):
+    assert mc.check(spec(check="value"), typed, typed).ok
+
+def test_expanded_judges_the_typed_shape():
+    s = spec(check="identity", forms=["expanded"])
+    assert mc.check(s, "2(2x+3)", "4x + 6").hint == "expand it"
+    assert mc.check(s, "4x + 6", "4x + 6").ok
+    assert mc.check(s, "x^2 + 2x + 1", "(x+1)^2").ok
+    assert mc.check(s, "1/(x+1) + x", "1/(x+1) + x").ok   # a denominator isn't a product to expand
+
+def test_factored_judges_the_typed_shape():
+    s = spec(check="identity", forms=["factored"])
+    assert mc.check(s, "2(x-1)(x+1)", "2x^2 - 2").ok
+    assert mc.check(s, "(1-x)(1+x)", "1 - x^2").ok
+    assert mc.check(s, "(x+1)^2 (x-2)", "(x+1)^2 (x-2)").ok
+    assert mc.check(s, "x^2 - 1", "(x-1)(x+1)").hint == "factor it"
+    assert mc.check(s, "(2x-2)(x+1)", "2(x-1)(x+1)").hint == "factor it"   # the 2 is a common factor left in
+    assert mc.check(s, "(x^2-1)(x+2)", "(x-1)(x+1)(x+2)").hint == "factor it"
+
+def test_factored_echo_shows_the_typed_product():
+    r = mc.check(spec(check="identity", forms=["factored"]), "2(x-1)(x+1)", "2x^2 - 2")
+    assert "(2*x - 2)" not in r.read
+
+def test_only_ln_refuses_a_log_with_a_base():
+    s = spec(check="identity", forms=["only:ln"])
+    assert mc.check(s, "log(x)/log(b)", "ln(x)/ln(b)").hint == "use only ln"
+    assert mc.check(s, "log(x, e)", "ln(x)").hint == "use only ln"
+    assert mc.check(s, "ln(x)/ln(b)", "ln(x)/ln(b)").ok
+
+def test_no_logs_rule():
+    s = spec(check="identity", forms=["no-logs"])
+    assert mc.check(s, "e^(ln(x^2))", "x^2").hint == "type it without logs"
+    assert mc.check(s, "x^2", "x^2").ok
+
+@pytest.mark.parametrize("typed, shown", [
+    ("log(x)", "log(x)"), ("2log(x) + 1", "2*log(x) + 1"), ("log(x) + log(y)", "log(x) + log(y)"),
+    ("ln(x)/ln(10)", "log(x)"), ("log(x, 2)", "ln(x)/ln(2)"), ("ln(x)/ln(b)", "ln(x)/ln(b)"),
+    ("e^x", "e^x"), ("e^(2x)", "e^(2*x)"), ("x e^(-x^2)", "x*e^(-x^2)"), ("exp(x) + 1", "e^x + 1"),
+    ("e", "e"), ("e^2x", "x*e^2")])
+def test_the_echo_writes_base_ten_logs_and_powers_of_e_as_typed(typed, shown):
+    assert mc.render(mc.parse(typed)) == shown
+    assert mc.parse(shown) == mc.parse(typed)   # the echo reads back as the same thing
+
+def test_latex_writes_base_ten_logs_as_log():
+    assert mc.latex(mc.parse("log(x)")) == r"\log{\left(x \right)}"
+    assert mc.latex(mc.parse("2log(x)")) == r"2 \log{\left(x \right)}"
+    assert mc.latex(mc.parse("log(x, b)", evaluate=False)) == r"\log_{b}{\left(x \right)}"
+    assert mc.latex(mc.parse("e^(2x)")) == r"e^{2 x}"

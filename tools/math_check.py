@@ -22,6 +22,7 @@ from dataclasses import dataclass, field, fields
 import sympy
 from sympy.core.function import AppliedUndef
 from sympy.matrices.expressions import MatrixExpr
+from sympy.printing.latex import LatexPrinter
 from sympy.printing.str import StrPrinter
 from sympy.parsing.sympy_parser import (
     convert_xor, factorial_notation, function_exponentiation, implicit_application,
@@ -344,10 +345,19 @@ class _Printer(StrPrinter):
     def _print_Interval(self, i):
         return f"{'(' if i.left_open else '['}{self._print(i.start)}, {self._print(i.end)}{')' if i.right_open else ']'}"
 
-    def _print_log(self, e):   # `log` alone is base 10 in his notation
-        if len(e.args) == 2:   # an unevaluated log with a base
-            return f"ln({self._print(e.args[0])})/ln({self._print(e.args[1])})"
+    def _print_log(self, e):   # `log` alone is base 10 in his notation, so the natural log is ln
+        if len(e.args) == 2:   # a log with a base: unevaluated, or base 10 put back by _base_ten
+            base = "" if e.args[1] == 10 else f", {self._print(e.args[1])}"
+            return f"log({self._print(e.args[0])}{base})"
         return f"ln({self._print(e.args[0])})"
+
+    def _print_exp(self, e):   # he types e^x and e^(2x)
+        power = e.args[0]
+        shown = self._print(power)
+        return f"e^{shown}" if power.is_Symbol or (power.is_Integer and power >= 0) else f"e^({shown})"
+
+    def _print_Exp1(self, e):
+        return "e"
 
     def _print_Abs(self, e):
         return f"|{self._print(e.args[0])}|"
@@ -365,22 +375,54 @@ class _Printer(StrPrinter):
         return f"({self._print(d.expr)}){chr(39) * k}" if k else super()._print_Derivative(d)
 
 
+class _Latex(LatexPrinter):
+    """SymPy's typesetting, with a base-10 log as log and any other base as a subscript."""
+
+    def _print_log(self, e, exp=None):
+        if len(e.args) == 2:
+            base = "" if e.args[1] == 10 else f"_{{{self._print(e.args[1])}}}"
+            tex = rf"\log{base}{{\left({self._print(e.args[0])} \right)}}"
+            return tex if exp is None else rf"{tex}^{{{exp}}}"
+        return super()._print_log(e, exp)
+
+
+def _base_ten(expr):
+    """SymPy evaluates log(x) to ln(x)/ln(10); put it back as one base-10 log for the echo."""
+    if isinstance(expr, sympy.MatrixBase):
+        return expr.applyfunc(_base_ten)
+    if not isinstance(expr, sympy.Basic) or not expr.args:
+        return expr
+    args = [_base_ten(a) for a in expr.args]
+    if isinstance(expr, sympy.Mul) and (tenth := sympy.Pow(sympy.log(10), -1)) in args:
+        logs = [a for a in args if isinstance(a, sympy.log) and len(a.args) == 1]
+        if len(logs) == 1:
+            rest = [a for a in args if a is not logs[0]]
+            rest.remove(tenth)
+            return sympy.Mul(*rest, sympy.log(logs[0].args[0], 10, evaluate=False), evaluate=False)
+    if args == list(expr.args):
+        return expr
+    try:
+        return expr.func(*args, evaluate=False)
+    except TypeError:   # a node that takes no evaluate flag
+        return expr.func(*args)
+
+
 def render(expr) -> str:
     """One line in the notation he types, so the echo shows how his answer was read."""
     try:
-        return re.sub(r"\.T\b", "^T", _Printer().doprint(expr).replace("**", "^"))
+        return re.sub(r"\.T\b", "^T", _Printer().doprint(_base_ten(expr)).replace("**", "^"))
     except ValueError:   # Python's limit on printing a huge integer
         return "(a number too large to show)"
 
 
 def latex(expr) -> str:
-    return sympy.latex(expr, ln_notation=True)
+    return _Latex({"ln_notation": True}).doprint(_base_ten(expr))
 
 
 # Checks and form rules ------------------------------------------------------------------------
 
 CHECKS = ("value", "identity", "antiderivative", "rule", "matrix", "interval")
-FORMS = ("exact", "lowest", "rationalized", "simplified", "evaluated", "expanded", "factored")
+FORMS = ("exact", "lowest", "rationalized", "simplified", "evaluated", "expanded", "factored", "no-logs")
 MESSAGES = {
     "no-ask": "that's the question: give the other side",
     "exact": "exact values only: no decimals",
@@ -390,6 +432,7 @@ MESSAGES = {
     "evaluated": "evaluate it: that's still the question",
     "expanded": "expand it",
     "factored": "factor it",
+    "no-logs": "type it without logs",
 }
 UNDEFINED_WORD = "undefined"   # typed as the answer where the reference has no value
 UNDEFINED = "that's undefined: is something divided by zero?"
@@ -484,6 +527,8 @@ def check(spec: Spec, answer: str, expected: str) -> Result:
         shape = parse(answer, names, evaluate=False, var=spec.var)
     except MathParseError:   # an unevaluated reading SymPy can't build: judge the evaluated one
         shape = typed
+    if {"expanded", "factored"} & set(spec.forms):   # these judge the typed shape, so show it
+        read = render(_as_typed(shape))
     if _breaks("exact", shape, typed, want, spec):   # a decimal is told so, equal or not
         return fail(MESSAGES["exact"])
     kind = _kind(want)
@@ -597,13 +642,60 @@ def _breaks(rule: str, shape, typed, want, spec: Spec) -> bool:
         return any(_unsimplified_power(n) for n in nodes if isinstance(n, sympy.Pow))
     if rule == "evaluated":
         return any(_evaluates(n) for n in nodes)
-    if rule == "expanded":
-        return typed != sympy.expand(typed)
+    if rule == "expanded":   # the typed shape: evaluated, SymPy has already distributed 2(2x + 3)
+        return any(_unexpanded(n) for n in nodes)
     if rule == "factored":
-        return typed != sympy.factor(typed)
-    allowed = {"log" if n == "ln" else n for n in rule[5:].split(",")} | {"Abs"} | {
+        return not _factored(shape)
+    if rule == "no-logs":
+        return any(isinstance(n, sympy.log) for n in nodes)
+    only = rule[5:].split(",")
+    allowed = {"log" if n == "ln" else n for n in only} | {"Abs"} | {
         k for k, v in spec.names.items() if v == "function"}   # |x| and the card's own f, g are notation
+    if "log" not in only and any(isinstance(n, sympy.log) and len(n.args) == 2 for n in nodes):
+        return True   # `only:ln`: a log with a base, log(x) or log(x, b), is not a natural log
     return any(isinstance(n, sympy.Function) and type(n).__name__ not in allowed for n in nodes)
+
+
+def _unexpanded(node) -> bool:
+    """A product with a sum as a factor, or a sum raised to a whole power: `2(2x + 3)`, `(x + 1)^2`.
+    A sum in a denominator (`1/(x + 1)`) or under a root is left alone."""
+    if isinstance(node, sympy.Mul):
+        return any(isinstance(a, sympy.Add) for a in node.args)
+    return (isinstance(node, sympy.Pow) and isinstance(node.base, sympy.Add)
+            and node.exp.is_Integer and node.exp > 1)
+
+
+def _as_typed(node):
+    """The typed sums, products and powers of sums kept as typed, everything else worked out:
+    `2(x-1)(x+1)` shows as `2*(x - 1)*(x + 1)`, not SymPy's `(x + 1)*(2*x - 2)`."""
+    if isinstance(node, (sympy.Add, sympy.Mul)):
+        args = [_as_typed(a) for a in _flat(node, type(node))]
+        if isinstance(node, sympy.Mul):
+            number = sympy.Mul(*(a for a in args if a.is_number))
+            args = ([number] if number != 1 else []) + [a for a in args if not a.is_number]
+        return args[0] if len(args) == 1 else node.func(*args, evaluate=False) if args else sympy.Integer(1)
+    if isinstance(node, sympy.Pow) and isinstance(node.base, sympy.Add):
+        return sympy.Pow(_as_typed(node.base), sympy.sympify(node.exp.doit()), evaluate=False)
+    return sympy.sympify(node.doit())
+
+
+def _factored(shape) -> bool:
+    """The typed shape is a product of factors that don't factor further, each with no whole-number
+    factor left inside (`2(x - 1)(x + 1)`, `(1 - x)(1 + x)`), up to a constant in front."""
+    for factor in _flat(shape, sympy.Mul) if isinstance(shape, sympy.Mul) else [shape]:
+        if isinstance(factor, sympy.Pow) and factor.exp.is_Integer:
+            factor = factor.base
+        factor = sympy.sympify(factor.doit())
+        if factor.is_number or not factor.free_symbols:
+            continue
+        try:
+            _, parts = sympy.factor_list(factor)
+            content = sympy.Poly(factor).primitive()[0] if factor.is_polynomial() else 1
+        except (sympy.PolynomialError, sympy.GeneratorsNeeded):
+            continue   # sin(x), e^x: not a polynomial to factor
+        if len(parts) != 1 or parts[0][1] != 1 or abs(content) != 1:
+            return False
+    return True
 
 
 def _plain_exp(expr):
@@ -665,7 +757,16 @@ def _radical_below(power) -> bool:
 
 
 def _evaluates(node) -> bool:
-    """A function SymPy can take to an exact value is still the question (`sec(pi/3)`)."""
+    """A function SymPy can take to an exact value is still the question (`sec(pi/3)`), and so is
+    arithmetic left undone: like terms not combined (`1 + 1`, `pi/2 + pi/2`), a fraction divided
+    by a fraction (`1/(1/2)`), more than one whole number on the top or bottom (`3*2`, `1/2/3`).
+    A simplified number (`2sqrt(3)/3`, `(sqrt(6) - sqrt(2))/4`, `1 + sqrt(2)`) breaks none of these."""
+    if isinstance(node, sympy.Add) and node.is_number:
+        return _like_terms(node)
+    if isinstance(node, sympy.Mul):
+        return _undone_division(node)
+    if isinstance(node, sympy.Pow) and _divides_by_a_fraction(node):
+        return True
     if isinstance(node, sympy.log) and len(node.args) == 2 and node.is_number:
         return not node.doit().has(sympy.log)   # `log(8, 2)` is 3; `log(2)` has no closed form
     if isinstance(node, _EXACT_FUNCTIONS) and node.is_number:
@@ -676,6 +777,32 @@ def _evaluates(node) -> bool:
     if log_quotient and node.is_number:   # `ln(100)/ln(10)` typed out is still log(100)
         return not sympy.log(node.args[0].args[0].doit(), node.args[1].base.args[0].doit()).has(sympy.log)
     return False
+
+
+def _flat(node, kind) -> list:
+    """The arguments of a typed sum or product, with nested sums (products) opened up."""
+    return [a for arg in node.args for a in (_flat(arg, kind) if isinstance(arg, kind) else [arg])]
+
+
+def _like_terms(add) -> bool:
+    """Two terms of a typed numeric sum that combine: rationals, or the same multiple of pi or sqrt(2)."""
+    rests = [sympy.sympify(term.doit()).as_coeff_Mul()[1] for term in _flat(add, sympy.Add)]
+    return len(rests) != len(set(rests))
+
+
+def _divides_by_a_fraction(power) -> bool:
+    """`(1/2)^-1`, `1/(2*3)`: dividing by a rational that wasn't typed as a whole number."""
+    return (power.exp == -1 and not power.base.is_Integer and power.base.is_number
+            and sympy.sympify(power.base.doit()).is_Rational)
+
+
+def _undone_division(mul) -> bool:
+    """A typed product whose whole-number part isn't one top over one bottom: `3*2`, `1/2/3`, `1/(1/2)`."""
+    factors = _flat(mul, sympy.Mul)
+    tops = [f for f in factors if f.is_Integer and abs(f) != 1]
+    bottoms = [f for f in factors if isinstance(f, sympy.Pow) and f.exp == -1 and f.base.is_number
+               and sympy.sympify(f.base.doit()).is_Rational]
+    return len(tops) > 1 or len(bottoms) > 1 or any(_divides_by_a_fraction(b) for b in bottoms)
 
 
 def _sampled(spec: Spec, names, typed, want) -> tuple[str | None, bool]:

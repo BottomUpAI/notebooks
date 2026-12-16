@@ -104,3 +104,36 @@ def test_family_review_reaches_the_family_log(monkeypatch):
     s.submit("2")
     s.finish()
     assert logged == [(1, "unit-circle-value", {"function": "sec", "quadrant": "I"}, "again", 1)]
+
+
+def test_an_unexpected_error_is_undecided_not_a_crash(monkeypatch):
+    v = m.check(card(solution="1", tests='{"check": "value"}'), "e^(e^(e^(e^10)))")
+    assert v.state in ("undecided", "failed")
+    v = m.check(card(solution="2 +", tests='{"check": "value"}'), "2")
+    assert v.state == "undecided" and v.message.startswith("the check broke")
+    def boom(*a):
+        raise OverflowError("int too large")
+    monkeypatch.setattr(m.math_check, "check", boom)
+    v = m.check(card(), "2")
+    assert v.state == "undecided" and "OverflowError" in v.message
+
+
+def test_a_math_pass_doesnt_offer_lower(monkeypatch, capsys):
+    import cell_cards
+    s = cell_cards.Session([(m.MathKind(), card())], dry_run=True)
+    s.next_card()
+    s.submit("2")
+    out = capsys.readouterr().out
+    assert "Passed" in out and "read as: 2" in out and "lower()" not in out
+
+
+def test_the_terminal_shows_a_family_front_as_plain_text(capsys):
+    import math_families
+    rng = random.Random(3)
+    shown = m.MathKind().present(card(family="unit-circle-value"), rng)
+    assert "$" in shown.front   # the notebook typesets the LaTeX front
+    m.MathKind().show("[1/1]", shown)
+    out = capsys.readouterr().out
+    assert out.startswith("[1/1] Find the exact value of ") and "$" not in out and "\\" not in out
+    ask = m.math_check.spec_from_json(shown.tests).ask
+    assert m.math_check.render(m.math_check.parse(ask, evaluate=False)) in out

@@ -45,6 +45,7 @@ class MathCard:
     family: str = ""
     rating: int | None = None
     axes: dict = field(default_factory=dict, repr=False)   # what a family instance varied, for family_log
+    plain: str = field(default="", repr=False)   # a family instance's front without LaTeX, for the terminal
 
 
 def _timed(spec, answer: str, expected: str):
@@ -73,7 +74,10 @@ def check(card, answer: str) -> Verdict:
         spec = math_check.spec_from_json(card.tests)
     except ValueError as e:
         return Verdict("undecided", f"Card {card.card_id}: {e}")
-    r = _timed(spec, answer, card.solution)
+    try:
+        r = _timed(spec, answer, card.solution)
+    except Exception as e:   # SymPy overflowing on e^(e^(e^(e^10))), a reference that doesn't parse
+        return Verdict("undecided", f"the check broke on this one ({type(e).__name__}): it isn't graded")
     if r is None:
         return Verdict("undecided", f"checking took longer than {TIME_LIMIT:g} seconds")
     if r.undecided:
@@ -118,6 +122,7 @@ def _family(raw: str) -> str:
 class MathKind(Kind):
     """Math cards, checked by tools/math_check.py."""
     key = log_name = rules = "math"
+    lowerable = False   # the form rules already judged the answer's form
 
     def due(self, new: int = 0) -> list:
         ids = exec_cards.anki("findCards", query=f"{BASE} is:due")
@@ -147,7 +152,7 @@ class MathKind(Kind):
             except Exception as e:
                 raise BrokenCard(f"Card {card.card_id}: family {card.family!r}: {e}") from None
             shown = replace(card, front=inst["front"], solution=inst["solution"], tests=inst["tests"],
-                            axes=inst["axes"])
+                            axes=inst["axes"], plain=inst.get("plain", ""))
         else:
             v = rng.choice([None, *card.variants])
             shown = card if v is None else replace(card, front=v["front"], solution=v["solution"], tests=v["tests"])
@@ -156,6 +161,10 @@ class MathKind(Kind):
         except ValueError as e:
             raise BrokenCard(f"Card {card.card_id}: {e}") from None
         return shown
+
+    def show(self, head: str, card) -> None:
+        """The terminal's question: a family's plain front, since LaTeX isn't typeset there."""
+        print(f"{head} {card.plain or card.front}")
 
     def is_multiline(self, card) -> bool:
         return False

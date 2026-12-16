@@ -80,6 +80,7 @@ class Kind:
     log_name = ""       # the kind in drill/card-times.jsonl
     rules = ""          # the entry of explainer.KIND_RULES that explains it
     preformatted = False  # the front is shown as typed, not as Markdown
+    lowerable = True      # a pass may still be lowered by hand (not idiomatic); False where the check judged form
 
     def due(self, new: int = 0) -> list:
         raise NotImplementedError

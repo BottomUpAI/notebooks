@@ -23,7 +23,7 @@ CALL = re.compile(r'^check\.ex(\d+)\("((?:[^"\\]|\\.)*)"\)\s*$')
 
 # Section 2 of notebook 01: each form exercise shows a first try failing with its rule's message.
 FIRST_TRIES = {8: ("0.75", "exact"), 9: ("6/12", "lowest"), 10: ("1/sqrt(2)", "rationalized"),
-               11: ("log(100)", "evaluated")}
+               11: ("log(10*10)", "evaluated")}
 
 
 def checks():
@@ -109,3 +109,17 @@ def test_typing_the_question_back_in_another_spelling_is_refused():
     assert printed(check.ex20, "exp(ln(x))") == line and printed(check.ex20, "e^ln(x)") == line
     assert printed(check.ex20, "x") == "Exercise 20: correct.\n"
     assert printed(check.ex19, "ln(exp(x))") == "Exercise 19: not yet. that's the question: give the other side\n"
+
+
+@pytest.mark.parametrize("n, question", [(8, "1/4 + 1/2"), (9, "3/4 * 2/3"), (11, "log(100)")])
+def test_typing_a_form_question_back_is_refused(n, question):
+    line = f"Exercise {n}: not yet. that's the question: give the other side\n"
+    assert printed(getattr(checks(), f"ex{n}"), question) == line
+
+
+def test_the_instructions_ex24_and_ex28_state_are_checked():
+    check = checks()
+    assert printed(check.ex24, "log(x)/log(b)") == "Exercise 24: not yet. use only ln\n"
+    assert printed(check.ex24, "ln(x)/ln(b)") == "Exercise 24: correct.\n"
+    assert printed(check.ex28, "e^(ln(x^2))") == "Exercise 28: not yet. type it without logs\n"
+    assert printed(check.ex28, "x^2") == "Exercise 28: correct.\n"

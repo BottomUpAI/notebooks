@@ -2,8 +2,8 @@
 
 A note opts in with {"family": "<name>"} in its Variants field (see tools/math_cards.py and
 tools/card_families.py, which this follows). A family is a function rng -> {front, solution, tests,
-notes, axes}: `front` and `solution` and `tests` (the spec JSON) are what MathKind.present shows and
-checks; `axes` says what this instance varied, and tools/family_log.py records it with the grade.
+notes, axes, plain}: `front` and `solution` and `tests` (the spec JSON) are what MathKind.present shows and
+checks; `plain` is the front without LaTeX, for the terminal; `axes` says what this instance varied, and tools/family_log.py records it with the grade.
 tests/test_math_families.py runs every combination's reference against its own spec.
 """
 
@@ -58,6 +58,8 @@ def _instance(fn: str, turns) -> dict:
         spec["forms"] = ["exact", "rationalized"]
     return {
         "front": f"Find the exact value of $\\{fn}\\left({_latex(turns)}\\right)$. Type `undefined` if it has none.",
+        "plain": (f"Find the exact value of {math_check.render(math_check.parse(ask, evaluate=False))}. "
+                  "Type `undefined` if it has none."),   # the terminal's front: no LaTeX to typeset there
         "solution": "undefined" if undefined else math_check.render(value),
         "tests": json.dumps(spec),
         "notes": f"The angle is {where}; the sign comes from the quadrant and the size from the reference angle.",
