@@ -466,3 +466,14 @@ def test_latex_writes_base_ten_logs_as_log():
     assert mc.latex(mc.parse("2log(x)")) == r"2 \log{\left(x \right)}"
     assert mc.latex(mc.parse("log(x, b)", evaluate=False)) == r"\log_{b}{\left(x \right)}"
     assert mc.latex(mc.parse("e^(2x)")) == r"e^{2 x}"
+
+
+# Powers of e are values
+
+@pytest.mark.parametrize("typed", ["e^2", "1/e", "e^(-1)", "exp(2)", "e^(1/2)", "e", "2e^3"])
+def test_a_power_of_e_is_already_evaluated(typed):
+    assert mc.check(spec(check="value"), typed, typed).ok
+
+@pytest.mark.parametrize("typed, want", [("e^0", "1"), ("e^(ln(3))", "3"), ("exp(ln(2))", "2")])
+def test_a_power_of_e_with_a_closed_form_still_must_be_evaluated(typed, want):
+    assert mc.check(spec(check="value"), typed, want).hint == mc.MESSAGES["evaluated"]

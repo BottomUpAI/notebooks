@@ -769,6 +769,8 @@ def _evaluates(node) -> bool:
         return True
     if isinstance(node, sympy.log) and len(node.args) == 2 and node.is_number:
         return not node.doit().has(sympy.log)   # `log(8, 2)` is 3; `log(2)` has no closed form
+    if isinstance(node, sympy.exp) and node.is_number:   # `e^2` is a value; `e^0`, `e^ln(3)` are not
+        return not node.doit().has(sympy.E, sympy.exp)
     if isinstance(node, _EXACT_FUNCTIONS) and node.is_number:
         return not isinstance(node.doit(), type(node))
     log_quotient = (isinstance(node, sympy.Mul) and len(node.args) == 2
