@@ -167,34 +167,6 @@
   "rating": 4
  },
  {
-  "front": "`reverse_part(xs, lo, hi)` is given: it reverses the half-open stretch `xs[lo:hi]` in place and leaves the rest alone. Write `rotate_left(xs, k)`: in place and with no second list, move the item at index `i` to index `(i - k) % n`. `[1, 2, 3, 4, 5]` with `k = 2` becomes `[3, 4, 5, 1, 2]`.",
-  "setup": "def reverse_part(xs, lo, hi):\n    i, j = lo, hi - 1\n    while i < j:\n        xs[i], xs[j] = xs[j], xs[i]\n        i += 1\n        j -= 1",
-  "solution": "# k = how many items move from the front to the back, wrapped so 0 <= k < n\n# after the whole reversal: xs[:n - k] = the old last n - k items, backwards\n#                           xs[n - k:] = the old first k items, backwards\ndef rotate_left(xs, k):\n    n = len(xs)\n    if n == 0:\n        return\n    k %= n\n    reverse_part(xs, 0, n)\n    reverse_part(xs, 0, n - k)\n    reverse_part(xs, n - k, n)",
-  "tests": "xs = [1, 2, 3, 4, 5]\nrotate_left(xs, 2)\nassert xs == [3, 4, 5, 1, 2]\n\nxs = [1, 2, 3, 4]\nrotate_left(xs, 1)\nassert xs == [2, 3, 4, 1]\n\nxs = [1, 2, 3]\nrotate_left(xs, 0)\nassert xs == [1, 2, 3]\n\nxs = [1, 2, 3]\nrotate_left(xs, 3)\nassert xs == [1, 2, 3]\n\nxs = [1, 2, 3]\nrotate_left(xs, 7)\nassert xs == [2, 3, 1]\n\nxs = [1, 2, 3, 4]\nrotate_left(xs, -1)\nassert xs == [4, 1, 2, 3]\n\nxs = []\nrotate_left(xs, 3)\nassert xs == []\n\nagainst(lambda xs, k: (rotate_left(xs, k), xs), lambda xs, k: (None, [xs[(i + k) % len(xs)] for i in range(len(xs))]), lambda r: ([r.randint(0, 9) for _ in range(r.randint(0, 8))], r.randint(-10, 20)))",
-  "notes": "The whole reversal puts the old *back* block in front, so the split is at that block's length. Going right the back block has `k` items; going left it has `n - k`.",
-  "source": "dsa/arrays/10-triple-reversal",
-  "ex": "rot-left",
-  "tags": [
-   "dsa",
-   "arrays",
-   "triple-reversal",
-   "atom::triple-reversal",
-   "src::notebook-exercise"
-  ],
-  "spec": {
-   "sig": "rotate_left(xs: list[int], k: int) -> None",
-   "where": [
-    "0 <= len(xs) <= 10",
-    "0 <= xs[i] <= 10",
-    "-20 <= k <= 20"
-   ],
-   "in_place": [
-    "xs"
-   ]
-  },
-  "rating": 3
- },
- {
   "front": "`reverse_part(xs, lo, hi)` is given: it reverses the half-open stretch `xs[lo:hi]` in place and leaves the rest alone. Write `rotate_parts_first(xs, k)`: in place, move the item at index `i` to index `(i + k) % n`, with three calls to `reverse_part`, the whole reversal *last*: reverse each block where it stands, then reverse everything. `[1, 2, 3, 4, 5]` with `k = 2` becomes `[4, 5, 1, 2, 3]`.",
   "setup": "def reverse_part(xs, lo, hi):\n    i, j = lo, hi - 1\n    while i < j:\n        xs[i], xs[j] = xs[j], xs[i]\n        i += 1\n        j -= 1",
   "solution": "# k = how many items move from the back to the front, wrapped so 0 <= k < n\n# before anything moves: xs[:n - k] is the block that ends up behind, xs[n - k:] the block that ends up in front\n# after the two block reversals each is backwards in its old place; the whole reversal trades them and flips them back\ndef rotate_parts_first(xs, k):\n    n = len(xs)\n    if n == 0:\n        return\n    k %= n\n    reverse_part(xs, 0, n - k)\n    reverse_part(xs, n - k, n)\n    reverse_part(xs, 0, n)",

@@ -21,7 +21,7 @@ import card_rewrites
 import dsa_spec
 CHECK=sys.argv[sys.argv.index('--check')+1:] if '--check' in sys.argv else None
 FORCE=sys.argv[sys.argv.index('--force')+1:] if '--force' in sys.argv else []   # write these even while drafted
-SKIP={'by-value-between','run-end','rev-part','blk-part'}   # already cards (blk-part is 05's reverse_part again)
+SKIP={'by-value-between','run-end','rev-part','blk-part','rev-fill','rot-left'}   # already cards (blk-part is 05's reverse_part again; rev-fill is 04's mirror_left, rot-left 05's rotate_left: duplicates he caught Dec 17)
 OVR={
  'wrap-circle-sums': "The list is a circle: after the last item comes the first, and before the first comes the last. Write `circle_sums(xs)`: a new list where each item is replaced by itself plus its two neighbors on the circle.",
  'pfx-span': "`prefix` is the prefix-sum list of some `xs`: `prefix[i]` is the sum of `xs[:i]`. Write `span_sum(prefix, lo, hi)`: the sum of `xs[lo:hi]`, without seeing `xs`. No loop.",

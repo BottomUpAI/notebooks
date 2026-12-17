@@ -126,36 +126,9 @@
   "rating": 2
  },
  {
-  "front": "Write `mirror_fill(xs)`: in place, copy each left item over its partner on the right, so `xs` reads the same both ways (`[1, 2, 3, 4]` becomes `[1, 2, 2, 1]`).",
-  "setup": "",
-  "solution": "# lo, hi = the ends of the part not yet done: every pair outside [lo, hi] matches, and the left items are unchanged; start at 0 and len(xs) - 1\ndef mirror_fill(xs):\n    lo, hi = 0, len(xs) - 1\n    while lo < hi:\n        xs[hi] = xs[lo]\n        lo += 1\n        hi -= 1",
-  "tests": "xs = [1, 2, 3, 4]\nmirror_fill(xs)\nassert xs == [1, 2, 2, 1]\n\nxs = [1, 2, 3, 4, 5]\nmirror_fill(xs)\nassert xs == [1, 2, 3, 2, 1]\n\nxs = []\nmirror_fill(xs)\nassert xs == []\n\nassert mirror_fill([1]) is None\n\nagainst(lambda xs: (mirror_fill(xs), xs), lambda xs: (None, xs[:(len(xs) + 1) // 2] + xs[:len(xs) // 2][::-1]), lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
-  "notes": "Reversal with the swap replaced by a one-way copy: the loop is the same. No clean Pythonic form; the slice version needs the same index arithmetic the loop does.",
-  "source": "dsa/arrays/05-two-pointers",
-  "ex": "rev-fill",
-  "tags": [
-   "dsa",
-   "arrays",
-   "two-pointers",
-   "atom::in-place-reversal",
-   "src::notebook-exercise"
-  ],
-  "spec": {
-   "sig": "mirror_fill(xs: list[int]) -> None",
-   "where": [
-    "0 <= len(xs) <= 10",
-    "-10 <= xs[i] <= 10"
-   ],
-   "in_place": [
-    "xs"
-   ]
-  },
-  "rating": 2
- },
- {
   "front": "Write `has_pair_sum(xs, t)`: whether two items at different indices sum to `t`.",
   "setup": "",
-  "solution": "# lo, hi = the ends of the indices still in play: no pair using an index outside [lo, hi] sums to t; start at 0 and len(xs) - 1\n# s < t: xs[lo] plus anything in [lo, hi] is at most s, so lo is settled\n# s > t: xs[hi] plus anything in [lo, hi] is at least s, so hi is settled\ndef has_pair_sum(xs, t):\n    lo, hi = 0, len(xs) - 1\n    while lo < hi:\n        s = xs[lo] + xs[hi]\n        if s == t:\n            return True\n        if s < t:\n            lo += 1\n        else:\n            hi -= 1\n    return False",
+  "solution": "# meaning: no pair using an index outside [lo, hi] sums to t\n# start: lo, hi = 0, len(xs) - 1; nothing is outside\n# step: if s < t, xs[lo] plus anything in [lo, hi] is at most s < t, so lo is settled: lo += 1\n#       if s > t, xs[hi] plus anything in [lo, hi] is at least s > t, so hi is settled: hi -= 1\n# exit: lo >= hi, so fewer than two indices are left, and no pair is either\ndef has_pair_sum(xs, t):\n    lo, hi = 0, len(xs) - 1\n    while lo < hi:\n        s = xs[lo] + xs[hi]\n        if s == t:\n            return True\n        if s < t:\n            lo += 1\n        else:\n            hi -= 1\n    return False",
   "tests": "assert has_pair_sum([1, 3, 4, 6], 7) is True\n\nassert has_pair_sum([1, 3, 4, 6], 2) is False\n\nassert has_pair_sum([2, 2], 4) is True\n\nassert has_pair_sum([2], 4) is False\n\nassert has_pair_sum([], 0) is False\n\nagainst(has_pair_sum, lambda xs, t: any(s == t for s in (xs[i] + xs[j] for i in range(len(xs)) for j in range(i + 1, len(xs)))), lambda r: (sorted(r.randint(-9, 9) for _ in range(r.randint(0, 8))), r.randint(-12, 12)))",
   "notes": "No clean Pythonic form: checking every pair is one line, but it's O(n²), and it throws away the sortedness that makes this O(n).",
   "source": "dsa/arrays/05-two-pointers",
@@ -181,7 +154,7 @@
  {
   "front": "Write `best_under(xs, t)`: the largest sum of two items at different indices that's at most `t`, or `None` if no pair qualifies.",
   "setup": "",
-  "solution": "# lo, hi = the ends of the indices still in play; start at 0 and len(xs) - 1\n# best = largest qualifying sum among pairs using an index outside [lo, hi]; None while there are none\n# s <= t: xs[hi] is lo's largest partner left, so s is lo's best and lo is settled\n# s > t: xs[hi] plus anything in [lo, hi] is at least s, so hi is settled\ndef best_under(xs, t):\n    best = None\n    lo, hi = 0, len(xs) - 1\n    while lo < hi:\n        s = xs[lo] + xs[hi]\n        if s <= t:\n            if best is None or s > best:\n                best = s\n            lo += 1\n        else:\n            hi -= 1\n    return best",
+  "solution": "# meaning: best is the largest qualifying sum among pairs using an index outside [lo, hi] (None if none)\n# start: lo, hi = 0, len(xs) - 1; nothing is outside, and best is None\n# step: if s <= t, xs[hi] is lo's largest partner left, so s is lo's best: keep the larger, lo += 1\n#       if s > t, xs[hi] plus anything in [lo, hi] is at least s > t: hi -= 1\n# exit: lo >= hi, so no pair is left, and best covers them all\ndef best_under(xs, t):\n    best = None\n    lo, hi = 0, len(xs) - 1\n    while lo < hi:\n        s = xs[lo] + xs[hi]\n        if s <= t:\n            if best is None or s > best:\n                best = s\n            lo += 1\n        else:\n            hi -= 1\n    return best",
   "tests": "assert best_under([1, 3, 4, 6], 8) == 7\n\nassert best_under([1, 3, 4, 6], 7) == 7\n\nassert best_under([1, 3, 4, 6], 3) is None\n\nassert best_under([5], 9) is None\n\nagainst(best_under, lambda xs, t: max((s for s in (xs[i] + xs[j] for i in range(len(xs)) for j in range(i + 1, len(xs))) if s <= t), default=None), lambda r: (sorted(r.randint(-9, 9) for _ in range(r.randint(0, 8))), r.randint(-12, 12)))",
   "notes": "Same movement as has_pair_sum; what changes is what the step carries. The s <= t branch settles lo because nothing larger than xs[hi] is left for it.",
   "source": "dsa/arrays/05-two-pointers",
@@ -207,7 +180,7 @@
  {
   "front": "Write `count_pairs_under(xs, t)`: how many pairs of indices `i < j` with `xs[i] + xs[j] < t`.",
   "setup": "",
-  "solution": "# lo, hi = the ends of the indices still in play; start at 0 and len(xs) - 1\n# n = how many qualifying pairs use an index outside [lo, hi]; starts at 0\n# s < t: xs[lo] works with every index in (lo, hi], which is hi - lo pairs, and lo is settled\n# otherwise: xs[hi] plus anything in [lo, hi) is at least s, so hi is settled\ndef count_pairs_under(xs, t):\n    n = 0\n    lo, hi = 0, len(xs) - 1\n    while lo < hi:\n        if xs[lo] + xs[hi] < t:\n            n += hi - lo\n            lo += 1\n        else:\n            hi -= 1\n    return n",
+  "solution": "# meaning: n counts the qualifying pairs that use an index outside [lo, hi]\n# start: lo, hi = 0, len(xs) - 1; nothing is outside, and n = 0\n# step: if s < t, xs[lo] works with every index in (lo, hi], since none is bigger than xs[hi]:\n#       that's hi - lo pairs, and lo is settled: lo += 1\n#       otherwise xs[hi] plus anything in [lo, hi) is at least s >= t, so hi is settled: hi -= 1\n# exit: lo >= hi, so no pair is left, and n counts them all\ndef count_pairs_under(xs, t):\n    n = 0\n    lo, hi = 0, len(xs) - 1\n    while lo < hi:\n        if xs[lo] + xs[hi] < t:\n            n += hi - lo\n            lo += 1\n        else:\n            hi -= 1\n    return n",
   "tests": "assert count_pairs_under([1, 2, 3, 4], 6) == 4\n\nassert count_pairs_under([1, 2, 3, 4], 3) == 0\n\nassert count_pairs_under([0, 0, 0], 1) == 3\n\nassert count_pairs_under([], 5) == 0\n\nagainst(count_pairs_under, lambda xs, t: sum(s < t for s in (xs[i] + xs[j] for i in range(len(xs)) for j in range(i + 1, len(xs)))), lambda r: (sorted(r.randint(-9, 9) for _ in range(r.randint(0, 8))), r.randint(-12, 12)))",
   "notes": "hi - lo is the length of the half-open range (lo, hi], written [lo + 1, hi + 1): one subtraction, no + 1. One step settles a whole batch of pairs, which is why this is O(n) and not O(n²).",
   "source": "dsa/arrays/05-two-pointers",

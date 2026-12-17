@@ -48,55 +48,6 @@
   }
  },
  {
-  "front": "`reverse_part(xs, lo, hi)` is given: it reverses the half-open stretch `xs[lo:hi]` in place and leaves the rest alone. Write `reverse_chunks(xs, k)`: in place, reverse the first `k` items, then the next `k`, and so on. The last chunk may be short, and it is reversed too. `[1, 2, 3, 4, 5]` with `k = 2` becomes `[2, 1, 4, 3, 5]`.",
-  "setup": "def reverse_part(xs, lo, hi):\n    i, j = lo, hi - 1\n    while i < j:\n        xs[i], xs[j] = xs[j], xs[i]\n        i += 1\n        j -= 1",
-  "solution": "# lo = index where the current chunk starts: 0, k, 2k, ...\n# the chunk is xs[lo:min(lo + k, n)]: k items, or the ones that are left when fewer than k remain\ndef reverse_chunks(xs, k):\n    n = len(xs)\n    lo = 0\n    while lo < n:\n        reverse_part(xs, lo, min(lo + k, n))\n        lo += k",
-  "tests": "xs = [1, 2, 3, 4, 5]\nreverse_chunks(xs, 2)\nassert xs == [2, 1, 4, 3, 5]\n\nxs = [1, 2, 3, 4, 5, 6]\nreverse_chunks(xs, 3)\nassert xs == [3, 2, 1, 6, 5, 4]\n\nxs = [1, 2, 3, 4, 5]\nreverse_chunks(xs, 3)\nassert xs == [3, 2, 1, 5, 4]\n\nxs = [1, 2, 3]\nreverse_chunks(xs, 1)\nassert xs == [1, 2, 3]\n\nxs = [1, 2, 3]\nreverse_chunks(xs, 5)\nassert xs == [3, 2, 1]\n\nxs = []\nreverse_chunks(xs, 2)\nassert xs == []\n\nassert reverse_chunks([1, 2, 3], 2) is None\n\nagainst(lambda xs, k: (reverse_chunks(xs, k), xs), lambda xs, k: (None, [x for lo in range(0, len(xs), k) for x in xs[lo:lo + k][::-1]]), lambda r: ([r.randint(0, 9) for _ in range(r.randint(0, 9))], r.randint(1, 5)))",
-  "pythonic": "def reverse_chunks(xs, k):\n    for lo in range(0, len(xs), k):\n        reverse_part(xs, lo, min(lo + k, len(xs)))",
-  "notes": "With half-open stretches each chunk ends where the next one starts, so `lo + k` is both. The one place the list's end matters is the last chunk, and `min(lo + k, n)` says so once.",
-  "source": "dsa/arrays/10-triple-reversal",
-  "tags": [
-   "dsa",
-   "arrays",
-   "triple-reversal",
-   "atom::reverse-blocks"
-  ],
-  "variants": [
-   {
-    "front": "`reverse_part(xs, lo, hi)` is given: it reverses the half-open stretch `xs[lo:hi]` in place and leaves the rest alone. A deck of cards is dealt into piles of `k`, and each pile is turned over and put back where it came from. The last pile may have fewer than `k` cards. `deck` holds the cards in order. Write `reverse_chunks(deck, k)` to make that change.",
-    "setup": "def reverse_part(xs, lo, hi):\n    i, j = lo, hi - 1\n    while i < j:\n        xs[i], xs[j] = xs[j], xs[i]\n        i += 1\n        j -= 1\n\ndeck = [\"A\", \"2\", \"3\", \"4\", \"5\", \"6\", \"7\"]",
-    "tests": "reverse_chunks(deck, 3)\nassert deck == [\"3\", \"2\", \"A\", \"6\", \"5\", \"4\", \"7\"]\n\nreverse_chunks(deck, 4)\nassert deck == [\"4\", \"3\", \"2\", \"A\", \"7\", \"6\", \"5\"]\n\nreverse_chunks(deck, 7)\nassert deck == [\"7\", \"6\", \"5\", \"4\", \"3\", \"2\", \"A\"]\n\nreverse_chunks(deck, 1)\nassert deck == [\"A\", \"2\", \"3\", \"4\", \"5\", \"6\", \"7\"]\n\none = [\"A\"]\nreverse_chunks(one, 3)\nassert one == [\"A\"]",
-    "spec": {
-     "sig": "reverse_chunks(deck: list[str], k: int) -> None",
-     "where": [
-      "1 <= len(deck) <= 10",
-      "1 <= k <= 10"
-     ],
-     "in_place": [
-      "deck"
-     ]
-    }
-   },
-   {
-    "front": "`reverse_part(xs, lo, hi)` is given: it reverses the half-open stretch `xs[lo:hi]` in place and leaves the rest alone. Write `reverse_chunks(xs, k)`: in place, for every `lo` in `0, k, 2k, ...` below `len(xs)`, reverse the stretch `xs[lo:lo + k]`, cut short at the end of the list. No slicing and no second list.",
-    "setup": "def reverse_part(xs, lo, hi):\n    i, j = lo, hi - 1\n    while i < j:\n        xs[i], xs[j] = xs[j], xs[i]\n        i += 1\n        j -= 1",
-    "tests": "xs = [0, 1, 2, 3]\nreverse_chunks(xs, 2)\nassert xs == [1, 0, 3, 2]\n\nxs = [0, 1, 2, 3]\nreverse_chunks(xs, 4)\nassert xs == [3, 2, 1, 0]\n\nxs = [0, 1, 2, 3, 4, 5, 6]\nreverse_chunks(xs, 5)\nassert xs == [4, 3, 2, 1, 0, 6, 5]\n\nxs = [7]\nreverse_chunks(xs, 3)\nassert xs == [7]\n\nxs = []\nreverse_chunks(xs, 2)\nassert xs == []"
-   }
-  ],
-  "rating": 2,
-  "spec": {
-   "sig": "reverse_chunks(xs: list[int], k: int) -> None",
-   "where": [
-    "0 <= len(xs) <= 10",
-    "0 <= xs[i] <= 10",
-    "1 <= k <= 5"
-   ],
-   "in_place": [
-    "xs"
-   ]
-  }
- },
- {
   "front": "`reverse_part(xs, lo, hi)` is given: it reverses the half-open stretch `xs[lo:hi]` in place and leaves the rest alone. Write `rotate_part(xs, lo, hi, k)`: in place, rotate only the half-open stretch `xs[lo:hi]` right by `k`, with three reversals. The rest of `xs` is left alone. `[1, 2, 3, 4, 5, 6]` with `lo = 1`, `hi = 5`, `k = 1` becomes `[1, 5, 2, 3, 4, 6]`.",
   "setup": "def reverse_part(xs, lo, hi):\n    i, j = lo, hi - 1\n    while i < j:\n        xs[i], xs[j] = xs[j], xs[i]\n        i += 1\n        j -= 1",
   "solution": "# m = hi - lo: how many items the stretch has\n# k = how many items move from the back of the stretch to its front, wrapped so 0 <= k < m\n# after reversing xs[lo:hi]: xs[lo:lo + k] = the stretch's old last k items, backwards\n#                            xs[lo + k:hi] = its old first m - k items, backwards\ndef rotate_part(xs, lo, hi, k):\n    m = hi - lo\n    if m == 0:\n        return\n    k %= m\n    reverse_part(xs, lo, hi)\n    reverse_part(xs, lo, lo + k)\n    reverse_part(xs, lo + k, hi)",
