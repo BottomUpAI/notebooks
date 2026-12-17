@@ -6,6 +6,7 @@
   "tests": "assert tallest_upto([3, 0, 2], 1) == 3\nassert tallest_upto([3, 0, 2], 0) == 3\nassert tallest_upto([1, 4, 2, 5], 2) == 4\nassert tallest_upto([1, 4, 2, 5], 3) == 5\nassert tallest_upto([2, 7], 0) == 2\nassert tallest_upto([0, 0], 1) == 0\nassert tallest_upto([6], 0) == 6\n\nassert unchanged(tallest_upto, [1, 5, 2], 1) == 5\n\nagainst(tallest_upto, lambda hs, i: max(hs[:i + 1]), lambda r: (lambda hs: (hs, r.randrange(len(hs))))([r.randint(0, 6) for _ in range(r.randint(1, 9))]))",
   "notes": "The Pythonic form fits because the stretch is one slice, and it is never empty: it always holds position `i`. `[2, 7]` at `i = 0` is the case that catches a loop that reads one wall too many.",
   "source": "dsa/arrays/13-maxima-both-ends",
+  "ex": "side-left",
   "tags": [
    "dsa",
    "arrays",
@@ -34,6 +35,7 @@
   "tests": "assert tallest_from([3, 0, 2], 1) == 2\nassert tallest_from([3, 0, 2], 0) == 3\nassert tallest_from([3, 0, 2], 2) == 2\nassert tallest_from([1, 4, 2, 5], 1) == 5\nassert tallest_from([7, 2], 1) == 2\nassert tallest_from([0, 0], 0) == 0\nassert tallest_from([6], 0) == 6\n\nassert unchanged(tallest_from, [1, 5, 2], 1) == 5\n\nagainst(tallest_from, lambda hs, i: max(hs[i:]), lambda r: (lambda hs: (hs, r.randrange(len(hs))))([r.randint(0, 6) for _ in range(r.randint(1, 9))]))",
   "notes": "The range starts at `i`, not `i + 1`, because the position counts on both sides. `[7, 2]` at `i = 1` is the case that catches a range that starts one position early.",
   "source": "dsa/arrays/13-maxima-both-ends",
+  "ex": "side-right",
   "tags": [
    "dsa",
    "arrays",
@@ -62,6 +64,7 @@
   "tests": "assert level_at([3, 0, 2], 1) == 2\nassert level_at([3, 0, 2], 0) == 3\nassert level_at([3, 0, 2], 2) == 2\nassert level_at([2, 0, 3], 1) == 2\nassert level_at([1, 4, 2, 5], 2) == 4\nassert level_at([1, 2, 3], 1) == 2\nassert level_at([5], 0) == 5\n\nassert unchanged(level_at, [3, 0, 2], 1) == 2\n\nagainst(level_at, _want_level, lambda r: (lambda hs: (hs, r.randrange(len(hs))))([r.randint(0, 6) for _ in range(r.randint(1, 9))]))",
   "notes": "The Pythonic form fits: the answer is the smaller of two values, which is what `min` is for. `[1, 2, 3]` is the case to keep: every level there is the wall's own height, because nothing to the left is taller.",
   "source": "dsa/arrays/13-maxima-both-ends",
+  "ex": "side-level",
   "tags": [
    "dsa",
    "arrays",
@@ -90,6 +93,7 @@
   "tests": "assert water_at([3, 0, 2], 1) == 2\nassert water_at([3, 0, 2], 0) == 0\nassert water_at([3, 0, 2], 2) == 0\nassert water_at([4, 1, 0, 3], 1) == 2\nassert water_at([4, 1, 0, 3], 2) == 3\nassert water_at([1, 2, 3], 1) == 0\nassert water_at([5], 0) == 0\n\nassert unchanged(water_at, [3, 0, 2], 1) == 2\n\nagainst(water_at, lambda hs, i: _want_level(hs, i) - hs[i], lambda r: (lambda hs: (hs, r.randrange(len(hs))))([r.randint(0, 6) for _ in range(r.randint(1, 9))]))",
   "notes": "There is no shorter form: it is one subtraction. The water is 0 wherever the wall is the tallest on one of its sides, and that includes both ends of the row.",
   "source": "dsa/arrays/13-maxima-both-ends",
+  "ex": "plain-at",
   "tags": [
    "dsa",
    "arrays",
@@ -117,6 +121,7 @@
   "tests": "assert trapped_plain([3, 0, 2]) == 2\nassert trapped_plain([4, 1, 0, 3]) == 5\nassert trapped_plain([2, 0, 2, 0, 2]) == 4\nassert trapped_plain([0, 1, 0, 2, 1, 0, 1, 3]) == 5\nassert trapped_plain([1, 2, 3]) == 0\nassert trapped_plain([3, 2, 1]) == 0\nassert trapped_plain([5, 5]) == 0\nassert trapped_plain([7]) == 0\nassert trapped_plain([]) == 0\n\nassert unchanged(trapped_plain, [3, 0, 2]) == 2\n\nagainst(trapped_plain, _want_trapped, lambda r: ([r.randint(0, 6) for _ in range(r.randint(0, 9))],))",
   "notes": "The Pythonic form fits: the total is a sum of one value per position. Both forms read the row again for every position, and section 3 removes that.",
   "source": "dsa/arrays/13-maxima-both-ends",
+  "ex": "plain-total",
   "tags": [
    "dsa",
    "arrays",
@@ -141,6 +146,7 @@
   "tests": "assert left_tallest([3, 0, 2]) == [3, 3, 3]\nassert left_tallest([1, 4, 2, 5]) == [1, 4, 4, 5]\nassert left_tallest([5, 4, 3]) == [5, 5, 5]\nassert left_tallest([0, 0, 1]) == [0, 0, 1]\nassert left_tallest([6]) == [6]\nassert left_tallest([]) == []\n\nassert unchanged(left_tallest, [1, 5, 2]) == [1, 5, 5]\n\nhs = [2]\nassert left_tallest(hs) is not hs\n\nagainst(left_tallest, lambda hs: [max(hs[:i + 1]) for i in range(len(hs))], lambda r: ([r.randint(0, 6) for _ in range(r.randint(0, 9))],))",
   "notes": "The Pythonic form fits because `accumulate` carries one value along the list and keeps every step, which is what the loop does. The compare comes before the write, so `out[i]` includes wall `i` itself.",
   "source": "dsa/arrays/13-maxima-both-ends",
+  "ex": "lists-left",
   "tags": [
    "dsa",
    "arrays",
@@ -165,6 +171,7 @@
   "tests": "assert right_tallest([3, 0, 2]) == [3, 2, 2]\nassert right_tallest([1, 4, 2, 5]) == [5, 5, 5, 5]\nassert right_tallest([5, 4, 3]) == [5, 4, 3]\nassert right_tallest([1, 0, 0]) == [1, 0, 0]\nassert right_tallest([6]) == [6]\nassert right_tallest([]) == []\n\nassert unchanged(right_tallest, [1, 5, 2]) == [5, 5, 2]\n\nhs = [2]\nassert right_tallest(hs) is not hs\n\nagainst(right_tallest, lambda hs: [max(hs[i:]) for i in range(len(hs))], lambda r: ([r.randint(0, 6) for _ in range(r.randint(0, 9))],))",
   "notes": "The Pythonic form reverses twice: once to read from the right, and once to put the answers back in position order. `[5, 4, 3]` is the case that catches a pass that still runs from the left.",
   "source": "dsa/arrays/13-maxima-both-ends",
+  "ex": "lists-right",
   "tags": [
    "dsa",
    "arrays",
@@ -189,6 +196,7 @@
   "tests": "assert levels([3, 0, 2]) == [3, 2, 2]\nassert levels([4, 1, 0, 3]) == [4, 3, 3, 3]\nassert levels([2, 0, 2, 0, 2]) == [2, 2, 2, 2, 2]\nassert levels([1, 2, 3]) == [1, 2, 3]\nassert levels([3, 2, 1]) == [3, 2, 1]\nassert levels([6]) == [6]\nassert levels([]) == []\n\nassert unchanged(levels, [3, 0, 2]) == [3, 2, 2]\n\nagainst(levels, lambda hs: [_want_level(hs, i) for i in range(len(hs))], lambda r: ([r.randint(0, 6) for _ in range(r.randint(0, 9))],))",
   "notes": "The Pythonic form fits: each slot depends on one item from each list, and `zip` reads them side by side. A row that only rises or only falls has every level equal to its own wall, so it holds no water.",
   "source": "dsa/arrays/13-maxima-both-ends",
+  "ex": "lists-levels",
   "tags": [
    "dsa",
    "arrays",
@@ -213,6 +221,7 @@
   "tests": "assert trapped_lists([3, 0, 2]) == 2\nassert trapped_lists([4, 1, 0, 3]) == 5\nassert trapped_lists([2, 0, 2, 0, 2]) == 4\nassert trapped_lists([0, 1, 0, 2, 1, 0, 1, 3]) == 5\nassert trapped_lists([1, 2, 3]) == 0\nassert trapped_lists([3, 2, 1]) == 0\nassert trapped_lists([7]) == 0\nassert trapped_lists([]) == 0\n\nassert unchanged(trapped_lists, [3, 0, 2]) == 2\n\nagainst(trapped_lists, _want_trapped, lambda r: ([r.randint(0, 6) for _ in range(r.randint(0, 9))],))",
   "notes": "The Pythonic form fits: it is a sum over two lists read side by side. The reading is down from `n` passes to a few, and the cost has moved into room for the lists.",
   "source": "dsa/arrays/13-maxima-both-ends",
+  "ex": "lists-total",
   "tags": [
    "dsa",
    "arrays",
@@ -237,6 +246,7 @@
   "tests": "assert tallest_by_ends([3, 0, 2]) == 3\nassert tallest_by_ends([1, 4, 2, 5]) == 5\nassert tallest_by_ends([5, 1, 1]) == 5\nassert tallest_by_ends([1, 1, 5]) == 5\nassert tallest_by_ends([2, 6, 2]) == 6\nassert tallest_by_ends([0, 0]) == 0\nassert tallest_by_ends([4]) == 4\nassert tallest_by_ends([]) == 0\n\nassert unchanged(tallest_by_ends, [1, 5, 2]) == 5\n\nagainst(tallest_by_ends, lambda hs: max(hs, default=0), lambda r: ([r.randint(0, 6) for _ in range(r.randint(0, 9))],))",
   "notes": "No clean Pythonic form for the walk: which end moves depends on values carried between passes. `max(heights, default=0)` gives the same number, and the point here is the walk. The loop ends when `lo == hi`, so the two read groups cover the whole row and every wall is in `left` or `right`.",
   "source": "dsa/arrays/13-maxima-both-ends",
+  "ex": "ends-walk",
   "tags": [
    "dsa",
    "arrays",
@@ -260,6 +270,7 @@
   "tests": "assert levels_by_ends([3, 0, 2]) == [3, 2, 2]\nassert levels_by_ends([4, 1, 0, 3]) == [4, 3, 3, 3]\nassert levels_by_ends([2, 0, 3]) == [2, 2, 3]\nassert levels_by_ends([2, 0, 2, 0, 2]) == [2, 2, 2, 2, 2]\nassert levels_by_ends([1, 2, 3]) == [1, 2, 3]\nassert levels_by_ends([3, 2, 1]) == [3, 2, 1]\nassert levels_by_ends([1, 5, 1]) == [1, 5, 1]\nassert levels_by_ends([6]) == [6]\nassert levels_by_ends([]) == []\n\nassert unchanged(levels_by_ends, [3, 0, 2]) == [3, 2, 2]\n\nagainst(levels_by_ends, lambda hs: [_want_level(hs, i) for i in range(len(hs))], lambda r: ([r.randint(0, 6) for _ in range(r.randint(0, 9))],))",
   "notes": "No clean Pythonic form: the order the slots are filled in depends on the carried values. The write uses the carried max *after* its update, because the level includes the position's own wall. `[2, 0, 3]` is the case that catches the rule turned around: with the larger side moving, the middle slot gets 3.",
   "source": "dsa/arrays/13-maxima-both-ends",
+  "ex": "ends-levels",
   "tags": [
    "dsa",
    "arrays",
@@ -283,6 +294,7 @@
   "tests": "assert trapped([3, 0, 2]) == 2\nassert trapped([2, 0, 3]) == 2\nassert trapped([4, 1, 0, 3]) == 5\nassert trapped([2, 0, 2, 0, 2]) == 4\nassert trapped([0, 1, 0, 2, 1, 0, 1, 3]) == 5\nassert trapped([5, 0, 0, 1, 0, 5]) == 19\nassert trapped([1, 2, 3]) == 0\nassert trapped([3, 2, 1]) == 0\nassert trapped([1, 5, 1]) == 0\nassert trapped([5, 5]) == 0\nassert trapped([7]) == 0\nassert trapped([]) == 0\n\nassert unchanged(trapped, [3, 0, 2]) == 2\n\nagainst(trapped, _want_trapped, lambda r: ([r.randint(0, 6) for _ in range(r.randint(0, 9))],))",
   "notes": "No clean Pythonic form: one pass, with four values carried between passes. `[2, 0, 3]` and `[3, 0, 2]` together catch a rule that moves the wrong side. `[1, 5, 1]` catches a subtraction taken before the update, which comes out negative there.",
   "source": "dsa/arrays/13-maxima-both-ends",
+  "ex": "pass-total",
   "tags": [
    "dsa",
    "arrays",
@@ -306,6 +318,7 @@
   "tests": "assert deepest([4, 1, 0, 3]) == 3\nassert deepest([3, 0, 2]) == 2\nassert deepest([2, 0, 3]) == 2\nassert deepest([2, 0, 2, 1, 2]) == 2\nassert deepest([5, 0, 0, 1, 0, 5]) == 5\nassert deepest([1, 2, 3]) == 0\nassert deepest([1, 5, 1]) == 0\nassert deepest([7]) == 0\nassert deepest([]) == 0\n\nassert unchanged(deepest, [3, 0, 2]) == 2\n\nagainst(deepest, lambda hs: max([_want_level(hs, i) - hs[i] for i in range(len(hs))], default=0), lambda r: ([r.randint(0, 6) for _ in range(r.randint(0, 9))],))",
   "notes": "No clean Pythonic form, for the same reason as `trapped`. Water is never negative, so 0 is a safe start for `best`, and it is also the right answer for a row that holds nothing.",
   "source": "dsa/arrays/13-maxima-both-ends",
+  "ex": "pass-deepest",
   "tags": [
    "dsa",
    "arrays",
@@ -329,6 +342,7 @@
   "tests": "assert wet_count([4, 1, 0, 3]) == 2\nassert wet_count([2, 0, 2, 0, 2]) == 2\nassert wet_count([3, 0, 2]) == 1\nassert wet_count([2, 0, 3]) == 1\nassert wet_count([5, 0, 0, 1, 0, 5]) == 4\nassert wet_count([1, 2, 3]) == 0\nassert wet_count([1, 5, 1]) == 0\nassert wet_count([7]) == 0\nassert wet_count([]) == 0\n\nassert unchanged(wet_count, [3, 0, 2]) == 1\n\nagainst(wet_count, lambda hs: sum(_want_level(hs, i) > hs[i] for i in range(len(hs))), lambda r: ([r.randint(0, 6) for _ in range(r.randint(0, 9))],))",
   "notes": "No clean Pythonic form. A position is wet exactly when its level is above its own wall, so the test is a strict `>`. A wall that just became the tallest on its side is level with itself and counts for nothing.",
   "source": "dsa/arrays/13-maxima-both-ends",
+  "ex": "pass-wet",
   "tags": [
    "dsa",
    "arrays",
@@ -352,6 +366,7 @@
   "tests": "assert level_near([5, 0, 0, 1, 0, 5], 2, 1) == 0\nassert level_near([5, 0, 0, 1, 0, 5], 2, 2) == 1\nassert level_near([5, 0, 0, 1, 0, 5], 2, 3) == 5\nassert level_near([5, 0, 0, 1, 0, 5], 4, 1) == 1\nassert level_near([3, 0, 2], 1, 1) == 2\nassert level_near([3, 0, 2], 1, 0) == 0\nassert level_near([3, 0, 2], 0, 5) == 3\nassert level_near([0, 3, 4], 0, 1) == 0\nassert level_near([6], 0, 2) == 6\n\nassert unchanged(level_near, [3, 0, 2], 1, 1) == 2\n\nagainst(level_near, _want_near, lambda r: (lambda hs: (hs, r.randrange(len(hs)), r.randint(0, 4)))([r.randint(0, 6) for _ in range(r.randint(1, 9))]))",
   "notes": "The Pythonic form fits because each side is one slice. A slice forgives a stop past the end, but not a negative start, so the left one keeps its `max(i - k, 0)`. `[0, 3, 4]` at `i = 0` with `k = 1` is the case that catches a start below 0: it reads the 4 at the far end as a left wall.",
   "source": "dsa/arrays/13-maxima-both-ends",
+  "ex": "near-level",
   "tags": [
    "dsa",
    "arrays",
@@ -381,6 +396,7 @@
   "tests": "assert trapped_near([5, 0, 0, 1, 0, 5], 1) == 1\nassert trapped_near([5, 0, 0, 1, 0, 5], 2) == 3\nassert trapped_near([5, 0, 0, 1, 0, 5], 5) == 19\nassert trapped_near([3, 0, 2], 1) == 2\nassert trapped_near([3, 0, 2], 0) == 0\nassert trapped_near([1, 2, 3], 2) == 0\nassert trapped_near([7], 3) == 0\nassert trapped_near([], 2) == 0\n\nassert unchanged(trapped_near, [3, 0, 2], 1) == 2\n\nagainst(trapped_near, lambda hs, k: sum(_want_near(hs, i, k) - hs[i] for i in range(len(hs))), lambda r: ([r.randint(0, 6) for _ in range(r.randint(0, 9))], r.randint(0, 4)))",
   "notes": "The Pythonic form fits: a sum of one value per position. Each position reads up to `2 * k + 1` walls, so the cost grows with `k`. Doing better needs something that can forget a wall, and that comes later, with the monotonic stack.",
   "source": "dsa/arrays/13-maxima-both-ends",
+  "ex": "near-total",
   "tags": [
    "dsa",
    "arrays",

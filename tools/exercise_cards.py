@@ -133,7 +133,7 @@ for f in sorted(glob.glob('arrays/ex*.py')):
             setup=(code_only(m.EXERCISES[r].solution)+("\n\n"+setup if setup else "")).strip()
         if re.search(r"\babove\b(?! `)|this time|again\b|as in 0|One thing|Same ", front) and nn!='01': left.append((k,front))
         c={"front":front,"setup":setup,"solution":e.solution,"tests":e.tests,"notes":e.notes or "","source":"dsa/"+nb,   # the Source the cards already carry in Anki; card_rewrites matches on it
-          
+           "ex":k,   # the exercise's stable name: push tags the note with it, and the drill links to it (tools/card_links.py)
            "tags":["dsa","arrays",topic,"atom::"+m.ATOMS[secs.index(e.section)],"src::notebook-exercise"]}
         if e.pythonic: c["pythonic"]=e.pythonic
         if e.spec: c["spec"]=e.spec   # the given block (tools/dsa_spec.py)

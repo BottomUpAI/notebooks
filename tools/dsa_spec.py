@@ -519,6 +519,22 @@ def _history(path: str, depth: int = 30) -> list[list]:
     return out
 
 
+def _push_ex_tag(note: dict, ex: str, dry_run: bool) -> int:
+    """Give the note the `ex::<name>` tag its card's `ex` field names (tools/card_links.py reads
+    it to link the card to its exercise), dropping any other. 1 if the note changed, else 0."""
+    import exec_cards
+    from card_links import EX_TAG
+    have = {t for t in note.get("tags", []) if t.startswith(EX_TAG)}
+    want = {EX_TAG + ex} if ex else set()
+    if not ex or have == want:          # a card without `ex` leaves the note's tags alone
+        return 0
+    if not dry_run:
+        if have - want:
+            exec_cards.anki("removeTags", notes=[note["noteId"]], tags=" ".join(sorted(have - want)))
+        exec_cards.anki("addTags", notes=[note["noteId"]], tags=EX_TAG + ex)
+    return 1
+
+
 def push(paths: list[str], dry_run: bool = False) -> int:
     """Bring the Anki notes of these cards up to date with their blocks (Anki open).
     A note is found by its Front: the prose alone (before it had a block) or with any block,
@@ -532,7 +548,7 @@ def push(paths: list[str], dry_run: bool = False) -> int:
         text = exec_cards.decode(n["fields"]["Front"]["value"])
         prose = text.split(FENCE + "\n\n", 1)[1] if text.startswith(FENCE) and FENCE + "\n\n" in text else text
         by_prose.setdefault(prose, []).append(n)
-    changed = missing = 0
+    changed = missing = tagged = 0
     for path in paths:
         history = _history(path)
         for i, c in enumerate(json.load(open(path))):
@@ -549,6 +565,7 @@ def push(paths: list[str], dry_run: bool = False) -> int:
                 missing += 1
                 continue
             n = notes[0]
+            tagged += _push_ex_tag(n, c.get("ex", ""), dry_run)
             fields = {"Front": encode(front(c))}
             if c.get("variants"):
                 fields["Variants"] = encode(json.dumps(variants_with_fronts(c)))
@@ -557,7 +574,8 @@ def push(paths: list[str], dry_run: bool = False) -> int:
             changed += 1
             if not dry_run:
                 exec_cards.anki("updateNoteFields", note={"id": n["noteId"], "fields": fields})
-    print(f"{'Would update' if dry_run else 'Updated'} {changed} note(s); {missing} not found.")
+    print(f"{'Would update' if dry_run else 'Updated'} {changed} note(s), {'would tag' if dry_run else 'tagged'} "
+          f"{tagged} with their exercise; {missing} not found.")
     return 1 if missing else 0
 
 

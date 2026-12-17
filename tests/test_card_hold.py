@@ -51,9 +51,9 @@ def test_finished_means_every_exercise_passed(tmp_path):
 
 def test_the_real_notebooks_are_found():
     """A key names a notebook in this repository: `<subject>/<NN>`."""
-    if not (paths.REPO / "cnns" / "01-modules-to-mlp.ipynb").exists():
-        pytest.skip("cnns/01-modules-to-mlp.ipynb isn't in this checkout")
-    assert card_hold.finished("cnns/01") is True
+    if not (paths.REPO / "tensors" / "01-index-sentences.ipynb").exists():
+        pytest.skip("tensors/01 isn't in this checkout")
+    assert card_hold.finished("tensors/01") is True      # cnns/01 gained unfinished rungs on Dec 17
     assert card_hold.finished("cnns/02") is False
 
 

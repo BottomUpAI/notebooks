@@ -47,6 +47,7 @@ import random
 import re
 from dataclasses import dataclass, field, replace
 
+import card_links
 import drill_core
 import dsa_spec
 import exec_cards
@@ -290,6 +291,8 @@ def _show(kind: Kind, shown) -> None:
     under = kind.under_front(shown)
     if under:
         print("\n" + under)
+    if getattr(shown, "card_id", None):
+        card_links.show(shown.card_id)  # the notebook and exercise it came from (his ask, Dec 17)
 
 
 class Session:
@@ -358,14 +361,22 @@ class Session:
         elif r.pending is None:
             print("  (left due)")
 
-    def _reference(self) -> None:
+    def _reference(self, open_: bool = True) -> None:
+        """The card's answer and note. In Jupyter it sits under a disclosure triangle, open after a
+        miss or a give-up and closed after a first-try pass, which he rarely reads and which pushed
+        the next card down the page (his ask, Dec 17, 2026)."""
         kind, shown = self.review.kind, self.review.shown
         if kind.key in ONE_LINE:          # the kind's own: the answer, its note, and its steps drawn
             kind.show_reference(shown)
             return
-        print("\nReference:\n" + kind.reference_text(shown))
-        if kind.notes(shown):
-            print(f"\n# {kind.notes(shown)}")
+        text = kind.reference_text(shown) + (f"\n\n# {kind.notes(shown)}" if kind.notes(shown) else "")
+        if exec_cards.in_jupyter():
+            import html
+            from IPython.display import HTML, display
+            display(HTML(f"<details{' open' if open_ else ''}><summary>Reference</summary>"
+                         f"<pre style='margin: 0.4em 0 0 0'>{html.escape(text)}</pre></details>"))
+            return
+        print("\nReference:\n" + text)
 
     def _show_next(self, hold: bool = False):
         self.relearning, self.said, self.followups = False, "", []
@@ -450,7 +461,7 @@ class Session:
             print(f"{mark(True, 'Passed')} → {self._graded(r)}{offer}")
             if r.kind.pass_line(v):
                 print(r.kind.pass_line(v))
-            self._reference()
+            self._reference(open_=r.misses > 0)
         self._go_on()
         return True
 

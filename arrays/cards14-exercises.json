@@ -6,6 +6,7 @@
   "tests": "assert first_missing_plain([3, 4, -1, 1]) == 2\nassert first_missing_plain([1, 2, 3]) == 4\nassert first_missing_plain([7, 8]) == 1\nassert first_missing_plain([2, 1]) == 3\nassert first_missing_plain([1, 1]) == 2\nassert first_missing_plain([0]) == 1\nassert first_missing_plain([-5]) == 1\nassert first_missing_plain([1]) == 2\nassert first_missing_plain([]) == 1\n\nassert unchanged(first_missing_plain, [3, 4, -1, 1]) == 2\n\nagainst(first_missing_plain, _want_first, lambda r: ([r.randint(-2, 7) for _ in range(r.randint(0, 7))],))",
   "notes": "The Pythonic form fits: it is the first candidate that passes a test, which is what `next` over a generator gives. `[0]` and `[-5]` are the cases that catch a candidate that starts anywhere but 1.",
   "source": "dsa/arrays/14-index-as-hash",
+  "ex": "plain-first",
   "tags": [
    "dsa",
    "arrays",
@@ -30,6 +31,7 @@
   "tests": "assert first_missing_above([3, 4, -1, 1], 2) == 5\nassert first_missing_above([3, 4, -1, 1], 0) == 2\nassert first_missing_above([3, 4, -1, 1], -2) == 0\nassert first_missing_above([3, 4, -1, 1], 4) == 5\nassert first_missing_above([6, 7], 5) == 8\nassert first_missing_above([6, 7], 9) == 10\nassert first_missing_above([], 5) == 6\n\nassert unchanged(first_missing_above, [3, 4, -1, 1], 2) == 5\n\nagainst(first_missing_above, lambda xs, k: _want_first(xs, k + 1), lambda r: ([r.randint(-2, 7) for _ in range(r.randint(0, 7))], r.randint(-3, 6)))",
   "notes": "Only the starting value changed. \"Above `k`\" leaves `k` itself out, so the first candidate is `k + 1`, and the line for `v` says so. `[3, 4, -1, 1]` with `k = 4` is the case that catches a start at `k`.",
   "source": "dsa/arrays/14-index-as-hash",
+  "ex": "plain-above",
   "tags": [
    "dsa",
    "arrays",
@@ -55,6 +57,7 @@
   "tests": "assert home(1, 4) == 0\nassert home(4, 4) == 3\nassert home(3, 4) == 2\nassert home(5, 4) is None\nassert home(0, 4) is None\nassert home(-3, 4) is None\nassert home(1, 1) == 0\nassert home(2, 1) is None\nassert home(1, 0) is None\n\nagainst(home, lambda v, n: v - 1 if 1 <= v <= n else None, lambda r: (r.randint(-3, 9), r.randint(0, 6)))",
   "notes": "The Pythonic form asks the same question of the value: `1 <= v <= n` says exactly what `0 <= v - 1 < n` says. `home(0, 4)` is the case that catches a test with no lower bound: slot -1 is not a slot.",
   "source": "dsa/arrays/14-index-as-hash",
+  "ex": "flags-home",
   "tags": [
    "dsa",
    "arrays",
@@ -79,6 +82,7 @@
   "tests": "assert seen_flags([3, 4, -1, 1]) == [True, False, True, True]\nassert seen_flags([1, 2, 3]) == [True, True, True]\nassert seen_flags([7, 8]) == [False, False]\nassert seen_flags([1, 1]) == [True, False]\nassert seen_flags([0, 5]) == [False, False]\nassert seen_flags([2]) == [False]\nassert seen_flags([]) == []\n\nassert unchanged(seen_flags, [3, 4, -1, 1]) == [True, False, True, True]\n\nagainst(seen_flags, _want_homes, lambda r: ([r.randint(-2, 7) for _ in range(r.randint(0, 7))],))",
   "notes": "The Pythonic form uses a set, which is the general tool for \"is this value here?\" and comes later with hashing. `[0, 5]` is the case that catches a value sent to a slot it doesn't have. **Watch out!** Test `h is not None`, not `if h:`, because slot 0 is a real slot and 0 is falsy.",
   "source": "dsa/arrays/14-index-as-hash",
+  "ex": "flags-seen",
   "tags": [
    "dsa",
    "arrays",
@@ -103,6 +107,7 @@
   "tests": "assert first_missing_flags([3, 4, -1, 1]) == 2\nassert first_missing_flags([1, 2, 3]) == 4\nassert first_missing_flags([7, 8]) == 1\nassert first_missing_flags([2, 1]) == 3\nassert first_missing_flags([1, 1]) == 2\nassert first_missing_flags([0]) == 1\nassert first_missing_flags([1]) == 2\nassert first_missing_flags([]) == 1\n\nassert unchanged(first_missing_flags, [3, 4, -1, 1]) == 2\n\nagainst(first_missing_flags, _want_first, lambda r: ([r.randint(-2, 7) for _ in range(r.randint(0, 7))],))",
   "notes": "The Pythonic form fits: the first slot that passes a test, with a default. Both returns come from the table. Slot `i` stands for `i + 1`, and `n` true flags say the values 1 to `n` are all present.",
   "source": "dsa/arrays/14-index-as-hash",
+  "ex": "flags-first",
   "tags": [
    "dsa",
    "arrays",
@@ -127,6 +132,7 @@
   "tests": "xs = [3, 4, -1, 1]\nassert send_home(xs, 0) is None\nassert xs == [-1, 4, 3, 1]\n\nxs = [3, 4, -1, 1]\nsend_home(xs, 1)\nassert xs == [3, 1, -1, 4]\n\nxs = [3, 4, -1, 1]\nsend_home(xs, 2)\nassert xs == [3, 4, -1, 1]\n\nxs = [3, 4, -1, 1]\nsend_home(xs, 3)\nassert xs == [1, 4, -1, 3]\n\nxs = [1, 2]\nsend_home(xs, 1)\nassert xs == [1, 2]\n\nxs = [1, 1]\nsend_home(xs, 1)\nassert xs == [1, 1]\n\nxs = [0, 1]\nsend_home(xs, 0)\nassert xs == [0, 1]\n\nxs = [7]\nsend_home(xs, 0)\nassert xs == [7]\n\nagainst(lambda xs, i: (send_home(xs, i), xs), lambda xs, i: (_want_send(xs, i), None)[1:] + (xs,), lambda r: (lambda xs: (xs, r.randrange(len(xs))))([r.randint(-2, 7) for _ in range(r.randint(1, 7))]))",
   "notes": "No Pythonic form: it is one test and one swap in place. `[3, 4, -1, 1]` at slot 1 is the case that catches a swap written without naming `h` first. `[0, 1]` at slot 0 catches a test with no lower bound, which reads slot -1 as the last item.",
   "source": "dsa/arrays/14-index-as-hash",
+  "ex": "swap-once",
   "tags": [
    "dsa",
    "arrays",
@@ -157,6 +163,7 @@
   "tests": "xs = [3, 4, -1, 1]\nassert sent_home(xs, 1) is True\nassert xs == [3, 1, -1, 4]\n\nxs = [3, 4, -1, 1]\nassert sent_home(xs, 2) is False\nassert xs == [3, 4, -1, 1]\n\nxs = [1, 2]\nassert sent_home(xs, 0) is False\nassert xs == [1, 2]\n\nxs = [1, 1]\nassert sent_home(xs, 1) is False\nassert xs == [1, 1]\n\nxs = [2, 1]\nassert sent_home(xs, 0) is True\nassert xs == [1, 2]\n\nxs = [0, 1]\nassert sent_home(xs, 0) is False\nassert xs == [0, 1]\n\nagainst(lambda xs, i: (sent_home(xs, i), xs), lambda xs, i: (_want_send(xs, i), xs), lambda r: (lambda xs: (xs, r.randrange(len(xs))))([r.randint(-2, 7) for _ in range(r.randint(1, 7))]))",
   "notes": "No Pythonic form, for the same reason. A `False` says slot `i` is settled: its value has no home, or its home already holds that value. Section 4 keeps going until that is so.",
   "source": "dsa/arrays/14-index-as-hash",
+  "ex": "swap-report",
   "tags": [
    "dsa",
    "arrays",
@@ -187,6 +194,7 @@
   "tests": "xs = [3, 4, -1, 1]\nassert settle(xs, 1) is None\nassert xs == [1, -1, 3, 4]\n\nxs = [3, 4, -1, 1]\nsettle(xs, 0)\nassert xs == [-1, 4, 3, 1]\n\nxs = [3, 4, -1, 1]\nsettle(xs, 2)\nassert xs == [3, 4, -1, 1]\n\nxs = [2, 3, 1]\nsettle(xs, 0)\nassert xs == [1, 2, 3]\n\nxs = [1, 1]\nsettle(xs, 1)\nassert xs == [1, 1]\n\nxs = [2, 2]\nsettle(xs, 0)\nassert xs == [2, 2]\n\nxs = [0, 1]\nsettle(xs, 0)\nassert xs == [0, 1]\n\nxs = [0, 1]\nsettle(xs, 1)\nassert xs == [1, 0]\n\nxs = [5]\nsettle(xs, 0)\nassert xs == [5]\n\nagainst(lambda xs, i: (settle(xs, i), xs), lambda xs, i: (_want_settle(xs, i), None)[1:] + (xs,), lambda r: (lambda xs: (xs, r.randrange(len(xs))))([r.randint(-2, 7) for _ in range(r.randint(1, 7))]))",
   "notes": "No clean Pythonic form: the swaps are in place, and how many there are depends on what comes back. `h` is worked out again after each swap because slot `i` holds a different value then. `[1, 1]` and `[2, 2]` are the cases that never finish when the test compares slots.",
   "source": "dsa/arrays/14-index-as-hash",
+  "ex": "settle-slot",
   "tags": [
    "dsa",
    "arrays",
@@ -217,6 +225,7 @@
   "tests": "xs = [3, 4, -1, 1]\nassert settle_count(xs, 1) == 3\nassert xs == [1, -1, 3, 4]\n\nxs = [3, 4, -1, 1]\nassert settle_count(xs, 0) == 1\nassert xs == [-1, 4, 3, 1]\n\nxs = [3, 4, -1, 1]\nassert settle_count(xs, 2) == 0\nassert xs == [3, 4, -1, 1]\n\nxs = [2, 3, 1]\nassert settle_count(xs, 0) == 2\nassert xs == [1, 2, 3]\n\nxs = [1, 1]\nassert settle_count(xs, 1) == 0\n\nxs = [5]\nassert settle_count(xs, 0) == 0\n\nagainst(lambda xs, i: (settle_count(xs, i), xs), lambda xs, i: (_want_settle(xs, i), xs), lambda r: (lambda xs: (xs, r.randrange(len(xs))))([r.randint(-2, 7) for _ in range(r.randint(1, 7))]))",
   "notes": "No clean Pythonic form. The count is also the number of slots that came to be at home during the call, since each swap fills exactly one. That is why it can never be more than `n`.",
   "source": "dsa/arrays/14-index-as-hash",
+  "ex": "settle-count",
   "tags": [
    "dsa",
    "arrays",
@@ -247,6 +256,7 @@
   "tests": "xs = [3, 4, -1, 1]\nassert settle_all(xs) is None\nassert _homes(xs) == [True, False, True, True]\nassert sorted(xs) == [-1, 1, 3, 4]\n\nxs = [2, 2, 5, 9]\nsettle_all(xs)\nassert _homes(xs) == [False, True, False, False]\nassert sorted(xs) == [2, 2, 5, 9]\n\nxs = [2, 3, 4, 1]\nsettle_all(xs)\nassert xs == [1, 2, 3, 4]\n\nxs = [1, 1]\nsettle_all(xs)\nassert xs == [1, 1]\n\nxs = [0, 5]\nsettle_all(xs)\nassert xs == [0, 5]\n\nxs = [4, 0, 0, 2]\nsettle_all(xs)\nassert _homes(xs) == [False, True, False, True]\nassert sorted(xs) == [0, 0, 2, 4]\n\nxs = []\nsettle_all(xs)\nassert xs == []\n\nagainst(lambda xs: (settle_all(xs), _homes(xs), sorted(xs)), lambda xs: (None, _want_homes(xs), sorted(xs)), lambda r: ([r.randint(-2, 7) for _ in range(r.randint(0, 7))],))",
   "notes": "No clean Pythonic form: every step is a swap in place. A settled slot stays settled. If it is at home it is never swapped, and if it holds a value with nowhere to go, the only thing that can replace that value is the slot's own.",
   "source": "dsa/arrays/14-index-as-hash",
+  "ex": "all-settle",
   "tags": [
    "dsa",
    "arrays",
@@ -273,6 +283,7 @@
   "tests": "assert first_away([1, 2, 5, 4]) == 2\nassert first_away([1, -1, 3, 4]) == 1\nassert first_away([1, 2, 3]) == 3\nassert first_away([2, 1]) == 0\nassert first_away([0]) == 0\nassert first_away([1]) == 1\nassert first_away([]) == 0\n\nassert unchanged(first_away, [1, 2, 5, 4]) == 2\n\nagainst(first_away, lambda xs: ([xs[i] == i + 1 for i in range(len(xs))] + [False]).index(False), lambda r: ([r.randint(-2, 7) for _ in range(r.randint(0, 7))],))",
   "notes": "The Pythonic form fits: the first position that passes a test, with a default. The return is a slot, not a value, and the default `n` is the slot just past the end.",
   "source": "dsa/arrays/14-index-as-hash",
+  "ex": "all-away",
   "tags": [
    "dsa",
    "arrays",
@@ -297,6 +308,7 @@
   "tests": "assert first_missing([3, 4, -1, 1]) == 2\nassert first_missing([1, 2, 3]) == 4\nassert first_missing([7, 8]) == 1\nassert first_missing([2, 1]) == 3\nassert first_missing([1, 1]) == 2\nassert first_missing([2, 2]) == 1\nassert first_missing([1, 2, 2, 4]) == 3\nassert first_missing([1000000000, 1]) == 2\nassert first_missing([0]) == 1\nassert first_missing([-5]) == 1\nassert first_missing([1]) == 2\nassert first_missing([]) == 1\n\nagainst(first_missing, _want_first, lambda r: ([r.randint(-2, 7) for _ in range(r.randint(0, 7))],))",
   "notes": "There is no shorter form: two calls and one addition. The `+ 1` turns a slot into the value it stands for, and it covers the all-at-home case with no extra line. `[1, 1]` and `[2, 2]` are the cases to keep: a spare copy is neither at home nor missing.",
   "source": "dsa/arrays/14-index-as-hash",
+  "ex": "all-first",
   "tags": [
    "dsa",
    "arrays",
@@ -323,6 +335,7 @@
   "tests": "assert all_missing([2, 2, 5, 9]) == [1, 3, 4]\nassert all_missing([3, 4, -1, 1]) == [2]\nassert all_missing([1, 2, 3]) == []\nassert all_missing([3, 3, 3]) == [1, 2]\nassert all_missing([1, 1]) == [2]\nassert all_missing([7]) == [1]\nassert all_missing([]) == []\n\nagainst(all_missing, lambda xs: [v for v in range(1, len(xs) + 1) if v not in xs], lambda r: ([r.randint(-2, 7) for _ in range(r.randint(0, 7))],))",
   "notes": "The Pythonic form fits: a filter over the slots, keeping the value each one stands for. The values come out in rising order because the slots are read in order.",
   "source": "dsa/arrays/14-index-as-hash",
+  "ex": "other-all",
   "tags": [
    "dsa",
    "arrays",
@@ -350,6 +363,7 @@
   "tests": "assert first_missing_zero([0, 1, 3]) == 2\nassert first_missing_zero([1, 2]) == 0\nassert first_missing_zero([0, 1, 2]) == 3\nassert first_missing_zero([2, 0, 1]) == 3\nassert first_missing_zero([0, 0]) == 1\nassert first_missing_zero([1, 1]) == 0\nassert first_missing_zero([-1, 0]) == 1\nassert first_missing_zero([5]) == 0\nassert first_missing_zero([0]) == 1\nassert first_missing_zero([]) == 0\n\nagainst(first_missing_zero, lambda xs: _want_first(xs, 0), lambda r: ([r.randint(-2, 7) for _ in range(r.randint(0, 7))],))",
   "notes": "No clean Pythonic form. Three places changed, and each one follows from the first comment line: `h` is `xs[i]`, at home is `xs[i] == i`, and the answer is the slot itself. `[1, 2]` is the case that catches the old code with 1 taken off its answer.",
   "source": "dsa/arrays/14-index-as-hash",
+  "ex": "other-zero",
   "tags": [
    "dsa",
    "arrays",
@@ -376,6 +390,7 @@
   "tests": "assert first_repeat([5, 1000000000, 5]) == 5\nassert first_repeat([1, 2, 2, 1]) == 2\nassert first_repeat([3, 1, 3, 1]) == 3\nassert first_repeat([-4, 0, -4]) == -4\nassert first_repeat([7, 7]) == 7\nassert first_repeat([0, 0]) == 0\nassert first_repeat([1, 2, 3]) is None\nassert first_repeat([9]) is None\nassert first_repeat([]) is None\n\nassert unchanged(first_repeat, [1, 2, 2, 1]) == 2\n\nagainst(first_repeat, _want_repeat, lambda r: ([r.randint(-2, 7) for _ in range(r.randint(0, 7))],))",
   "notes": "The Pythonic form does the same `n * n` work: `x in xs[:i]` is the inner loop. `[1, 2, 2, 1]` is the case that catches the loops the wrong way around, which finds the 1 first.",
   "source": "dsa/arrays/14-index-as-hash",
+  "ex": "none-repeat",
   "tags": [
    "dsa",
    "arrays",
@@ -400,6 +415,7 @@
   "tests": "assert first_repeat_small([2, 3, 2, 1]) == 2\nassert first_repeat_small([1, 2, 2, 1]) == 2\nassert first_repeat_small([3, 1, 3, 1]) == 3\nassert first_repeat_small([3, 3, 1]) == 3\nassert first_repeat_small([1, 1]) == 1\nassert first_repeat_small([2, 1, 3]) is None\nassert first_repeat_small([1]) is None\nassert first_repeat_small([]) is None\n\nassert unchanged(first_repeat_small, [1, 2, 2, 1]) == 2\n\nagainst(first_repeat_small, _want_repeat, lambda r: (lambda n: ([r.randint(1, n) for _ in range(n)],))(r.randint(0, 7)))",
   "notes": "No clean Pythonic form: the pass stops early and writes a flag as it goes. No bounds test is needed here, because the contract says every value is one of 1 to `n`. `[3, 3, 1]` is the case that catches `seen[v]`: the value 3 has no slot 3 in a list of three.",
   "source": "dsa/arrays/14-index-as-hash",
+  "ex": "none-small",
   "tags": [
    "dsa",
    "arrays",

@@ -6,6 +6,7 @@
   "tests": "assert suffix_sums([3, 1, 4]) == [8, 5, 4, 0]\n\nassert suffix_sums([5]) == [5, 0]\n\nassert suffix_sums([-1, 1]) == [0, 1, 0]\n\nassert suffix_sums([]) == [0]\n\nassert unchanged(suffix_sums, [3, 1, 4]) == [8, 5, 4, 0]\n\nagainst(suffix_sums, lambda xs: [sum(xs[i:]) for i in range(len(xs) + 1)], lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
   "notes": "The Pythonic form runs 08's prefix sums over the reversed list and turns the result back around, which is the mirror image said in code.",
   "source": "dsa/arrays/09-prefix-suffix",
+  "ex": "sfx-build",
   "tags": [
    "dsa",
    "arrays",
@@ -30,6 +31,7 @@
   "tests": "assert suffix_max([3, 9, 2, 5]) == [9, 9, 5, 5]\n\nassert suffix_max([1, 2, 3]) == [3, 3, 3]\n\nassert suffix_max([3, 2, 1]) == [3, 2, 1]\n\nassert suffix_max([-4, -9]) == [-4, -9]\n\nassert suffix_max([7]) == [7]\n\nassert suffix_max([]) == []\n\nassert unchanged(suffix_max, [1, 5, 2]) == [5, 5, 2]\n\nagainst(suffix_max, lambda xs: [max(xs[i:]) for i in range(len(xs))], lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
   "notes": "`-inf` is the honest start for a max over nothing, and it never reaches `out`, because every slot is written after its own item has been compared.",
   "source": "dsa/arrays/09-prefix-suffix",
+  "ex": "sfx-max",
   "tags": [
    "dsa",
    "arrays",
@@ -54,6 +56,7 @@
   "tests": "assert count_leaders([5, 3, 4, 1]) == 3\n\nassert count_leaders([1, 2, 3]) == 1\n\nassert count_leaders([3, 2, 1]) == 3\n\nassert count_leaders([2, 2]) == 1\n\nassert count_leaders([-1, -5]) == 2\n\nassert count_leaders([4]) == 1\n\nassert count_leaders([]) == 0\n\nagainst(count_leaders, lambda xs: sum(all(xs[i] > y for y in xs[i + 1:]) for i in range(len(xs))), lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
   "notes": "It's 08's `records` read from the other end: a leader is a record of the reversed list. The strict `>` is why only the last of two equal items counts.",
   "source": "dsa/arrays/09-prefix-suffix",
+  "ex": "sfx-leaders",
   "tags": [
    "dsa",
    "arrays",
@@ -77,6 +80,7 @@
   "tests": "assert others_sum([1, 2, 3]) == [5, 4, 3]\n\nassert others_sum([4, 4]) == [4, 4]\n\nassert others_sum([7]) == [0]\n\nassert others_sum([]) == []\n\nassert others_sum([-1, 0, 1]) == [1, 0, -1]\n\nassert unchanged(others_sum, [1, 2, 3]) == [5, 4, 3]\n\nagainst(others_sum, lambda xs: [sum(xs[:i] + xs[i + 1:]) for i in range(len(xs))], lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
   "notes": "A one-item list gives `[0]`: the total is that item, and taking it back out leaves the sum of nothing.",
   "source": "dsa/arrays/09-prefix-suffix",
+  "ex": "exc-sum",
   "tags": [
    "dsa",
    "arrays",
@@ -101,6 +105,7 @@
   "tests": "assert others_product_nonzero([1, 2, 3, 4]) == [24, 12, 8, 6]\n\nassert others_product_nonzero([-2, 3]) == [3, -2]\n\nassert others_product_nonzero([5, 5]) == [5, 5]\n\nassert others_product_nonzero([7]) == [1]\n\nassert others_product_nonzero([]) == []\n\nassert unchanged(others_product_nonzero, [1, 2, 3]) == [6, 3, 2]\n\nagainst(others_product_nonzero, lambda xs: [__import__('math').prod(xs[:i] + xs[i + 1:]) for i in range(len(xs))], lambda r: ([r.choice([-3, -2, -1, 1, 2, 3]) for _ in range(r.randint(0, 7))],))",
   "notes": "For `+`, the line for `out[i]` was true of every number. For `*`, it's true only because the contract rules out 0. Take that promise away and the line is false, which is where section 3 starts.",
   "source": "dsa/arrays/09-prefix-suffix",
+  "ex": "exc-product-nonzero",
   "tags": [
    "dsa",
    "arrays",
@@ -126,6 +131,7 @@
   "tests": "assert others_product([1, 2, 3, 4]) == [24, 12, 8, 6]\n\nassert others_product([0, 2, 3]) == [6, 0, 0]\n\nassert others_product([0, 0, 5]) == [0, 0, 0]\n\nassert others_product([-2, 3]) == [3, -2]\n\nassert others_product([7]) == [1]\n\nassert others_product([]) == []\n\nassert unchanged(others_product, [1, 2, 3]) == [6, 3, 2]\n\nagainst(others_product, lambda xs: [__import__('math').prod(xs[:i] + xs[i + 1:]) for i in range(len(xs))], lambda r: ([r.randint(-3, 3) for _ in range(r.randint(0, 7))],))",
   "notes": "A one-item list gives `[1]`: both stretches are empty, each side list holds a single 1, and that works without a special case.",
   "source": "dsa/arrays/09-prefix-suffix",
+  "ex": "exc-product",
   "tags": [
    "dsa",
    "arrays",
@@ -149,6 +155,7 @@
   "tests": "assert others_max([3, 9, 2]) == [9, 3, 9]\n\nassert others_max([5, 5]) == [5, 5]\n\nassert others_max([1, 2]) == [2, 1]\n\nassert others_max([-3, -1, -2]) == [-1, -2, -1]\n\nassert others_max([4, 1, 4, 0]) == [4, 4, 4, 4]\n\nassert unchanged(others_max, [3, 9, 2]) == [9, 3, 9]\n\nagainst(others_max, lambda xs: [max(xs[:i] + xs[i + 1:]) for i in range(len(xs))], lambda r: ([r.randint(-9, 9) for _ in range(r.randint(2, 9))],))",
   "notes": "`[5, 5]` is the case to keep in mind: the other item can equal the one left out.",
   "source": "dsa/arrays/09-prefix-suffix",
+  "ex": "exc-max",
   "tags": [
    "dsa",
    "arrays",
@@ -172,6 +179,7 @@
   "tests": "assert product_except_self([1, 2, 3, 4]) == [24, 12, 8, 6]\n\nassert product_except_self([0, 2, 3]) == [6, 0, 0]\n\nassert product_except_self([0, 0, 5]) == [0, 0, 0]\n\nassert product_except_self([-2, 3]) == [3, -2]\n\nassert product_except_self([7]) == [1]\n\nassert product_except_self([]) == []\n\nassert unchanged(product_except_self, [1, 2, 3]) == [6, 3, 2]\n\nagainst(product_except_self, lambda xs: [__import__('math').prod(xs[:i] + xs[i + 1:]) for i in range(len(xs))], lambda r: ([r.randint(-3, 3) for _ in range(r.randint(0, 7))],))",
   "notes": "**Watch out!** The first loop reads `xs[i - 1]`, not `xs[i]`. Slot `i` holds the product of `xs[:i]`, and `xs[i]` isn't in that stretch.",
   "source": "dsa/arrays/09-prefix-suffix",
+  "ex": "two-product",
   "tags": [
    "dsa",
    "arrays",
@@ -195,6 +203,7 @@
   "tests": "assert others_max_lean([3, 9, 2]) == [9, 3, 9]\n\nassert others_max_lean([5, 5]) == [5, 5]\n\nassert others_max_lean([1, 2]) == [2, 1]\n\nassert others_max_lean([-3, -1, -2]) == [-1, -2, -1]\n\nassert others_max_lean([4, 1, 4, 0]) == [4, 4, 4, 4]\n\nassert unchanged(others_max_lean, [3, 9, 2]) == [9, 3, 9]\n\nagainst(others_max_lean, lambda xs: [max(xs[:i] + xs[i + 1:]) for i in range(len(xs))], lambda r: ([r.randint(-9, 9) for _ in range(r.randint(2, 9))],))",
   "notes": "The shape is `product_except_self` with `max` for `*` and `-inf` for 1. The two loops lean on two things about `*`: a value that changes nothing, and that a product can be built one item at a time from either end. Any operation with both fits the same two loops.",
   "source": "dsa/arrays/09-prefix-suffix",
+  "ex": "two-max",
   "tags": [
    "dsa",
    "arrays",
@@ -218,6 +227,7 @@
   "tests": "assert left_minus_right([10, 4, 8, 3]) == [-15, -1, 11, 22]\n\nassert left_minus_right([1, 1]) == [-1, 1]\n\nassert left_minus_right([5]) == [0]\n\nassert left_minus_right([]) == []\n\nassert left_minus_right([0, 0, 0]) == [0, 0, 0]\n\nassert unchanged(left_minus_right, [1, 2, 3]) == [-5, -2, 3]\n\nagainst(left_minus_right, lambda xs: [sum(xs[:i]) - sum(xs[i + 1:]) for i in range(len(xs))], lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
   "notes": "Each side is still built by adding; only the combining step is a subtraction. Keeping those two operations apart in your head is the point of this rep.",
   "source": "dsa/arrays/09-prefix-suffix",
+  "ex": "two-diff",
   "tags": [
    "dsa",
    "arrays",

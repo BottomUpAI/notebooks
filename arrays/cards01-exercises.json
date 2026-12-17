@@ -6,6 +6,7 @@
   "tests": "assert count_above(temps, 65) == 3\n\nassert count_above(temps, 64) == 3\n\nassert count_above(temps, 100) == 0\n\nassert count_above([], 0) == 0",
   "notes": "A count is a sum of comparisons: True counts as 1.",
   "source": "dsa/arrays/01-traversal",
+  "ex": "by-value",
   "tags": [
    "dsa",
    "arrays",
@@ -31,6 +32,7 @@
   "tests": "assert total_above(temps, 65) == 210\n\nassert total_above(temps, 100) == 0\n\nassert total_above([], 0) == 0\n\nagainst(total_above, lambda xs, t: sum(x for x in xs if x > t), lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 12))], r.randint(-9, 9)))",
   "notes": "Same loop as count_above; only what you add changes: x instead of 1.",
   "source": "dsa/arrays/01-traversal",
+  "ex": "by-value-sum",
   "tags": [
    "dsa",
    "arrays",
@@ -56,6 +58,7 @@
   "tests": "xs = [61, 64, 59, 70, 72, 68]\nclamp(xs, 65)\nassert xs == [61, 64, 59, 65, 65, 65]\n\nxs = []\nclamp(xs, 1)\nassert xs == []\n\nassert clamp([1], 0) is None",
   "notes": "A value loop can't do this: `x = hi` rebinds the name x, not the slot in the list. No comprehension either: it changes the list in place.",
   "source": "dsa/arrays/01-traversal",
+  "ex": "by-index",
   "tags": [
    "dsa",
    "arrays",
@@ -83,6 +86,7 @@
   "tests": "xs = [61, 64, 59, 70]\nraise_floor(xs, 62)\nassert xs == [62, 64, 62, 70]\n\nxs = [5, 6]\nraise_floor(xs, 0)\nassert xs == [5, 6]\n\nxs = []\nraise_floor(xs, 1)\nassert xs == []\n\nassert raise_floor([1], 5) is None",
   "notes": "clamp with the comparison flipped.",
   "source": "dsa/arrays/01-traversal",
+  "ex": "by-index-floor",
   "tags": [
    "dsa",
    "arrays",
@@ -110,6 +114,7 @@
   "tests": "xs = [1, 2, 3]\nshift(xs, -1)\nassert xs == [0, 1, 2]\n\nxs = []\nshift(xs, 5)\nassert xs == []\n\nassert shift([1], 1) is None",
   "notes": "No condition this time: every slot changes. `temps = [x + d for x in temps]` inside the function builds a new list and leaves the caller's alone.",
   "source": "dsa/arrays/01-traversal",
+  "ex": "by-index-shift",
   "tags": [
    "dsa",
    "arrays",
@@ -137,6 +142,7 @@
   "tests": "assert indices_above(temps, 65) == [3, 4, 5]\n\nassert indices_above(temps, 100) == []\n\nassert indices_above([], 0) == []",
   "notes": "enumerate gives (index, value) pairs: no temps[i] lookups. It's a filter (each index goes in or out on its own), so a comprehension fits.",
   "source": "dsa/arrays/01-traversal",
+  "ex": "enumerate",
   "tags": [
    "dsa",
    "arrays",
@@ -162,6 +168,7 @@
   "tests": "assert indices_of([3, 1, 3, 3], 3) == [0, 2, 3]\n\nassert indices_of([1], 2) == []\n\nassert indices_of([], 0) == []\n\nagainst(indices_of, lambda xs, v: [i for i in range(len(xs)) if xs[i] == v], lambda r: ([r.randint(0, 3) for _ in range(r.randint(0, 12))], r.randint(0, 3)))",
   "notes": "xs.index(v) finds only the first one.",
   "source": "dsa/arrays/01-traversal",
+  "ex": "enumerate-of",
   "tags": [
    "dsa",
    "arrays",
@@ -187,6 +194,7 @@
   "tests": "assert pairs_above(temps, 65) == [(3, 70), (4, 72), (5, 68)]\n\nassert pairs_above(temps, 100) == []\n\nassert pairs_above([], 0) == []",
   "notes": "enumerate already yields these tuples; you keep the ones you want.",
   "source": "dsa/arrays/01-traversal",
+  "ex": "enumerate-pairs",
   "tags": [
    "dsa",
    "arrays",
@@ -212,6 +220,7 @@
   "tests": "assert newest_first_above(temps, 65) == [68, 72, 70]\n\nassert newest_first_above(temps, 100) == []\n\nassert newest_first_above([], 0) == []",
   "notes": "reversed(xs) walks backwards without copying (xs[::-1] builds a new list). It's a filter, so a comprehension fits.",
   "source": "dsa/arrays/01-traversal",
+  "ex": "reverse-values",
   "tags": [
    "dsa",
    "arrays",
@@ -237,6 +246,7 @@
   "tests": "assert unchanged(newest_first, temps) == [68, 72, 70, 59, 64, 61]\n\nassert newest_first([5]) == [5]\n\nassert newest_first([]) == []",
   "notes": "The slice is the canonical reversed copy. `list(reversed(temps))` gives the same list and follows from this section, but it's not what experienced Python programmers write: reversed() only saves memory when you walk the values without keeping them. temps.reverse() would flip the caller's list in place and return None.",
   "source": "dsa/arrays/01-traversal",
+  "ex": "reverse-values-all",
   "tags": [
    "dsa",
    "arrays",
@@ -261,6 +271,7 @@
   "tests": "assert newest_first_capped(temps, 65) == [65, 65, 65, 59, 64, 61]\n\nassert newest_first_capped(temps, 100) == [68, 72, 70, 59, 64, 61]\n\nassert newest_first_capped([], 0) == []",
   "notes": "A map, not a filter: every reading comes out, some changed.",
   "source": "dsa/arrays/01-traversal",
+  "ex": "reverse-values-capped",
   "tags": [
    "dsa",
    "arrays",
@@ -286,6 +297,7 @@
   "tests": "assert last_above(temps, 65) == 5\n\nassert last_above([70, 50, 50], 65) == 0\n\nassert last_above(temps, 100) == -1\n\nassert last_above([], 0) == -1",
   "notes": "Start at len - 1, stop *before* -1 (so index 0 is included), step -1. No comprehension: it stops early.",
   "source": "dsa/arrays/01-traversal",
+  "ex": "reverse-index",
   "tags": [
    "dsa",
    "arrays",
@@ -310,6 +322,7 @@
   "tests": "assert last_index_of([3, 1, 3], 3) == 2\n\nassert last_index_of([3, 1], 3) == 0\n\nassert last_index_of([1, 2], 5) == -1\n\nassert last_index_of([], 0) == -1\n\nagainst(last_index_of, lambda xs, v: max((i for i, x in enumerate(xs) if x == v), default=-1), lambda r: ([r.randint(0, 3) for _ in range(r.randint(0, 12))], r.randint(0, 3)))",
   "notes": "Searching from the end means the first hit is the last one.",
   "source": "dsa/arrays/01-traversal",
+  "ex": "reverse-index-of",
   "tags": [
    "dsa",
    "arrays",
@@ -334,6 +347,7 @@
   "tests": "assert indices_newest_first_above(temps, 65) == [5, 4, 3]\n\nassert indices_newest_first_above([70, 50], 65) == [0]\n\nassert indices_newest_first_above(temps, 100) == []\n\nassert indices_newest_first_above([], 0) == []",
   "notes": "No early stop this time, so it's a filter and a comprehension fits.",
   "source": "dsa/arrays/01-traversal",
+  "ex": "reverse-index-all",
   "tags": [
    "dsa",
    "arrays",
@@ -359,6 +373,7 @@
   "tests": "assert rises(temps) == 3\n\nassert rises([3, 3, 4]) == 1\n\nassert rises([5]) == 0\n\nassert rises([]) == 0",
   "notes": "zip stops at the shorter list, so there's no off-by-one to guard. itertools.pairwise(temps) does the same without the slice copy.",
   "source": "dsa/arrays/01-traversal",
+  "ex": "adjacent-pairs",
   "tags": [
    "dsa",
    "arrays",
@@ -383,6 +398,7 @@
   "tests": "assert changes(temps) == [3, -5, 11, 2, -4]\n\nassert changes([5]) == []\n\nassert changes([]) == []",
   "notes": "One shorter than the input: n readings have n - 1 gaps.",
   "source": "dsa/arrays/01-traversal",
+  "ex": "adjacent-diffs",
   "tags": [
    "dsa",
    "arrays",
@@ -407,6 +423,7 @@
   "tests": "assert peaks(temps) == 2\n\nassert peaks([1, 3, 1]) == 1\n\nassert peaks([1, 3, 3, 1]) == 0\n\nassert peaks([1, 2]) == 0\n\nassert peaks([]) == 0",
   "notes": "zip takes any number of lists, so a window of three is one more slice.",
   "source": "dsa/arrays/01-traversal",
+  "ex": "adjacent-peaks",
   "tags": [
    "dsa",
    "arrays",
@@ -431,6 +448,7 @@
   "tests": "assert running([1, 2, 3, 4]) == [1, 3, 6, 10]\n\nassert running([]) == []\n\nassert running([3, -5, 1]) == [3, -2, -1]\n\nassert running(temps)[-1] == sum(temps)",
   "notes": "No comprehension: each step depends on the one before. The library has it, though. This loop comes back as prefix sums.",
   "source": "dsa/arrays/01-traversal",
+  "ex": "running-total",
   "tags": [
    "dsa",
    "arrays",
@@ -455,6 +473,7 @@
   "tests": "assert warmest(temps) == 72\n\nassert warmest([5]) == 5\n\nassert warmest([-3, -1, -2]) == -1\n\nagainst(warmest, max, lambda r: ([r.randint(-9, 9) for _ in range(r.randint(1, 12))],))",
   "notes": "Start from the first reading, not 0: 0 is wrong when every reading is negative. The Pythonic form breaks this exercise's rule on purpose: in real code it's just max(temps). There's no clean Pythonic form without max(): sorted(temps)[-1] sorts the whole list, O(n log n), to read one value, and functools.reduce is this loop in disguise.",
   "source": "dsa/arrays/01-traversal",
+  "ex": "state-max",
   "tags": [
    "dsa",
    "arrays",
@@ -479,6 +498,7 @@
   "tests": "assert running_max([1, 3, 2, 5]) == [1, 3, 3, 5]\n\nassert running_max([-2, -5]) == [-2, -2]\n\nassert running_max([]) == []\n\nfrom itertools import accumulate\nagainst(running_max, lambda xs: list(accumulate(xs, max)), lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 12))],))",
   "notes": "The state is the last thing recorded, so out[-1] can carry it. accumulate takes any two-argument function.",
   "source": "dsa/arrays/01-traversal",
+  "ex": "state-running-max",
   "tags": [
    "dsa",
    "arrays",
@@ -503,6 +523,7 @@
   "tests": "assert first_above(temps, 65) == 3\n\nassert first_above(temps, 60) == 0\n\nassert first_above(temps, 100) == -1\n\nassert first_above([], 0) == -1",
   "notes": "Return stops at the first hit. A list comprehension can't stop early, but next() over a generator takes just the first match, with -1 as the default.",
   "source": "dsa/arrays/01-traversal",
+  "ex": "first-match",
   "tags": [
    "dsa",
    "arrays",
@@ -528,6 +549,7 @@
   "tests": "assert any_freezing(temps) is False\n\nassert any_freezing([40, 31, 50]) is True\n\nassert any_freezing([32]) is True\n\nassert any_freezing([]) is False\n\nassert any_freezing([30, None]) is True",
   "notes": "The None case checks that you stopped: comparing None to 32 raises. any() over a generator stops at the first True.",
   "source": "dsa/arrays/01-traversal",
+  "ex": "early-any",
   "tags": [
    "dsa",
    "arrays",
@@ -555,6 +577,7 @@
   "tests": "assert all_above(temps, 58) is True\n\nassert all_above(temps, 60) is False\n\nassert all_above([50, None], 60) is False\n\nassert all_above([], 0) is True",
   "notes": "Look for a counterexample and stop at the first one. An empty list has none, so it's True.",
   "source": "dsa/arrays/01-traversal",
+  "ex": "early-all",
   "tags": [
    "dsa",
    "arrays",
@@ -583,6 +606,7 @@
   "tests": "assert every_other(temps, 0) == [61, 59, 72]\n\nassert every_other(temps, 1) == [64, 70, 68]\n\nassert every_other([], 0) == []",
   "notes": "Here the slice is the atom, not a shortcut for a loop: xs[start:stop:step], any part can be left out, and a negative step walks backwards.",
   "source": "dsa/arrays/01-traversal",
+  "ex": "every-other",
   "tags": [
    "dsa",
    "arrays",
@@ -607,6 +631,7 @@
   "tests": "assert every_kth(list(range(10)), 3) == [0, 3, 6, 9]\n\nassert every_kth([1, 2], 5) == [1]\n\nassert every_kth([1, 2, 3], 1) == [1, 2, 3]\n\nassert every_kth([], 2) == []",
   "notes": "Start and stop left out; the step can be any variable.",
   "source": "dsa/arrays/01-traversal",
+  "ex": "step-kth",
   "tags": [
    "dsa",
    "arrays",
@@ -631,6 +656,7 @@
   "tests": "assert backwards_every_other([1, 2, 3, 4, 5]) == [5, 3, 1]\n\nassert backwards_every_other([1, 2, 3, 4]) == [4, 2]\n\nassert backwards_every_other([7]) == [7]\n\nassert backwards_every_other([]) == []",
   "notes": "With a negative step, a left-out start means the last item.",
   "source": "dsa/arrays/01-traversal",
+  "ex": "step-backwards",
   "tags": [
    "dsa",
    "arrays",

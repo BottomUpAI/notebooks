@@ -6,6 +6,7 @@
   "tests": "assert running_sums([1, 2, 3]) == [1, 3, 6]\n\nassert running_sums([5]) == [5]\n\nassert running_sums([2, -2, 2]) == [2, 0, 2]\n\nassert running_sums([]) == []\n\nassert unchanged(running_sums, [1, 2, 3]) == [1, 3, 6]\n\nagainst(running_sums, lambda xs: [sum(xs[:i + 1]) for i in range(len(xs))], lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
   "notes": "`accumulate` is this loop: it carries the total and yields it after each item. Here the total includes the current item by the time it's appended.",
   "source": "dsa/arrays/08-running-values",
+  "ex": "sum-running",
   "tags": [
    "dsa",
    "arrays",
@@ -30,6 +31,7 @@
   "tests": "assert first_reach([3, 1, 4], 4) == 2\n\nassert first_reach([3, 1, 4], 3) == 1\n\nassert first_reach([3, 1, 4], 8) == 3\n\nassert first_reach([3, 1, 4], 9) is None\n\nassert first_reach([3, 1, 4], 0) == 0\n\nassert first_reach([], 0) == 0\n\nassert first_reach([], 1) is None\n\nassert first_reach([5, -4, 5], 6) == 3\n\nagainst(first_reach, lambda xs, goal: next((k for k in range(len(xs) + 1) if sum(xs[:k]) >= goal), None), lambda r: ([r.randint(-5, 9) for _ in range(r.randint(0, 8))], r.randint(-3, 25)))",
   "notes": "`k` counts items, so `t` is the sum of `xs[:k]` and the empty prefix is a real candidate: a goal of 0 or less is reached before reading anything. `accumulate(xs, initial=0)` yields that empty total first, which is section 3's layout.",
   "source": "dsa/arrays/08-running-values",
+  "ex": "sum-reach",
   "tags": [
    "dsa",
    "arrays",
@@ -55,6 +57,7 @@
   "tests": "assert balance_point([2, 1, 5, 3]) == 2\n\nassert balance_point([1, 2]) is None\n\nassert balance_point([7]) == 0\n\nassert balance_point([0, 0]) == 0\n\nassert balance_point([-1, 1, 0]) == 2\n\nassert balance_point([4, 9, -4]) is None\n\nassert balance_point([]) is None\n\nassert unchanged(balance_point, [1, 9, 1]) == 1\n\nagainst(balance_point, lambda xs: next((i for i in range(len(xs)) if sum(xs[:i]) == sum(xs[i + 1:])), None), lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
   "notes": "The test comes before the add: at index `i`, `left` must not include `xs[i]` yet. The right side is never summed; it's what remains of the total once the left side and the item are taken out.",
   "source": "dsa/arrays/08-running-values",
+  "ex": "sum-balance",
   "tags": [
    "dsa",
    "arrays",
@@ -78,6 +81,7 @@
   "tests": "assert argmax([1, 3, 2]) == 1\n\nassert argmax([3, 1, 3]) == 0\n\nassert argmax([-5, -2, -9]) == 1\n\nassert argmax([1, 2, 3]) == 2\n\nassert argmax([7]) == 0\n\nassert unchanged(argmax, [1, 3, 2]) == 1\n\nagainst(argmax, lambda xs: xs.index(max(xs)), lambda r: ([r.randint(-9, 9) for _ in range(r.randint(1, 9))],))",
   "notes": "`max` with a key returns the first of several equal winners, the same tie rule as the strict `>`.",
   "source": "dsa/arrays/08-running-values",
+  "ex": "max-arg",
   "tags": [
    "dsa",
    "arrays",
@@ -102,6 +106,7 @@
   "tests": "assert records([3, 1, 4, 4, 5]) == 3\n\nassert records([5, 4, 3]) == 1\n\nassert records([-3, -2, -1]) == 3\n\nassert records([-5]) == 1\n\nassert records([2, 2, 2]) == 1\n\nassert records([]) == 0\n\nagainst(records, lambda xs: sum(all(x > y for y in xs[:i]) for i, x in enumerate(xs)), lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
   "notes": "With `-inf` as the start, the first item beats it like any other record, and an empty list falls out as 0. A start of 0 would miss every record in an all-negative list.",
   "source": "dsa/arrays/08-running-values",
+  "ex": "max-records",
   "tags": [
    "dsa",
    "arrays",
@@ -125,6 +130,7 @@
   "tests": "assert smallest_or([3, 1, 2], 0) == 1\n\nassert smallest_or([], 7) == 7\n\nassert smallest_or([5], 0) == 5\n\nassert smallest_or([4, 9], 0) == 4\n\nassert smallest_or([-2, -8], 0) == -8\n\nassert smallest_or([float(\"inf\")], 0) == float(\"inf\")\n\nassert unchanged(smallest_or, [3, 1, 2], 0) == 1\n\nagainst(smallest_or, lambda xs, default: min(xs, default=default), lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 6))], r.randint(-9, 9)))",
   "notes": "`None` says nothing was read, and no item can be mistaken for it. Starting from `default` would let it win against larger items, and testing for `inf` at the end breaks on a list that holds `inf`.",
   "source": "dsa/arrays/08-running-values",
+  "ex": "max-smallest-or",
   "tags": [
    "dsa",
    "arrays",
@@ -153,6 +159,7 @@
   "tests": "assert max_rise([7, 1, 5, 3, 6]) == 5\n\nassert max_rise([5, 4, 3]) == 0\n\nassert max_rise([1, 2]) == 1\n\nassert max_rise([2, 1]) == 0\n\nassert max_rise([2, 9, 1, 3]) == 7\n\nassert max_rise([3]) == 0\n\nassert max_rise([]) == 0\n\nassert unchanged(max_rise, [1, 5, 2]) == 4\n\nagainst(max_rise, lambda ps: max([ps[j] - ps[i] for i in range(len(ps)) for j in range(i + 1, len(ps))] + [0]), lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
   "notes": "For a sale on a given day, the best day to have bought is the lowest price before it, so that one number stands in for every earlier price. `[2, 9, 1, 3]` is the case to keep in mind: the lowest price comes after the best sale.",
   "source": "dsa/arrays/08-running-values",
+  "ex": "max-rise",
   "tags": [
    "dsa",
    "arrays",
@@ -176,6 +183,7 @@
   "tests": "assert prefix_sums([3, 1, 4]) == [0, 3, 4, 8]\n\nassert prefix_sums([5]) == [0, 5]\n\nassert prefix_sums([-1, 1]) == [0, -1, 0]\n\nassert prefix_sums([]) == [0]\n\nassert unchanged(prefix_sums, [3, 1, 4]) == [0, 3, 4, 8]\n\nagainst(prefix_sums, lambda xs: [sum(xs[:i]) for i in range(len(xs) + 1)], lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
   "notes": "`initial=0` is the extra slot: the total before anything is read.",
   "source": "dsa/arrays/08-running-values",
+  "ex": "pfx-build",
   "tags": [
    "dsa",
    "arrays",
@@ -200,6 +208,7 @@
   "tests": "assert span_sum(prefix, 0, 5) == 14\n\nassert span_sum(prefix, 1, 3) == 5\n\nassert span_sum(prefix, 0, 1) == 3\n\nassert span_sum(prefix, 4, 5) == 5\n\nassert span_sum(prefix, 2, 2) == 0\n\nassert span_sum(prefix, 0, 0) == 0\n\nassert span_sum([0], 0, 0) == 0\n\nassert span_sum([0, -2, 1, -4], 1, 3) == -2\n\nassert all(span_sum(prefix, lo, hi) == sum(xs[lo:hi]) for lo in range(6) for hi in range(lo, 6))",
   "notes": "No special case for `lo = 0` and none for an empty range: `prefix[0]` is 0, and `prefix[lo] - prefix[lo]` is 0.",
   "source": "dsa/arrays/08-running-values",
+  "ex": "pfx-span",
   "tags": [
    "dsa",
    "arrays",
@@ -225,6 +234,7 @@
   "tests": "assert closed_span_sum(prefix, 0, 4) == 14\n\nassert closed_span_sum(prefix, 1, 2) == 5\n\nassert closed_span_sum(prefix, 2, 2) == 4\n\nassert closed_span_sum(prefix, 0, 0) == 3\n\nassert closed_span_sum(prefix, 4, 4) == 5\n\nassert closed_span_sum([0, 5], 0, 0) == 5\n\nassert closed_span_sum([0, -2, 1, -4], 1, 2) == -2\n\nassert all(closed_span_sum(prefix, lo, hi) == sum(xs[lo:hi + 1]) for lo in range(5) for hi in range(lo, 5))",
   "notes": "The `+ 1` belongs to the conversion from a closed range to boundaries, and it's written once, where the range comes in. The subtraction itself doesn't change.",
   "source": "dsa/arrays/08-running-values",
+  "ex": "pfx-closed",
   "tags": [
    "dsa",
    "arrays",
@@ -250,6 +260,7 @@
   "tests": "assert best_window([1, 5, 2, 6, 1], 2) == 8\n\nassert best_window([1, 2, 3], 3) == 6\n\nassert best_window([4], 1) == 4\n\nassert best_window([-3, -1, -2], 1) == -1\n\nassert best_window([-3, -1, -2], 2) == -3\n\nassert best_window([1, 2, 3, 10], 1) == 10\n\nassert best_window([10, 1, 1], 2) == 11\n\nassert unchanged(best_window, [1, 5, 2], 2) == 7\n\nagainst(best_window, lambda xs, k: max(sum(xs[lo:lo + k]) for lo in range(len(xs) - k + 1)), lambda r: (lambda xs: (xs, r.randint(1, len(xs))))([r.randint(-9, 9) for _ in range(r.randint(1, 9))]))",
   "notes": "It's section 2's running max over section 3's range sums, started from the first window instead of 0 so that all-negative input works. The Pythonic form adds up every window again, `k` steps each; the prefix list makes each one a single subtraction.",
   "source": "dsa/arrays/08-running-values",
+  "ex": "pfx-window",
   "tags": [
    "dsa",
    "arrays",

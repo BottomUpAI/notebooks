@@ -6,6 +6,7 @@
   "tests": "assert is_mirror([1, 2, 3, 2, 1]) is True\n\nassert is_mirror([1, 2, 2, 1]) is True\n\nassert is_mirror([1, 2, 3]) is False\n\nassert is_mirror([7]) is True\n\nassert is_mirror([]) is True\n\nassert is_mirror([-1, 0, -1]) is True\n\nassert unchanged(is_mirror, [1, 2, 1]) is True\n\nagainst(is_mirror, lambda xs: xs == xs[::-1], lambda r: ([r.randint(0, 1) for _ in range(r.randint(0, 7))],))",
   "notes": "The Pythonic form builds a reversed copy and compares all of it. Fine here; the loop is the atom, and it stops at the first mismatch.",
   "source": "dsa/arrays/05-two-pointers",
+  "ex": "ends-mirror",
   "tags": [
    "dsa",
    "arrays",
@@ -30,6 +31,7 @@
   "tests": "assert mirror_depth([1, 2, 3, 4, 1]) == 1\n\nassert mirror_depth([1, 2, 3, 2, 1]) == 2\n\nassert mirror_depth([1, 2]) == 0\n\nassert mirror_depth([5]) == 0\n\nassert mirror_depth([]) == 0\n\nassert mirror_depth([-2, 3, 4, -2]) == 1\n\nagainst(mirror_depth, lambda xs: next((i for i in range(len(xs) // 2) if xs[i] != xs[-1 - i]), len(xs) // 2), lambda r: ([r.randint(0, 1) for _ in range(r.randint(0, 7))],))",
   "notes": "The count is lo itself, because lo also counts the pairs outside. When every pair matches, lo stops at len(xs) // 2 for odd and even lengths alike.",
   "source": "dsa/arrays/05-two-pointers",
+  "ex": "ends-depth",
   "tags": [
    "dsa",
    "arrays",
@@ -53,6 +55,7 @@
   "tests": "assert count_mismatches([1, 2, 3, 4, 1]) == 1\n\nassert count_mismatches([1, 2, 3, 4]) == 2\n\nassert count_mismatches([1, 2, 1]) == 0\n\nassert count_mismatches([]) == 0\n\nassert count_mismatches([-1, 1]) == 1\n\nagainst(count_mismatches, lambda xs: sum(xs[i] != xs[-1 - i] for i in range(len(xs) // 2)), lambda r: ([r.randint(0, 1) for _ in range(r.randint(0, 7))],))",
   "notes": "The Pythonic form uses the mirror index -1 - i in place of hi, and len(xs) // 2 as the number of pairs.",
   "source": "dsa/arrays/05-two-pointers",
+  "ex": "ends-count",
   "tags": [
    "dsa",
    "arrays",
@@ -77,6 +80,7 @@
   "tests": "assert fold([1, 2, 3, 4]) == [5, 5]\n\nassert fold([1, 2, 3]) == [4, 2]\n\nassert fold([7]) == [7]\n\nassert fold([]) == []\n\nassert unchanged(fold, [1, 2, 3]) == [4, 2]\n\nagainst(fold, lambda xs: [xs[i] + xs[-1 - i] for i in range(len(xs) // 2)] + xs[len(xs) // 2:len(xs) // 2 + len(xs) % 2], lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
   "notes": "The if after the loop isn't a patch: the loop ends with lo > hi or lo == hi, and only lo == hi leaves an item over.",
   "source": "dsa/arrays/05-two-pointers",
+  "ex": "ends-fold",
   "tags": [
    "dsa",
    "arrays",
@@ -100,6 +104,7 @@
   "tests": "xs = [1, 2, 3, 4]\nreverse_in_place(xs)\nassert xs == [4, 3, 2, 1]\n\nxs = [1, 2, 3]\nreverse_in_place(xs)\nassert xs == [3, 2, 1]\n\nxs = []\nreverse_in_place(xs)\nassert xs == []\n\nassert reverse_in_place([1]) is None\n\nagainst(lambda xs: (reverse_in_place(xs), xs), lambda xs: (None, xs[::-1]), lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
   "notes": "`xs[:] = xs[::-1]` also works in place. `xs = xs[::-1]` doesn't: it rebinds the name, and the caller's list is unchanged, the same trap as `shift` in 01.",
   "source": "dsa/arrays/05-two-pointers",
+  "ex": "rev-whole",
   "tags": [
    "dsa",
    "arrays",
@@ -127,6 +132,7 @@
   "tests": "xs = [1, 2, 3, 4]\nmirror_fill(xs)\nassert xs == [1, 2, 2, 1]\n\nxs = [1, 2, 3, 4, 5]\nmirror_fill(xs)\nassert xs == [1, 2, 3, 2, 1]\n\nxs = []\nmirror_fill(xs)\nassert xs == []\n\nassert mirror_fill([1]) is None\n\nagainst(lambda xs: (mirror_fill(xs), xs), lambda xs: (None, xs[:(len(xs) + 1) // 2] + xs[:len(xs) // 2][::-1]), lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
   "notes": "Reversal with the swap replaced by a one-way copy: the loop is the same. No clean Pythonic form; the slice version needs the same index arithmetic the loop does.",
   "source": "dsa/arrays/05-two-pointers",
+  "ex": "rev-fill",
   "tags": [
    "dsa",
    "arrays",
@@ -153,6 +159,7 @@
   "tests": "assert has_pair_sum([1, 3, 4, 6], 7) is True\n\nassert has_pair_sum([1, 3, 4, 6], 2) is False\n\nassert has_pair_sum([2, 2], 4) is True\n\nassert has_pair_sum([2], 4) is False\n\nassert has_pair_sum([], 0) is False\n\nagainst(has_pair_sum, lambda xs, t: any(s == t for s in (xs[i] + xs[j] for i in range(len(xs)) for j in range(i + 1, len(xs)))), lambda r: (sorted(r.randint(-9, 9) for _ in range(r.randint(0, 8))), r.randint(-12, 12)))",
   "notes": "No clean Pythonic form: checking every pair is one line, but it's O(n²), and it throws away the sortedness that makes this O(n).",
   "source": "dsa/arrays/05-two-pointers",
+  "ex": "one-has-pair",
   "tags": [
    "dsa",
    "arrays",
@@ -178,6 +185,7 @@
   "tests": "assert best_under([1, 3, 4, 6], 8) == 7\n\nassert best_under([1, 3, 4, 6], 7) == 7\n\nassert best_under([1, 3, 4, 6], 3) is None\n\nassert best_under([5], 9) is None\n\nagainst(best_under, lambda xs, t: max((s for s in (xs[i] + xs[j] for i in range(len(xs)) for j in range(i + 1, len(xs))) if s <= t), default=None), lambda r: (sorted(r.randint(-9, 9) for _ in range(r.randint(0, 8))), r.randint(-12, 12)))",
   "notes": "Same movement as has_pair_sum; what changes is what the step carries. The s <= t branch settles lo because nothing larger than xs[hi] is left for it.",
   "source": "dsa/arrays/05-two-pointers",
+  "ex": "one-best",
   "tags": [
    "dsa",
    "arrays",
@@ -203,6 +211,7 @@
   "tests": "assert count_pairs_under([1, 2, 3, 4], 6) == 4\n\nassert count_pairs_under([1, 2, 3, 4], 3) == 0\n\nassert count_pairs_under([0, 0, 0], 1) == 3\n\nassert count_pairs_under([], 5) == 0\n\nagainst(count_pairs_under, lambda xs, t: sum(s < t for s in (xs[i] + xs[j] for i in range(len(xs)) for j in range(i + 1, len(xs)))), lambda r: (sorted(r.randint(-9, 9) for _ in range(r.randint(0, 8))), r.randint(-12, 12)))",
   "notes": "hi - lo is the length of the half-open range (lo, hi], written [lo + 1, hi + 1): one subtraction, no + 1. One step settles a whole batch of pairs, which is why this is O(n) and not O(n²).",
   "source": "dsa/arrays/05-two-pointers",
+  "ex": "one-count",
   "tags": [
    "dsa",
    "arrays",

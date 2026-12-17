@@ -6,6 +6,7 @@
   "tests": "xs = [1, 2, 3, 4, 5]\nw = evens_first(xs)\nassert w == 2\nassert sorted(xs[:w]) == [2, 4]\nassert sorted(xs[w:]) == [1, 3, 5]\n\nxs = [2, 4, 6]\nassert evens_first(xs) == 3\nassert sorted(xs) == [2, 4, 6]\n\nxs = [1, 3]\nassert evens_first(xs) == 0\nassert sorted(xs) == [1, 3]\n\nxs = [3, 8]\nassert evens_first(xs) == 1\nassert xs == [8, 3]\n\nxs = [7]\nassert evens_first(xs) == 0\nassert xs == [7]\n\nxs = []\nassert evens_first(xs) == 0\nassert xs == []\n\nxs = [-3, -2, 5]\nassert evens_first(xs) == 1\nassert xs[0] == -2\nassert sorted(xs[1:]) == [-3, 5]\n\nagainst(lambda xs: (lambda w: (w, sorted(xs[:w]), sorted(xs[w:])))(evens_first(xs)), lambda xs: (sum(x % 2 == 0 for x in xs), sorted(x for x in xs if x % 2 == 0), sorted(x for x in xs if x % 2 == 1)), lambda r: ([r.randint(0, 9) for _ in range(r.randint(0, 8))],))",
   "notes": "No clean Pythonic form does this in place in one pass. `xs.sort(key=lambda x: x % 2)` gives the same two groups and keeps both orders, and it does a full sort's work to get them.",
   "source": "dsa/arrays/11-dutch-flag",
+  "ex": "two-evens",
   "tags": [
    "dsa",
    "arrays",
@@ -32,6 +33,7 @@
   "tests": "xs = [5, 1, 4, 2]\nw = below_first(xs, 3)\nassert w == 2\nassert sorted(xs[:w]) == [1, 2]\nassert sorted(xs[w:]) == [4, 5]\n\nxs = [3, 3, 1]\nw = below_first(xs, 3)\nassert w == 1\nassert xs == [1, 3, 3]\n\nxs = [1, 2]\nassert below_first(xs, 9) == 2\nassert sorted(xs) == [1, 2]\n\nxs = [1, 2]\nassert below_first(xs, 0) == 0\nassert sorted(xs) == [1, 2]\n\nxs = []\nassert below_first(xs, 3) == 0\nassert xs == []\n\nxs = [-1, 4, -6]\nassert below_first(xs, -2) == 1\nassert xs[0] == -6\nassert sorted(xs[1:]) == [-1, 4]\n\nagainst(lambda xs, t: (lambda w: (w, sorted(xs[:w]), sorted(xs[w:])))(below_first(xs, t)), lambda xs, t: (sum(x < t for x in xs), sorted(x for x in xs if x < t), sorted(x for x in xs if x >= t)), lambda r: ([r.randint(0, 6) for _ in range(r.randint(0, 8))], r.randint(-1, 7)))",
   "notes": "Only the test changed. An item equal to `t` is not below it, so it stays in the back group. The line for `w` says which group the test is for.",
   "source": "dsa/arrays/11-dutch-flag",
+  "ex": "two-below",
   "tags": [
    "dsa",
    "arrays",
@@ -59,6 +61,7 @@
   "tests": "xs = [9, 5, 1, 4, 2, 0]\nw = below_first_in(xs, 1, 5, 3)\nassert w == 3\nassert xs[0] == 9 and xs[5] == 0\nassert sorted(xs[1:w]) == [1, 2]\nassert sorted(xs[w:5]) == [4, 5]\n\nxs = [5, 1, 4, 2]\nw = below_first_in(xs, 0, 4, 3)\nassert w == 2\nassert sorted(xs[:w]) == [1, 2]\n\nxs = [5, 1, 4, 2]\nassert below_first_in(xs, 2, 2, 9) == 2\nassert xs == [5, 1, 4, 2]\n\nxs = [5, 1, 4, 2]\nassert below_first_in(xs, 1, 3, 9) == 3\nassert xs == [5, 1, 4, 2]\n\nxs = [5, 1, 4, 2]\nassert below_first_in(xs, 2, 4, 0) == 2\nassert xs[:2] == [5, 1]\n\nxs = []\nassert below_first_in(xs, 0, 0, 3) == 0\n\nxs = [-5, 3, -1, -8]\nassert below_first_in(xs, 1, 4, 0) == 3\nassert xs == [-5, -1, -8, 3]\n\nagainst(lambda xs, lo, hi, t: (lambda w: (w, xs[:lo], sorted(xs[lo:w]), sorted(xs[w:hi]), xs[hi:]))(below_first_in(xs, lo, hi, t)), lambda xs, lo, hi, t: (lo + sum(x < t for x in xs[lo:hi]), xs[:lo], sorted(x for x in xs[lo:hi] if x < t), sorted(x for x in xs[lo:hi] if x >= t), xs[hi:]), lambda r: (lambda xs: (lambda lo: (xs, lo, r.randint(lo, len(xs)), r.randint(-1, 7)))(r.randint(0, len(xs))))([r.randint(0, 6) for _ in range(r.randint(0, 8))]))",
   "notes": "**Watch out!** The return is `w`, not `w - lo`. The contract asks for an index into `xs`, and the line for `w` already says it is one: the front group is `xs[lo:w]`.",
   "source": "dsa/arrays/11-dutch-flag",
+  "ex": "two-below-in",
   "tags": [
    "dsa",
    "arrays",
@@ -87,6 +90,7 @@
   "tests": "xs = [5, 1, 6, 2]\nhi = large_last(xs, 4)\nassert hi == 2\nassert sorted(xs[:hi]) == [1, 2]\nassert sorted(xs[hi:]) == [5, 6]\n\nxs = [5, 1, 6]\nhi = large_last(xs, 4)\nassert hi == 1\nassert xs[:hi] == [1]\n\nxs = [4, 4]\nassert large_last(xs, 4) == 2\nassert xs == [4, 4]\n\nxs = [7, 8]\nassert large_last(xs, 4) == 0\nassert sorted(xs) == [7, 8]\n\nxs = [9]\nassert large_last(xs, 4) == 0\nassert xs == [9]\n\nxs = []\nassert large_last(xs, 4) == 0\nassert xs == []\n\nxs = [-2, 3, -7]\nassert large_last(xs, -3) == 1\nassert xs == [-7, 3, -2]\n\nagainst(lambda xs, t: (lambda hi: (hi, sorted(xs[:hi]), sorted(xs[hi:])))(large_last(xs, t)), lambda xs, t: (sum(x <= t for x in xs), sorted(x for x in xs if x <= t), sorted(x for x in xs if x > t)), lambda r: ([r.randint(0, 6) for _ in range(r.randint(0, 8))], r.randint(-1, 7)))",
   "notes": "No clean Pythonic form: the read index has to stay put on some passes, and a `for` loop can't do that. When `r` is the last unread slot and its item is large, `hi` steps onto `r` and the swap is a slot with itself.",
   "source": "dsa/arrays/11-dutch-flag",
+  "ex": "back-large",
   "tags": [
    "dsa",
    "arrays",
@@ -114,6 +118,7 @@
   "tests": "xs = [0, 1, 0, 2]\nhi = zeros_last(xs)\nassert hi == 2\nassert sorted(xs[:hi]) == [1, 2]\nassert xs[hi:] == [0, 0]\n\nxs = [0, 0, 5]\nhi = zeros_last(xs)\nassert hi == 1\nassert xs == [5, 0, 0]\n\nxs = [0, 1, 0]\nhi = zeros_last(xs)\nassert hi == 1\nassert xs == [1, 0, 0]\n\nxs = [1, 2]\nassert zeros_last(xs) == 2\nassert sorted(xs) == [1, 2]\n\nxs = [0, 0]\nassert zeros_last(xs) == 0\nassert xs == [0, 0]\n\nxs = []\nassert zeros_last(xs) == 0\nassert xs == []\n\nxs = [0, -4, 0, -1]\nassert zeros_last(xs) == 2\nassert xs == [-1, -4, 0, 0]\n\nagainst(lambda xs: (lambda hi: (hi, sorted(xs[:hi]), xs[hi:]))(zeros_last(xs)), lambda xs: (sum(x != 0 for x in xs), sorted(x for x in xs if x != 0), [0] * xs.count(0)), lambda r: ([r.randint(0, 3) for _ in range(r.randint(0, 8))],))",
   "notes": "06's `zeros_to_end` did this job and kept the others in order, with a compaction and then a second loop to write the zeros. This one is a single loop of swaps, and the others can come out in a different order. `[0, 1, 0]` is the case to look at: a 0 comes back from the far end, so slot `r` has to be read again.",
   "source": "dsa/arrays/11-dutch-flag",
+  "ex": "back-zeros",
   "tags": [
    "dsa",
    "arrays",
@@ -140,6 +145,7 @@
   "tests": "xs = [2, 0, 1, 2, 0]\nsort_colors_count(xs)\nassert xs == [0, 0, 1, 2, 2]\n\nxs = [1, 1, 1]\nsort_colors_count(xs)\nassert xs == [1, 1, 1]\n\nxs = [2, 0]\nsort_colors_count(xs)\nassert xs == [0, 2]\n\nxs = [2, 1, 0]\nsort_colors_count(xs)\nassert xs == [0, 1, 2]\n\nxs = []\nsort_colors_count(xs)\nassert xs == []\n\nassert sort_colors_count([1, 0]) is None\n\nagainst(lambda xs: (sort_colors_count(xs), xs), lambda xs: (None, sorted(xs)), lambda r: ([r.randint(0, 2) for _ in range(r.randint(0, 9))],))",
   "notes": "The color is used as an index into `counts`, which works because the colors are exactly 0, 1 and 2. The Pythonic form reads the list three times to count and builds a second list before copying it back.",
   "source": "dsa/arrays/11-dutch-flag",
+  "ex": "three-count",
   "tags": [
    "dsa",
    "arrays",
@@ -167,6 +173,7 @@
   "tests": "xs = [2, 0, 1, 2, 0]\nsort_colors_twice(xs)\nassert xs == [0, 0, 1, 2, 2]\n\nxs = [1, 1, 1]\nsort_colors_twice(xs)\nassert xs == [1, 1, 1]\n\nxs = [2, 0]\nsort_colors_twice(xs)\nassert xs == [0, 2]\n\nxs = [2, 1, 0]\nsort_colors_twice(xs)\nassert xs == [0, 1, 2]\n\nxs = [2, 2, 1]\nsort_colors_twice(xs)\nassert xs == [1, 2, 2]\n\nxs = []\nsort_colors_twice(xs)\nassert xs == []\n\nassert sort_colors_twice([1, 0]) is None\n\nagainst(lambda xs: (sort_colors_twice(xs), xs), lambda xs: (None, sorted(xs)), lambda r: ([r.randint(0, 2) for _ in range(r.randint(0, 9))],))",
   "notes": "The first call's return is the second call's `lo`: with half-open stretches, where one group ends is where the rest begins. The second pass reads every 1 and every 2 again.",
   "source": "dsa/arrays/11-dutch-flag",
+  "ex": "three-twice",
   "tags": [
    "dsa",
    "arrays",
@@ -193,6 +200,7 @@
   "tests": "xs = [2, 0, 1, 2, 0]\nsort_colors(xs)\nassert xs == [0, 0, 1, 2, 2]\n\nxs = [2, 0, 1]\nsort_colors(xs)\nassert xs == [0, 1, 2]\n\nxs = [1, 0, 2, 0]\nsort_colors(xs)\nassert xs == [0, 0, 1, 2]\n\nxs = [2, 2, 0]\nsort_colors(xs)\nassert xs == [0, 2, 2]\n\nxs = [1, 2, 0]\nsort_colors(xs)\nassert xs == [0, 1, 2]\n\nxs = [1, 1]\nsort_colors(xs)\nassert xs == [1, 1]\n\nxs = [2]\nsort_colors(xs)\nassert xs == [2]\n\nxs = []\nsort_colors(xs)\nassert xs == []\n\nassert sort_colors([1, 0]) is None\n\nagainst(lambda xs: (sort_colors(xs), xs), lambda xs: (None, sorted(xs)), lambda r: ([r.randint(0, 2) for _ in range(r.randint(0, 9))],))",
   "notes": "No clean Pythonic form: `mid` has to stay put after a 2. `[1, 2, 0]` is the case that catches a `mid` that moves after the swap to the back: the 0 that comes back is never read.",
   "source": "dsa/arrays/11-dutch-flag",
+  "ex": "flag-colors",
   "tags": [
    "dsa",
    "arrays",
@@ -219,6 +227,7 @@
   "tests": "xs = [2, 0, 1, 2, 0]\nassert color_bounds(xs) == (2, 3)\nassert xs == [0, 0, 1, 2, 2]\n\nxs = [1, 1]\nassert color_bounds(xs) == (0, 2)\nassert xs == [1, 1]\n\nxs = [2, 0]\nassert color_bounds(xs) == (1, 1)\nassert xs == [0, 2]\n\nxs = [0, 0]\nassert color_bounds(xs) == (2, 2)\nassert xs == [0, 0]\n\nxs = [2, 2]\nassert color_bounds(xs) == (0, 0)\nassert xs == [2, 2]\n\nxs = []\nassert color_bounds(xs) == (0, 0)\nassert xs == []\n\nagainst(lambda xs: (color_bounds(xs), xs), lambda xs: ((xs.count(0), xs.count(0) + xs.count(1)), sorted(xs)), lambda r: ([r.randint(0, 2) for _ in range(r.randint(0, 9))],))",
   "notes": "At the end `mid == hi`, so `(lo, mid)` is the same pair. Nothing is adjusted on the way out: `lo` is where the 1s start and `hi` is where they stop, because that is what the lines say they are.",
   "source": "dsa/arrays/11-dutch-flag",
+  "ex": "flag-bounds",
   "tags": [
    "dsa",
    "arrays",
@@ -245,6 +254,7 @@
   "tests": "xs = [5, 1, 3, 6, 3, 2]\nlo, hi = three_way(xs, 3)\nassert (lo, hi) == (2, 4)\nassert sorted(xs[:lo]) == [1, 2]\nassert xs[lo:hi] == [3, 3]\nassert sorted(xs[hi:]) == [5, 6]\n\nxs = [4, 1]\nassert three_way(xs, 3) == (1, 1)\nassert xs == [1, 4]\n\nxs = [3, 3]\nassert three_way(xs, 3) == (0, 2)\nassert xs == [3, 3]\n\nxs = [1, 2]\nassert three_way(xs, 9) == (2, 2)\nassert sorted(xs) == [1, 2]\n\nxs = [7, 8, 1]\nlo, hi = three_way(xs, 0)\nassert (lo, hi) == (0, 0)\nassert sorted(xs) == [1, 7, 8]\n\nxs = []\nassert three_way(xs, 3) == (0, 0)\n\nxs = [-1, -5, 2, -5]\nassert three_way(xs, -5) == (0, 2)\nassert xs == [-5, -5, 2, -1]\n\nagainst(lambda xs, t: (lambda b: (b, sorted(xs[:b[0]]), xs[b[0]:b[1]], sorted(xs[b[1]:])))(three_way(xs, t)), lambda xs, t: ((sum(x < t for x in xs), sum(x <= t for x in xs)), sorted(x for x in xs if x < t), [t] * xs.count(t), sorted(x for x in xs if x > t)), lambda r: ([r.randint(0, 6) for _ in range(r.randint(0, 8))], r.randint(-1, 7)))",
   "notes": "The same loop with three different tests. `t` doesn't have to be in the list: then the middle group is empty and `lo == hi`. This is the three-way split a quicksort uses when many items are equal.",
   "source": "dsa/arrays/11-dutch-flag",
+  "ex": "flag-pivot",
   "tags": [
    "dsa",
    "arrays",
@@ -272,6 +282,7 @@
   "tests": "ps = [(2, \"a\"), (0, \"b\"), (1, \"c\"), (0, \"d\")]\nsort_pairs(ps)\nassert [c for c, _ in ps] == [0, 0, 1, 2]\nassert sorted(ps) == [(0, \"b\"), (0, \"d\"), (1, \"c\"), (2, \"a\")]\n\nps = [(1, \"x\"), (1, \"y\")]\nsort_pairs(ps)\nassert sorted(ps) == [(1, \"x\"), (1, \"y\")]\n\nps = [(2, \"x\"), (2, \"y\"), (0, \"z\")]\nsort_pairs(ps)\nassert [c for c, _ in ps] == [0, 2, 2]\nassert sorted(ps) == [(0, \"z\"), (2, \"x\"), (2, \"y\")]\n\nps = [(1, \"q\")]\nsort_pairs(ps)\nassert ps == [(1, \"q\")]\n\nps = []\nsort_pairs(ps)\nassert ps == []\n\nassert sort_pairs([(1, \"a\"), (0, \"b\")]) is None\n\nagainst(lambda ps: (sort_pairs(ps), [c for c, _ in ps], sorted(ps)), lambda ps: (None, sorted(c for c, _ in ps), sorted(ps)), lambda r: ([(r.randint(0, 2), r.choice('abcd')) for _ in range(r.randint(0, 8))],))",
   "notes": "The test reads the color and the swap moves the whole pair, so every name travels with its color. `pairs.sort(key=lambda p: p[0])` gives the groups too, with a full sort's work.",
   "source": "dsa/arrays/11-dutch-flag",
+  "ex": "flag-pairs",
   "tags": [
    "dsa",
    "arrays",
@@ -298,6 +309,7 @@
   "tests": "ps = [(2, \"a\"), (1, \"b\"), (1, \"c\")]\nassert grouped_in_order(ps) == [(1, \"b\"), (1, \"c\"), (2, \"a\")]\n\nps = [(2, \"a\"), (0, \"b\"), (2, \"c\"), (0, \"d\"), (1, \"e\"), (2, \"f\")]\nassert grouped_in_order(ps) == [(0, \"b\"), (0, \"d\"), (1, \"e\"), (2, \"a\"), (2, \"c\"), (2, \"f\")]\n\nassert grouped_in_order([(1, \"x\"), (1, \"y\")]) == [(1, \"x\"), (1, \"y\")]\n\nassert grouped_in_order([]) == []\n\nassert unchanged(grouped_in_order, [(2, \"a\"), (0, \"b\")]) == [(0, \"b\"), (2, \"a\")]\n\nps = [(0, \"a\")]\nassert grouped_in_order(ps) is not ps\n\nagainst(grouped_in_order, lambda ps: sorted(ps, key=lambda p: p[0]), lambda r: ([(r.randint(0, 2), r.choice('abcd')) for _ in range(r.randint(0, 8))],))",
   "notes": "The Pythonic form fits because Python's sort is stable: pairs with equal keys keep their order. It compares more than three appends need to, and it says the same thing in one line.",
   "source": "dsa/arrays/11-dutch-flag",
+  "ex": "keep-order",
   "tags": [
    "dsa",
    "arrays",
@@ -322,6 +334,7 @@
   "tests": "assert stable_three_way([5, 1, 4, 2, 3], 3) == [1, 2, 3, 5, 4]\n\nassert stable_three_way([9, 8, 7], 8) == [7, 8, 9]\n\nassert stable_three_way([2, 1], 0) == [2, 1]\n\nassert stable_three_way([2, 1], 9) == [2, 1]\n\nassert stable_three_way([3, 3], 3) == [3, 3]\n\nassert stable_three_way([], 3) == []\n\nassert unchanged(stable_three_way, [5, 1, 4], 4) == [1, 4, 5]\n\nxs = [1]\nassert stable_three_way(xs, 1) is not xs\n\nassert stable_three_way([-2, 4, -7, 0], 0) == [-2, -7, 0, 4]\n\nagainst(stable_three_way, lambda xs, t: [x for x in xs if x < t] + [x for x in xs if x == t] + [x for x in xs if x > t], lambda r: ([r.randint(0, 6) for _ in range(r.randint(0, 8))], r.randint(-1, 7)))",
   "notes": "The Pythonic form reads the list three times, once per group, and each comprehension keeps reading order on its own. `[5, 1, 4, 2, 3]` is the case to compare with `three_way`: there the 5 and the 4 can come out either way round.",
   "source": "dsa/arrays/11-dutch-flag",
+  "ex": "keep-pivot",
   "tags": [
    "dsa",
    "arrays",

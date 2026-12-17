@@ -90,7 +90,8 @@ def main(argv: list[str]) -> int:
             "Notes": encode(d.get("notes", "")), "Source": encode(d.get("source", "")),
             "Variants": _variants_field(d),
         },
-        "tags": sorted({CELL_TAG, *d.get("tags", []), *([scale.tag(d["rating"])] if d.get("rating") is not None else [])}),
+        "tags": sorted({CELL_TAG, *d.get("tags", []), *([scale.tag(d["rating"])] if d.get("rating") is not None else []),
+                        *(["ex::" + d["ex"]] if d.get("ex") else [])}),   # its exercise, for the drill's link (tools/card_links.py)
     } for d in drafts]
     exec_cards.anki("createDeck", deck=a.deck)  # does nothing if it already exists
     ids = exec_cards.anki("addNotes", notes=notes)
