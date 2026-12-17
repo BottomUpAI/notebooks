@@ -190,6 +190,31 @@
   "rating": 2
  },
  {
+  "front": "`right_tallest(heights)` is given: a list in which item `i` is the tallest wall among positions `i` to the end. `left_tallest(heights)` is given: a list in which item `i` is the tallest wall among positions 0 to `i`. Write `levels(heights)`: a new list in which item `i` is the level at position `i` of a row of walls, the smaller of the tallest wall at or left of `i` and the tallest wall at or right of `i`. Make it from the two given lists, with no rereading of the row. `levels([3, 0, 2])` is `[3, 2, 2]`, and `levels([4, 1, 0, 3])` is `[4, 3, 3, 3]`.",
+  "setup": "def right_tallest(heights):\n    n = len(heights)\n    out = [0] * n\n    best = 0\n    for i in range(n - 1, -1, -1):\n        if heights[i] > best:\n            best = heights[i]\n        out[i] = best\n    return out\n\ndef left_tallest(heights):\n    n = len(heights)\n    out = [0] * n\n    best = 0\n    for i in range(n):\n        if heights[i] > best:\n            best = heights[i]\n        out[i] = best\n    return out\n\ndef _want_level(hs, i):\n    return min(max(hs[:i + 1]), max(hs[i:]))\n\ndef _want_trapped(hs):\n    return sum(_want_level(hs, i) - hs[i] for i in range(len(hs)))\n\ndef _want_near(hs, i, k):\n    return min(max(hs[max(i - k, 0):i + 1]), max(hs[i:i + k + 1]))",
+  "solution": "# left[i], right[i] = the tallest wall at or left of i, and at or right of i\n# out[i] = the smaller of left[i] and right[i]; slots [0, i) are filled; starts as n zeros\ndef levels(heights):\n    n = len(heights)\n    left = left_tallest(heights)\n    right = right_tallest(heights)\n    out = [0] * n\n    for i in range(n):\n        if left[i] < right[i]:\n            out[i] = left[i]\n        else:\n            out[i] = right[i]\n    return out",
+  "tests": "assert levels([3, 0, 2]) == [3, 2, 2]\nassert levels([4, 1, 0, 3]) == [4, 3, 3, 3]\nassert levels([2, 0, 2, 0, 2]) == [2, 2, 2, 2, 2]\nassert levels([1, 2, 3]) == [1, 2, 3]\nassert levels([3, 2, 1]) == [3, 2, 1]\nassert levels([6]) == [6]\nassert levels([]) == []\n\nassert unchanged(levels, [3, 0, 2]) == [3, 2, 2]\n\nagainst(levels, lambda hs: [_want_level(hs, i) for i in range(len(hs))], lambda r: ([r.randint(0, 6) for _ in range(r.randint(0, 9))],))",
+  "notes": "The Pythonic form fits: each slot depends on one item from each list, and `zip` reads them side by side. A row that only rises or only falls has every level equal to its own wall, so it holds no water.",
+  "source": "dsa/arrays/13-maxima-both-ends",
+  "ex": "lists-levels",
+  "tags": [
+   "dsa",
+   "arrays",
+   "maxima-both-ends",
+   "atom::tallest-lists",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def levels(heights):\n    return [min(a, b) for a, b in zip(left_tallest(heights), right_tallest(heights))]",
+  "spec": {
+   "sig": "levels(heights: list[int]) -> list[int]",
+   "where": [
+    "0 <= len(heights) <= 10",
+    "0 <= heights[i] <= 10"
+   ]
+  },
+  "rating": 3
+ },
+ {
   "front": "`levels(heights)` is given: a list in which item `i` is the level at position `i`. Write `trapped_lists(heights)`: the total water a row of walls holds, from the list of levels. `trapped_lists([4, 1, 0, 3])` is 5.",
   "setup": "def left_tallest(heights):\n    n = len(heights)\n    out = [0] * n\n    best = 0\n    for i in range(n):\n        if heights[i] > best:\n            best = heights[i]\n        out[i] = best\n    return out\n\ndef right_tallest(heights):\n    n = len(heights)\n    out = [0] * n\n    best = 0\n    for i in range(n - 1, -1, -1):\n        if heights[i] > best:\n            best = heights[i]\n        out[i] = best\n    return out\n\ndef levels(heights):\n    n = len(heights)\n    left = left_tallest(heights)\n    right = right_tallest(heights)\n    out = [0] * n\n    for i in range(n):\n        if left[i] < right[i]:\n            out[i] = left[i]\n        else:\n            out[i] = right[i]\n    return out\n\ndef _want_level(hs, i):\n    return min(max(hs[:i + 1]), max(hs[i:]))\n\ndef _want_trapped(hs):\n    return sum(_want_level(hs, i) - hs[i] for i in range(len(hs)))\n\ndef _want_near(hs, i, k):\n    return min(max(hs[max(i - k, 0):i + 1]), max(hs[i:i + k + 1]))",
   "solution": "# level = the level at every position\n# total = the water above the positions read so far; starts at 0\ndef trapped_lists(heights):\n    level = levels(heights)\n    total = 0\n    for i in range(len(heights)):\n        total += level[i] - heights[i]\n    return total",

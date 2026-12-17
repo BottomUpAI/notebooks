@@ -24,10 +24,11 @@ FORCE=sys.argv[sys.argv.index('--force')+1:] if '--force' in sys.argv else []   
 # Exercises that already have a card elsewhere. blk-part is 05's reverse_part again. The rest are
 # later notebooks re-asking an earlier card's problem (Dec 17, tools/card_duplicates.py): rev-fill is
 # 04's mirror_left, rot-left 05's rotate_left, nbr-rises 01's rises, nbr-diffs 01's changes,
-# sum-running 01's running, pre-reversed 01's newest_first, ends-mirror 04's is_palindrome, ends-count
-# 04's mismatches, new-list 04's rotated, lists-levels 09's levels.
+# sum-running 01's running, ends-mirror 04's is_palindrome, ends-count
+# 04's mismatches, new-list 04's rotated. (pre-reversed and lists-levels came back the same day: their
+# fronts ask for a different construction, a preallocated list and two given helpers.)
 SKIP={'by-value-between','run-end','rev-part','blk-part','rev-fill','rot-left',
-      'nbr-rises','nbr-diffs','sum-running','pre-reversed','ends-mirror','ends-count','new-list','lists-levels'}
+      'nbr-rises','nbr-diffs','sum-running','ends-mirror','ends-count','new-list'}
 OVR={
  'wrap-circle-sums': "The list is a circle: after the last item comes the first, and before the first comes the last. Write `circle_sums(xs)`: a new list where each item is replaced by itself plus its two neighbors on the circle.",
  'pfx-span': "`prefix` is the prefix-sum list of some `xs`: `prefix[i]` is the sum of `xs[:i]`. Write `span_sum(prefix, lo, hi)`: the sum of `xs[lo:hi]`, without seeing `xs`. No loop.",
