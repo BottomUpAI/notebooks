@@ -722,5 +722,97 @@
         "model"
       ]
     }
+  },
+  {
+    "front": "Write `label_probs(probs, labels)` for `probs: (batch, classes)` of probabilities and `labels: (batch,)` of class indices: each row's probability at that row's label.",
+    "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nimport einops\nfrom einops import rearrange, reduce, repeat, einsum\ntorch.manual_seed(0)\n",
+    "solution": "def label_probs(probs, labels):\n    return probs[torch.arange(probs.shape[0]), labels]",
+    "tests": "probs = torch.tensor([[0.7, 0.2, 0.1], [0.1, 0.3, 0.6]])\nout = label_probs(probs, torch.tensor([0, 2]))\nassert out.shape == (2,)\nassert torch.allclose(out, torch.tensor([0.7, 0.6]))\n\nprobs = torch.softmax(torch.randn(5, 4), dim=-1)\nlabels = torch.tensor([3, 0, 0, 2, 1])\nassert torch.allclose(label_probs(probs, labels), probs.gather(1, labels[:, None])[:, 0])",
+    "notes": "A row index beside the labels pairs them up: `probs[rows[i], labels[i]]` for each `i`. `probs[:, labels]` takes those columns from every row instead, a `(batch, batch)` with the answers on its diagonal.",
+    "source": "cnns/01-modules-to-mlp, *Modules to a trained MLP*: preparation for ARENA 0.2 (CNNs and ResNets). Every piece of a small digit classifier, built by hand and then assembled.",
+    "ex": "pick-label-probs",
+    "tags": [
+      "ml",
+      "nb::cnns/01",
+      "src::arena::0.2",
+      "topic::loss",
+      "rung-of::1796921514988",
+      "topic::indexing"
+    ],
+    "variants": [
+      {
+        "front": "A classifier's probabilities `probs: (batch, classes)` and the true classes `labels: (batch,)`. Write `label_probs(probs, labels)`: the probability it gave the true class, one per example.",
+        "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nimport einops\nfrom einops import rearrange, reduce, repeat, einsum\ntorch.manual_seed(0)\n",
+        "tests": "probs = torch.tensor([[0.25, 0.25, 0.5], [0.9, 0.05, 0.05], [0.2, 0.6, 0.2]])\nout = label_probs(probs, torch.tensor([2, 1, 1]))\nassert out.shape == (3,)\nassert torch.allclose(out, torch.tensor([0.5, 0.05, 0.6]))"
+      }
+    ],
+    "spec": {
+      "sig": "label_probs(probs: (batch, classes), labels: (batch,) long) -> (batch,)",
+      "where": [
+        "0 <= labels[i] < classes"
+      ]
+    }
+  },
+  {
+    "front": "Write `mean_minus_log(picked)` for `picked: (batch,)` of probabilities: the mean, over the batch, of minus the log of each. A scalar tensor.",
+    "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nimport einops\nfrom einops import rearrange, reduce, repeat, einsum\ntorch.manual_seed(0)\n",
+    "solution": "def mean_minus_log(picked):\n    return -torch.log(picked).mean()",
+    "tests": "picked = torch.tensor([0.659, 0.333])\nloss = mean_minus_log(picked)\nassert loss.shape == ()\nassert abs(loss.item() - 0.7582) < 1e-3\n\nassert mean_minus_log(torch.tensor([1.0, 1.0])).item() == 0.0\n\npicked = torch.rand(6) * 0.9 + 0.05\nassert torch.allclose(mean_minus_log(picked), -(picked.log().sum()) / 6)",
+    "notes": "The log goes on each example first and the mean comes last; minus the log of the mean is a different number (0.701 instead of 0.758 for 0.659 and 0.333). A sure right answer costs 0, a coin flip 0.69.",
+    "source": "cnns/01-modules-to-mlp, *Modules to a trained MLP*: preparation for ARENA 0.2 (CNNs and ResNets). Every piece of a small digit classifier, built by hand and then assembled.",
+    "ex": "mean-minus-log",
+    "tags": [
+      "ml",
+      "nb::cnns/01",
+      "src::arena::0.2",
+      "topic::loss",
+      "rung-of::1796921514988"
+    ],
+    "variants": [
+      {
+        "front": "`picked: (batch,)` holds the probability a model gave each example's right answer. Write `mean_minus_log(picked)`: its average surprise in nats, each example's minus log averaged over the batch, as a scalar tensor.",
+        "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nimport einops\nfrom einops import rearrange, reduce, repeat, einsum\ntorch.manual_seed(0)\n",
+        "tests": "loss = mean_minus_log(torch.tensor([1.0, 0.5, 0.01]))\nassert loss.shape == ()\nassert abs(loss.item() - (0.0 + 0.6931 + 4.6052) / 3) < 1e-3"
+      }
+    ],
+    "spec": {
+      "sig": "mean_minus_log(picked: (batch,)) -> ()",
+      "where": [
+        "0 < picked[i] <= 1"
+      ]
+    }
+  },
+  {
+    "front": "`softmax(logits)` is given. Write `label_probs_from_logits(logits, labels)` for `logits: (batch, classes)` and `labels: (batch,)` of class indices: each row turned into probabilities, then each row's probability at its label.",
+    "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nimport einops\nfrom einops import rearrange, reduce, repeat, einsum\ntorch.manual_seed(0)\ndef softmax(logits):\n    exp = logits.exp()\n    return exp / exp.sum(dim=-1, keepdim=True)\n",
+    "solution": "def label_probs_from_logits(logits, labels):\n    return softmax(logits)[torch.arange(logits.shape[0]), labels]",
+    "tests": "two = torch.tensor([[2.0, 1.0, 0.1], [0.0, 0.0, 0.0]])\nout = label_probs_from_logits(two, torch.tensor([0, 2]))\nassert out.shape == (2,)\nassert torch.allclose(out, torch.tensor([0.6590, 0.3333]), atol=1e-4)\n\nlogits = torch.randn(5, 4)\nlabels = torch.tensor([1, 1, 3, 0, 2])\nassert torch.allclose(label_probs_from_logits(logits, labels), torch.softmax(logits, dim=-1)[torch.arange(5), labels])",
+    "notes": "Logits aren't probabilities (2.0 is above 1), so softmax each row first; the pick is the same indexing either way, which is why picking straight from the logits is the easy slip.",
+    "source": "cnns/01-modules-to-mlp, *Modules to a trained MLP*: preparation for ARENA 0.2 (CNNs and ResNets). Every piece of a small digit classifier, built by hand and then assembled.",
+    "ex": "label-probs-from-logits",
+    "tags": [
+      "ml",
+      "nb::cnns/01",
+      "src::arena::0.2",
+      "topic::loss",
+      "rung-of::1796921514988",
+      "topic::indexing"
+    ],
+    "variants": [
+      {
+        "front": "`softmax(logits)` is given. A classifier's raw scores `logits: (batch, classes)` and the true classes `labels: (batch,)`. Write `label_probs_from_logits(logits, labels)`: the probability the classifier gives each example's true class.",
+        "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nimport einops\nfrom einops import rearrange, reduce, repeat, einsum\ntorch.manual_seed(0)\ndef softmax(logits):\n    exp = logits.exp()\n    return exp / exp.sum(dim=-1, keepdim=True)\n",
+        "tests": "logits = torch.tensor([[0.0, 0.0], [math.log(3.0), 0.0]])\nout = label_probs_from_logits(logits, torch.tensor([1, 0]))\nassert out.shape == (2,)\nassert torch.allclose(out, torch.tensor([0.5, 0.75]))"
+      }
+    ],
+    "spec": {
+      "given": [
+        "softmax(logits: (batch, classes)) -> (batch, classes)"
+      ],
+      "sig": "label_probs_from_logits(logits: (batch, classes), labels: (batch,) long) -> (batch,)",
+      "where": [
+        "0 <= labels[i] < classes"
+      ]
+    }
   }
 ]
