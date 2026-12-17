@@ -21,7 +21,13 @@ import card_rewrites
 import dsa_spec
 CHECK=sys.argv[sys.argv.index('--check')+1:] if '--check' in sys.argv else None
 FORCE=sys.argv[sys.argv.index('--force')+1:] if '--force' in sys.argv else []   # write these even while drafted
-SKIP={'by-value-between','run-end','rev-part','blk-part','rev-fill','rot-left'}   # already cards (blk-part is 05's reverse_part again; rev-fill is 04's mirror_left, rot-left 05's rotate_left: duplicates he caught Dec 17)
+# Exercises that already have a card elsewhere. blk-part is 05's reverse_part again. The rest are
+# later notebooks re-asking an earlier card's problem (Dec 17, tools/card_duplicates.py): rev-fill is
+# 04's mirror_left, rot-left 05's rotate_left, nbr-rises 01's rises, nbr-diffs 01's changes,
+# sum-running 01's running, pre-reversed 01's newest_first, ends-mirror 04's is_palindrome, ends-count
+# 04's mismatches, new-list 04's rotated, lists-levels 09's levels.
+SKIP={'by-value-between','run-end','rev-part','blk-part','rev-fill','rot-left',
+      'nbr-rises','nbr-diffs','sum-running','pre-reversed','ends-mirror','ends-count','new-list','lists-levels'}
 OVR={
  'wrap-circle-sums': "The list is a circle: after the last item comes the first, and before the first comes the last. Write `circle_sums(xs)`: a new list where each item is replaced by itself plus its two neighbors on the circle.",
  'pfx-span': "`prefix` is the prefix-sum list of some `xs`: `prefix[i]` is the sum of `xs[:i]`. Write `span_sum(prefix, lo, hi)`: the sum of `xs[lo:hi]`, without seeing `xs`. No loop.",
@@ -138,7 +144,7 @@ for f in sorted(glob.glob('arrays/ex*.py')):
         if e.pythonic: c["pythonic"]=e.pythonic
         if e.spec: c["spec"]=e.spec   # the given block (tools/dsa_spec.py)
         if e.rating is not None: c["rating"]=e.rating   # the card inherits the exercise's rating
-        c=card_rewrites.apply(c,f"{nn}-exercises#{len(out)}")   # definition-line wording for 02-08
+        c=card_rewrites.apply(c,f"{nn}-exercises@{k}")   # definition-line wording for 02-08
         out.append(c)
     if CHECK is not None:
         for i,c in enumerate(out):

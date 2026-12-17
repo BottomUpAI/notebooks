@@ -130,31 +130,6 @@
   "rating": 2
  },
  {
-  "front": "Write `reversed_copy(xs)`: a new list with the items of `xs` in reverse order, preallocated and filled by index. No slicing.",
-  "setup": "",
-  "solution": "# i = how many items are placed: for every j < i, out[n - 1 - j] holds xs[j]; starts at 0\ndef reversed_copy(xs):\n    n = len(xs)\n    out = [0] * n\n    for i in range(n):\n        out[n - 1 - i] = xs[i]\n    return out",
-  "tests": "assert reversed_copy([1, 2, 3]) == [3, 2, 1]\n\nassert reversed_copy([1, 2, 3, 4]) == [4, 3, 2, 1]\n\nassert reversed_copy([7]) == [7]\n\nassert reversed_copy([]) == []\n\nassert unchanged(reversed_copy, [1, 2, 3]) == [3, 2, 1]\n\nagainst(reversed_copy, lambda xs: xs[::-1], lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
-  "notes": "The mirror index from 04, used to pick a slot. Reading forwards and writing backwards is the same result as reading backwards and appending; preallocating lets you choose.",
-  "source": "dsa/arrays/07-building-results",
-  "ex": "pre-reversed",
-  "tags": [
-   "dsa",
-   "arrays",
-   "building-results",
-   "atom::preallocate",
-   "src::notebook-exercise"
-  ],
-  "pythonic": "def reversed_copy(xs):\n    return xs[::-1]",
-  "spec": {
-   "sig": "reversed_copy(xs: list[int]) -> list[int]",
-   "where": [
-    "0 <= len(xs) <= 10",
-    "-10 <= xs[i] <= 10"
-   ]
-  },
-  "rating": 2
- },
- {
   "front": "Write `interleave(xs, ys)`: a new list `[xs[0], ys[0], xs[1], ys[1], ...]`, preallocated and filled by index.",
   "setup": "",
   "solution": "# i = how many pairs are placed: for every j < i, out[2 * j] holds xs[j] and out[2 * j + 1] holds ys[j]; starts at 0\ndef interleave(xs, ys):\n    n = len(xs)\n    out = [0] * (2 * n)\n    for i in range(n):\n        out[2 * i] = xs[i]\n        out[2 * i + 1] = ys[i]\n    return out",

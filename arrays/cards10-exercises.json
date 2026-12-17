@@ -279,31 +279,5 @@
    ]
   },
   "rating": 2
- },
- {
-  "front": "Write `rotated_copy(xs, k)`: a *new* list in which the item at index `i` of `xs` sits at index `(i + k) % n`. `rotated_copy([1, 2, 3, 4, 5], 2)` is `[4, 5, 1, 2, 3]`.",
-  "setup": "",
-  "solution": "# out[j] = the item of xs that belongs at index j: out[(i + k) % n] = xs[i] for every i\ndef rotated_copy(xs, k):\n    n = len(xs)\n    out = [None] * n\n    for i in range(n):\n        out[(i + k) % n] = xs[i]\n    return out",
-  "tests": "assert rotated_copy([1, 2, 3, 4, 5], 2) == [4, 5, 1, 2, 3]\n\nassert rotated_copy([1, 2, 3, 4], 1) == [4, 1, 2, 3]\n\nassert rotated_copy([1, 2, 3], 0) == [1, 2, 3]\n\nassert rotated_copy([1, 2, 3], 7) == [3, 1, 2]\n\nassert rotated_copy([1, 2, 3, 4], -1) == [2, 3, 4, 1]\n\nassert rotated_copy([], 3) == []\n\nassert unchanged(rotated_copy, [1, 2, 3], 1) == [3, 1, 2]\n\nxs = [1, 2, 3]\nassert rotated_copy(xs, 0) is not xs\n\nagainst(rotated_copy, lambda xs, k: [xs[(i - k) % len(xs)] for i in range(len(xs))], lambda r: ([r.randint(0, 9) for _ in range(r.randint(0, 8))], r.randint(-10, 20)))",
-  "notes": "This is 04's `rotated`. Each item goes straight to its slot, once. Copying the list and calling `rotate` on the copy is also right, and it does the same work plus the swaps.",
-  "source": "dsa/arrays/10-triple-reversal",
-  "ex": "new-list",
-  "tags": [
-   "dsa",
-   "arrays",
-   "triple-reversal",
-   "atom::rotate-new",
-   "src::notebook-exercise"
-  ],
-  "pythonic": "def rotated_copy(xs, k):\n    n = len(xs)\n    if n == 0:\n        return []\n    cut = n - k % n\n    return xs[cut:] + xs[:cut]",
-  "spec": {
-   "sig": "rotated_copy(xs: list[int], k: int) -> list[int]",
-   "where": [
-    "0 <= len(xs) <= 10",
-    "0 <= xs[i] <= 10",
-    "-20 <= k <= 20"
-   ]
-  },
-  "rating": 2
  }
 ]

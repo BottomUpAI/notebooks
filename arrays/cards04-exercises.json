@@ -1,30 +1,5 @@
 [
  {
-  "front": "Write `rises(xs)`: how many items are bigger than the one before them.",
-  "setup": "",
-  "solution": "# range line: i runs over [1, n), so every i has a left neighbor, i - 1\ndef rises(xs):\n    count = 0\n    for i in range(1, len(xs)):\n        if xs[i] > xs[i - 1]:\n            count += 1\n    return count",
-  "tests": "assert rises([1, 3, 2, 5]) == 2\n\nassert rises([5, 4, 3]) == 0\n\nassert rises([7]) == 0\n\nassert rises([]) == 0\n\nagainst(rises, lambda xs: sum(b > a for a, b in zip(xs, xs[1:])), lambda r: ([r.randint(-5, 5) for _ in range(r.randint(0, 10))],))",
-  "notes": "Starting at 0 would compare xs[0] with xs[-1], the *last* item: Python's negative index makes that silently wrap instead of failing.",
-  "source": "dsa/arrays/04-index-arithmetic",
-  "ex": "nbr-rises",
-  "tags": [
-   "dsa",
-   "arrays",
-   "index-arithmetic",
-   "atom::neighbors-by-index",
-   "src::notebook-exercise"
-  ],
-  "pythonic": "def rises(xs):\n    return sum(b > a for a, b in zip(xs, xs[1:]))",
-  "spec": {
-   "sig": "rises(xs: list[int]) -> int",
-   "where": [
-    "0 <= len(xs) <= 10",
-    "-10 <= xs[i] <= 10"
-   ]
-  },
-  "rating": 2
- },
- {
   "front": "Write `first_drop(xs)`: the index of the first item that's smaller than the one before it, or `-1` if there isn't one.",
   "setup": "",
   "solution": "# range line: i runs over [1, n), so every i has a left neighbor, i - 1\ndef first_drop(xs):\n    for i in range(1, len(xs)):\n        if xs[i] < xs[i - 1]:\n            return i\n    return -1",
@@ -41,31 +16,6 @@
   ],
   "spec": {
    "sig": "first_drop(xs: list[int]) -> int",
-   "where": [
-    "0 <= len(xs) <= 10",
-    "-10 <= xs[i] <= 10"
-   ]
-  },
-  "rating": 2
- },
- {
-  "front": "Write `diffs(xs)`: a new list of each item minus the one before it. For `[1, 4, 6]` that's `[3, 2]`, one shorter than `xs`.",
-  "setup": "",
-  "solution": "# range line: i runs over [1, n), so every i has a left neighbor, i - 1\ndef diffs(xs):\n    out = []\n    for i in range(1, len(xs)):\n        out.append(xs[i] - xs[i - 1])\n    return out",
-  "tests": "assert diffs([1, 4, 6]) == [3, 2]\n\nassert diffs([5, 5, 2]) == [0, -3]\n\nassert diffs([9]) == []\n\nassert diffs([]) == []\n\nagainst(diffs, lambda xs: [b - a for a, b in zip(xs, xs[1:])], lambda r: ([r.randint(-5, 5) for _ in range(r.randint(0, 10))],))",
-  "notes": "There are n - 1 neighbor pairs, and [1, n) has exactly n - 1 indices, so the length comes out right with nothing added or subtracted.",
-  "source": "dsa/arrays/04-index-arithmetic",
-  "ex": "nbr-diffs",
-  "tags": [
-   "dsa",
-   "arrays",
-   "index-arithmetic",
-   "atom::neighbors-by-index",
-   "src::notebook-exercise"
-  ],
-  "pythonic": "def diffs(xs):\n    return [b - a for a, b in zip(xs, xs[1:])]",
-  "spec": {
-   "sig": "diffs(xs: list[int]) -> list[int]",
    "where": [
     "0 <= len(xs) <= 10",
     "-10 <= xs[i] <= 10"

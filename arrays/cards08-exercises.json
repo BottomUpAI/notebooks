@@ -1,30 +1,5 @@
 [
  {
-  "front": "Write `running_sums(xs)`: a new list whose item `i` is the sum of `xs[0]` through `xs[i]`. `[1, 2, 3]` gives `[1, 3, 6]`.",
-  "setup": "",
-  "solution": "# t   = sum of the items read so far; starts at 0\n# out = every total up to here, one per item read; starts empty\ndef running_sums(xs):\n    out = []\n    t = 0\n    for x in xs:\n        t += x\n        out.append(t)\n    return out",
-  "tests": "assert running_sums([1, 2, 3]) == [1, 3, 6]\n\nassert running_sums([5]) == [5]\n\nassert running_sums([2, -2, 2]) == [2, 0, 2]\n\nassert running_sums([]) == []\n\nassert unchanged(running_sums, [1, 2, 3]) == [1, 3, 6]\n\nagainst(running_sums, lambda xs: [sum(xs[:i + 1]) for i in range(len(xs))], lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
-  "notes": "`accumulate` is this loop: it carries the total and yields it after each item. Here the total includes the current item by the time it's appended.",
-  "source": "dsa/arrays/08-running-values",
-  "ex": "sum-running",
-  "tags": [
-   "dsa",
-   "arrays",
-   "running-values",
-   "atom::running-sums",
-   "src::notebook-exercise"
-  ],
-  "pythonic": "from itertools import accumulate\n\ndef running_sums(xs):\n    return list(accumulate(xs))",
-  "spec": {
-   "sig": "running_sums(xs: list[int]) -> list[int]",
-   "where": [
-    "0 <= len(xs) <= 10",
-    "-10 <= xs[i] <= 10"
-   ]
-  },
-  "rating": 2
- },
- {
   "front": "Write `first_reach(xs, goal)`: the smallest `k` such that the first `k` items sum to at least `goal`, or `None` if no prefix gets there. `first_reach([3, 1, 4], 4)` is `2`, and `first_reach([3, 1, 4], 0)` is `0`. The answer is a count, not an index.",
   "setup": "",
   "solution": "# k = how many items have been added: no prefix shorter than k reaches goal; starts at 0\n# t = sum of xs[:k]; starts at 0\ndef first_reach(xs, goal):\n    t = 0\n    k = 0\n    while t < goal:\n        if k == len(xs):\n            return None\n        t += xs[k]\n        k += 1\n    return k",
