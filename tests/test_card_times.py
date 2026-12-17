@@ -55,3 +55,20 @@ def test_a_held_grade_is_timed_to_when_it_was_decided(tmp_path):
     ct.stop(901, clock=lambda: 5.0)
     ct.graded(C(), 3, "code", clock=lambda: 50.0, path=tmp_path / "t.jsonl")
     assert json.loads((tmp_path / "t.jsonl").read_text())["seconds"] == 5.0
+
+
+def test_each_failed_try_keeps_its_code(tmp_path):
+    path = tmp_path / "t.jsonl"
+    ct.shown(9, clock=ticking(0.0))
+    ct.miss(9, "test 1\n  got 1, expected 2", "def f(xs):\n    return 1")
+    ct.miss(9, "raised NameError: name 'x' is not defined", "def f(xs):\n    return x")
+    ct.graded(Shown(9), 1, "cell", clock=ticking(3.0), path=path)
+    row = json.loads(path.read_text())
+    assert row["attempts"] == ["def f(xs):\n    return 1", "def f(xs):\n    return x"]
+
+
+def test_a_clean_pass_writes_no_attempts(tmp_path):
+    path = tmp_path / "t.jsonl"
+    ct.shown(10, clock=ticking(0.0))
+    ct.graded(Shown(10), 3, "cell", clock=ticking(3.0), path=path)
+    assert "attempts" not in json.loads(path.read_text())

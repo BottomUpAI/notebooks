@@ -4,12 +4,13 @@ Anki records no duration for answers the drills send, so the drills keep their o
 drill/card-times.jsonl, one line per graded card:
 
     {"at": "2026-11-18T09:14:03", "card": 1794, "kind": "cell", "grade": "hard",
-     "seconds": 142.3, "misses": ["SyntaxError", "value"]}
+     "seconds": 142.3, "misses": ["SyntaxError", "value"], "attempts": ["def f(xs) ...", "..."]}
 
 `seconds` is null when the drill never said it showed the card. `misses` lists each failed
 try before the grade: the exception's name when your code didn't run (SyntaxError,
-NameError, ...) and "value" when it ran and gave the wrong thing. tools/card_load.py reads
-the log. A log that can't be written never stops a drill.
+NameError, ...) and "value" when it ran and gave the wrong thing. `attempts` holds the code of
+each of those failed tries, in the same order (since Dec 17, 2026), so a card that keeps missing
+can be read for what was actually typed. tools/card_load.py reads the log. A log that can't be written never stops a drill.
 """
 
 from __future__ import annotations
@@ -30,6 +31,7 @@ _ERROR = re.compile(r"\b([A-Z]\w*(?:Error|Exception))\b")
 _shown: dict[int, float] = {}
 _stopped: dict[int, float] = {}   # card -> when its grade was decided, if that was before it was sent
 _misses: dict[int, list[str]] = {}
+_attempts: dict[int, list[str]] = {}   # card -> the code of each failed try
 
 
 def shown(card_id: int, clock=time.monotonic) -> None:
@@ -37,6 +39,7 @@ def shown(card_id: int, clock=time.monotonic) -> None:
     _shown[card_id] = clock()
     _stopped.pop(card_id, None)
     _misses[card_id] = []
+    _attempts[card_id] = []
 
 
 def label(failure: str) -> str:
@@ -45,8 +48,9 @@ def label(failure: str) -> str:
     return m.group(1) if m else "value"
 
 
-def miss(card_id: int, failure: str) -> None:
+def miss(card_id: int, failure: str, code: str | None = None) -> None:
     _misses.setdefault(card_id, []).append(label(failure))
+    _attempts.setdefault(card_id, []).append(code if code is not None else "")
 
 
 def stop(card_id: int, clock=time.monotonic) -> None:
@@ -61,6 +65,7 @@ def forget(card_id: int) -> None:
     _shown.pop(card_id, None)
     _stopped.pop(card_id, None)
     _misses.pop(card_id, None)
+    _attempts.pop(card_id, None)
 
 
 def graded(card, ease: int, kind: str, clock=time.monotonic, path: Path | None = None) -> None:
@@ -74,6 +79,9 @@ def graded(card, ease: int, kind: str, clock=time.monotonic, path: Path | None =
            "grade": GRADES.get(ease, str(ease)),
            "seconds": round((clock() if end is None else end) - start, 1) if start is not None else None,
            "misses": _misses.pop(card_id, [])}
+    attempts = _attempts.pop(card_id, [])
+    if any(attempts):
+        row["attempts"] = attempts
     try:
         path = path or LOG
         path.parent.mkdir(parents=True, exist_ok=True)

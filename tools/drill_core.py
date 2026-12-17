@@ -211,7 +211,7 @@ class Review:
             self.misses += 1
             logged = v.message if v.log is None else v.log
             self.real_miss = self.real_miss or card_times.label(logged) not in card_times.SLIPS
-            card_times.miss(self.card.card_id, logged)
+            card_times.miss(self.card.card_id, logged, text)
         elif self.misses == 0:
             self.pending = GOOD
         else:
