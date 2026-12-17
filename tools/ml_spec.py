@@ -17,7 +17,8 @@ A card holds it as `spec`:
      "sig": "...", "where": [...], "in_place": [...], "leaves": [...]}
 
 - `given`: what the card hands over, one line each, shown after "given".
-- `class`: a class to write. `methods` lists only what the card asks for: an `__init__`-only
+- `class`: a class to write. Shown bare, `class Shift(...):` and one `def name(...)` per method to
+  write; the attributes and shapes are checked but not shown, so the prose must name them. `methods` lists only what the card asks for: an `__init__`-only
   card lists none, and the solution must define exactly `__init__` and the listed methods.
   An attribute is `name: learnable (shape)` (an nn.Parameter; the block says "learnable" so
   as not to name the class the card is asking for), `name: learnable` (when the shape is the
@@ -176,10 +177,14 @@ def lines(spec: dict) -> list[str]:
         if spec.get("sig"):          # the class is given; the card writes one method
             out += [f"given {head}", *body]
         else:
-            out += [head, *body, *(f"    def {m}" for m in c.get("methods", []))]
+            # A class to write shows only which methods to write (his call, Dec 16, 2026): no base,
+            # arguments, attributes or shapes, which handed over the answer. The prose names them.
+            out += [f"class {c['name']}(...):", "    def __init__(...)",
+                    *(f"    def {m.split('(', 1)[0]}(...)" for m in c.get("methods", []))]
     if spec.get("sig"):
         out.append(f"def {spec['sig']}" if c else spec["sig"])
-    out += [_text(w) for w in spec.get("where", [])]
+    if not (c and not spec.get("sig")):     # a bare class skeleton has no names for these to refer to
+        out += [_text(w) for w in spec.get("where", [])]
     out += [f"{p} is changed in place" for p in spec.get("in_place", [])]
     out += [f"leave {_text(l)}" for l in spec.get("leaves", [])]
     return out

@@ -27,11 +27,11 @@ def shift_spec(**over):
 
 
 def test_a_class_block_reads_like_the_class():
+    # bare on purpose (Dec 16, 2026): only which methods to write; the prose names the rest
     assert ml_spec.lines(shift_spec()) == [
-        "class Shift(nn.Module):",
-        "    def __init__(self, n: int)",
-        "        self.bias: learnable (n,), all 0",
-        "    def forward(self, x: (batch, n)) -> (batch, n)"]
+        "class Shift(...):",
+        "    def __init__(...)",
+        "    def forward(...)"]
 
 
 def test_one_method_shows_its_class_as_given():
@@ -111,7 +111,7 @@ def test_a_card_that_leaves_names_behind():
 def test_ml_cards_take_their_block_through_the_shared_helpers():
     card = {"front": "Write it.", "tags": ["ml"], "spec": shift_spec()}
     assert dsa_spec.front(card) == ml_spec.front(card)
-    assert dsa_spec.front(card).startswith("```\nclass Shift(nn.Module):")
+    assert dsa_spec.front(card).startswith("```\nclass Shift(...):")
 
 
 ML_CARDS = [(path, i, c) for path in sorted(glob.glob(str(Path(__file__).resolve().parents[1] / "*/cards*.json")))
