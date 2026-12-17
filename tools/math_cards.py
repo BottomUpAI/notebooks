@@ -122,7 +122,6 @@ def _family(raw: str) -> str:
 class MathKind(Kind):
     """Math cards, checked by tools/math_check.py."""
     key = log_name = rules = "math"
-    lowerable = False   # the form rules already judged the answer's form
 
     def due(self, new: int = 0) -> list:
         ids = exec_cards.anki("findCards", query=f"{BASE} is:due")

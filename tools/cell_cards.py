@@ -457,8 +457,7 @@ class Session:
             if not r.kind.same_text(code, r.shown):
                 print(drill_core.block("Card's version", r.kind.answer_text(r.shown)))
         else:
-            offer = " (lower() if it wasn't idiomatic)" if r.kind.lowerable else ""
-            print(f"{mark(True, 'Passed')} → {self._graded(r)}{offer}")
+            print(f"{mark(True, 'Passed')} → {self._graded(r)}")   # lower() still works; the reminder was dropped (his call, Dec 17)
             if r.kind.pass_line(v):
                 print(r.kind.pass_line(v))
             self._reference(open_=r.misses > 0)

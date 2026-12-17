@@ -984,7 +984,7 @@ def test_a_pass_says_when_the_card_comes_back_and_the_held_grade_goes_out_silent
     capsys.readouterr()
     two.submit(SOLUTION)
     out = capsys.readouterr().out
-    assert "→ Good, back in 6 days (lower()" in out and asked == [(42, 3)] and sent == []
+    assert "→ Good, back in 6 days\n" in out and asked == [(42, 3)] and sent == []
     two.lower()
     assert "→ Hard, back in 6 days for the card you just passed" in capsys.readouterr().out
     two.submit(SOLUTION)
