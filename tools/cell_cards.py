@@ -705,9 +705,11 @@ def _prefill(text: str) -> None:
 
 
 def submit_cell(cell: str) -> None:
-    """A %%submit cell that's just a command (`give_up()`, `eli5()`, ...) runs it; anything else is checked."""
-    name = cell.strip().removesuffix("()")
-    command = COMMANDS.get(name) if cell.strip().endswith("()") else None
+    """A %%submit cell whose last line is a command (`give_up()`, `eli5()`, ...) runs it, and the
+    code above it (left there by a miss) is not checked; anything else is checked."""
+    lines = [l.strip() for l in cell.strip().splitlines() if l.strip()]
+    last = lines[-1] if lines else ""
+    command = COMMANDS.get(last.removesuffix("()")) if last.endswith("()") else None
     # Running the cell replaces what it showed before, and that is where the question was (it came
     # under the rule after the last pass). So the output opens with the question this run is about.
     # The commands that bring up another card show that one themselves; an eli5() for the card

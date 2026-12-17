@@ -376,6 +376,15 @@ def test_command_typed_in_a_submit_cell_runs_the_command(session, sent, monkeypa
     assert sent == [(42, 1)] and "NameError" not in out and "Reference:" in out
 
 
+def test_a_command_under_code_left_by_a_miss_runs_the_command(session, sent, monkeypatch, capsys):
+    monkeypatch.setattr(cell_cards, "SESSION", session)
+    cell_cards.submit_cell("def total(xs):\n    return 0\n\ngive_up()\n")
+    session.finish()
+    out = capsys.readouterr().out
+    assert sent == [(42, 1)] and "NameError" not in out and "Reference:" in out
+    assert session.misses == 0
+
+
 def test_code_that_merely_calls_a_function_is_still_checked(session, monkeypatch, capsys):
     monkeypatch.setattr(cell_cards, "SESSION", session)
     cell_cards.submit_cell("solve()")
