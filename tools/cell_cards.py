@@ -715,6 +715,28 @@ def _prefill(text: str) -> None:
         pass
 
 
+def _question_again():
+    """Show the question this run is about. In Jupyter it goes in an output box, returned so a pass
+    can empty it: after a pass that question is the previous card's, and it only pushed the next
+    one down (his ask, Dec 17, 2026). Elsewhere it's printed and None comes back."""
+    if exec_cards.in_jupyter():
+        try:
+            import ipywidgets as w
+            from IPython.display import display
+        except ImportError:
+            pass
+        else:
+            box = w.Output()
+            display(box)
+            with box:
+                SESSION.show_again()
+                print()
+            return box
+    SESSION.show_again()
+    print()
+    return None
+
+
 def submit_cell(cell: str) -> None:
     """A %%submit cell whose last line is a command (`give_up()`, `eli5()`, ...) runs it, and the
     code above it (left there by a miss) is not checked; anything else is checked."""
@@ -728,13 +750,14 @@ def submit_cell(cell: str) -> None:
     before = SESSION.review
     moves_on = command in (next_card, skip, finish)
     after = command is eli5 and SESSION.means_passed_card()
-    if not moves_on and not after and SESSION.review is not None:
-        SESSION.show_again()
-        print()
+    box = _question_again() if not moves_on and not after and SESSION.review is not None else None
+    passed = False
     if command is not None:
         command()
     elif not SESSION.aside(cell):
-        SESSION.submit(cell)
+        passed = SESSION.submit(cell)
+    if passed and box is not None and SESSION.review is not before:
+        box.clear_output()      # the card he passed: the output is the pass, its reference and the next card
     if after:
         SESSION.show_again()
     # A new card came up: the cell starts over for it. A miss leaves his code where it is.
