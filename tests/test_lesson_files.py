@@ -28,7 +28,7 @@ def table(text):
 
 # A name never changes once chosen: these tables are the record. Add to them; don't edit them.
 NAMES = {
-    ROOT / "cnns" / "checks01.py": table("1 relu, 2 affine-one-output, 3 linear-forward, 4 shift-module, 5 uniform-init, 6 linear-module, 7 count-parameters, 8 flatten, 9 mlp, 10 softmax, 11 cross-entropy, 12 accuracy, 13 bias-gradient, 14 sgd-step, 15 zero-grads, 16 train-step, 17 batches, 18 evaluate, 19 fit"),
+    ROOT / "cnns" / "checks01.py": table("1 relu, 2 affine-one-output, 3 linear-forward, 4 shift-module, 5 uniform-init, 6 linear-module, 7 count-parameters, 8 flatten, 9 mlp, 10 softmax, 11 cross-entropy, 12 accuracy, 13 bias-gradient, 14 sgd-step, 15 zero-grads, 16 train-step, 17 batches, 18 evaluate, 19 fit, 24 pick-label-probs, 25 mean-minus-log, 26 label-probs-from-logits"),
     ROOT / "cnns" / "checks02.py": table("1 window, 2 window-dot, 3 slide, 4 edge-kernel, 5 slide-fast, 6 pad, 7 out-size, 8 conv-one, 9 conv-many, 10 conv-batch, 11 conv2d, 12 conv2d-module, 13 maxpool2d, 14 convnet"),
     ROOT / "cnns" / "checks03.py": table("1 channel-mean, 2 channel-var, 3 normalize, 4 normalize-eps, 5 scale-shift, 6 count-buffer, 7 running-update, 8 pick-stats, 9 batchnorm2d, 10 residual, 11 residual-block, 12 residual-block-shortcut, 13 global-avg-pool, 14 small-resnet"),
     ROOT / "optimization" / "checks01.py": table("1 plain-step, 2 descend, 3 decayed-grad, 4 momentum-update, 5 sgd-update, 6 sgd-step-in-place, 7 sgd-init, 8 sgd-step"),
@@ -61,7 +61,7 @@ ML_FILES = sorted(p for folder in ML for p in folder.glob("checks[0-9][0-9].py")
 
 def test_the_tables_cover_every_checks_file_here():
     assert ML_FILES == sorted(p for p in NAMES if p.parent in ML)
-    assert sum(len(v) for p, v in NAMES.items() if p.parent in ML) == 114
+    assert sum(len(v) for p, v in NAMES.items() if p.parent in ML) == 117
 
 
 @pytest.mark.parametrize("path", NAMES, ids=lambda p: f"{p.parent.name}/{p.name}")

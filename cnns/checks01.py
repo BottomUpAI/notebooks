@@ -341,6 +341,9 @@ def ex11(cross_entropy=...):
     if abs(v - 6 * want) < 1e-3:
         return "That is the total over the batch. Take the mean."
     p = torch.softmax(logits, -1)[torch.arange(6), labels]
+    picked_logits = logits[torch.arange(6), labels]
+    if abs(v - (-picked_logits.mean().item())) < 1e-4 or abs(v - (-picked_logits.log().nan_to_num().mean().item())) < 1e-4:
+        return "That picks from the logits, which are not probabilities yet (a logit can be negative, or above 1). Softmax each row first, then pick."
     if abs(v - (-p.mean().item())) < 1e-4 or abs(v - p.mean().item()) < 1e-4:
         return "That averages the probabilities. Take the log of each one first, and flip the sign."
     if abs(v + want) < 1e-4:
@@ -556,3 +559,69 @@ def ex19(fit=...):
     if any(abs(g - w) > 1e-3 for g, w in zip(got, want)) or not _same(mine, ref, 1e-3):
         return f"The first epoch is right, then it drifts: it gave {[round(g, 4) for g in got]}, expected {[round(w, 4) for w in want]}. Every epoch goes through all the batches in order."
     return None
+
+
+# --- 21. The pick ---
+
+@exercise(24, "pick-label-probs")
+def ex24(label_probs=...):
+    """label_probs(probs, labels): each row's probability at its label, shape (batch,)."""
+    probs = torch.softmax(_randn(24, 5, 4), -1)
+    labels = torch.tensor([3, 0, 0, 2, 1])
+    out = label_probs(probs, labels)
+    hint = _tensor(out)
+    if hint:
+        return hint
+    want = probs[torch.arange(5), labels]
+    if tuple(out.shape) == (5, 5):
+        return "The result is (5, 5): probs[:, labels] takes every label's column for every row. Pair each row with its own label: a row index beside the labels."
+    hint = _shape(out, (5,))
+    if hint:
+        return hint
+    if not _close(out, want):
+        if _close(out, probs[labels, torch.arange(5)]):
+            return "Row and column are swapped: the row index comes first, the labels second."
+        return f"Row 0's label is 3, so its entry should be probs[0, 3] = {want[0].item():.4f}; it gave {out[0].item():.4f}."
+    return None
+
+
+# --- 22. Minus log, then the mean ---
+
+@exercise(25, "mean-minus-log")
+def ex25(mean_minus_log=...):
+    """mean_minus_log(picked): the mean over the batch of -log(picked), a scalar tensor."""
+    picked = torch.tensor([0.9, 0.5, 0.05, 0.3])
+    v, hint = _number(mean_minus_log(picked))
+    if hint:
+        return hint
+    want = -torch.log(picked).mean().item()
+    if abs(v - want) < 1e-4:
+        return None
+    if abs(v - (-torch.log(picked.mean()).item())) < 1e-4:
+        return "That is minus the log of the mean. Take minus the log of each probability first, then the mean: the two differ."
+    if abs(v + want) < 1e-4:
+        return "The sign is flipped. The log of a probability is negative or 0, and a loss is minus that."
+    if abs(v - 4 * want) < 1e-3:
+        return "That is the total. Take the mean."
+    return f"It gives {v:.4f}; the mean of -log over [0.9, 0.5, 0.05, 0.3] is {want:.4f}."
+
+
+# --- 23. Probabilities first ---
+
+@exercise(26, "label-probs-from-logits")
+def ex26(label_probs_from_logits=...):
+    """label_probs_from_logits(logits, labels): softmax each row, then each row's probability at its label."""
+    logits = _randn(26, 5, 4) * 2
+    labels = torch.tensor([3, 0, 0, 2, 1])
+    out = label_probs_from_logits(logits, labels)
+    hint = _tensor(out) or _shape(out, (5,))
+    if hint:
+        return hint
+    want = torch.softmax(logits, -1)[torch.arange(5), labels]
+    if _close(out, want):
+        return None
+    if _close(out, logits[torch.arange(5), labels]):
+        return "Those are the logits at the labels. Logits are not probabilities yet (some here are negative); softmax each row first, then pick."
+    if _close(out, torch.softmax(logits, 0)[torch.arange(5), labels]):
+        return "The softmax ran down the columns. Each row is one example: softmax along the last axis."
+    return f"Row 0's label is 3; its probability there is {want[0].item():.4f}, and it gave {out[0].item():.4f}."
