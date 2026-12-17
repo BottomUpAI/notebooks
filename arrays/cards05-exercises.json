@@ -1,5 +1,30 @@
 [
  {
+  "front": "Write `is_mirror(xs)`: whether `xs` reads the same forwards and backwards. No slicing. Approach: two indexes, `lo` from the left and `hi` from the right, moving inward until they meet.",
+  "setup": "",
+  "solution": "# lo, hi = the ends of the part not yet checked: every pair outside [lo, hi] matches; start at 0 and len(xs) - 1\ndef is_mirror(xs):\n    lo, hi = 0, len(xs) - 1\n    while lo < hi:\n        if xs[lo] != xs[hi]:\n            return False\n        lo += 1\n        hi -= 1\n    return True",
+  "tests": "assert is_mirror([1, 2, 3, 2, 1]) is True\n\nassert is_mirror([1, 2, 2, 1]) is True\n\nassert is_mirror([1, 2, 3]) is False\n\nassert is_mirror([7]) is True\n\nassert is_mirror([]) is True\n\nassert is_mirror([-1, 0, -1]) is True\n\nassert unchanged(is_mirror, [1, 2, 1]) is True\n\nagainst(is_mirror, lambda xs: xs == xs[::-1], lambda r: ([r.randint(0, 1) for _ in range(r.randint(0, 7))],))",
+  "notes": "The Pythonic form builds a reversed copy and compares all of it. Fine here; the loop is the atom, and it stops at the first mismatch.",
+  "source": "dsa/arrays/05-two-pointers",
+  "ex": "ends-mirror",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-pointers",
+   "atom::two-pointers-ends",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def is_mirror(xs):\n    return xs == xs[::-1]",
+  "spec": {
+   "sig": "is_mirror(xs: list[int]) -> bool",
+   "where": [
+    "0 <= len(xs) <= 10",
+    "-10 <= xs[i] <= 10"
+   ]
+  },
+  "rating": 2
+ },
+ {
   "front": "Write `mirror_depth(xs)`: how many pairs match, counting from the outside in, before the first pair that doesn't. For `[1, 2, 3, 4, 1]` that's 1.",
   "setup": "",
   "solution": "# lo, hi = the ends of the part not yet checked: every pair outside [lo, hi] matches; start at 0 and len(xs) - 1\n# lo is also how many pairs have matched\ndef mirror_depth(xs):\n    lo, hi = 0, len(xs) - 1\n    while lo < hi and xs[lo] == xs[hi]:\n        lo += 1\n        hi -= 1\n    return lo",
@@ -16,6 +41,31 @@
   ],
   "spec": {
    "sig": "mirror_depth(xs: list[int]) -> int",
+   "where": [
+    "0 <= len(xs) <= 10",
+    "-10 <= xs[i] <= 10"
+   ]
+  },
+  "rating": 2
+ },
+ {
+  "front": "Write `count_mismatches(xs)`: how many of the outside-in pairs don't match. Approach: two indexes, `lo` from the left and `hi` from the right, moving inward until they meet.",
+  "setup": "",
+  "solution": "# lo, hi = the ends of the part not yet checked; start at 0 and len(xs) - 1\n# n = how many pairs outside [lo, hi] don't match; starts at 0\ndef count_mismatches(xs):\n    n = 0\n    lo, hi = 0, len(xs) - 1\n    while lo < hi:\n        if xs[lo] != xs[hi]:\n            n += 1\n        lo += 1\n        hi -= 1\n    return n",
+  "tests": "assert count_mismatches([1, 2, 3, 4, 1]) == 1\n\nassert count_mismatches([1, 2, 3, 4]) == 2\n\nassert count_mismatches([1, 2, 1]) == 0\n\nassert count_mismatches([]) == 0\n\nassert count_mismatches([-1, 1]) == 1\n\nagainst(count_mismatches, lambda xs: sum(xs[i] != xs[-1 - i] for i in range(len(xs) // 2)), lambda r: ([r.randint(0, 1) for _ in range(r.randint(0, 7))],))",
+  "notes": "The Pythonic form uses the mirror index -1 - i in place of hi, and len(xs) // 2 as the number of pairs.",
+  "source": "dsa/arrays/05-two-pointers",
+  "ex": "ends-count",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-pointers",
+   "atom::two-pointers-ends",
+   "src::notebook-exercise"
+  ],
+  "pythonic": "def count_mismatches(xs):\n    return sum(xs[i] != xs[-1 - i] for i in range(len(xs) // 2))",
+  "spec": {
+   "sig": "count_mismatches(xs: list[int]) -> int",
    "where": [
     "0 <= len(xs) <= 10",
     "-10 <= xs[i] <= 10"
@@ -65,6 +115,33 @@
   "pythonic": "def reverse_in_place(xs):\n    xs.reverse()",
   "spec": {
    "sig": "reverse_in_place(xs: list[int]) -> None",
+   "where": [
+    "0 <= len(xs) <= 10",
+    "-10 <= xs[i] <= 10"
+   ],
+   "in_place": [
+    "xs"
+   ]
+  },
+  "rating": 2
+ },
+ {
+  "front": "Write `mirror_fill(xs)`: in place, copy each left item over its partner on the right, so `xs` reads the same both ways (`[1, 2, 3, 4]` becomes `[1, 2, 2, 1]`). Approach: two indexes, `lo` from the left and `hi` from the right, moving inward until they meet.",
+  "setup": "",
+  "solution": "# lo, hi = the ends of the part not yet done: every pair outside [lo, hi] matches, and the left items are unchanged; start at 0 and len(xs) - 1\ndef mirror_fill(xs):\n    lo, hi = 0, len(xs) - 1\n    while lo < hi:\n        xs[hi] = xs[lo]\n        lo += 1\n        hi -= 1",
+  "tests": "xs = [1, 2, 3, 4]\nmirror_fill(xs)\nassert xs == [1, 2, 2, 1]\n\nxs = [1, 2, 3, 4, 5]\nmirror_fill(xs)\nassert xs == [1, 2, 3, 2, 1]\n\nxs = []\nmirror_fill(xs)\nassert xs == []\n\nassert mirror_fill([1]) is None\n\nagainst(lambda xs: (mirror_fill(xs), xs), lambda xs: (None, xs[:(len(xs) + 1) // 2] + xs[:len(xs) // 2][::-1]), lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
+  "notes": "Reversal with the swap replaced by a one-way copy: the loop is the same. No clean Pythonic form; the slice version needs the same index arithmetic the loop does.",
+  "source": "dsa/arrays/05-two-pointers",
+  "ex": "rev-fill",
+  "tags": [
+   "dsa",
+   "arrays",
+   "two-pointers",
+   "atom::in-place-reversal",
+   "src::notebook-exercise"
+  ],
+  "spec": {
+   "sig": "mirror_fill(xs: list[int]) -> None",
    "where": [
     "0 <= len(xs) <= 10",
     "-10 <= xs[i] <= 10"

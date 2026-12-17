@@ -22,14 +22,21 @@ import dsa_spec
 CHECK=sys.argv[sys.argv.index('--check')+1:] if '--check' in sys.argv else None
 FORCE=sys.argv[sys.argv.index('--force')+1:] if '--force' in sys.argv else []   # write these even while drafted
 # Exercises that already have a card elsewhere. blk-part is 05's reverse_part again. The rest are
-# later notebooks re-asking an earlier card's problem (Dec 17, tools/card_duplicates.py): rev-fill is
-# 04's mirror_left, rot-left 05's rotate_left, nbr-rises 01's rises, nbr-diffs 01's changes,
-# sum-running 01's running, ends-mirror 04's is_palindrome, ends-count
-# 04's mismatches, new-list 04's rotated. (pre-reversed and lists-levels came back the same day: their
-# fronts ask for a different construction, a preallocated list and two given helpers.)
-SKIP={'by-value-between','run-end','rev-part','blk-part','rev-fill','rot-left',
-      'nbr-rises','nbr-diffs','sum-running','ends-mirror','ends-count','new-list'}
+# later notebooks re-asking an earlier card's problem with the same approach (Dec 17,
+# tools/card_duplicates.py): rot-left is 05's rotate_left, sum-running 01's running, new-list
+# 04's rotated. Re-asks with a different approach stay, each card naming its approach (OVR).
+SKIP={'by-value-between','run-end','rev-part','blk-part','rot-left','sum-running','new-list'}
 OVR={
+ # Two approaches to one problem, each card naming its own (his call, Dec 17, 2026).
+ 'adjacent-pairs': 'Write `rises(temps)`, the number of days warmer than the day before. Approach: walk the neighbor pairs with `zip(temps, temps[1:])`.',
+ 'adjacent-diffs': 'Write `changes(temps)`, the list of day-to-day changes: each reading minus the one before it. Approach: walk the neighbor pairs with `zip(temps, temps[1:])`.',
+ 'nbr-rises': 'Write `rises(xs)`: how many items are bigger than the one before them. Approach: walk the indexes `i` from 1 and compare `xs[i]` with `xs[i - 1]`.',
+ 'nbr-diffs': "Write `diffs(xs)`: a new list of each item minus the one before it. For `[1, 4, 6]` that's `[3, 2]`, one shorter than `xs`. Approach: walk the indexes `i` from 1 and use `xs[i]` and `xs[i - 1]`.",
+ 'mirror-palindrome': 'Write `is_palindrome(xs)`: whether `xs` reads the same backwards. Approach: one index `i` over the left half, with its partner at `n - 1 - i`.',
+ 'mirror-mismatches': "Write `mismatches(xs)`: how many mirrored pairs differ. That's how many items you'd have to change to make `xs` a palindrome. Approach: one index `i` over the left half, with its partner at `n - 1 - i`.",
+ 'ends-mirror': 'Write `is_mirror(xs)`: whether `xs` reads the same forwards and backwards. No slicing. Approach: two indexes, `lo` from the left and `hi` from the right, moving inward until they meet.',
+ 'ends-count': "Write `count_mismatches(xs)`: how many of the outside-in pairs don't match. Approach: two indexes, `lo` from the left and `hi` from the right, moving inward until they meet.",
+ 'rev-fill': 'Write `mirror_fill(xs)`: in place, copy each left item over its partner on the right, so `xs` reads the same both ways (`[1, 2, 3, 4]` becomes `[1, 2, 2, 1]`). Approach: two indexes, `lo` from the left and `hi` from the right, moving inward until they meet.',
  'wrap-circle-sums': "The list is a circle: after the last item comes the first, and before the first comes the last. Write `circle_sums(xs)`: a new list where each item is replaced by itself plus its two neighbors on the circle.",
  'pfx-span': "`prefix` is the prefix-sum list of some `xs`: `prefix[i]` is the sum of `xs[:i]`. Write `span_sum(prefix, lo, hi)`: the sum of `xs[lo:hi]`, without seeing `xs`. No loop.",
  'pfx-closed': "`prefix` is the prefix-sum list of some `xs`: `prefix[i]` is the sum of `xs[:i]`. Write `closed_span_sum(prefix, lo, hi)`: the sum of `xs[lo]` through `xs[hi]`, both included.",

@@ -367,7 +367,7 @@
   "rating": 2
  },
  {
-  "front": "Write `rises(temps)`, the number of days warmer than the day before.",
+  "front": "Write `rises(temps)`, the number of days warmer than the day before. Approach: walk the neighbor pairs with `zip(temps, temps[1:])`.",
   "setup": "temps = [61, 64, 59, 70, 72, 68]",
   "solution": "def rises(temps):\n    n = 0\n    for a, b in zip(temps, temps[1:]):\n        if b > a:\n            n += 1\n    return n",
   "tests": "assert rises(temps) == 3\n\nassert rises([3, 3, 4]) == 1\n\nassert rises([5]) == 0\n\nassert rises([]) == 0",
@@ -392,7 +392,7 @@
   "rating": 2
  },
  {
-  "front": "Write `changes(temps)`, the list of day-to-day changes: each reading minus the one before it.",
+  "front": "Write `changes(temps)`, the list of day-to-day changes: each reading minus the one before it. Approach: walk the neighbor pairs with `zip(temps, temps[1:])`.",
   "setup": "temps = [61, 64, 59, 70, 72, 68]",
   "solution": "def changes(temps):\n    out = []\n    for a, b in zip(temps, temps[1:]):\n        out.append(b - a)\n    return out",
   "tests": "assert changes(temps) == [3, -5, 11, 2, -4]\n\nassert changes([5]) == []\n\nassert changes([]) == []",

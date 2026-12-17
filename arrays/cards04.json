@@ -132,7 +132,7 @@
   }
  },
  {
-  "front": "Write `mirror_left(xs)`: in place, copy the left half over the right half so the list reads the same both ways. `[1, 2, 3, 4]` becomes `[1, 2, 2, 1]`.",
+  "front": "Write `mirror_left(xs)`: in place, copy the left half over the right half so the list reads the same both ways. `[1, 2, 3, 4]` becomes `[1, 2, 2, 1]`. Approach: one index `i` over the left half, with its partner at `n - 1 - i`.",
   "setup": "",
   "solution": "# range line: i runs over [0, n // 2), the left half; each i pairs with n - 1 - i\ndef mirror_left(xs):\n    n = len(xs)\n    for i in range(n // 2):\n        xs[n - 1 - i] = xs[i]",
   "tests": "xs = [1, 2, 3, 4]\nassert mirror_left(xs) is None\nassert xs == [1, 2, 2, 1]\n\nxs = [1, 2, 3, 4, 5]\nmirror_left(xs)\nassert xs == [1, 2, 3, 2, 1]\n\nxs = [7]\nmirror_left(xs)\nassert xs == [7]\n\nxs = []\nmirror_left(xs)\nassert xs == []\n\nxs = [-1, 4, -6]\nmirror_left(xs)\nassert xs == [-1, 4, -1]",
@@ -146,7 +146,7 @@
   ],
   "variants": [
    {
-    "front": "A pattern for a symmetric border is in `tiles`; only its left half is right. Write `mirror_left(tiles)`: in place, make the right half match it.",
+    "front": "A pattern for a symmetric border is in `tiles`; only its left half is right. Write `mirror_left(tiles)`: in place, make the right half match it. Approach: one index `i` over the left half, with its partner at `n - 1 - i`.",
     "setup": "tiles = ['red', 'blue', 'gold', 'x', 'y']",
     "tests": "mirror_left(tiles)\nassert tiles == ['red', 'blue', 'gold', 'blue', 'red']\n\ntiles = []\nmirror_left(tiles)\nassert tiles == []\n\ntiles = ['red', 'blue']\nmirror_left(tiles)\nassert tiles == ['red', 'red']",
     "spec": {
