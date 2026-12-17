@@ -156,7 +156,7 @@
     "tests": "assert rotations(beads) == [\"LOVE\", \"ELOV\", \"VELO\", \"OVEL\"]\n\nassert rotations(\"HI\") == [\"HI\", \"IH\"]\n\nassert rotations(\"A\") == [\"A\"]\n\nassert rotations(\"\") == []"
    },
    {
-    "front": "Write `rotations(s)`: the list `out` of length `n = len(s)` in which `out[k][(i + k) % n] == s[i]` for every `0 <= k < n` and `0 <= i < n`. Each entry is built from two slices of `s`.",
+    "front": "Write `rotations(s)`: a new list of the `n` rotations of `s` to the right, where entry `k` is `s` with its last `k` characters moved to the front. `rotations(\"xyz\")` is `[\"xyz\", \"zxy\", \"yzx\"]`, and `rotations(\"\")` is `[]`.",
     "setup": "",
     "tests": "assert rotations(\"xyz\") == [\"xyz\", \"zxy\", \"yzx\"]\n\nassert rotations(\"aab\") == [\"aab\", \"baa\", \"aba\"]\n\nassert rotations(\"q\") == [\"q\"]\n\nassert len(rotations(\"abcdef\")) == 6 and rotations(\"abcdef\")[2] == \"efabcd\"\n\nassert rotations(\"\") == []"
    }
