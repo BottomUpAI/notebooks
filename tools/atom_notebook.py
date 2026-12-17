@@ -51,7 +51,7 @@ def build(mode, executed=None):
             keep = mode == "blank" and tag is None
             cell.update(execution_count=None, outputs=outputs.get(solved, []) if keep else [])
         cells.append(cell)
-    meta = {"kernelspec": {"display_name": "Python (BottomUpLabs notebooks)", "language": "python",
+    meta = {"kernelspec": {"display_name": "Python (Bottom-Up Labs notebooks)", "language": "python",
                            "name": "bottomuplabs-notebooks"},
             "language_info": {"name": "python"}}
     return {"cells": cells, "metadata": meta, "nbformat": 4, "nbformat_minor": 5}
