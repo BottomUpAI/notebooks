@@ -1,6 +1,6 @@
 [
  {
-  "front": "Write `running_sums(xs)`: a new list whose item `i` is the sum of `xs[0]` through `xs[i]`. `[1, 2, 3]` gives `[1, 3, 6]`. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
+  "front": "Write `running_sums(xs)`: a new list whose item `i` is the sum of `xs[0]` through `xs[i]`. `[1, 2, 3]` gives `[1, 3, 6]`.",
   "setup": "",
   "solution": "# t   = sum of the items read so far; starts at 0\n# out = every total up to here, one per item read; starts empty\ndef running_sums(xs):\n    out = []\n    t = 0\n    for x in xs:\n        t += x\n        out.append(t)\n    return out",
   "tests": "assert running_sums([1, 2, 3]) == [1, 3, 6]\n\nassert running_sums([5]) == [5]\n\nassert running_sums([2, -2, 2]) == [2, 0, 2]\n\nassert running_sums([]) == []\n\nassert unchanged(running_sums, [1, 2, 3]) == [1, 3, 6]\n\nagainst(running_sums, lambda xs: [sum(xs[:i + 1]) for i in range(len(xs))], lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
@@ -24,7 +24,7 @@
   "rating": 2
  },
  {
-  "front": "Write `first_reach(xs, goal)`: the smallest `k` such that the first `k` items sum to at least `goal`, or `None` if no prefix gets there. `first_reach([3, 1, 4], 4)` is `2`, and `first_reach([3, 1, 4], 0)` is `0`. The answer is a count, not an index. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
+  "front": "Write `first_reach(xs, goal)`: the smallest `k` such that the first `k` items sum to at least `goal`, or `None` if no prefix gets there. `first_reach([3, 1, 4], 4)` is `2`, and `first_reach([3, 1, 4], 0)` is `0`. The answer is a count, not an index.",
   "setup": "",
   "solution": "# k = how many items have been added: no prefix shorter than k reaches goal; starts at 0\n# t = sum of xs[:k]; starts at 0\ndef first_reach(xs, goal):\n    t = 0\n    k = 0\n    while t < goal:\n        if k == len(xs):\n            return None\n        t += xs[k]\n        k += 1\n    return k",
   "tests": "assert first_reach([3, 1, 4], 4) == 2\n\nassert first_reach([3, 1, 4], 3) == 1\n\nassert first_reach([3, 1, 4], 8) == 3\n\nassert first_reach([3, 1, 4], 9) is None\n\nassert first_reach([3, 1, 4], 0) == 0\n\nassert first_reach([], 0) == 0\n\nassert first_reach([], 1) is None\n\nassert first_reach([5, -4, 5], 6) == 3\n\nagainst(first_reach, lambda xs, goal: next((k for k in range(len(xs) + 1) if sum(xs[:k]) >= goal), None), lambda r: ([r.randint(-5, 9) for _ in range(r.randint(0, 8))], r.randint(-3, 25)))",
@@ -49,7 +49,7 @@
   "rating": 2
  },
  {
-  "front": "Write `balance_point(xs)`: the first index `i` where the items before `i` and the items after `i` have the same sum, or `None`. `balance_point([2, 1, 5, 3])` is `2`, with 2 + 1 on the left and 3 on the right. Either side can be empty, and an empty side sums to 0. One pass after a `sum(xs)`. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
+  "front": "Write `balance_point(xs)`: the first index `i` where the items before `i` and the items after `i` have the same sum, or `None`. `balance_point([2, 1, 5, 3])` is `2`, with 2 + 1 on the left and 3 on the right. Either side can be empty, and an empty side sums to 0. One pass after a `sum(xs)`.",
   "setup": "",
   "solution": "# total = sum of every item\n# left  = sum of xs[:i], and no index before i balances; starts at 0\n# the right side of i is total - left - xs[i]\ndef balance_point(xs):\n    total = sum(xs)\n    left = 0\n    for i in range(len(xs)):\n        if left == total - left - xs[i]:\n            return i\n        left += xs[i]\n    return None",
   "tests": "assert balance_point([2, 1, 5, 3]) == 2\n\nassert balance_point([1, 2]) is None\n\nassert balance_point([7]) == 0\n\nassert balance_point([0, 0]) == 0\n\nassert balance_point([-1, 1, 0]) == 2\n\nassert balance_point([4, 9, -4]) is None\n\nassert balance_point([]) is None\n\nassert unchanged(balance_point, [1, 9, 1]) == 1\n\nagainst(balance_point, lambda xs: next((i for i in range(len(xs)) if sum(xs[:i]) == sum(xs[i + 1:])), None), lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
@@ -72,7 +72,7 @@
   "rating": 3
  },
  {
-  "front": "Write `argmax(xs)`: the index of the largest item of `xs`, the first one on a tie. No `max()` and no `.index()`. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
+  "front": "Write `argmax(xs)`: the index of the largest item of `xs`, the first one on a tie. No `max()` and no `.index()`.",
   "setup": "",
   "solution": "# best = index of the first largest item in xs[:i]; starts at 0, with i from 1\n# a tie keeps the earlier one, so only a strictly larger item replaces it\ndef argmax(xs):\n    best = 0\n    for i in range(1, len(xs)):\n        if xs[i] > xs[best]:\n            best = i\n    return best",
   "tests": "assert argmax([1, 3, 2]) == 1\n\nassert argmax([3, 1, 3]) == 0\n\nassert argmax([-5, -2, -9]) == 1\n\nassert argmax([1, 2, 3]) == 2\n\nassert argmax([7]) == 0\n\nassert unchanged(argmax, [1, 3, 2]) == 1\n\nagainst(argmax, lambda xs: xs.index(max(xs)), lambda r: ([r.randint(-9, 9) for _ in range(r.randint(1, 9))],))",
@@ -96,7 +96,7 @@
   "rating": 2
  },
  {
-  "front": "Write `records(xs)`: how many items are strictly larger than everything before them. The first item always counts, and an empty list has none: `records([3, 1, 4, 4, 5])` is `3`. Choose the start so the first item needs no special case. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
+  "front": "Write `records(xs)`: how many items are strictly larger than everything before them. The first item always counts, and an empty list has none: `records([3, 1, 4, 4, 5])` is `3`.",
   "setup": "",
   "solution": "# best = largest item read so far; -inf while there are none\n# n    = how many records are among the items read; starts at 0\ndef records(xs):\n    best = float(\"-inf\")\n    n = 0\n    for x in xs:\n        if x > best:\n            best = x\n            n += 1\n    return n",
   "tests": "assert records([3, 1, 4, 4, 5]) == 3\n\nassert records([5, 4, 3]) == 1\n\nassert records([-3, -2, -1]) == 3\n\nassert records([-5]) == 1\n\nassert records([2, 2, 2]) == 1\n\nassert records([]) == 0\n\nagainst(records, lambda xs: sum(all(x > y for y in xs[:i]) for i, x in enumerate(xs)), lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
@@ -119,7 +119,7 @@
   "rating": 2
  },
  {
-  "front": "Write `smallest_or(xs, default)`: the smallest item of `xs`, or `default` when `xs` is empty. The caller must never get the start value back, so decide how the code knows nothing was read. No `min()`. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
+  "front": "Write `smallest_or(xs, default)`: the smallest item of `xs`, or `default` when `xs` is empty. No `min()`.",
   "setup": "",
   "solution": "# best = smallest item read so far; None while nothing has been read\n# best is None at the end only for an empty list, and then the answer is default\ndef smallest_or(xs, default):\n    best = None\n    for x in xs:\n        if best is None or x < best:\n            best = x\n    return default if best is None else best",
   "tests": "assert smallest_or([3, 1, 2], 0) == 1\n\nassert smallest_or([], 7) == 7\n\nassert smallest_or([5], 0) == 5\n\nassert smallest_or([4, 9], 0) == 4\n\nassert smallest_or([-2, -8], 0) == -8\n\nassert smallest_or([float(\"inf\")], 0) == float(\"inf\")\n\nassert unchanged(smallest_or, [3, 1, 2], 0) == 1\n\nagainst(smallest_or, lambda xs, default: min(xs, default=default), lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 6))], r.randint(-9, 9)))",
@@ -147,7 +147,7 @@
   "rating": 2
  },
  {
-  "front": "`prices` holds one price per day. Write `max_rise(prices)`: the largest `prices[j] - prices[i]` with `i < j` (buy, then sell later), or `0` if no pair rises. `max_rise([7, 1, 5, 3, 6])` is `5`. Two values are carried, so first write one comment line for each: what it holds, which items it covers, its starting value.",
+  "front": "`prices` holds one price per day. Write `max_rise(prices)`: the largest `prices[j] - prices[i]` with `i < j` (buy, then sell later), or `0` if no pair rises. `max_rise([7, 1, 5, 3, 6])` is `5`.",
   "setup": "",
   "solution": "# low  = smallest price read so far; inf while there are none\n# best = largest rise between two prices read so far; starts at 0\ndef max_rise(prices):\n    low = float(\"inf\")\n    best = 0\n    for p in prices:\n        if p - low > best:\n            best = p - low\n        if p < low:\n            low = p\n    return best",
   "tests": "assert max_rise([7, 1, 5, 3, 6]) == 5\n\nassert max_rise([5, 4, 3]) == 0\n\nassert max_rise([1, 2]) == 1\n\nassert max_rise([2, 1]) == 0\n\nassert max_rise([2, 9, 1, 3]) == 7\n\nassert max_rise([3]) == 0\n\nassert max_rise([]) == 0\n\nassert unchanged(max_rise, [1, 5, 2]) == 4\n\nagainst(max_rise, lambda ps: max([ps[j] - ps[i] for i in range(len(ps)) for j in range(i + 1, len(ps))] + [0]), lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
@@ -170,7 +170,7 @@
   "rating": 3
  },
  {
-  "front": "Write `prefix_sums(xs)`: a list `prefix` of length `len(xs) + 1` in which `prefix[i]` is the sum of `xs[:i]`. `[3, 1, 4]` gives `[0, 3, 4, 8]`. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
+  "front": "Write `prefix_sums(xs)`: a list `prefix` of length `len(xs) + 1` in which `prefix[i]` is the sum of `xs[:i]`. `[3, 1, 4]` gives `[0, 3, 4, 8]`.",
   "setup": "",
   "solution": "# prefix[j] = sum of xs[:j], for j from 0 to n      so prefix[0] = 0, and there are n + 1 slots\ndef prefix_sums(xs):\n    n = len(xs)\n    prefix = [0] * (n + 1)\n    for i in range(n):\n        prefix[i + 1] = prefix[i] + xs[i]\n    return prefix",
   "tests": "assert prefix_sums([3, 1, 4]) == [0, 3, 4, 8]\n\nassert prefix_sums([5]) == [0, 5]\n\nassert prefix_sums([-1, 1]) == [0, -1, 0]\n\nassert prefix_sums([]) == [0]\n\nassert unchanged(prefix_sums, [3, 1, 4]) == [0, 3, 4, 8]\n\nagainst(prefix_sums, lambda xs: [sum(xs[:i]) for i in range(len(xs) + 1)], lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
@@ -194,7 +194,7 @@
   "rating": 2
  },
  {
-  "front": "`prefix` is the prefix-sum list of some `xs`: `prefix[i]` is the sum of `xs[:i]`. Write `span_sum(prefix, lo, hi)`: the sum of `xs[lo:hi]`, without seeing `xs`. No loop. Before the code, write one comment saying what `prefix[hi]` and `prefix[lo]` each hold.",
+  "front": "`prefix` is the prefix-sum list of some `xs`: `prefix[i]` is the sum of `xs[:i]`. Write `span_sum(prefix, lo, hi)`: the sum of `xs[lo:hi]`, without seeing `xs`. No loop.",
   "setup": "xs = [3, 1, 4, 1, 5]\nprefix = [0, 3, 4, 8, 9, 14]",
   "solution": "# prefix[hi] is the sum of xs[:hi] and prefix[lo] is the sum of xs[:lo]; what's left is xs[lo:hi]\ndef span_sum(prefix, lo, hi):\n    return prefix[hi] - prefix[lo]",
   "tests": "assert span_sum(prefix, 0, 5) == 14\n\nassert span_sum(prefix, 1, 3) == 5\n\nassert span_sum(prefix, 0, 1) == 3\n\nassert span_sum(prefix, 4, 5) == 5\n\nassert span_sum(prefix, 2, 2) == 0\n\nassert span_sum(prefix, 0, 0) == 0\n\nassert span_sum([0], 0, 0) == 0\n\nassert span_sum([0, -2, 1, -4], 1, 3) == -2\n\nassert all(span_sum(prefix, lo, hi) == sum(xs[lo:hi]) for lo in range(6) for hi in range(lo, 6))",
@@ -219,7 +219,7 @@
   "rating": 1
  },
  {
-  "front": "`prefix` is the prefix-sum list of some `xs`: `prefix[i]` is the sum of `xs[:i]`. Write `closed_span_sum(prefix, lo, hi)`: the sum of `xs[lo]` through `xs[hi]`, both included. The range is closed: convert it to boundaries in a comment first, then subtract.",
+  "front": "`prefix` is the prefix-sum list of some `xs`: `prefix[i]` is the sum of `xs[:i]`. Write `closed_span_sum(prefix, lo, hi)`: the sum of `xs[lo]` through `xs[hi]`, both included.",
   "setup": "xs = [3, 1, 4, 1, 5]\nprefix = [0, 3, 4, 8, 9, 14]",
   "solution": "# the closed range [lo, hi] is the half-open [lo, hi + 1): everything before hi + 1, minus everything before lo\ndef closed_span_sum(prefix, lo, hi):\n    return prefix[hi + 1] - prefix[lo]",
   "tests": "assert closed_span_sum(prefix, 0, 4) == 14\n\nassert closed_span_sum(prefix, 1, 2) == 5\n\nassert closed_span_sum(prefix, 2, 2) == 4\n\nassert closed_span_sum(prefix, 0, 0) == 3\n\nassert closed_span_sum(prefix, 4, 4) == 5\n\nassert closed_span_sum([0, 5], 0, 0) == 5\n\nassert closed_span_sum([0, -2, 1, -4], 1, 2) == -2\n\nassert all(closed_span_sum(prefix, lo, hi) == sum(xs[lo:hi + 1]) for lo in range(5) for hi in range(lo, 5))",
@@ -244,7 +244,7 @@
   "rating": 1
  },
  {
-  "front": "`prefix_sums(xs)` is given: it returns a list `p` of length `len(xs) + 1` in which `p[i]` is the sum of `xs[:i]`. Write `best_window(xs, k)`: the largest sum of `k` items in a row. `best_window([1, 5, 2, 6, 1], 2)` is `8`. Build the prefix sums once, and then each window is one subtraction; a window can start at any `lo` that leaves room for `k` items. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Also say what the last `lo` is and why.",
+  "front": "`prefix_sums(xs)` is given: it returns a list `p` of length `len(xs) + 1` in which `p[i]` is the sum of `xs[:i]`. Write `best_window(xs, k)`: the largest sum of `k` items in a row. `best_window([1, 5, 2, 6, 1], 2)` is `8`.",
   "setup": "def prefix_sums(xs):\n    n = len(xs)\n    prefix = [0] * (n + 1)\n    for i in range(n):\n        prefix[i + 1] = prefix[i] + xs[i]\n    return prefix",
   "solution": "# lo   = start of the next window to try; starts at 1\n# best = largest sum among the windows that start before lo; starts as the window at 0, which exists because k <= n\n# the last window starts at n - k, because lo + k can be at most n\ndef best_window(xs, k):\n    prefix = prefix_sums(xs)\n    n = len(xs)\n    best = prefix[k] - prefix[0]\n    for lo in range(1, n - k + 1):\n        s = prefix[lo + k] - prefix[lo]\n        if s > best:\n            best = s\n    return best",
   "tests": "assert best_window([1, 5, 2, 6, 1], 2) == 8\n\nassert best_window([1, 2, 3], 3) == 6\n\nassert best_window([4], 1) == 4\n\nassert best_window([-3, -1, -2], 1) == -1\n\nassert best_window([-3, -1, -2], 2) == -3\n\nassert best_window([1, 2, 3, 10], 1) == 10\n\nassert best_window([10, 1, 1], 2) == 11\n\nassert unchanged(best_window, [1, 5, 2], 2) == 7\n\nagainst(best_window, lambda xs, k: max(sum(xs[lo:lo + k]) for lo in range(len(xs) - k + 1)), lambda r: (lambda xs: (xs, r.randint(1, len(xs))))([r.randint(-9, 9) for _ in range(r.randint(1, 9))]))",

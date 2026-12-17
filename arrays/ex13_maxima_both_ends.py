@@ -208,7 +208,8 @@ EXERCISES = {
         spec={"sig": "tallest_upto(heights: list[int], i: int) -> int", "where": ["1 <= len(heights) <= 10", {"text": "0 <= heights[j] <= 10", "check": "all(0 <= v <= 10 for v in heights)"}, "0 <= i < len(heights)"]},
         rating=2,
         section=S1,
-        prompt="`heights` is a list of wall heights. Write `tallest_upto(heights, i)`: the tallest wall among positions 0 to `i`, with position `i` included, using the loop above. No `max()`. First, one line for `best`: which walls it covers and its starting value.",
+        prompt="`heights` is a list of wall heights. Write `tallest_upto(heights, i)`: the tallest wall among positions 0 to `i`, with position `i` included. No `max()`.",
+        how="Use the loop above. First, one line for `best`: which walls it covers and its starting value.",
         setup=_REFS,
         tests=f"""assert tallest_upto([3, 0, 2], 1) == 3
 assert tallest_upto([3, 0, 2], 0) == 3
@@ -237,7 +238,8 @@ def tallest_upto(heights, i):
         spec={"sig": "tallest_from(heights: list[int], i: int) -> int", "where": ["1 <= len(heights) <= 10", {"text": "0 <= heights[j] <= 10", "check": "all(0 <= v <= 10 for v in heights)"}, "0 <= i < len(heights)"]},
         rating=2,
         section=S1,
-        prompt="Write `tallest_from(heights, i)`: the tallest wall among positions `i` to the end, with position `i` included. `tallest_from([3, 0, 2], 1)` is 2. No `max()`.\n\nOne thing changes: the side. First, one line for `best`.",
+        prompt="Write `tallest_from(heights, i)`: the tallest wall among positions `i` to the end, with position `i` included. `tallest_from([3, 0, 2], 1)` is 2. No `max()`.",
+        how="One thing changes: the side. First, one line for `best`.",
         setup=_REFS,
         tests=f"""assert tallest_from([3, 0, 2], 1) == 2
 assert tallest_from([3, 0, 2], 0) == 3
@@ -266,7 +268,8 @@ def tallest_from(heights, i):
         spec={"sig": "level_at(heights: list[int], i: int) -> int", "where": ["1 <= len(heights) <= 10", {"text": "0 <= heights[j] <= 10", "check": "all(0 <= v <= 10 for v in heights)"}, "0 <= i < len(heights)"]},
         rating=2,
         section=S1,
-        prompt="Write `level_at(heights, i)`: the height water rises to above position `i`, which is the lower of the tallest wall at or left of `i` and the tallest wall at or right of `i`. `level_at([3, 0, 2], 1)` is 2. No `min()`.\n\nOne thing changes: both sides are used, and the smaller one is the answer. First, one line each for the two values you compare.",
+        prompt="Write `level_at(heights, i)`: the height water rises to above position `i`, which is the lower of the tallest wall at or left of `i` and the tallest wall at or right of `i`. `level_at([3, 0, 2], 1)` is 2. No `min()`.",
+        how="One thing changes: both sides are used, and the smaller one is the answer. First, one line each for the two values you compare.",
         setup=_REFS,
         requires=("side-left", "side-right"),
         tests=f"""assert level_at([3, 0, 2], 1) == 2
@@ -298,7 +301,8 @@ def level_at(heights, i):
         spec={"sig": "water_at(heights: list[int], i: int) -> int", "where": ["1 <= len(heights) <= 10", {"text": "0 <= heights[j] <= 10", "check": "all(0 <= v <= 10 for v in heights)"}, "0 <= i < len(heights)"]},
         rating=1,
         section=S2,
-        prompt="Write `water_at(heights, i)`: how much water stands above position `i`, as above. `water_at([3, 0, 2], 1)` is 2, and `water_at([3, 0, 2], 0)` is 0. First, one line saying why the result is never negative.",
+        prompt="Write `water_at(heights, i)`: how much water stands above position `i`, which is the level there minus the wall already standing there. `water_at([3, 0, 2], 1)` is 2, and `water_at([3, 0, 2], 0)` is 0.",
+        how="First, one line saying why the result is never negative.",
         setup=_REFS,
         requires=("side-level",),
         tests=f"""assert water_at([3, 0, 2], 1) == 2
@@ -322,7 +326,8 @@ def water_at(heights, i):
         spec={"sig": "trapped_plain(heights: list[int]) -> int", "where": ["0 <= len(heights) <= 10", "0 <= heights[i] <= 10"]},
         rating=2,
         section=S2,
-        prompt="Write `trapped_plain(heights)`: the total water the row holds, by adding up the water above every position. `trapped_plain([3, 0, 2])` is 2, and an empty row holds 0.\n\nOne thing changes: the answer is for the whole row. First, one line for the carried total.",
+        prompt="Write `trapped_plain(heights)`: the total water the row holds, by adding up the water above every position. `trapped_plain([3, 0, 2])` is 2, and an empty row holds 0.",
+        how="One thing changes: the answer is for the whole row. First, one line for the carried total.",
         setup=_REFS,
         requires=("plain-at",),
         tests=f"""assert trapped_plain([3, 0, 2]) == 2
@@ -353,7 +358,8 @@ def trapped_plain(heights):
         spec={"sig": "left_tallest(heights: list[int]) -> list[int]", "where": ["0 <= len(heights) <= 10", "0 <= heights[i] <= 10"]},
         rating=2,
         section=S3,
-        prompt="Write `left_tallest(heights)`: a new list the same length as `heights`, in which item `i` is the tallest wall among positions 0 to `i`, with the loop above. `left_tallest([1, 4, 2, 5])` is `[1, 4, 4, 5]`. First, one line for `out[i]` and one for the value you carry.",
+        prompt="Write `left_tallest(heights)`: a new list the same length as `heights`, in which item `i` is the tallest wall among positions 0 to `i`. `left_tallest([1, 4, 2, 5])` is `[1, 4, 4, 5]`.",
+        how="Use the loop above. First, one line for `out[i]` and one for the value you carry.",
         setup=_REFS,
         tests=f"""assert left_tallest([3, 0, 2]) == [3, 3, 3]
 assert left_tallest([1, 4, 2, 5]) == [1, 4, 4, 5]
@@ -390,7 +396,8 @@ def left_tallest(heights):
         spec={"sig": "right_tallest(heights: list[int]) -> list[int]", "where": ["0 <= len(heights) <= 10", "0 <= heights[i] <= 10"]},
         rating=2,
         section=S3,
-        prompt="Write `right_tallest(heights)`: a new list the same length as `heights`, in which item `i` is the tallest wall among positions `i` to the end. `right_tallest([1, 4, 2, 5])` is `[5, 5, 5, 5]`, and `right_tallest([3, 0, 2])` is `[3, 2, 2]`.\n\nOne thing changes: the side, so the pass runs from the right end. First, the same two lines.",
+        prompt="Write `right_tallest(heights)`: a new list the same length as `heights`, in which item `i` is the tallest wall among positions `i` to the end. `right_tallest([1, 4, 2, 5])` is `[5, 5, 5, 5]`, and `right_tallest([3, 0, 2])` is `[3, 2, 2]`.",
+        how="One thing changes: the side, so the pass runs from the right end. First, the same two lines.",
         setup=_REFS,
         tests=f"""assert right_tallest([3, 0, 2]) == [3, 2, 2]
 assert right_tallest([1, 4, 2, 5]) == [5, 5, 5, 5]
@@ -427,7 +434,8 @@ def right_tallest(heights):
         spec={"sig": "levels(heights: list[int]) -> list[int]", "where": ["0 <= len(heights) <= 10", "0 <= heights[i] <= 10"]},
         rating=3,
         section=S3,
-        prompt="Write `levels(heights)`: a new list in which item `i` is the level at position `i`, made from the two lists with no rereading of the row. `levels([3, 0, 2])` is `[3, 2, 2]`, and `levels([4, 1, 0, 3])` is `[4, 3, 3, 3]`.\n\nOne thing changes: two lists are read side by side, and the smaller item goes into a third. First, one line for the new list.",
+        prompt="Write `levels(heights)`: a new list in which item `i` is the level at position `i`, made from the two lists with no rereading of the row. `levels([3, 0, 2])` is `[3, 2, 2]`, and `levels([4, 1, 0, 3])` is `[4, 3, 3, 3]`.",
+        how="One thing changes: two lists are read side by side, and the smaller item goes into a third. First, one line for the new list.",
         setup=_REFS,
         requires=("lists-left", "lists-right"),
         tests=f"""assert levels([3, 0, 2]) == [3, 2, 2]
@@ -463,7 +471,8 @@ def levels(heights):
         spec={"sig": "trapped_lists(heights: list[int]) -> int", "where": ["0 <= len(heights) <= 10", "0 <= heights[i] <= 10"]},
         rating=2,
         section=S3,
-        prompt="Write `trapped_lists(heights)`: the total water the row holds, from the list of levels. It gives what `trapped_plain` gives, in a handful of passes over the row.\n\nOne thing changes: the answer is one number again. First, one line for the carried total.",
+        prompt="Write `trapped_lists(heights)`: the total water the row holds, from the list of levels. It gives what `trapped_plain` gives, in a handful of passes over the row.",
+        how="One thing changes: the answer is one number again. First, one line for the carried total.",
         setup=_REFS,
         requires=("lists-levels",),
         tests=f"""assert trapped_lists([3, 0, 2]) == 2
@@ -495,7 +504,8 @@ def trapped_lists(heights):
         spec={"sig": "tallest_by_ends(heights: list[int]) -> int", "where": ["0 <= len(heights) <= 10", "0 <= heights[i] <= 10"]},
         rating=3,
         section=S4,
-        prompt="Write `tallest_by_ends(heights)`: the tallest wall of the row, or 0 for an empty row, found by the walk above. Two ends move inward, each carries its own running max, and the side with the smaller one moves. No `max()`. First, one line each for `lo`, `hi`, `left` and `right`.",
+        prompt="Write `tallest_by_ends(heights)`: the tallest wall of the row, or 0 for an empty row, found by walking in from both ends. Two ends move inward, each carries its own running max, and the side with the smaller one moves. No `max()`.",
+        how="This is the walk above. First, one line each for `lo`, `hi`, `left` and `right`.",
         setup=_REFS,
         tests=f"""assert tallest_by_ends([3, 0, 2]) == 3
 assert tallest_by_ends([1, 4, 2, 5]) == 5
@@ -534,7 +544,8 @@ def tallest_by_ends(heights):
         spec={"sig": "levels_by_ends(heights: list[int]) -> list[int]", "where": ["0 <= len(heights) <= 10", "0 <= heights[i] <= 10"]},
         rating=3,
         section=S4,
-        prompt="Write `levels_by_ends(heights)`: the list of levels that `levels` gives, made with the walk and no `left_tallest` or `right_tallest`. Preallocate, and fill each slot at the moment its position is read. `levels_by_ends([4, 1, 0, 3])` is `[4, 3, 3, 3]`.\n\nOne thing changes: each pass writes the level of the position it reads. First, the same four lines, and one for the new list.",
+        prompt="Write `levels_by_ends(heights)`: the list of levels that `levels` gives, made with the walk and no `left_tallest` or `right_tallest`. `levels_by_ends([4, 1, 0, 3])` is `[4, 3, 3, 3]`.",
+        how="Preallocate, and fill each slot at the moment its position is read.\n\nOne thing changes: each pass writes the level of the position it reads. First, the same four lines, and one for the new list.",
         setup=_REFS,
         tests=f"""assert levels_by_ends([3, 0, 2]) == [3, 2, 2]
 assert levels_by_ends([4, 1, 0, 3]) == [4, 3, 3, 3]
@@ -578,7 +589,8 @@ def levels_by_ends(heights):
         spec={"sig": "trapped(heights: list[int]) -> int", "where": ["0 <= len(heights) <= 10", "0 <= heights[i] <= 10"]},
         rating=4,
         section=S5,
-        prompt="Write `trapped(heights)`: the total water the row holds, in one pass and with no lists, using the loop above. `trapped([4, 1, 0, 3])` is 5, and an empty row holds 0. First, one line each for `lo`, `hi`, `left`, `right` and `total`.",
+        prompt="Write `trapped(heights)`: the total water the row holds, in one pass and with no lists. `trapped([4, 1, 0, 3])` is 5, and an empty row holds 0.",
+        how="Use the loop above. First, one line each for `lo`, `hi`, `left`, `right` and `total`.",
         setup=_REFS,
         tests=f"""assert trapped([3, 0, 2]) == 2
 assert trapped([2, 0, 3]) == 2
@@ -623,7 +635,8 @@ def trapped(heights):
         spec={"sig": "deepest(heights: list[int]) -> int", "where": ["0 <= len(heights) <= 10", "0 <= heights[i] <= 10"]},
         rating=4,
         section=S5,
-        prompt="Write `deepest(heights)`: the most water standing above any one position, or 0 when the row holds none. `deepest([4, 1, 0, 3])` is 3, the water above position 2. One pass and no lists.\n\nOne thing changes: what is carried along with the walk is a largest value, not a total. First, the same four lines, and one for the value that replaces `total`.",
+        prompt="Write `deepest(heights)`: the most water standing above any one position, or 0 when the row holds none. `deepest([4, 1, 0, 3])` is 3, the water above position 2. One pass and no lists.",
+        how="One thing changes: what is carried along with the walk is a largest value, not a total. First, the same four lines, and one for the value that replaces `total`.",
         setup=_REFS,
         tests=f"""assert deepest([4, 1, 0, 3]) == 3
 assert deepest([3, 0, 2]) == 2
@@ -667,7 +680,8 @@ def deepest(heights):
         spec={"sig": "wet_count(heights: list[int]) -> int", "where": ["0 <= len(heights) <= 10", "0 <= heights[i] <= 10"]},
         rating=4,
         section=S5,
-        prompt="Write `wet_count(heights)`: how many positions have any water above them. `wet_count([4, 1, 0, 3])` is 2, and `wet_count([2, 0, 2, 0, 2])` is 2. One pass and no lists.\n\nOne thing changes: each settled position adds 1 or nothing. First, the same four lines, and one for the count.",
+        prompt="Write `wet_count(heights)`: how many positions have any water above them. `wet_count([4, 1, 0, 3])` is 2, and `wet_count([2, 0, 2, 0, 2])` is 2. One pass and no lists.",
+        how="One thing changes: each settled position adds 1 or nothing. First, the same four lines, and one for the count.",
         setup=_REFS,
         tests=f"""assert wet_count([4, 1, 0, 3]) == 2
 assert wet_count([2, 0, 2, 0, 2]) == 2
@@ -712,7 +726,8 @@ def wet_count(heights):
         spec={"sig": "level_near(heights: list[int], i: int, k: int) -> int", "where": ["1 <= len(heights) <= 10", {"text": "0 <= heights[j] <= 10", "check": "all(0 <= v <= 10 for v in heights)"}, "0 <= i < len(heights)", "0 <= k <= 10"]},
         rating=3,
         section=S6,
-        prompt="Write `level_near(heights, i, k)`: the level at position `i` when only walls within `k` positions count, with the loops above. The left side is the tallest of positions `i - k` to `i`, the right side is the tallest of `i` to `i + k`, and a position off the row is left out. First, one line for each side: which positions it covers.",
+        prompt="Write `level_near(heights, i, k)`: the level at position `i` when only walls within `k` positions count. The left side is the tallest of positions `i - k` to `i`, the right side is the tallest of `i` to `i + k`, and a position off the row is left out.",
+        how="Use the loops above. First, one line for each side: which positions it covers.",
         setup=_REFS,
         tests=f"""assert level_near([5, 0, 0, 1, 0, 5], 2, 1) == 0
 assert level_near([5, 0, 0, 1, 0, 5], 2, 2) == 1
@@ -751,7 +766,8 @@ def level_near(heights, i, k):
         spec={"sig": "trapped_near(heights: list[int], k: int) -> int", "where": ["0 <= len(heights) <= 10", "0 <= heights[i] <= 10", "0 <= k <= 10"]},
         rating=3,
         section=S6,
-        prompt="Write `trapped_near(heights, k)`: the total water the row holds under the same rule, where each position is held in only by walls within `k` positions of it. `trapped_near([5, 0, 0, 1, 0, 5], 1)` is 1, and with `k = 5` it is 19.\n\nOne thing changes: the answer is for the whole row. First, one line for the carried total.",
+        prompt="Write `trapped_near(heights, k)`: the total water the row holds under the same rule, where each position is held in only by walls within `k` positions of it. `trapped_near([5, 0, 0, 1, 0, 5], 1)` is 1, and with `k = 5` it is 19.",
+        how="One thing changes: the answer is for the whole row. First, one line for the carried total.",
         setup=_REFS,
         requires=("near-level",),
         tests=f"""assert trapped_near([5, 0, 0, 1, 0, 5], 1) == 1

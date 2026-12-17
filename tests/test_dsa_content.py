@@ -136,9 +136,9 @@ def test_v2_prompts_show_syntax_first_and_stay_short():
             assert ex.prompt.strip(), (nb.name, ex_id)
             for p in ex.prompt.split("\n\n"):
                 assert p.count(". ") + 1 <= 4, (nb.name, ex_id)
-            if ex.section not in seen:  # the section's first rep shows the syntax
+            if ex.section not in seen:  # the section's first rep shows the syntax (in its task or its How cell)
                 seen.add(ex.section)
-                assert "`" in ex.prompt, (nb.name, ex_id)
+                assert "`" in ex.prompt + ex.how, (nb.name, ex_id)
 
 
 WRONG_02 = {

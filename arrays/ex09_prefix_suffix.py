@@ -138,7 +138,8 @@ EXERCISES = {
         spec={"sig": "suffix_sums(xs: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S1,
-        prompt="Write `suffix_sums(xs)`: a list `suffix` of length `len(xs) + 1` in which `suffix[i]` is the sum of `xs[i:]`, with the loop above. `[3, 1, 4]` gives `[8, 5, 4, 0]`. First, one line saying what `suffix[i]` holds and what the last slot is.",
+        prompt="Write `suffix_sums(xs)`: a list `suffix` of length `len(xs) + 1` in which `suffix[i]` is the sum of `xs[i:]`. `[3, 1, 4]` gives `[8, 5, 4, 0]`.",
+        how="Use the loop above. First, one line saying what `suffix[i]` holds and what the last slot is.",
         setup="",
         tests=f"""assert suffix_sums([3, 1, 4]) == [8, 5, 4, 0]
 
@@ -169,7 +170,8 @@ def suffix_sums(xs):
         spec={"sig": "suffix_max(xs: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S1,
-        prompt="Write `suffix_max(xs)`: a new list the same length as `xs`, in which item `i` is the largest of `xs[i:]`. `[3, 9, 2, 5]` gives `[9, 9, 5, 5]`, and an empty list gives `[]`. Two things change: what's carried, and there is no extra slot, because the largest of no items isn't a number you'd want to hand back. First, one line for `out[i]` and one for the value you carry.",
+        prompt="Write `suffix_max(xs)`: a new list the same length as `xs`, in which item `i` is the largest of `xs[i:]`. `[3, 9, 2, 5]` gives `[9, 9, 5, 5]`, and an empty list gives `[]`.",
+        how="Two things change: what's carried, and there is no extra slot, because the largest of no items isn't a number you'd want to hand back. First, one line for `out[i]` and one for the value you carry.",
         setup="",
         tests=f"""assert suffix_max([3, 9, 2, 5]) == [9, 9, 5, 5]
 
@@ -207,7 +209,8 @@ def suffix_max(xs):
         spec={"sig": "count_leaders(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S1,
-        prompt="An item is a leader if it's strictly larger than everything after it; the last item always is. Write `count_leaders(xs)`, how many leaders `xs` has: `count_leaders([5, 3, 4, 1])` is `3` (5, 4 and 1). One thing changes: no list is built, only the carried value and a count. First, one line for each of the two.",
+        prompt="An item is a leader if it's strictly larger than everything after it; the last item always is. Write `count_leaders(xs)`, how many leaders `xs` has: `count_leaders([5, 3, 4, 1])` is `3` (5, 4 and 1). Build no list: keep only a carried value and a count.",
+        how="One thing changes: no list is built. First, one line for the carried value and one for the count.",
         setup="",
         tests=f"""assert count_leaders([5, 3, 4, 1]) == 3
 
@@ -241,7 +244,8 @@ def count_leaders(xs):
         spec={"sig": "others_sum(xs: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S2,
-        prompt="Write `others_sum(xs)`: a new list in which item `i` is the sum of every item of `xs` except `xs[i]`, with the loops above. `[1, 2, 3]` gives `[5, 4, 3]`. First, one line for `total` and one for `out[i]`.",
+        prompt="Write `others_sum(xs)`: a new list in which item `i` is the sum of every item of `xs` except `xs[i]`. `[1, 2, 3]` gives `[5, 4, 3]`. No loop inside a loop.",
+        how="Use the loops above. First, one line for `total` and one for `out[i]`.",
         setup="",
         tests=f"""assert others_sum([1, 2, 3]) == [5, 4, 3]
 
@@ -275,7 +279,8 @@ def others_sum(xs):
         spec={"sig": "others_product_nonzero(xs: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "xs[i] != 0"]},
         rating=2,
         section=S2,
-        prompt="Write `others_product_nonzero(xs)`: a new list in which item `i` is the product of every item except `xs[i]`. `[1, 2, 3, 4]` gives `[24, 12, 8, 6]`. Use `//`.\n\nOne thing changes from `others_sum`: the operation. First, one line for `total` and one for `out[i]`. The second one now needs something from the contract, and it should say why `//` is exact.",
+        prompt="Write `others_product_nonzero(xs)`: a new list in which item `i` is the product of every item except `xs[i]`. `[1, 2, 3, 4]` gives `[24, 12, 8, 6]`. Use `//`.",
+        how="One thing changes from `others_sum`: the operation. First, one line for `total` and one for `out[i]`. The second one now needs something from the contract, and it should say why `//` is exact.",
         setup="",
         tests=f"""assert others_product_nonzero([1, 2, 3, 4]) == [24, 12, 8, 6]
 
@@ -312,7 +317,8 @@ def others_product_nonzero(xs):
         spec={"sig": "others_product(xs: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=3,
         section=S3,
-        prompt="Write `others_product(xs)`: a new list in which item `i` is the product of every item except `xs[i]`. Any item may be 0: `[1, 2, 3, 4]` gives `[24, 12, 8, 6]`, and `[0, 2, 3]` gives `[6, 0, 0]`. No division.\n\nFirst, one line each for the two side lists and for `out[i]`: what a slot holds and where it starts. Use whichever convention you like.",
+        prompt="Write `others_product(xs)`: a new list in which item `i` is the product of every item except `xs[i]`. Any item may be 0: `[1, 2, 3, 4]` gives `[24, 12, 8, 6]`, and `[0, 2, 3]` gives `[6, 0, 0]`. No division, and no loop inside a loop.",
+        how="First, one line each for the two side lists and for `out[i]`: what a slot holds and where it starts. Use whichever convention you like.",
         setup="",
         tests=f"""assert others_product([1, 2, 3, 4]) == [24, 12, 8, 6]
 
@@ -350,7 +356,8 @@ def others_product(xs):
         spec={"sig": "others_max(xs: list[int]) -> list[int]", "where": ["2 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=3,
         section=S3,
-        prompt="Write `others_max(xs)`: a new list in which item `i` is the largest of the other items. `[3, 9, 2]` gives `[9, 3, 9]`. `max(a, b)` on two numbers is fine; `max()` on a list or slice isn't.\n\nOne thing changes from `others_product`: the operation, and with it what stands for an empty side. First, the same three lines. One of them has to say why the contract asks for two items.",
+        prompt="Write `others_max(xs)`: a new list in which item `i` is the largest of the other items. `[3, 9, 2]` gives `[9, 3, 9]`. `max(a, b)` on two numbers is fine; `max()` on a list or slice isn't. No loop inside a loop.",
+        how="One thing changes from `others_product`: the operation, and with it what stands for an empty side. First, the same three lines. One of them has to say why the contract asks for two items.",
         setup="",
         tests=f"""assert others_max([3, 9, 2]) == [9, 3, 9]
 
@@ -387,7 +394,8 @@ def others_max(xs):
         spec={"sig": "product_except_self(xs: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=4,
         section=S4,
-        prompt="Write `product_except_self(xs)`: the same result as `others_product`, with the two loops above: one output list, one carried value, no side lists and no division. First, one line for what `out[i]` holds between the two loops and one for the carried value.",
+        prompt="Write `product_except_self(xs)`: the same result as `others_product`, with one output list, one carried value, no side lists and no division.",
+        how="Use the two loops above. First, one line for what `out[i]` holds between the two loops and one for the carried value.",
         setup="",
         tests=f"""assert product_except_self([1, 2, 3, 4]) == [24, 12, 8, 6]
 
@@ -423,7 +431,8 @@ def product_except_self(xs):
         spec={"sig": "others_max_lean(xs: list[int]) -> list[int]", "where": ["2 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=3,
         section=S4,
-        prompt="Write `others_max_lean(xs)`: the same result as `others_max`, with one output list and one carried value. One thing changes from `product_except_self`: the operation, and with it what stands for an empty side. `max(a, b)` on two numbers is fine. First, one line for what `out[i]` holds between the two loops and one for the carried value.",
+        prompt="Write `others_max_lean(xs)`: the same result as `others_max`, with one output list and one carried value. `max(a, b)` on two numbers is fine.",
+        how="One thing changes from `product_except_self`: the operation, and with it what stands for an empty side. First, one line for what `out[i]` holds between the two loops and one for the carried value.",
         setup="",
         tests=f"""assert others_max_lean([3, 9, 2]) == [9, 3, 9]
 
@@ -457,7 +466,8 @@ def others_max_lean(xs):
         spec={"sig": "left_minus_right(xs: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=3,
         section=S4,
-        prompt="Write `left_minus_right(xs)`: a new list in which item `i` is the sum of the items before `xs[i]` minus the sum of the items after it. `[10, 4, 8, 3]` gives `[-15, -1, 11, 22]`.\n\nOne thing changes: the two sides aren't combined with the operation that built them. One output list, one carried value. First, one line for what `out[i]` holds between the two loops and one for the carried value.",
+        prompt="Write `left_minus_right(xs)`: a new list in which item `i` is the sum of the items before `xs[i]` minus the sum of the items after it. `[10, 4, 8, 3]` gives `[-15, -1, 11, 22]`. One output list, one carried value.",
+        how="One thing changes: the two sides aren't combined with the operation that built them. First, one line for what `out[i]` holds between the two loops and one for the carried value.",
         setup="",
         tests=f"""assert left_minus_right([10, 4, 8, 3]) == [-15, -1, 11, 22]
 

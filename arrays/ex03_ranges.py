@@ -98,7 +98,8 @@ EXERCISES = {
         spec={"sig": "leading_zeros(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 10", "0 <= xs[i] <= 10"]},
         rating=2,
         section=S1,
-        prompt="Write `leading_zeros(xs)`: how many zeros `xs` starts with. First, as comments: the meaning line (`# meaning: xs[:j] is all zeros`), then start, step and exit, like the example above. Then the loop.",
+        prompt="Write `leading_zeros(xs)`: how many zeros `xs` starts with.",
+        how="First, as comments: the meaning line (`# meaning: xs[:j] is all zeros`), then start, step and exit, like the example above. Then the loop.",
         setup="",
         tests=f"""assert leading_zeros([0, 0, 3, 0]) == 2
 
@@ -124,7 +125,8 @@ def leading_zeros(xs):
         spec={"sig": "strip_len(xs: list[int], x: int) -> int", "where": ["0 <= len(xs) <= 10", "0 <= xs[i] <= 10", "0 <= x <= 10"]},
         rating=2,
         section=S1,
-        prompt="Write `strip_len(xs, x)`: the length of `xs` with its trailing copies of `x` removed. Peek at the item before `j`. Meaning line and three answers first.",
+        prompt="Write `strip_len(xs, x)`: the length of `xs` with its trailing copies of `x` removed.",
+        how="Peek at the item before `j`. Meaning line and three answers first.",
         setup="",
         tests=f"""assert strip_len([1, 2, 1, 1], 1) == 2
 
@@ -150,7 +152,8 @@ def strip_len(xs, x):
         spec={"sig": "count_trailing(xs: list[int], x: int) -> int", "where": ["0 <= len(xs) <= 10", "0 <= xs[i] <= 10", "0 <= x <= 10"]},
         rating=2,
         section=S1,
-        prompt="Write `count_trailing(xs, x)`: how many copies of `x` `xs` ends with. This time test the item you're on (`j >= 0`). Meaning line and three answers first; the return comes from the exit answer.",
+        prompt="Write `count_trailing(xs, x)`: how many copies of `x` `xs` ends with.",
+        how="This time test the item you're on (`j >= 0`). Meaning line and three answers first; the return comes from the exit answer.",
         setup="",
         tests=f"""assert count_trailing([1, 2, 1, 1], 1) == 2
 
@@ -177,7 +180,8 @@ def count_trailing(xs, x):
         spec={"sig": "range_sum(xs: list[int], lo: int, hi: int) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "0 <= lo <= hi <= len(xs)"]},
         rating=2,
         section=S2,
-        prompt="Write `range_sum(xs, lo, hi)`: the sum of `xs[lo:hi]`, with the loop above. No `sum()`, no slicing. `lo == hi` is the empty range. Meaning line and three answers first.",
+        prompt="Write `range_sum(xs, lo, hi)`: the sum of `xs[lo:hi]`. No `sum()`, no slicing. `lo == hi` is the empty range.",
+        how="Use the loop above. Meaning line and three answers first.",
         setup="",
         tests=f"""assert range_sum([3, 1, 4, 1, 5], 1, 4) == 6
 
@@ -206,7 +210,8 @@ def range_sum(xs, lo, hi):
         spec={"sig": "overlap(a: tuple[int, int], b: tuple[int, int]) -> int", "where": ["0 <= a[0] <= a[1] <= 10", "0 <= b[0] <= b[1] <= 10"]},
         rating=2,
         section=S2,
-        prompt="`a` and `b` are half-open ranges, each a `(lo, hi)` pair. Write `overlap(a, b)`: how many integers are in both. No loop this time: work it out from the ends.",
+        prompt="`a` and `b` are half-open ranges, each a `(lo, hi)` pair. Write `overlap(a, b)`: how many integers are in both. No loop.",
+        how="Work it out from the ends.",
         setup="",
         tests=f"""assert overlap((0, 5), (3, 8)) == 2
 
@@ -229,7 +234,8 @@ against(overlap, lambda a, b: len(set(range(*a)) & set(range(*b))), {PAIRS})""",
         spec={"sig": "chunks(n: int, k: int) -> list[tuple[int, int]]", "where": ["0 <= n <= 20", "1 <= k <= 5"]},
         rating=2,
         section=S2,
-        prompt="Write `chunks(n, k)`: split `[0, n)` into half-open pieces of length `k` (the last one may be shorter), as a list of `(lo, hi)` pairs. For `chunks(7, 3)` that's `[(0, 3), (3, 6), (6, 7)]`. Meaning line and three answers first.",
+        prompt="Write `chunks(n, k)`: split `[0, n)` into half-open pieces of length `k` (the last one may be shorter), as a list of `(lo, hi)` pairs. For `chunks(7, 3)` that's `[(0, 3), (3, 6), (6, 7)]`.",
+        how="Meaning line and three answers first.",
         setup="",
         tests="""assert chunks(7, 3) == [(0, 3), (3, 6), (6, 7)]
 
@@ -261,7 +267,8 @@ def chunks(n, k):
         spec={"sig": "closed_sum(xs: list[int], lo: int, hi: int) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "0 <= lo <= len(xs)", "lo - 1 <= hi < len(xs)"]},
         rating=2,
         section=S3,
-        prompt="Write `closed_sum(xs, lo, hi)`: the sum of `xs[lo]` through `xs[hi]`, both included, with the loop above. No `sum()`, no slicing. `lo > hi` is the empty range. Meaning line and three answers first.",
+        prompt="Write `closed_sum(xs, lo, hi)`: the sum of `xs[lo]` through `xs[hi]`, both included. No `sum()`, no slicing. `lo > hi` is the empty range.",
+        how="Use the loop above. Meaning line and three answers first.",
         setup="",
         tests=f"""assert closed_sum([3, 1, 4, 1, 5], 1, 3) == 6
 

@@ -1,6 +1,6 @@
 [
  {
-  "front": "Write `first_dip(xs)`: the first index `i` at which the sum of `xs[0]` through `xs[i]` is below zero, or `None` if the running total never goes negative. `first_dip([3, -5, 4])` is `1`. The answer is an index, not a count. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Say whether the total includes the current item when you test it.",
+  "front": "Write `first_dip(xs)`: the first index `i` at which the sum of `xs[0]` through `xs[i]` is below zero, or `None` if the running total never goes negative. `first_dip([3, -5, 4])` is `1`. The answer is an index, not a count.",
   "setup": "",
   "solution": "# t = sum of xs[:i], and no total through an index before i is negative; starts at 0\ndef first_dip(xs):\n    t = 0\n    for i in range(len(xs)):\n        t += xs[i]\n        if t < 0:\n            return i\n    return None",
   "pythonic": "from itertools import accumulate\n\ndef first_dip(xs):\n    return next((i for i, t in enumerate(accumulate(xs)) if t < 0), None)",
@@ -42,7 +42,7 @@
   }
  },
  {
-  "front": "Write `last_argmin(xs)`: the index of the smallest item of `xs`, the last one on a tie. `last_argmin([2, 1, 3, 1])` is `3`. No `min()` and no `.index()`. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. The tie rule is one character, so say which comparison you chose and why.",
+  "front": "Write `last_argmin(xs)`: the index of the smallest item of `xs`, the last one on a tie. `last_argmin([2, 1, 3, 1])` is `3`. No `min()` and no `.index()`.",
   "setup": "",
   "solution": "# best = index of the last smallest item in xs[:i]; starts at 0, with i from 1\ndef last_argmin(xs):\n    best = 0\n    for i in range(1, len(xs)):\n        if xs[i] <= xs[best]:\n            best = i\n    return best",
   "pythonic": "def last_argmin(xs):\n    return max(range(len(xs)), key=lambda i: (-xs[i], i))",
@@ -84,7 +84,7 @@
   }
  },
  {
-  "front": "`levels` holds one reading per day. Write `max_drop(levels)`: the largest `levels[i] - levels[j]` with `i < j` (an earlier reading minus a later one), or `0` if no pair falls. `max_drop([4, 9, 3, 8, 2])` is `7`. Two values are carried, so first write one comment line for each: what it holds, which items it covers, its starting value.",
+  "front": "`levels` holds one reading per day. Write `max_drop(levels)`: the largest `levels[i] - levels[j]` with `i < j` (an earlier reading minus a later one), or `0` if no pair falls. `max_drop([4, 9, 3, 8, 2])` is `7`.",
   "setup": "",
   "solution": "# high = largest reading read so far; -inf while there are none\n# best = largest drop between two readings read so far; starts at 0\ndef max_drop(levels):\n    high = float(\"-inf\")\n    best = 0\n    for x in levels:\n        if high - x > best:\n            best = high - x\n        if x > high:\n            high = x\n    return best",
   "tests": "assert max_drop([4, 9, 3, 8, 2]) == 7\n\nassert max_drop([1, 2, 3]) == 0\n\nassert max_drop([3, 1]) == 2\n\nassert max_drop([1, 3]) == 0\n\nassert max_drop([5, 1, 9, 8]) == 4\n\nassert max_drop([-2, -9]) == 7\n\nassert max_drop([6]) == 0\n\nassert max_drop([]) == 0\n\nassert unchanged(max_drop, [5, 2, 4]) == 3",
@@ -125,7 +125,7 @@
   }
  },
  {
-  "front": "Write `window_sums(xs, k)`: a new list with the sum of every `k` items in a row, in order. `window_sums([1, 5, 2, 6], 2)` gives `[6, 7, 8]`. Build the prefix sums (`prefix[i]` is the sum of `xs[:i]`), then each window is one subtraction. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Say what the last `lo` is and why.",
+  "front": "Write `window_sums(xs, k)`: a new list with the sum of every `k` items in a row, in order. `window_sums([1, 5, 2, 6], 2)` gives `[6, 7, 8]`. Build the prefix sums (`prefix[i]` is the sum of `xs[:i]`), then each window is one subtraction.",
   "setup": "",
   "solution": "# prefix[j] = sum of xs[:j], for j from 0 to n\n# out = the sum of xs[j:j + k] for every j < lo; starts empty\ndef window_sums(xs, k):\n    n = len(xs)\n    prefix = [0] * (n + 1)\n    for i in range(n):\n        prefix[i + 1] = prefix[i] + xs[i]\n    out = []\n    for lo in range(n - k + 1):\n        out.append(prefix[lo + k] - prefix[lo])\n    return out",
   "pythonic": "def window_sums(xs, k):\n    return [sum(xs[lo:lo + k]) for lo in range(len(xs) - k + 1)]",

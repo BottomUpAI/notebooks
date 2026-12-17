@@ -1,6 +1,6 @@
 [
  {
-  "front": "Write `runs(xs)`: a new list with one `(value, count)` pair for each run of equal neighbors, in order. `['a', 'a', 'b', 'a']` gives `[('a', 2), ('b', 1), ('a', 1)]`. Build it by append. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Say what `out` holds and what the count is counting. Say what happens to the last run when the loop ends.",
+  "front": "Write `runs(xs)`: a new list with one `(value, count)` pair for each run of equal neighbors, in order. `['a', 'a', 'b', 'a']` gives `[('a', 2), ('b', 1), ('a', 1)]`. Build it by append.",
   "setup": "",
   "solution": "# out = a (value, length) pair for every run that ends inside xs[:i]; starts empty\n# n   = the length so far of the run that hasn't ended; starts at 0\ndef runs(xs):\n    out = []\n    n = 0\n    for i in range(len(xs)):\n        n += 1\n        if i + 1 == len(xs) or xs[i + 1] != xs[i]:\n            out.append((xs[i], n))\n            n = 0\n    return out",
   "pythonic": "from itertools import groupby\n\ndef runs(xs):\n    return [(v, len(list(g))) for v, g in groupby(xs)]",
@@ -34,7 +34,7 @@
   }
  },
  {
-  "front": "Write `only_in_first(xs, ys)`: a new list of the items of `xs` that aren't in `ys`, in order, with no set and no `in`. Walk each list with its own index and append. First, one comment line for the pair of indices and one for the list you build: what each holds, which items it covers, its starting value. Say what's left when the loop ends.",
+  "front": "Write `only_in_first(xs, ys)`: a new list of the items of `xs` that aren't in `ys`, in order, with no set and no `in`.",
   "setup": "",
   "solution": "# i, j = how much of xs and ys has been compared: nothing in ys[:j] equals anything in xs[i:]; start at 0\n# out  = the items of xs[:i] that aren't in ys, in order; starts empty\ndef only_in_first(xs, ys):\n    out = []\n    i = j = 0\n    while i < len(xs) and j < len(ys):\n        if xs[i] < ys[j]:\n            out.append(xs[i])\n            i += 1\n        elif xs[i] > ys[j]:\n            j += 1\n        else:\n            i += 1\n            j += 1\n    while i < len(xs):\n        out.append(xs[i])\n        i += 1\n    return out",
   "tests": "assert only_in_first([1, 3, 5, 7], [3, 4, 7]) == [1, 5]\n\nassert only_in_first([1, 2, 3], [1, 2, 3]) == []\n\nassert only_in_first([4, 5, 6], [1, 2]) == [4, 5, 6]\n\nassert only_in_first([1, 2], [5, 6]) == [1, 2]\n\nassert only_in_first([], [1]) == []\n\nassert only_in_first([2, 9], []) == [2, 9]",
@@ -83,7 +83,7 @@
   }
  },
  {
-  "front": "Write `invert(perm)`: a new list `inv` with `inv[perm[i]] == i` for every `i`. `invert([2, 0, 1])` gives `[1, 2, 0]`. Preallocate and fill by index. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Why every slot gets filled needs the fact you were given about `perm`.",
+  "front": "Write `invert(perm)`: a new list `inv` with `inv[perm[i]] == i` for every `i`. `invert([2, 0, 1])` gives `[1, 2, 0]`. Preallocate and fill by index.",
   "setup": "",
   "solution": "# i = how many items are placed: for every j < i, out[perm[j]] holds j; starts at 0\ndef invert(perm):\n    out = [0] * len(perm)\n    for i in range(len(perm)):\n        out[perm[i]] = i\n    return out",
   "pythonic": "def invert(perm):\n    return sorted(range(len(perm)), key=lambda i: perm[i])",
@@ -121,7 +121,7 @@
   }
  },
  {
-  "front": "Write `transpose(grid)`: a new grid whose row `j` is column `j` of `grid`. `[[1, 2, 3], [4, 5, 6]]` gives `[[1, 4], [2, 5], [3, 6]]`. Preallocate each row, then fill by index. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Say which slot `grid[i][j]` gets.",
+  "front": "Write `transpose(grid)`: a new grid whose row `j` is column `j` of `grid`. `[[1, 2, 3], [4, 5, 6]]` gives `[[1, 4], [2, 5], [3, 6]]`. Preallocate each row, then fill by index.",
   "setup": "",
   "solution": "# i = how many rows of grid are placed: for every row a < i and every column b, out[b][a] holds grid[a][b]; starts at 0\ndef transpose(grid):\n    r, c = len(grid), len(grid[0])\n    out = []\n    for _ in range(c):\n        out.append([0] * r)\n    for i in range(r):\n        for j in range(c):\n            out[j][i] = grid[i][j]\n    return out",
   "pythonic": "def transpose(grid):\n    return [list(col) for col in zip(*grid)]",
@@ -175,7 +175,7 @@
   }
  },
  {
-  "front": "Write `sorted_distances(xs, c)`: a new list of every item's distance from `c` (`abs(x - c)`), smallest first. `sorted_distances([1, 4, 6, 10], 5)` gives `[1, 1, 4, 5]`. No `sort` or `sorted`. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Also say how `w` is tied to `lo` and `hi`.",
+  "front": "Write `sorted_distances(xs, c)`: a new list of every item's distance from `c` (`abs(x - c)`), smallest first. `sorted_distances([1, 4, 6, 10], 5)` gives `[1, 1, 4, 5]`. No `sort` or `sorted`.",
   "setup": "",
   "solution": "# lo, hi = the ends of the items not yet placed; start at 0 and n - 1\n# w = the next slot to fill, from the back: out[w + 1:] holds the distances of the items outside [lo, hi], in final order,\n#     and none of them is smaller than any distance still inside; starts at n - 1\n# unplaced items are hi - lo + 1 and unfilled slots are w + 1, and the two stay equal\ndef sorted_distances(xs, c):\n    n = len(xs)\n    out = [0] * n\n    lo, hi = 0, n - 1\n    w = n - 1\n    while lo <= hi:\n        if abs(xs[lo] - c) > abs(xs[hi] - c):\n            out[w] = abs(xs[lo] - c)\n            lo += 1\n        else:\n            out[w] = abs(xs[hi] - c)\n            hi -= 1\n        w -= 1\n    return out",
   "tests": "assert sorted_distances([1, 4, 6, 10], 5) == [1, 1, 4, 5]\n\nassert sorted_distances([-3, 0, 2], 0) == [0, 2, 3]\n\nassert sorted_distances([1, 2, 3], 10) == [7, 8, 9]\n\nassert sorted_distances([1, 2, 3], -1) == [2, 3, 4]\n\nassert sorted_distances([5, 5], 5) == [0, 0]\n\nassert sorted_distances([8], 3) == [5]\n\nassert sorted_distances([], 3) == []\n\nassert unchanged(sorted_distances, [1, 2, 9], 2) == [0, 1, 7]",
@@ -220,7 +220,7 @@
   }
  },
  {
-  "front": "Write `outside_in(xs)`: a new list holding the first item, the last, the second, the second-to-last, and so on inward. `[1, 2, 3, 4, 5]` gives `[1, 5, 2, 4, 3]`. Preallocate; two pointers read from the ends and a write index moves forward. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. Say how `w` is tied to `lo` and `hi`. Say what happens to a middle item when the loop ends.",
+  "front": "Write `outside_in(xs)`: a new list holding the first item, the last, the second, the second-to-last, and so on inward. `[1, 2, 3, 4, 5]` gives `[1, 5, 2, 4, 3]`. Preallocate; two pointers read from the ends and a write index moves forward.",
   "setup": "",
   "solution": "# lo, hi = the ends of the items not yet copied; start at 0 and n - 1\n# w = the next slot to fill: out[:w] holds the items outside [lo, hi], alternating front then back; starts at 0\n# two slots are written for every step inward, so w == 2 * lo\ndef outside_in(xs):\n    n = len(xs)\n    out = [0] * n\n    lo, hi = 0, n - 1\n    w = 0\n    while lo < hi:\n        out[w] = xs[lo]\n        out[w + 1] = xs[hi]\n        lo += 1\n        hi -= 1\n        w += 2\n    if lo == hi:\n        out[w] = xs[lo]\n    return out",
   "tests": "assert outside_in([1, 2, 3, 4, 5]) == [1, 5, 2, 4, 3]\n\nassert outside_in([1, 2, 3, 4]) == [1, 4, 2, 3]\n\nassert outside_in([\"a\", \"b\"]) == [\"a\", \"b\"]\n\nassert outside_in([7]) == [7]\n\nassert outside_in([]) == []\n\nassert unchanged(outside_in, [1, 2, 3]) == [1, 3, 2]",

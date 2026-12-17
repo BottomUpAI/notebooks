@@ -83,7 +83,8 @@ EXERCISES = {
         spec={"sig": "is_subsequence(sub: list[int], xs: list[int]) -> bool", "where": ["0 <= len(sub) <= 10", "-10 <= sub[i] <= 10", "0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=3,
         section=S1,
-        prompt="Write `is_subsequence(sub, xs)`: `True` if the items of `sub` appear in `xs` in the same order, not necessarily next to each other. Both meaning lines and the three answers first, like the example above.",
+        prompt="Write `is_subsequence(sub, xs)`: `True` if the items of `sub` appear in `xs` in the same order, not necessarily next to each other.",
+        how="Both meaning lines and the three answers first, like the example above.",
         setup="",
         tests=f"""assert is_subsequence([1, 3], [1, 2, 3]) is True
 
@@ -119,7 +120,8 @@ def is_subsequence(sub, xs):
         spec={"sig": "matched(sub: list[int], xs: list[int]) -> int", "where": ["0 <= len(sub) <= 10", "-10 <= sub[i] <= 10", "0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=3,
         section=S1,
-        prompt="Write `matched(sub, xs)`: how many items from the start of `sub` can be found in `xs` in order. For `matched([1, 2, 3], [1, 3, 2])` that's 2. Both meaning lines and three answers first; the return comes from the exit answer.",
+        prompt="Write `matched(sub, xs)`: how many items from the start of `sub` can be found in `xs` in order. For `matched([1, 2, 3], [1, 3, 2])` that's 2.",
+        how="Both meaning lines and three answers first; the return comes from the exit answer.",
         setup="",
         tests=f"""assert matched([1, 2, 3], [1, 3, 2]) == 2
 
@@ -152,7 +154,8 @@ def matched(sub, xs):
         spec={"sig": "count_distinct(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "xs[i] <= xs[i + 1]"]},
         rating=2,
         section=S1,
-        prompt="Write `count_distinct(xs)`: how many different values it holds, with no set. Keep a slow index `s` on the last new value you've seen, and move it when the fast index finds a different one. Both meaning lines and three answers first.",
+        prompt="Write `count_distinct(xs)`: how many different values it holds, with no set.",
+        how="Keep a slow index `s` on the last new value you've seen, and move it when the fast index finds a different one. Both meaning lines and three answers first.",
         setup="",
         tests=f"""assert count_distinct([1, 1, 2, 3, 3]) == 3
 
@@ -189,7 +192,8 @@ def count_distinct(xs):
         spec={"sig": "first_missing(xs: list[int], ys: list[int]) -> int | None", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "xs[i] <= xs[i + 1]", "0 <= len(ys) <= 10", "-10 <= ys[i] <= 10", "ys[i] <= ys[i + 1]"]},
         rating=3,
         section=S1,
-        prompt="Write `first_missing(xs, ys)`: the first value in `xs` that isn't anywhere in `ys`, or `None` if every one is. Walk both with their own index, moving whichever points at the smaller value. Meaning lines and three answers first.",
+        prompt="Write `first_missing(xs, ys)`: the first value in `xs` that isn't anywhere in `ys`, or `None` if every one is.",
+        how="Walk both with their own index, moving whichever points at the smaller value. Meaning lines and three answers first.",
         setup="",
         tests=f"""assert first_missing([1, 3, 5], [1, 2, 3, 4]) == 5
 
@@ -226,7 +230,8 @@ def first_missing(xs, ys):
         spec={"sig": "keep_positive(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"], "in_place": ["xs"]},
         rating=2,
         section=S2,
-        prompt="Write `keep_positive(xs)`: in place, move the items greater than 0 to the front, in their original order, and return how many there are. With `k = keep_positive(xs)`, `xs[:k]` is the kept items. No new list. Both meaning lines and the three answers first.",
+        prompt="Write `keep_positive(xs)`: in place, move the items greater than 0 to the front, in their original order, and return how many there are. With `k = keep_positive(xs)`, `xs[:k]` is the kept items. No new list.",
+        how="Both meaning lines and the three answers first.",
         setup="",
         tests=f"""xs = [3, -1, 0, 4, -2, 5]
 k = keep_positive(xs)
@@ -265,7 +270,8 @@ def keep_positive(xs):
         spec={"sig": "drop_value(xs: list[int], x: int) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "-10 <= x <= 10"], "in_place": ["xs"]},
         rating=2,
         section=S2,
-        prompt="Write `drop_value(xs, x)`: in place, remove every copy of `x`, keeping the rest in order at the front, and return how many are left. No new list. Meaning lines and three answers first.",
+        prompt="Write `drop_value(xs, x)`: in place, remove every copy of `x`, keeping the rest in order at the front, and return how many are left. No new list.",
+        how="Meaning lines and three answers first.",
         setup="",
         tests=f"""xs = [3, 2, 2, 3]
 k = drop_value(xs, 3)
@@ -303,7 +309,8 @@ def drop_value(xs, x):
         spec={"sig": "zeros_to_end(xs: list[int]) -> None", "where": ["0 <= len(xs) <= 10", "-20 <= xs[i] <= 20"], "in_place": ["xs"]},
         rating=3,
         section=S2,
-        prompt="Write `zeros_to_end(xs)`: in place, move every 0 to the end, keeping the other items in their order. Compact first, then deal with the tail. Meaning lines and three answers for the compaction first.",
+        prompt="Write `zeros_to_end(xs)`: in place, move every 0 to the end, keeping the other items in their order.",
+        how="Compact first, then deal with the tail. Meaning lines and three answers for the compaction first.",
         setup="",
         tests=f"""xs = [0, 1, 0, 3, 12]
 assert zeros_to_end(xs) is None
@@ -345,7 +352,8 @@ def zeros_to_end(xs):
         spec={"sig": "dedupe(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "xs[i] <= xs[i + 1]"], "in_place": ["xs"]},
         rating=3,
         section=S2,
-        prompt="Write `dedupe(xs)`: in place, keep one copy of each value at the front, in order, and return how many there are. The keep test now looks at what you've already written: an item is kept if it differs from the last kept one. Meaning lines and three answers first.",
+        prompt="Write `dedupe(xs)`: in place, keep one copy of each value at the front, in order, and return how many there are.",
+        how="The keep test now looks at what you've already written: an item is kept if it differs from the last kept one. Meaning lines and three answers first.",
         setup="",
         tests=f"""xs = [1, 1, 2, 3, 3, 3]
 k = dedupe(xs)

@@ -1,6 +1,6 @@
 [
  {
-  "front": "Write `total(xs)`, the sum of `xs`: `i = 0`, `while i < len(xs):`, add `xs[i]`, then `i += 1`. No `for`, no `sum()`.",
+  "front": "Write `total(xs)`, the sum of `xs`. No `for`, no `sum()`.",
   "setup": "",
   "solution": "def total(xs):\n    t = 0\n    i = 0\n    while i < len(xs):\n        t += xs[i]\n        i += 1\n    return t",
   "tests": "assert total([3, 1, 4]) == 8\n\nassert total([]) == 0\n\nassert total([5]) == 5\n\nagainst(total, sum, lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 12))],))",
@@ -48,7 +48,7 @@
   "rating": 2
  },
  {
-  "front": "Write `first_negative(xs)`: the index of the first negative number, or `-1` if there isn't one. Put the stopping test in the loop's condition, not in an `if` inside it.",
+  "front": "Write `first_negative(xs)`: the index of the first negative number, or `-1` if there isn't one.",
   "setup": "",
   "solution": "def first_negative(xs):\n    i = 0\n    while i < len(xs) and xs[i] >= 0:\n        i += 1\n    return i if i < len(xs) else -1",
   "tests": "assert first_negative([3, -1, -2]) == 1\n\nassert first_negative([-5]) == 0\n\nassert first_negative([1, 2]) == -1\n\nassert first_negative([]) == -1\n\nagainst(first_negative, lambda xs: next((i for i, x in enumerate(xs) if x < 0), -1), lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 12))],))",
@@ -148,7 +148,7 @@
   "rating": 2
  },
  {
-  "front": "Write `last_nonspace(s)`: the index of the last character of `s` that isn't a space, or `-1` if there isn't one. Start at `j = len(s) - 1` and move left while the character you're on is a space.",
+  "front": "Write `last_nonspace(s)`: the index of the last character of `s` that isn't a space, or `-1` if there isn't one.",
   "setup": "",
   "solution": "def last_nonspace(s):\n    j = len(s) - 1\n    while j >= 0 and s[j] == \" \":\n        j -= 1\n    return j",
   "tests": "assert last_nonspace(\"hi  \") == 1\n\nassert last_nonspace(\"a\") == 0\n\nassert last_nonspace(\"a   \") == 0\n\nassert last_nonspace(\"   \") == -1\n\nassert last_nonspace(\"\") == -1\n\nagainst(last_nonspace, lambda s: len(s.rstrip(\" \")) - 1, lambda r: (\"\".join(r.choice(\" ab\") for _ in range(r.randint(0, 10))),))",
@@ -224,7 +224,7 @@
   "rating": 2
  },
  {
-  "front": "Write `run_start(xs, i)`: the index where the run of equal values at position `i` begins (the smallest index in that run). Move left while the item before you is still part of the run.",
+  "front": "Write `run_start(xs, i)`: the index where the run of equal values at position `i` begins (the smallest index in that run).",
   "setup": "",
   "solution": "def run_start(xs, i):\n    j = i\n    while j > 0 and xs[j - 1] == xs[i]:\n        j -= 1\n    return j",
   "tests": "assert run_start([1, 1, 2, 2, 2, 3], 4) == 2\n\nassert run_start([1, 1, 2, 2, 2, 3], 1) == 0\n\nassert run_start([1, 1, 2, 2, 2, 3], 5) == 5\n\nassert run_start([4], 0) == 0\n\nagainst(run_start, lambda xs, i: next((j + 1 for j in range(i - 1, -1, -1) if xs[j] != xs[i]), 0), lambda r: (xs := [r.randint(0, 2) for _ in range(r.randint(1, 12))], r.randrange(len(xs))))",
@@ -309,7 +309,7 @@
   "rating": 2
  },
  {
-  "front": "`run_end(xs, i)` is given: the first index at or after `i` where the value differs from `xs[i]`, or `len(xs)` if the run goes to the end. Write `count_runs(xs)`: how many runs of equal neighbors `xs` has. Use the jumping loop: `i = 0`, `while i < len(xs):`, count one, then `i = run_end(xs, i)`. For `[1, 1, 2, 1]` that's 3.",
+  "front": "`run_end(xs, i)` is given: the first index at or after `i` where the value differs from `xs[i]`, or `len(xs)` if the run goes to the end. Write `count_runs(xs)`: how many runs of equal neighbors `xs` has. For `[1, 1, 2, 1]` that's 3.",
   "setup": "def run_end(xs, i):\n    j = i\n    while j < len(xs) and xs[j] == xs[i]:\n        j += 1\n    return j",
   "solution": "def count_runs(xs):\n    n = 0\n    i = 0\n    while i < len(xs):\n        n += 1\n        i = run_end(xs, i)\n    return n",
   "tests": "assert count_runs([1, 1, 2, 1]) == 3\n\nassert count_runs([]) == 0\n\nassert count_runs([7]) == 1\n\nassert count_runs([2, 2, 2]) == 1\n\nagainst(count_runs, lambda xs: sum(1 for i in range(len(xs)) if i == 0 or xs[i] != xs[i - 1]), lambda r: ([r.randint(0, 2) for _ in range(r.randint(0, 12))],))",
@@ -404,7 +404,7 @@
   "rating": 2
  },
  {
-  "front": "Write `max_so_far(xs)`: the largest value, starting from `best = xs[0]` and looping over the rest. Add the invariant as an assert.",
+  "front": "Write `max_so_far(xs)`: the largest value. Add the loop's invariant as an assert.",
   "setup": "",
   "solution": "def max_so_far(xs):\n    best = xs[0]\n    i = 1\n    while i < len(xs):\n        assert best == max(xs[:i])\n        if xs[i] > best:\n            best = xs[i]\n        i += 1\n    return best",
   "tests": "assert max_so_far([3, 9, 2]) == 9\n\nassert max_so_far([5]) == 5\n\nassert max_so_far([-3, -1, -7]) == -1\n\nagainst(max_so_far, max, lambda r: ([r.randint(-9, 9) for _ in range(r.randint(1, 12))],))",

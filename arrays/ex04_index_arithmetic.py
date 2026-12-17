@@ -96,7 +96,8 @@ EXERCISES = {
         spec={"sig": "rises(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S1,
-        prompt="Write `rises(xs)`: how many items are bigger than the one before them. Use `for i in range(1, len(xs))` and compare `xs[i]` with `xs[i - 1]`. Range line first.",
+        prompt="Write `rises(xs)`: how many items are bigger than the one before them.",
+        how="Use `for i in range(1, len(xs))` and compare `xs[i]` with `xs[i - 1]`. Range line first.",
         setup="",
         tests=f"""assert rises([1, 3, 2, 5]) == 2
 
@@ -122,7 +123,8 @@ def rises(xs):
         spec={"sig": "first_drop(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S1,
-        prompt="Write `first_drop(xs)`: the index of the first item that's smaller than the one before it, or `-1` if there isn't one. Range line first.",
+        prompt="Write `first_drop(xs)`: the index of the first item that's smaller than the one before it, or `-1` if there isn't one.",
+        how="Range line first.",
         setup="",
         tests=f"""assert first_drop([1, 3, 2, 5, 4]) == 2
 
@@ -145,7 +147,8 @@ def first_drop(xs):
         spec={"sig": "diffs(xs: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S1,
-        prompt="Write `diffs(xs)`: a new list of each item minus the one before it. For `[1, 4, 6]` that's `[3, 2]`, one shorter than `xs`. Range line first.",
+        prompt="Write `diffs(xs)`: a new list of each item minus the one before it. For `[1, 4, 6]` that's `[3, 2]`, one shorter than `xs`.",
+        how="Range line first.",
         setup="",
         tests=f"""assert diffs([1, 4, 6]) == [3, 2]
 
@@ -170,7 +173,8 @@ def diffs(xs):
         spec={"sig": "running_total(xs: list[int]) -> None", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"], "in_place": ["xs"]},
         rating=2,
         section=S1,
-        prompt="Write `running_total(xs)`: in place, replace each item with the sum of itself and everything before it. `[1, 2, 3]` becomes `[1, 3, 6]`. Range line first.",
+        prompt="Write `running_total(xs)`: in place, replace each item with the sum of itself and everything before it. `[1, 2, 3]` becomes `[1, 3, 6]`.",
+        how="Range line first.",
         setup="",
         tests=f"""xs = [1, 2, 3]
 assert running_total(xs) is None
@@ -196,7 +200,8 @@ def running_total(xs):
         spec={"sig": "is_palindrome(xs: list[int]) -> bool", "where": ["0 <= len(xs) <= 20", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S2,
-        prompt="Write `is_palindrome(xs)`: whether `xs` reads the same backwards. Compare `xs[i]` with `xs[n - 1 - i]` over the left half, and stop at the first mismatch. Range line first.",
+        prompt="Write `is_palindrome(xs)`: whether `xs` reads the same backwards.",
+        how="Compare `xs[i]` with `xs[n - 1 - i]` over the left half, and stop at the first mismatch. Range line first.",
         setup="",
         tests=f"""assert is_palindrome([1, 2, 1]) is True
 
@@ -226,7 +231,8 @@ def is_palindrome(xs):
         spec={"sig": "mismatches(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 20", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S2,
-        prompt="Write `mismatches(xs)`: how many mirrored pairs differ. That's how many items you'd have to change to make `xs` a palindrome. Range line first.",
+        prompt="Write `mismatches(xs)`: how many mirrored pairs differ. That's how many items you'd have to change to make `xs` a palindrome.",
+        how="Range line first.",
         setup="",
         tests=f"""assert mismatches([1, 2, 3, 1]) == 1
 
@@ -253,7 +259,8 @@ def mismatches(xs):
         spec={"sig": "mirror_pairs(xs: list[int]) -> list[tuple[int, int]]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S2,
-        prompt="Write `mirror_pairs(xs)`: a list of `(left, right)` pairs from the outside in. For `[1, 2, 3, 4, 5]` that's `[(1, 5), (2, 4)]`; the middle item has no pair. Range line first.",
+        prompt="Write `mirror_pairs(xs)`: a list of `(left, right)` pairs from the outside in. For `[1, 2, 3, 4, 5]` that's `[(1, 5), (2, 4)]`; the middle item has no pair.",
+        how="Range line first.",
         setup="",
         tests=f"""assert mirror_pairs([1, 2, 3, 4, 5]) == [(1, 5), (2, 4)]
 
@@ -281,7 +288,8 @@ def mirror_pairs(xs):
         spec={"sig": "middle(xs: list[int]) -> int", "where": ["1 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=1,
         section=S3,
-        prompt="Write `middle(xs)`: the middle item, the left one when there are two. The indices are the closed range `[0, len(xs) - 1]`, so use `(lo + hi) // 2`.",
+        prompt="Write `middle(xs)`: the middle item, the left one when there are two.",
+        how="The indices are the closed range `[0, len(xs) - 1]`, so use `(lo + hi) // 2`.",
         setup="",
         tests=f"""assert middle([1, 2, 3]) == 2
 
@@ -301,7 +309,8 @@ against(middle, lambda xs: xs[(len(xs) - 1) // 2], {NONEMPTY})""",
         spec={"sig": "right_middle(xs: list[int]) -> int", "where": ["1 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=1,
         section=S3,
-        prompt="Write `right_middle(xs)`: the middle item, the *right* one when there are two. Use the half-open range of indices this time.",
+        prompt="Write `right_middle(xs)`: the middle item, the *right* one when there are two.",
+        how="Use the half-open range of indices this time.",
         setup="",
         tests=f"""assert right_middle([1, 2, 3]) == 2
 
@@ -321,7 +330,8 @@ against(right_middle, lambda xs: xs[len(xs) // 2], {NONEMPTY})""",
         spec={"sig": "split_half(xs: list[int]) -> tuple[list[int], list[int]]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S3,
-        prompt="Write `split_half(xs)`: return `(front, back)`, two new lists that together are `xs`, with the extra item in `front` when the length is odd. Build them with loops, no slicing. Work out the split index first, as a comment saying which range each half covers.",
+        prompt="Write `split_half(xs)`: return `(front, back)`, two new lists that together are `xs`, with the extra item in `front` when the length is odd. Build them with loops, no slicing.",
+        how="Work out the split index first, as a comment saying which range each half covers.",
         setup="",
         tests=f"""assert split_half([1, 2, 3, 4, 5]) == ([1, 2, 3], [4, 5])
 
@@ -352,7 +362,8 @@ def split_half(xs):
         spec={"sig": "circular_rises(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S4,
-        prompt="The list is a circle: after the last item comes the first. Write `circular_rises(xs)`: how many items are smaller than the one after them, using `xs[(i + 1) % n]`. Range line first.",
+        prompt="The list is a circle: after the last item comes the first. Write `circular_rises(xs)`: how many items are smaller than the one after them.",
+        how="Use `xs[(i + 1) % n]`. Range line first.",
         setup="",
         tests=f"""assert circular_rises([3, 1, 2]) == 2
 
@@ -423,7 +434,8 @@ against(clock, lambda h, d: [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11][(h + d) % 12
         spec={"sig": "circle_sums(xs: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S4,
-        prompt="The list is a circle again. Write `circle_sums(xs)`: a new list where each item is replaced by itself plus its two neighbors on the circle. Range line first.",
+        prompt="The list is a circle again. Write `circle_sums(xs)`: a new list where each item is replaced by itself plus its two neighbors on the circle.",
+        how="Range line first.",
         setup="",
         tests=f"""assert circle_sums([1, 2, 3, 4]) == [7, 6, 9, 8]
 
@@ -451,7 +463,8 @@ def circle_sums(xs):
         spec={"sig": "swap_ends(xs: list[int]) -> None", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"], "in_place": ["xs"]},
         rating=1,
         section=S5,
-        prompt="Write `swap_ends(xs)`: in place, swap the first and last items, with `xs[i], xs[j] = xs[j], xs[i]`. A list with fewer than two items stays as it is.",
+        prompt="Write `swap_ends(xs)`: in place, swap the first and last items. A list with fewer than two items stays as it is.",
+        how="Swap with `xs[i], xs[j] = xs[j], xs[i]`.",
         setup="",
         tests=f"""xs = [1, 2, 3]
 assert swap_ends(xs) is None
@@ -480,7 +493,8 @@ against(lambda xs: (swap_ends(xs), xs)[1], lambda xs: xs[-1:] + xs[1:-1] + xs[:1
         spec={"sig": "swap_pairs(xs: list[int]) -> None", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"], "in_place": ["xs"]},
         rating=2,
         section=S5,
-        prompt="Write `swap_pairs(xs)`: in place, swap items 0 and 1, then 2 and 3, and so on. An odd item left at the end stays put. Range line first: which indices does your loop visit?",
+        prompt="Write `swap_pairs(xs)`: in place, swap items 0 and 1, then 2 and 3, and so on. An odd item left at the end stays put.",
+        how="Range line first: which indices does your loop visit?",
         setup="",
         tests=f"""xs = [1, 2, 3, 4]
 assert swap_pairs(xs) is None
@@ -542,7 +556,8 @@ against(lambda xs: (min_to_front(xs), xs)[1], lambda xs: xs if not xs else (i :=
         spec={"sig": "bubble_pass(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"], "in_place": ["xs"]},
         rating=2,
         section=S5,
-        prompt="Write `bubble_pass(xs)`: walk once from left to right, and wherever an item is bigger than the one after it, swap them. Return how many swaps you made. After one pass the biggest item is at the end. Range line first.",
+        prompt="Write `bubble_pass(xs)`: walk once from left to right, and wherever an item is bigger than the one after it, swap them. Return how many swaps you made. After one pass the biggest item is at the end.",
+        how="Range line first.",
         setup="",
         tests=f"""xs = [3, 1, 2]
 assert bubble_pass(xs) == 2

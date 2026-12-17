@@ -40,6 +40,7 @@ class Exercise:
     notes: str = ""
     pythonic: str = ""   # a comprehension or library form, only where a clean one exists
     prompt: str = ""     # Markdown task text (dsa_sync puts it above the %%try cell)
+    how: str = ""        # coaching: method, what to write first; its own **How:** cell above the %%try cell, never on a card
     section: str = ""    # heading of the atom section this exercise belongs to
     requires: tuple[str, ...] = ()  # earlier exercises whose code this one builds on
     contract: str = ""   # "`f(x)`: what it returns", restated in the prompt of any exercise that uses it

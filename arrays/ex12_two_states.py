@@ -206,7 +206,8 @@ EXERCISES = {
         spec={"sig": "live_neighbors(row: list[int], i: int) -> int", "where": ["1 <= len(row) <= 10", {"text": "each item of row is 0 or 1", "check": "all(x in (0, 1) for x in row)"}, "0 <= i < len(row)"]},
         rating=2,
         section=S1,
-        prompt="Write `live_neighbors(row, i)`: how many of cell `i`'s two neighbors are live, with the two tests above. A neighbor that would be off the row counts as dead. First, one line saying which indices the neighbors are and when each one exists, and one line for `count`.",
+        prompt="Write `live_neighbors(row, i)`: how many of cell `i`'s two neighbors are live. A neighbor that would be off the row counts as dead.",
+        how="Use the two tests above. First, one line saying which indices the neighbors are and when each one exists, and one line for `count`.",
         setup="",
         tests=f"""assert live_neighbors([1, 0, 1], 1) == 2
 assert live_neighbors([1, 0, 1], 0) == 0
@@ -238,7 +239,8 @@ def live_neighbors(row, i):
         spec={"sig": "next_row(row: list[int]) -> list[int]", "where": ["0 <= len(row) <= 10", "0 <= row[i] <= 1"]},
         rating=2,
         section=S1,
-        prompt="Write `next_row(row)`: a *new* list where cell `i` is 1 when exactly one of its neighbors in `row` is live, and 0 otherwise. `next_row([0, 1, 0, 0])` is `[1, 0, 1, 0]`. Preallocate and fill by index.\n\nOne thing changes: the count is used for every cell, and the answers go into a new list. First, one line for the new list: what slot `i` holds, and which slots are filled so far.",
+        prompt="Write `next_row(row)`: a *new* list where cell `i` is 1 when exactly one of its neighbors in `row` is live, and 0 otherwise. `next_row([0, 1, 0, 0])` is `[1, 0, 1, 0]`.",
+        how="Preallocate and fill by index.\n\nOne thing changes: the count is used for every cell, and the answers go into a new list. First, one line for the new list: what slot `i` holds, and which slots are filled so far.",
         setup="",
         requires=("row-neighbors",),
         tests=f"""assert next_row([0, 1, 0, 0]) == [1, 0, 1, 0]
@@ -271,7 +273,8 @@ def next_row(row):
         spec={"sig": "packed(old: int, new: int) -> int", "where": ["0 <= old <= 1", "0 <= new <= 1"]},
         rating=1,
         section=S2,
-        prompt="Write `packed(old, new)`: the one number that holds a cell's state now (`old`) and its state next (`new`), as above. `packed(1, 0)` is 1 and `packed(0, 1)` is 2. First, one line saying how each state is read back out of the result.",
+        prompt="Write `packed(old, new)`: the one number that holds a cell's state now (`old`) and its state next (`new`), so that the result `% 2` gives `old` back and the result `// 2` gives `new`. `packed(1, 0)` is 1 and `packed(0, 1)` is 2.",
+        how="First, one line saying how each state is read back out of the result.",
         setup="",
         tests="""assert packed(0, 0) == 0
 assert packed(1, 0) == 1
@@ -291,7 +294,8 @@ def packed(old, new):
         spec={"sig": "old_states(cells: list[int]) -> list[int]", "where": ["0 <= len(cells) <= 10", "0 <= cells[i] <= 3"]},
         rating=2,
         section=S2,
-        prompt="`cells` is a list of packed cells. Write `old_states(cells)`: a new list of their old states. `old_states([3, 2, 1, 0])` is `[1, 0, 1, 0]`.\n\nOne thing changes: the direction, from the packed number back to one of its states. First, one line for the new list.",
+        prompt="`cells` is a list of packed cells. Write `old_states(cells)`: a new list of their old states. `old_states([3, 2, 1, 0])` is `[1, 0, 1, 0]`.",
+        how="One thing changes: the direction, from the packed number back to one of its states. First, one line for the new list.",
         setup="",
         tests=f"""assert old_states([3, 2, 1, 0]) == [1, 0, 1, 0]
 assert old_states([2, 2]) == [0, 0]
@@ -315,7 +319,8 @@ def old_states(cells):
         spec={"sig": "finish(cells: list[int]) -> None", "where": ["0 <= len(cells) <= 10", "0 <= cells[i] <= 3"], "in_place": ["cells"]},
         rating=2,
         section=S2,
-        prompt="`cells` is a list of packed cells. Write `finish(cells)`: in place, replace each cell with its new state. `[3, 2, 1, 0]` becomes `[1, 1, 0, 0]`.\n\nOne thing changes: which state is read, and the list is changed in place. First, one line saying what a cell holds before its turn and what it holds after.",
+        prompt="`cells` is a list of packed cells. Write `finish(cells)`: in place, replace each cell with its new state. `[3, 2, 1, 0]` becomes `[1, 1, 0, 0]`.",
+        how="One thing changes: which state is read, and the list is changed in place. First, one line saying what a cell holds before its turn and what it holds after.",
         setup="",
         tests=f"""cells = [3, 2, 1, 0]
 finish(cells)
@@ -350,7 +355,8 @@ def finish(cells):
         spec={"sig": "step_row(row: list[int]) -> None", "where": ["0 <= len(row) <= 10", "0 <= row[i] <= 1"], "in_place": ["row"]},
         rating=3,
         section=S3,
-        prompt="Write `step_row(row)`: in place, give every cell its next state under section 1's rule (live next when exactly one neighbor is live now), with the two loops above. It makes no second list. First, one line saying what `row[j] % 2` is during the first loop, and one for `i`.",
+        prompt="Write `step_row(row)`: in place, give every cell its next state under section 1's rule (live next when exactly one neighbor is live now). It makes no second list.",
+        how="Use the two loops above. First, one line saying what `row[j] % 2` is during the first loop, and one for `i`.",
         setup="",
         tests=f"""row = [0, 1, 0, 0]
 step_row(row)
@@ -399,7 +405,8 @@ def step_row(row):
         spec={"sig": "step_row_left(row: list[int]) -> None", "where": ["0 <= len(row) <= 10", "0 <= row[i] <= 1"], "in_place": ["row"]},
         rating=3,
         section=S3,
-        prompt="A different rule: a cell is live next when exactly one of *itself and its left neighbor* is live now. Cell 0 has no left neighbor, and the missing one counts as dead. Write `step_row_left(row)`: in place. `[1, 1, 0]` becomes `[1, 0, 1]`.\n\nOne thing changes: the rule reads the cell itself, and only one neighbor. First, the same two lines.",
+        prompt="A different rule: a cell is live next when exactly one of *itself and its left neighbor* is live now. Cell 0 has no left neighbor, and the missing one counts as dead. Write `step_row_left(row)`: in place. `[1, 1, 0]` becomes `[1, 0, 1]`.",
+        how="One thing changes: the rule reads the cell itself, and only one neighbor. First, the same two lines.",
         setup="",
         tests=f"""row = [1, 1, 0]
 step_row_left(row)
@@ -446,7 +453,8 @@ def step_row_left(row):
         spec={"sig": "step_circle(row: list[int]) -> None", "where": ["0 <= len(row) <= 10", "0 <= row[i] <= 1"], "in_place": ["row"]},
         rating=3,
         section=S3,
-        prompt="Back to section 1's rule, but the row is a circle: the last cell's right neighbor is cell 0, and cell 0's left neighbor is the last cell. Write `step_circle(row)`: in place. The neighbors of cell `i` are cells `(i - 1) % n` and `(i + 1) % n`, even when those are the same cell or cell `i` itself.\n\nOne thing changes: no neighbor is ever missing. First, the same two lines, and one for the two neighbor indices.",
+        prompt="Back to section 1's rule, but the row is a circle: the last cell's right neighbor is cell 0, and cell 0's left neighbor is the last cell. Write `step_circle(row)`: in place. The neighbors of cell `i` are cells `(i - 1) % n` and `(i + 1) % n`, even when those are the same cell or cell `i` itself.",
+        how="One thing changes: no neighbor is ever missing. First, the same two lines, and one for the two neighbor indices.",
         setup="",
         tests=f"""row = [0, 1, 0, 0]
 step_circle(row)
@@ -501,7 +509,8 @@ def step_circle(row):
         spec={"sig": "around(grid: list[list[int]], r: int, c: int) -> int", "where": ["1 <= len(grid) <= 5", "1 <= len(grid[0]) <= 5", "len(grid[i]) == len(grid[0])", "0 <= grid[i][j] <= 1", "0 <= r < len(grid)", "0 <= c < len(grid[0])"]},
         rating=3,
         section=S4,
-        prompt="Write `around(grid, r, c)`: how many of the up to eight cells around `grid[r][c]` are live, with the loops above. The cell itself isn't counted, and anything off the grid counts as dead. First, one line each for `(r, c)`, for `rr` and `cc`, and for `count`.",
+        prompt="Write `around(grid, r, c)`: how many of the up to eight cells around `grid[r][c]` are live. The cell itself isn't counted, and anything off the grid counts as dead.",
+        how="Use the loops above. First, one line each for `(r, c)`, for `rr` and `cc`, and for `count`.",
         setup=_GRID_REFS,
         tests=f"""g = [[1, 1, 1],
      [1, 0, 1],
@@ -551,7 +560,8 @@ def around(grid, r, c):
         spec={"sig": "neighbor_counts(grid: list[list[int]]) -> list[list[int]]", "where": ["1 <= len(grid) <= 5", "1 <= len(grid[0]) <= 5", "len(grid[i]) == len(grid[0])", "0 <= grid[i][j] <= 1"]},
         rating=3,
         section=S4,
-        prompt="Write `neighbor_counts(grid)`: a *new* grid of the same shape, where each cell holds the number of live cells around that cell of `grid`. `neighbor_counts([[1, 0], [0, 1]])` is `[[1, 2], [2, 1]]`.\n\nOne thing changes: the count is taken for every cell, and the answers go into a new grid. First, one line for the new grid: what `out[r][c]` holds, and how its rows are made.",
+        prompt="Write `neighbor_counts(grid)`: a *new* grid of the same shape, where each cell holds the number of live cells around that cell of `grid`. `neighbor_counts([[1, 0], [0, 1]])` is `[[1, 2], [2, 1]]`.",
+        how="One thing changes: the count is taken for every cell, and the answers go into a new grid. First, one line for the new grid: what `out[r][c]` holds, and how its rows are made.",
         setup=_GRID_REFS,
         requires=("grid-around",),
         tests=f"""assert neighbor_counts([[1, 0], [0, 1]]) == [[1, 2], [2, 1]]
@@ -584,7 +594,8 @@ def neighbor_counts(grid):
         spec={"sig": "next_grid(grid: list[list[int]]) -> list[list[int]]", "where": ["1 <= len(grid) <= 5", "1 <= len(grid[0]) <= 5", "len(grid[i]) == len(grid[0])", "0 <= grid[i][j] <= 1"]},
         rating=3,
         section=S4,
-        prompt="Write `next_grid(grid)`: a *new* grid holding the next state of every cell under the Game of Life rule. A live cell with 2 or 3 live neighbors stays live, a dead cell with exactly 3 becomes live, and every other cell is dead.\n\nOne thing changes: each slot gets the rule's answer, not the count. First, one line for the new grid.",
+        prompt="Write `next_grid(grid)`: a *new* grid holding the next state of every cell under the Game of Life rule. A live cell with 2 or 3 live neighbors stays live, a dead cell with exactly 3 becomes live, and every other cell is dead.",
+        how="One thing changes: each slot gets the rule's answer, not the count. First, one line for the new grid.",
         setup=_GRID_REFS,
         requires=("grid-around",),
         tests=f"""g = [[0, 1, 0],
@@ -638,7 +649,8 @@ def next_grid(grid):
         spec={"sig": "around_old(grid: list[list[int]], r: int, c: int) -> int", "where": ["1 <= len(grid) <= 5", "1 <= len(grid[0]) <= 5", "len(grid[i]) == len(grid[0])", "0 <= grid[i][j] <= 3", "0 <= r < len(grid)", "0 <= c < len(grid[0])"]},
         rating=3,
         section=S5,
-        prompt="`grid` is a grid of packed cells. Write `around_old(grid, r, c)`: how many of the cells around `grid[r][c]` have a live *old* state, with the loops above. On a grid of plain 0s and 1s it gives what `around` gives. First, one line for `(r, c)` and one for `count`.",
+        prompt="`grid` is a grid of packed cells. Write `around_old(grid, r, c)`: how many of the cells around `grid[r][c]` have a live *old* state. On a grid of plain 0s and 1s it gives what `around` gives.",
+        how="Use the loops above. First, one line for `(r, c)` and one for `count`.",
         setup=_GRID_REFS,
         tests=f"""g = [[3, 2, 1],
      [2, 0, 2],
@@ -685,7 +697,8 @@ def around_old(grid, r, c):
         spec={"sig": "life_step(grid: list[list[int]]) -> None", "where": ["1 <= len(grid) <= 5", "1 <= len(grid[0]) <= 5", "len(grid[i]) == len(grid[0])", "0 <= grid[i][j] <= 1"], "in_place": ["grid"]},
         rating=4,
         section=S5,
-        prompt="Write `life_step(grid)`: in place, give every cell its next state under the Game of Life rule. It makes no second grid.\n\nOne thing changes from `step_row`: the cells are in a grid. First, one line saying what `grid[r][c] % 2` is during the marking pass, and one for the cell being marked.",
+        prompt="Write `life_step(grid)`: in place, give every cell its next state under the Game of Life rule. It makes no second grid.",
+        how="One thing changes from `step_row`: the cells are in a grid. First, one line saying what `grid[r][c] % 2` is during the marking pass, and one for the cell being marked.",
         setup=_GRID_REFS,
         requires=("life-around-old",),
         tests=f"""g = [[0, 1, 0],
@@ -748,7 +761,8 @@ def life_step(grid):
         spec={"sig": "life_step_changed(grid: list[list[int]]) -> int", "where": ["1 <= len(grid) <= 5", "1 <= len(grid[0]) <= 5", "len(grid[i]) == len(grid[0])", "0 <= grid[i][j] <= 1"], "in_place": ["grid"]},
         rating=4,
         section=S5,
-        prompt="Write `life_step_changed(grid)`: do what `life_step` does, in place, and return how many cells changed state. A grid that stays the same returns 0.\n\nOne thing changes: what it returns. First, the same two lines, and one saying which packed values mean a cell changed.",
+        prompt="Write `life_step_changed(grid)`: do what `life_step` does, in place, and return how many cells changed state. A grid that stays the same returns 0.",
+        how="One thing changes: what it returns. First, the same two lines, and one saying which packed values mean a cell changed.",
         setup=_GRID_REFS,
         requires=("life-around-old",),
         tests=f"""g = [[0, 1, 0],
@@ -803,7 +817,8 @@ def life_step_changed(grid):
         spec={"sig": "smoothed(row: list[int]) -> list[int]", "where": ["0 <= len(row) <= 10", "-10 <= row[i] <= 10"]},
         rating=2,
         section=S6,
-        prompt="`row` holds any whole numbers. Write `smoothed(row)`: a *new* list where each cell is itself plus its two neighbors in `row`, with a missing neighbor counting as 0, using the loop above. `smoothed([1, 2, 3])` is `[3, 6, 5]`. First, one line for the new list.",
+        prompt="`row` holds any whole numbers. Write `smoothed(row)`: a *new* list where each cell is itself plus its two neighbors in `row`, with a missing neighbor counting as 0. `smoothed([1, 2, 3])` is `[3, 6, 5]`.",
+        how="Use the loop above. First, one line for the new list.",
         setup="",
         tests=f"""assert smoothed([1, 2, 3]) == [3, 6, 5]
 assert smoothed([5, 0, 0, 1]) == [5, 5, 1, 1]
@@ -837,7 +852,8 @@ def smoothed(row):
         spec={"sig": "smooth_in_place(row: list[int]) -> None", "where": ["0 <= len(row) <= 10", "-10 <= row[i] <= 10"], "in_place": ["row"]},
         rating=3,
         section=S6,
-        prompt="Write `smooth_in_place(row)`: the same rule, in place, with no second list. `[1, 2, 3]` becomes `[3, 6, 5]`.\n\nOne thing changes: the list is its own output, so the one old number a later cell still needs has to be carried. First, one line for the carried value: which cell's number it is, and its starting value.",
+        prompt="Write `smooth_in_place(row)`: the same rule, in place, with no second list. `[1, 2, 3]` becomes `[3, 6, 5]`.",
+        how="One thing changes: the list is its own output, so the one old number a later cell still needs has to be carried. First, one line for the carried value: which cell's number it is, and its starting value.",
         setup="",
         tests=f"""row = [1, 2, 3]
 smooth_in_place(row)

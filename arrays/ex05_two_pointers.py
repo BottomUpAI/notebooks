@@ -94,7 +94,8 @@ EXERCISES = {
         spec={"sig": "is_mirror(xs: list[int]) -> bool", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S1,
-        prompt="Write `is_mirror(xs)`: whether `xs` reads the same forwards and backwards, with the loop above. No slicing. Meaning line and three answers first.",
+        prompt="Write `is_mirror(xs)`: whether `xs` reads the same forwards and backwards. No slicing.",
+        how="Use the loop above. Meaning line and three answers first.",
         setup="",
         tests=f"""assert is_mirror([1, 2, 3, 2, 1]) is True
 
@@ -131,7 +132,8 @@ def is_mirror(xs):
         spec={"sig": "mirror_depth(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S1,
-        prompt="Write `mirror_depth(xs)`: how many pairs match, counting from the outside in, before the first pair that doesn't. For `[1, 2, 3, 4, 1]` that's 1. Meaning line and three answers first; the return comes from the exit answer.",
+        prompt="Write `mirror_depth(xs)`: how many pairs match, counting from the outside in, before the first pair that doesn't. For `[1, 2, 3, 4, 1]` that's 1.",
+        how="Meaning line and three answers first; the return comes from the exit answer.",
         setup="",
         tests=f"""assert mirror_depth([1, 2, 3, 4, 1]) == 1
 
@@ -162,7 +164,8 @@ def mirror_depth(xs):
         spec={"sig": "count_mismatches(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S1,
-        prompt="Write `count_mismatches(xs)`: how many of the outside-in pairs don't match. No early exit this time. Meaning line and three answers first.",
+        prompt="Write `count_mismatches(xs)`: how many of the outside-in pairs don't match.",
+        how="No early exit this time. Meaning line and three answers first.",
         setup="",
         tests=f"""assert count_mismatches([1, 2, 3, 4, 1]) == 1
 
@@ -196,7 +199,8 @@ def count_mismatches(xs):
         spec={"sig": "fold(xs: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S1,
-        prompt="Write `fold(xs)`: the sums of the outside-in pairs, outermost first, as a new list. If there's a middle item, it goes last, on its own. For `[1, 2, 3]` that's `[4, 2]`. Meaning line and three answers first; the middle item is an exit question.",
+        prompt="Write `fold(xs)`: the sums of the outside-in pairs, outermost first, as a new list. If there's a middle item, it goes last, on its own. For `[1, 2, 3]` that's `[4, 2]`.",
+        how="Meaning line and three answers first; the middle item is an exit question.",
         setup="",
         tests=f"""assert fold([1, 2, 3, 4]) == [5, 5]
 
@@ -230,7 +234,8 @@ def fold(xs):
         spec={"sig": "reverse_in_place(xs: list[int]) -> None", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"], "in_place": ["xs"]},
         rating=2,
         section=S2,
-        prompt="Write `reverse_in_place(xs)`: reverse `xs` in place with the loop above. No slicing, no `reverse()`. Meaning line and three answers first.",
+        prompt="Write `reverse_in_place(xs)`: reverse `xs` in place. No slicing, no `reverse()`.",
+        how="Use the loop above. Meaning line and three answers first.",
         setup="",
         tests=f"""xs = [1, 2, 3, 4]
 reverse_in_place(xs)
@@ -265,7 +270,8 @@ def reverse_in_place(xs):
         spec={"sig": "reverse_part(xs: list[int], lo: int, hi: int) -> None", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "0 <= lo <= hi <= len(xs)"], "in_place": ["xs"]},
         rating=2,
         section=S2,
-        prompt="Write `reverse_part(xs, lo, hi)`: reverse the half-open stretch `xs[lo:hi]` in place, leaving the rest alone. The pointers walk a closed range, so convert once, at the start. Meaning line and three answers first.",
+        prompt="Write `reverse_part(xs, lo, hi)`: reverse the half-open stretch `xs[lo:hi]` in place, leaving the rest alone.",
+        how="The pointers walk a closed range, so convert once, at the start. Meaning line and three answers first.",
         setup="",
         tests=f"""xs = [1, 2, 3, 4, 5]
 reverse_part(xs, 1, 4)
@@ -298,7 +304,8 @@ def reverse_part(xs, lo, hi):
         spec={"sig": "mirror_fill(xs: list[int]) -> None", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"], "in_place": ["xs"]},
         rating=2,
         section=S2,
-        prompt="Write `mirror_fill(xs)`: in place, copy each left item over its partner on the right, so `xs` reads the same both ways (`[1, 2, 3, 4]` becomes `[1, 2, 2, 1]`). Meaning line and three answers first.",
+        prompt="Write `mirror_fill(xs)`: in place, copy each left item over its partner on the right, so `xs` reads the same both ways (`[1, 2, 3, 4]` becomes `[1, 2, 2, 1]`).",
+        how="Meaning line and three answers first.",
         setup="",
         tests=f"""xs = [1, 2, 3, 4]
 mirror_fill(xs)
@@ -332,7 +339,8 @@ def mirror_fill(xs):
         spec={"sig": "has_pair_sum(xs: list[int], t: int) -> bool", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "xs[i] <= xs[i + 1]", "-20 <= t <= 20"]},
         rating=3,
         section=S3,
-        prompt="Write `has_pair_sum(xs, t)` with the loop above: whether two items at different indices sum to `t`. Meaning line and three answers first, with the step answer for both branches.",
+        prompt="Write `has_pair_sum(xs, t)`: whether two items at different indices sum to `t`.",
+        how="Use the loop above. Meaning line and three answers first, with the step answer for both branches.",
         setup="",
         tests=f"""assert has_pair_sum([1, 3, 4, 6], 7) is True
 
@@ -367,7 +375,8 @@ def has_pair_sum(xs, t):
         spec={"sig": "best_under(xs: list[int], t: int) -> int | None", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "xs[i] <= xs[i + 1]", "-20 <= t <= 20"]},
         rating=3,
         section=S3,
-        prompt="Write `best_under(xs, t)`: the largest sum of two items at different indices that's at most `t`, or `None` if no pair qualifies. Meaning line and three answers first; say why each branch settles its end.",
+        prompt="Write `best_under(xs, t)`: the largest sum of two items at different indices that's at most `t`, or `None` if no pair qualifies.",
+        how="Meaning line and three answers first; say why each branch settles its end.",
         setup="",
         tests=f"""assert best_under([1, 3, 4, 6], 8) == 7
 
@@ -401,7 +410,8 @@ def best_under(xs, t):
         spec={"sig": "count_pairs_under(xs: list[int], t: int) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "xs[i] <= xs[i + 1]", "-20 <= t <= 20"]},
         rating=3,
         section=S3,
-        prompt="Write `count_pairs_under(xs, t)`: how many pairs of indices `i < j` with `xs[i] + xs[j] < t`. When `xs[lo]` works with `xs[hi]`, how many partners does it work with? Meaning line and three answers first.",
+        prompt="Write `count_pairs_under(xs, t)`: how many pairs of indices `i < j` with `xs[i] + xs[j] < t`.",
+        how="When `xs[lo]` works with `xs[hi]`, how many partners does it work with? Meaning line and three answers first.",
         setup="",
         tests=f"""assert count_pairs_under([1, 2, 3, 4], 6) == 4
 

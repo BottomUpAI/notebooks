@@ -87,6 +87,8 @@ def desired_cells(module: str) -> list:
         if ex.requires:
             prompt += "\n\n" + uses_line([m.EXERCISES[r] for r in ex.requires])
         out.append(_cell("md", prompt, "prompt", ex_id))
+        if ex.how:
+            out.append(_cell("md", f"**How:** {ex.how}", "how", ex_id))
         out.append(_cell("code", f"%%try {ex_id}\n", "try", ex_id))
         out.append(_cell("md", reference_md(ex, show_rating=not shown), "ref", ex_id))
     for sw_id, sw in getattr(m, "SWEEPS", {}).items():

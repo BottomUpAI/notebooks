@@ -1,6 +1,6 @@
 [
  {
-  "front": "Write `prefix_below(xs, limit)`: how many items at the start of `xs` are less than `limit`. First, as a comment, one line for the index you keep: what it holds, which items it covers, its starting value. Then the `while` loop.",
+  "front": "Write `prefix_below(xs, limit)`: how many items at the start of `xs` are less than `limit`.",
   "setup": "",
   "solution": "# j = how many leading items are known to be below limit: xs[:j] is all below limit; starts at 0\ndef prefix_below(xs, limit):\n    j = 0\n    while j < len(xs) and xs[j] < limit:\n        j += 1\n    return j",
   "tests": "assert prefix_below([1, 2, 9, 0], 5) == 2\n\nassert prefix_below([7, 1], 5) == 0\n\nassert prefix_below([1, 2], 5) == 2\n\nassert prefix_below([], 5) == 0",
@@ -14,7 +14,7 @@
   ],
   "variants": [
    {
-    "front": "A runner's lap times are in `laps`. Write `prefix_below(laps, limit)`: how many laps in a row, from the first, were under `limit` seconds. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
+    "front": "A runner's lap times are in `laps`. Write `prefix_below(laps, limit)`: how many laps in a row, from the first, were under `limit` seconds.",
     "setup": "laps = [58, 59, 61, 57]",
     "tests": "assert prefix_below(laps, 60) == 2\n\nassert prefix_below(laps, 70) == 4\n\nassert prefix_below(laps, 50) == 0\n\nassert prefix_below([], 60) == 0",
     "spec": {
@@ -43,7 +43,7 @@
   }
  },
  {
-  "front": "Write `last_run_start(xs)`: the index where the final run of equal values in `xs` begins (0 for an empty list). Peek at the item before `j`. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
+  "front": "Write `last_run_start(xs)`: the index where the final run of equal values in `xs` begins (0 for an empty list).",
   "setup": "",
   "solution": "# j = where the last run is known to begin: everything in xs[j:] equals the last item; starts at len(xs)\ndef last_run_start(xs):\n    j = len(xs)\n    while j > 0 and xs[j - 1] == xs[-1]:\n        j -= 1\n    return j",
   "tests": "assert last_run_start([1, 2, 2, 3, 3]) == 3\n\nassert last_run_start([4, 4, 4]) == 0\n\nassert last_run_start([1, 2]) == 1\n\nassert last_run_start([7]) == 0\n\nassert last_run_start([]) == 0",
@@ -83,7 +83,7 @@
   }
  },
  {
-  "front": "Write `trailing_negatives(xs)`: how many negative numbers `xs` ends with. Test the item you're on (`j >= 0`). First, one comment line for each thing you keep: what it holds, which items it covers, its starting value. The return should follow from those lines, with no patching.",
+  "front": "Write `trailing_negatives(xs)`: how many negative numbers `xs` ends with.",
   "setup": "",
   "solution": "# j = index of the item being tested: everything in xs[j + 1:] is negative; starts at len(xs) - 1\n# the negatives are xs[j + 1:], so there are len(xs) - 1 - j of them\ndef trailing_negatives(xs):\n    j = len(xs) - 1\n    while j >= 0 and xs[j] < 0:\n        j -= 1\n    return len(xs) - 1 - j",
   "tests": "assert trailing_negatives([3, -1, 2, -4, -5]) == 2\n\nassert trailing_negatives([3, 4]) == 0\n\nassert trailing_negatives([-1, -2]) == 2\n\nassert trailing_negatives([]) == 0",
@@ -97,7 +97,7 @@
   ],
   "variants": [
    {
-    "front": "`balance` holds an account's daily balances. Write `trailing_negatives(balance)`: how many days in a row, ending today (the last entry), it has been overdrawn. Test the item you're on.",
+    "front": "`balance` holds an account's daily balances. Write `trailing_negatives(balance)`: how many days in a row, ending today (the last entry), it has been overdrawn.",
     "setup": "balance = [100, -5, 20, -10, -30]",
     "tests": "assert trailing_negatives(balance) == 2\n\nassert trailing_negatives([5]) == 0\n\nassert trailing_negatives([-1]) == 1\n\nassert trailing_negatives([]) == 0",
     "spec": {
@@ -124,7 +124,7 @@
   }
  },
  {
-  "front": "Write `count_in(xs, lo, hi, x)`: how many times `x` appears in the half-open range `xs[lo:hi]`. Use a `while` loop, no slicing. `lo == hi` is the empty range. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
+  "front": "Write `count_in(xs, lo, hi, x)`: how many times `x` appears in the half-open range `xs[lo:hi]`. No slicing. `lo == hi` is the empty range.",
   "setup": "",
   "solution": "# i = next index to look at, from lo up to hi\n# c = how many x are in xs[lo:i]; starts at 0\ndef count_in(xs, lo, hi, x):\n    c, i = 0, lo\n    while i < hi:\n        if xs[i] == x:\n            c += 1\n        i += 1\n    return c",
   "pythonic": "def count_in(xs, lo, hi, x):\n    return xs[lo:hi].count(x)",
@@ -247,7 +247,7 @@
   }
  },
  {
-  "front": "Write `count_between(xs, first, last, x)`: how many times `x` appears in `xs[first]` through `xs[last]`, both included. Use a `while` loop, no slicing. `first > last` is the empty range. First, one comment line for each thing you keep: what it holds, which items it covers, its starting value.",
+  "front": "Write `count_between(xs, first, last, x)`: how many times `x` appears in `xs[first]` through `xs[last]`, both included. No slicing. `first > last` is the empty range.",
   "setup": "",
   "solution": "# i = next index to look at, from first up to last inclusive, so the loop ends at last + 1\n# c = how many x are in xs[first:i]; starts at 0\ndef count_between(xs, first, last, x):\n    c, i = 0, first\n    while i <= last:\n        if xs[i] == x:\n            c += 1\n        i += 1\n    return c",
   "pythonic": "def count_between(xs, first, last, x):\n    return xs[first:last + 1].count(x)",

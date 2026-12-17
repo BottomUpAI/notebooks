@@ -88,7 +88,7 @@
   }
  },
  {
-  "front": "Write `last_nonzero(xs)`: the index of the last value in `xs` that isn't 0, or `-1` if there isn't one. Use a `while` loop from the end.",
+  "front": "Write `last_nonzero(xs)`: the index of the last value in `xs` that isn't 0, or `-1` if there isn't one.",
   "setup": "",
   "solution": "def last_nonzero(xs):\n    j = len(xs) - 1\n    while j >= 0 and xs[j] == 0:\n        j -= 1\n    return j",
   "tests": "assert last_nonzero([3, 0, 4, 0, 0]) == 2\n\nassert last_nonzero([5]) == 0\n\nassert last_nonzero([5, 0]) == 0\n\nassert last_nonzero([0, 0]) == -1\n\nassert last_nonzero([]) == -1",

@@ -287,7 +287,8 @@ EXERCISES = {
         spec={"sig": "first_missing_plain(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S1,
-        prompt="Write `first_missing_plain(xs)`: the smallest positive integer that is not in `xs`, with the loop above. First, one line for `v`: what is known about the values below it, and its starting value.",
+        prompt="Write `first_missing_plain(xs)`: the smallest positive integer that is not in `xs`.",
+        how="Use the loop above. First, one line for `v`: what is known about the values below it, and its starting value.",
         setup=_REFS,
         tests=f"""assert first_missing_plain([3, 4, -1, 1]) == 2
 assert first_missing_plain([1, 2, 3]) == 4
@@ -319,7 +320,8 @@ def first_missing_plain(xs):
         spec={"sig": "first_missing_above(xs: list[int], k: int) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "-10 <= k <= 10"]},
         rating=2,
         section=S1,
-        prompt="Write `first_missing_above(xs, k)`: the smallest integer above `k` that is not in `xs`. `first_missing_above([3, 4, -1, 1], 2)` is 5, and with `k = 0` it is 2.\n\nOne thing changes: where the candidates start. First, one line for the candidate.",
+        prompt="Write `first_missing_above(xs, k)`: the smallest integer above `k` that is not in `xs`. `first_missing_above([3, 4, -1, 1], 2)` is 5, and with `k = 0` it is 2.",
+        how="One thing changes: where the candidates start. First, one line for the candidate.",
         setup=_REFS,
         tests=f"""assert first_missing_above([3, 4, -1, 1], 2) == 5
 assert first_missing_above([3, 4, -1, 1], 0) == 2
@@ -349,7 +351,8 @@ def first_missing_above(xs, k):
         spec={"sig": "home(v: int, n: int) -> int | None", "where": ["-10 <= v <= 10", "0 <= n <= 10"]},
         rating=1,
         section=S2,
-        prompt="Slot `i` of a list of `n` items stands for the value `i + 1`. Write `home(v, n)`: the slot where the value `v` belongs, or `None` when `v` has no slot in a list of `n` items, as above. `home(1, 4)` is 0, `home(4, 4)` is 3, and `home(5, 4)` is `None`. First, one line for `h`.",
+        prompt="Slot `i` of a list of `n` items stands for the value `i + 1`. Write `home(v, n)`: the slot where the value `v` belongs, or `None` when `v` has no slot in a list of `n` items. `home(1, 4)` is 0, `home(4, 4)` is 3, and `home(5, 4)` is `None`.",
+        how="Work it out as above. First, one line for `h`.",
         setup=_REFS,
         tests=f"""assert home(1, 4) == 0
 assert home(4, 4) == 3
@@ -377,7 +380,8 @@ def home(v, n):
         spec={"sig": "seen_flags(xs: list[int]) -> list[bool]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S2,
-        prompt="Write `seen_flags(xs)`: a new list of `n` booleans, where `n` is `len(xs)`, in which item `i` is `True` when the value `i + 1` is in `xs`. `seen_flags([3, 4, -1, 1])` is `[True, False, True, True]`. One pass over `xs`.\n\nOne thing changes: each value's slot is used to write a flag. First, one line for the new list.",
+        prompt="Write `seen_flags(xs)`: a new list of `n` booleans, where `n` is `len(xs)`, in which item `i` is `True` when the value `i + 1` is in `xs`. `seen_flags([3, 4, -1, 1])` is `[True, False, True, True]`. One pass over `xs`.",
+        how="One thing changes: each value's slot is used to write a flag. First, one line for the new list.",
         setup=_REFS,
         requires=("flags-home",),
         tests=f"""assert seen_flags([3, 4, -1, 1]) == [True, False, True, True]
@@ -410,7 +414,8 @@ def seen_flags(xs):
         spec={"sig": "first_missing_flags(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=3,
         section=S2,
-        prompt="Write `first_missing_flags(xs)`: the smallest positive integer that is not in `xs`, found by scanning the flags. It gives what `first_missing_plain` gives, in two passes.\n\nOne thing changes: the flags are read, and a slot is turned back into the value it stands for. First, one line for the slot being checked, and one saying what the answer is when every flag is `True`.",
+        prompt="Write `first_missing_flags(xs)`: the smallest positive integer that is not in `xs`, found by scanning the flags. It gives what `first_missing_plain` gives, in two passes.",
+        how="One thing changes: the flags are read, and a slot is turned back into the value it stands for. First, one line for the slot being checked, and one saying what the answer is when every flag is `True`.",
         setup=_REFS,
         requires=("flags-seen",),
         tests=f"""assert first_missing_flags([3, 4, -1, 1]) == 2
@@ -444,7 +449,8 @@ def first_missing_flags(xs):
         spec={"sig": "send_home(xs: list[int], i: int) -> None", "where": ["1 <= len(xs) <= 10", {"text": "-10 <= xs[j] <= 10", "check": "all(-10 <= v <= 10 for v in xs)"}, "0 <= i < len(xs)"], "in_place": ["xs"]},
         rating=2,
         section=S3,
-        prompt="Write `send_home(xs, i)`: swap the item in slot `i` into its home slot, with the code above. Nothing moves when the item has no home, or when its home slot already holds that value. It makes at most one swap. First, one line for `h`.",
+        prompt="Write `send_home(xs, i)`: swap the item in slot `i` into its home slot. Nothing moves when the item has no home, or when its home slot already holds that value. It makes at most one swap.",
+        how="Use the code above. First, one line for `h`.",
         setup=_REFS,
         tests=f"""xs = [3, 4, -1, 1]
 assert send_home(xs, 0) is None
@@ -491,7 +497,8 @@ def send_home(xs, i):
         spec={"sig": "sent_home(xs: list[int], i: int) -> bool", "where": ["1 <= len(xs) <= 10", {"text": "-10 <= xs[j] <= 10", "check": "all(-10 <= v <= 10 for v in xs)"}, "0 <= i < len(xs)"], "in_place": ["xs"]},
         rating=2,
         section=S3,
-        prompt="Write `sent_home(xs, i)`: do what `send_home` does, and return `True` when it swapped and `False` when nothing moved.\n\nOne thing changes: it reports what it did. First, one line for `h`.",
+        prompt="Write `sent_home(xs, i)`: do what `send_home` does, and return `True` when it swapped and `False` when nothing moved.",
+        how="One thing changes: it reports what it did. First, one line for `h`.",
         setup=_REFS,
         tests=f"""xs = [3, 4, -1, 1]
 assert sent_home(xs, 1) is True
@@ -532,7 +539,8 @@ def sent_home(xs, i):
         spec={"sig": "settle(xs: list[int], i: int) -> None", "where": ["1 <= len(xs) <= 10", {"text": "-10 <= xs[j] <= 10", "check": "all(-10 <= v <= 10 for v in xs)"}, "0 <= i < len(xs)"], "in_place": ["xs"]},
         rating=3,
         section=S4,
-        prompt="Write `settle(xs, i)`: keep swapping the item in slot `i` into its home slot, with the loop above, until the item in slot `i` has no home or its home already holds that value. `settle([3, 4, -1, 1], 1)` leaves `[1, -1, 3, 4]`. First, one line for `h`, and one saying when slot `i` is settled.",
+        prompt="Write `settle(xs, i)`: keep swapping the item in slot `i` into its home slot until the item in slot `i` has no home or its home already holds that value. `settle([3, 4, -1, 1], 1)` leaves `[1, -1, 3, 4]`.",
+        how="Use the loop above. First, one line for `h`, and one saying when slot `i` is settled.",
         setup=_REFS,
         tests=f"""xs = [3, 4, -1, 1]
 assert settle(xs, 1) is None
@@ -585,7 +593,8 @@ def settle(xs, i):
         spec={"sig": "settle_count(xs: list[int], i: int) -> int", "where": ["1 <= len(xs) <= 10", {"text": "-10 <= xs[j] <= 10", "check": "all(-10 <= v <= 10 for v in xs)"}, "0 <= i < len(xs)"], "in_place": ["xs"]},
         rating=3,
         section=S4,
-        prompt="Write `settle_count(xs, i)`: do what `settle` does, and return how many swaps it made. `settle_count([3, 4, -1, 1], 1)` is 3.\n\nOne thing changes: a count is carried along. First, the same two lines, and one for the count.",
+        prompt="Write `settle_count(xs, i)`: do what `settle` does, and return how many swaps it made. `settle_count([3, 4, -1, 1], 1)` is 3.",
+        how="One thing changes: a count is carried along. First, the same two lines, and one for the count.",
         setup=_REFS,
         tests=f"""xs = [3, 4, -1, 1]
 assert settle_count(xs, 1) == 3
@@ -628,7 +637,8 @@ def settle_count(xs, i):
         spec={"sig": "settle_all(xs: list[int]) -> None", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"], "in_place": ["xs"]},
         rating=3,
         section=S5,
-        prompt="Write `settle_all(xs)`: settle every slot from left to right, with the loops above. Afterward slot `v - 1` holds `v` for every `v` from 1 to `n` that was in `xs`, and no item is lost. First, one line for `i` and one for `h`.",
+        prompt="Write `settle_all(xs)`: settle every slot from left to right. Afterward slot `v - 1` holds `v` for every `v` from 1 to `n` that was in `xs`, and no item is lost.",
+        how="Use the loops above. First, one line for `i` and one for `h`.",
         setup=_REFS,
         tests=_SETTLE_ALL_TESTS.format(call="settle_all(xs)") + f"""
 against(lambda xs: (settle_all(xs), _homes(xs), sorted(xs)), lambda xs: (None, _want_homes(xs), sorted(xs)), {INTS})""",
@@ -648,7 +658,8 @@ def settle_all(xs):
         spec={"sig": "first_away(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S5,
-        prompt="Write `first_away(xs)`: the first slot that is not at home, which is the first `i` where `xs[i]` is not `i + 1`, or `n` when every slot is at home. `first_away([1, 2, 5, 4])` is 2, and `first_away([1, 2, 3])` is 3.\n\nOne thing changes: the list is read, not rearranged. First, one line for the slot being checked.",
+        prompt="Write `first_away(xs)`: the first slot that is not at home, which is the first `i` where `xs[i]` is not `i + 1`, or `n` when every slot is at home. `first_away([1, 2, 5, 4])` is 2, and `first_away([1, 2, 3])` is 3.",
+        how="One thing changes: the list is read, not rearranged. First, one line for the slot being checked.",
         setup=_REFS,
         tests=f"""assert first_away([1, 2, 5, 4]) == 2
 assert first_away([1, -1, 3, 4]) == 1
@@ -676,7 +687,8 @@ def first_away(xs):
         spec={"sig": "first_missing(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 10", "-1000000000 <= xs[i] <= 1000000000"], "in_place": ["xs"]},
         rating=4,
         section=S5,
-        prompt="Write `first_missing(xs)`: the smallest positive integer that is not in `xs`, with no second list. Settle every slot, find the first one that is not at home, and return the value that slot stands for.\n\nOne thing changes: the two pieces are put together. First, one line saying what is true of `xs` after `settle_all`, and one saying which value slot `i` stands for.",
+        prompt="Write `first_missing(xs)`: the smallest positive integer that is not in `xs`, with no second list.",
+        how="Settle every slot, find the first one that is not at home, and return the value that slot stands for.\n\nOne thing changes: the two pieces are put together. First, one line saying what is true of `xs` after `settle_all`, and one saying which value slot `i` stands for.",
         setup=_REFS,
         requires=("all-settle", "all-away"),
         tests=f"""assert first_missing([3, 4, -1, 1]) == 2
@@ -706,7 +718,8 @@ def first_missing(xs):
         spec={"sig": "all_missing(xs: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"], "in_place": ["xs"]},
         rating=3,
         section=S6,
-        prompt="Write `all_missing(xs)`: a list of every value from 1 to `n` that is not in `xs`, in rising order, with the code above. `all_missing([2, 2, 5, 9])` is `[1, 3, 4]`. First, one line for the list you build.",
+        prompt="Write `all_missing(xs)`: a list of every value from 1 to `n` that is not in `xs`, in rising order, where `n` is `len(xs)`. `all_missing([2, 2, 5, 9])` is `[1, 3, 4]`.",
+        how="Use the code above. First, one line for the list you build.",
         setup=_REFS,
         requires=("all-settle",),
         tests=f"""assert all_missing([2, 2, 5, 9]) == [1, 3, 4]
@@ -735,7 +748,8 @@ def all_missing(xs):
         spec={"sig": "first_missing_zero(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"], "in_place": ["xs"]},
         rating=4,
         section=S6,
-        prompt="Write `first_missing_zero(xs)`: the smallest of 0, 1, 2 and so on that is not in `xs`. `first_missing_zero([0, 1, 3])` is 2, and `first_missing_zero([1, 2])` is 0. No second list.\n\nOne thing changes: what a slot stands for. First, one line saying which value slot `i` stands for now and which slot the value `v` belongs in. Write the code from that line, not from `first_missing`.",
+        prompt="Write `first_missing_zero(xs)`: the smallest of 0, 1, 2 and so on that is not in `xs`. `first_missing_zero([0, 1, 3])` is 2, and `first_missing_zero([1, 2])` is 0. No second list.",
+        how="One thing changes: what a slot stands for. First, one line saying which value slot `i` stands for now and which slot the value `v` belongs in. Write the code from that line, not from `first_missing`.",
         setup=_REFS,
         tests=f"""assert first_missing_zero([0, 1, 3]) == 2
 assert first_missing_zero([1, 2]) == 0
@@ -770,7 +784,8 @@ def first_missing_zero(xs):
         spec={"sig": "first_repeat(xs: list[int]) -> int | None", "where": ["0 <= len(xs) <= 10", "-1000000000 <= xs[i] <= 1000000000"]},
         rating=2,
         section=S7,
-        prompt="Write `first_repeat(xs)`: reading from the left, the first item that equals an item before it, or `None` when no item repeats, with the loops above. `first_repeat([5, 1000000000, 5])` is 5, and `first_repeat([1, 2, 2, 1])` is 2.\n\nFirst, one line for `i` and one for `j`.",
+        prompt="Write `first_repeat(xs)`: reading from the left, the first item that equals an item before it, or `None` when no item repeats. `first_repeat([5, 1000000000, 5])` is 5, and `first_repeat([1, 2, 2, 1])` is 2.",
+        how="Use the loops above. First, one line for `i` and one for `j`.",
         setup=_REFS,
         tests=f"""assert first_repeat([5, 1000000000, 5]) == 5
 assert first_repeat([1, 2, 2, 1]) == 2
@@ -801,7 +816,8 @@ def first_repeat(xs):
         spec={"sig": "first_repeat_small(xs: list[int]) -> int | None", "where": ["0 <= len(xs) <= 10", "1 <= xs[i] <= len(xs)"]},
         rating=3,
         section=S7,
-        prompt="Write `first_repeat_small(xs)`: the same answer as `first_repeat`, in one pass, with a list of flags.\n\nOne thing changes: every value has a slot again. First, one line for the flags: what `seen[i]` says, and about which value.",
+        prompt="Write `first_repeat_small(xs)`: the same answer as `first_repeat`, in one pass, with a list of flags.",
+        how="One thing changes: every value has a slot again. First, one line for the flags: what `seen[i]` says, and about which value.",
         setup=_REFS,
         tests=f"""assert first_repeat_small([2, 3, 2, 1]) == 2
 assert first_repeat_small([1, 2, 2, 1]) == 2

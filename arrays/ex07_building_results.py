@@ -116,7 +116,8 @@ EXERCISES = {
         spec={"sig": "evens(xs: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S1,
-        prompt="Write `evens(xs)`: a new list of the even items of `xs`, in order, with the loop above. Meaning line and three answers first.",
+        prompt="Write `evens(xs)`: a new list of the even items of `xs`, in order.",
+        how="Use the loop above. Meaning line and three answers first.",
         setup="",
         tests=f"""assert evens([1, 2, 3, 4, 6]) == [2, 4, 6]
 
@@ -147,7 +148,8 @@ def evens(xs):
         spec={"sig": "expand(pairs: list[tuple[str, int]]) -> list[str]", "where": ["0 <= len(pairs) <= 5", "0 <= pairs[i][1] <= 5"]},
         rating=2,
         section=S1,
-        prompt="`pairs` holds `(value, count)` pairs. Write `expand(pairs)`: a new list with each value repeated `count` times, in order. `[('a', 2), ('b', 0), ('c', 1)]` gives `['a', 'a', 'c']`, so one item in can now mean any number out. Meaning line and three answers first.",
+        prompt="`pairs` holds `(value, count)` pairs. Write `expand(pairs)`: a new list with each value repeated `count` times, in order. `[('a', 2), ('b', 0), ('c', 1)]` gives `['a', 'a', 'c']`.",
+        how="One item in can now mean any number out. Meaning line and three answers first.",
         setup="",
         tests=f"""assert expand([("a", 2), ("b", 0), ("c", 1)]) == ["a", "a", "c"]
 
@@ -176,7 +178,8 @@ def expand(pairs):
         spec={"sig": "chunk(xs: list[int], k: int) -> list[list[int]]", "where": ["0 <= len(xs) <= 10", "0 <= xs[i] <= 10", "1 <= k <= 5"]},
         rating=3,
         section=S1,
-        prompt="Write `chunk(xs, k)`: `xs` split into lists of `k` items, in order, as a list of lists; the last may be short. `chunk([1, 2, 3, 4, 5], 2)` gives `[[1, 2], [3, 4], [5]]`. Build each chunk by append, with no slicing. There are two lists growing now, so write a meaning line for each, then the three answers; a short last chunk is an exit question.",
+        prompt="Write `chunk(xs, k)`: `xs` split into lists of `k` items, in order, as a list of lists; the last may be short. `chunk([1, 2, 3, 4, 5], 2)` gives `[[1, 2], [3, 4], [5]]`. Build each chunk by append, with no slicing.",
+        how="There are two lists growing now, so write a meaning line for each, then the three answers; a short last chunk is an exit question.",
         setup="",
         tests=f"""assert chunk([1, 2, 3, 4, 5], 2) == [[1, 2], [3, 4], [5]]
 
@@ -213,7 +216,8 @@ def chunk(xs, k):
         spec={"sig": "merge(xs: list[int], ys: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "xs[i] <= xs[i + 1]", "0 <= len(ys) <= 10", "-10 <= ys[i] <= 10", "ys[i] <= ys[i + 1]"]},
         rating=3,
         section=S1,
-        prompt="Write `merge(xs, ys)`: a new sorted list holding every item of both. Walk each with its own index, as in 06, and append the smaller. Meaning line for the pair of indices and three answers first; what's left when the loop ends is an exit question.",
+        prompt="Write `merge(xs, ys)`: a new sorted list holding every item of both. No `sort` or `sorted`, and no loop inside a loop.",
+        how="Walk each with its own index, as in 06, and append the smaller. Meaning line for the pair of indices and three answers first; what's left when the loop ends is an exit question.",
         setup="",
         tests=f"""assert merge([1, 4, 6], [2, 3, 7]) == [1, 2, 3, 4, 6, 7]
 
@@ -256,7 +260,8 @@ def merge(xs, ys):
         spec={"sig": "twice(xs: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S2,
-        prompt="Write `twice(xs)`: a new list holding `xs` followed by `xs` again, with the loop above: preallocate, then fill by index. No `+` or `*` on `xs` itself. Meaning line and three answers first.",
+        prompt="Write `twice(xs)`: a new list holding `xs` followed by `xs` again, preallocated and filled by index. No `+` or `*` on `xs` itself.",
+        how="Use the loop above. Meaning line and three answers first.",
         setup="",
         tests=f"""assert twice([1, 2, 3]) == [1, 2, 3, 1, 2, 3]
 
@@ -286,7 +291,8 @@ def twice(xs):
         spec={"sig": "reversed_copy(xs: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S2,
-        prompt="Write `reversed_copy(xs)`: a new list with the items of `xs` in reverse order, preallocated and filled by index. No slicing. Meaning line and three answers first; the exit answer says why no slot is missed.",
+        prompt="Write `reversed_copy(xs)`: a new list with the items of `xs` in reverse order, preallocated and filled by index. No slicing.",
+        how="Meaning line and three answers first; the exit answer says why no slot is missed.",
         setup="",
         tests=f"""assert reversed_copy([1, 2, 3]) == [3, 2, 1]
 
@@ -317,7 +323,8 @@ def reversed_copy(xs):
         spec={"sig": "interleave(xs: list[int], ys: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "len(ys) == len(xs)", "0 <= xs[i] <= 50", "0 <= ys[i] <= 50"]},
         rating=2,
         section=S2,
-        prompt="Write `interleave(xs, ys)`: a new list `[xs[0], ys[0], xs[1], ys[1], ...]`, preallocated and filled by index. Meaning line and three answers first: say which slot each item gets.",
+        prompt="Write `interleave(xs, ys)`: a new list `[xs[0], ys[0], xs[1], ys[1], ...]`, preallocated and filled by index.",
+        how="Meaning line and three answers first: say which slot each item gets.",
         setup="",
         tests=f"""assert interleave([1, 2, 3], [10, 20, 30]) == [1, 10, 2, 20, 3, 30]
 
@@ -345,7 +352,8 @@ def interleave(xs, ys):
         spec={"sig": "place(xs: list[int | str], where: list[int]) -> list[int | str]", "where": ["0 <= len(xs) <= 10", {"text": "where is a permutation of 0..len(xs) - 1", "check": "sorted(where) == list(range(len(xs)))"}]},
         rating=2,
         section=S2,
-        prompt="Write `place(xs, where)`: a new list in which `xs[i]` sits at index `where[i]`. `place(['a', 'b', 'c'], [2, 0, 1])` gives `['b', 'c', 'a']`, so the slot now comes from data, not arithmetic. Meaning line and three answers first; the exit answer needs the fact you were given about `where`.",
+        prompt="Write `place(xs, where)`: a new list in which `xs[i]` sits at index `where[i]`. `place(['a', 'b', 'c'], [2, 0, 1])` gives `['b', 'c', 'a']`.",
+        how="The slot now comes from data, not arithmetic. Meaning line and three answers first; the exit answer needs the fact you were given about `where`.",
         setup="",
         tests=f"""assert place(["a", "b", "c"], [2, 0, 1]) == ["b", "c", "a"]
 
@@ -373,7 +381,8 @@ def place(xs, where):
         spec={"sig": "identity(n: int) -> list[list[int]]", "where": ["0 <= n <= 5"]},
         rating=2,
         section=S2,
-        prompt="Write `identity(n)`: an `n` by `n` grid (a list of `n` rows, each a list of `n` numbers) that's all 0 except for a 1 at `[i][i]` in every row. Preallocate each row. Meaning line and three answers first.",
+        prompt="Write `identity(n)`: an `n` by `n` grid (a list of `n` rows, each a list of `n` numbers) that's all 0 except for a 1 at `[i][i]` in every row. Preallocate each row.",
+        how="Meaning line and three answers first.",
         setup="",
         tests="""assert identity(3) == [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
 
@@ -406,7 +415,8 @@ def identity(n):
         spec={"sig": "sorted_squares(xs: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "xs[i] <= xs[i + 1]"]},
         rating=3,
         section=S3,
-        prompt="Write `sorted_squares(xs)`: a new list of the squares, sorted, with the loop above. No `sort` or `sorted`. Meaning line and three answers first, and say how `w` is tied to `lo` and `hi`.",
+        prompt="Write `sorted_squares(xs)`: a new list of the squares, sorted. No `sort` or `sorted`.",
+        how="Use the loop above. Meaning line and three answers first, and say how `w` is tied to `lo` and `hi`.",
         setup="",
         tests=f"""assert sorted_squares([-4, -1, 0, 3, 10]) == [0, 1, 9, 16, 100]
 
@@ -452,7 +462,8 @@ def sorted_squares(xs):
         spec={"sig": "squares_descending(xs: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "xs[i] <= xs[i + 1]"]},
         rating=3,
         section=S3,
-        prompt="Write `squares_descending(xs)`: the squares from largest to smallest. One thing changes: which end of `out` you fill from. Meaning line and three answers first; the meaning line now talks about a different part of `out`.",
+        prompt="Write `squares_descending(xs)`: a new list of the squares from largest to smallest. No `sort` or `sorted`.",
+        how="One thing changes: which end of `out` you fill from. Meaning line and three answers first; the meaning line now talks about a different part of `out`.",
         setup="",
         tests=f"""assert squares_descending([-4, -1, 0, 3, 10]) == [100, 16, 9, 1, 0]
 
@@ -490,7 +501,8 @@ def squares_descending(xs):
         spec={"sig": "split_parity(xs: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
         rating=3,
         section=S3,
-        prompt="Write `split_parity(xs)`: a new list of the same length, with the even items at the front in their original order and the odd items at the back, the first odd one last. `[1, 2, 3, 4, 5]` gives `[2, 4, 5, 3, 1]`. Now the two pointers are on the *output*, one writing from each end, and the input is read front to back. A meaning line for each write pointer and three answers first; the exit answer says why no slot is left empty.",
+        prompt="Write `split_parity(xs)`: a new list of the same length, with the even items at the front in their original order and the odd items at the back, the first odd one last. `[1, 2, 3, 4, 5]` gives `[2, 4, 5, 3, 1]`.",
+        how="Now the two pointers are on the *output*, one writing from each end, and the input is read front to back. A meaning line for each write pointer and three answers first; the exit answer says why no slot is left empty.",
         setup="",
         tests=f"""assert split_parity([1, 2, 3, 4, 5]) == [2, 4, 5, 3, 1]
 
@@ -528,7 +540,8 @@ def split_parity(xs):
         spec={"sig": "merge_into(xs: list[int], m: int, ys: list[int]) -> None", "where": ["0 <= m <= 10", "0 <= len(ys) <= 10", "len(xs) == m + len(ys)", "-10 <= xs[i] <= 10", {"text": "xs[:m] is sorted", "check": "xs[:m] == sorted(xs[:m])"}, "-10 <= ys[i] <= 10", "ys[i] <= ys[i + 1]"], "in_place": ["xs"]},
         rating=3,
         section=S3,
-        prompt="The last `len(ys)` slots of `xs` are spare. Write `merge_into(xs, m, ys)`: in place, make `xs` the sorted merge of its first `m` items and `ys`, making no new list. Fill `xs` from the back, taking the larger of the two last unused items; meaning lines and three answers first, and say why a write never lands on an item of `xs` you haven't read yet.",
+        prompt="The last `len(ys)` slots of `xs` are spare. Write `merge_into(xs, m, ys)`: in place, make `xs` the sorted merge of its first `m` items and `ys`, making no new list.",
+        how="Fill `xs` from the back, taking the larger of the two last unused items. Meaning lines and three answers first, and say why a write never lands on an item of `xs` you haven't read yet.",
         setup="",
         tests=f"""xs = [1, 3, 5, 0, 0, 0]
 assert merge_into(xs, 3, [2, 4, 6]) is None

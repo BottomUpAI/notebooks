@@ -181,9 +181,8 @@ def _func(sol: str) -> str:
 def apply(card: dict, stem_idx: str) -> dict:
     """The card in definition-line wording. `stem_idx` is like '05-exercises#3'."""
     c = dict(card)
-    c["front"] = refront(c["front"])
-    if c.get("variants"):
-        c["variants"] = [{**v, "front": refront(v["front"])} for v in c["variants"]]
+    # Fronts are no longer reworded: since Dec 16, 2026 a front says what to compute and the
+    # limits, never what to write first (tests/test_card_fronts.py), so refront() is not applied.
     notes = c.get("notes", "")
     for old, new in NOTES:
         notes = notes.replace(old, new)

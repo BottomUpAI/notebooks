@@ -110,7 +110,8 @@ EXERCISES = {
         spec={"sig": "total(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 20", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S1,
-        prompt="Write `total(xs)`, the sum of `xs`, with the loop above: `i = 0`, `while i < len(xs):`, add `xs[i]`, then `i += 1`. No `for`, no `sum()`.",
+        prompt="Write `total(xs)`, the sum of `xs`. No `for`, no `sum()`.",
+        how="Use the loop above: `i = 0`, `while i < len(xs):`, add `xs[i]`, then `i += 1`.",
         setup="",
         tests=f"""assert total([3, 1, 4]) == 8
 
@@ -160,7 +161,8 @@ against(sum_every_third, lambda xs: sum(xs[::3]), {INTS})""",
         spec={"sig": "first_negative(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 20", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S1,
-        prompt="Write `first_negative(xs)`: the index of the first negative number, or `-1` if there isn't one. Put the stopping test in the loop's condition, not in an `if` inside it.",
+        prompt="Write `first_negative(xs)`: the index of the first negative number, or `-1` if there isn't one.",
+        how="Put the stopping test in the loop's condition, not in an `if` inside it.",
         setup="",
         tests="""assert first_negative([3, -1, -2]) == 1
 
@@ -212,7 +214,8 @@ against(matches, lambda a, b: sum(x == y for x, y in zip(a, b)), lambda r: ([r.r
         spec={"sig": "run_end(xs: list[int], i: int) -> int", "where": ["1 <= len(xs) <= 20", {"text": "0 <= xs[k] <= 10", "check": "all(0 <= v <= 10 for v in xs)"}, "0 <= i < len(xs)"]},
         rating=2,
         section=S2,
-        prompt="Write `run_end(xs, i)`: the first index `j` at or after `i` where `xs[j] != xs[i]`, or `len(xs)` if the run goes to the end. Use the loop above.",
+        prompt="Write `run_end(xs, i)`: the first index `j` at or after `i` where `xs[j] != xs[i]`, or `len(xs)` if the run goes to the end.",
+        how="Use the loop above.",
         setup="",
         tests=f"""assert run_end([1, 1, 2, 2, 2, 3], 0) == 2
 
@@ -283,7 +286,8 @@ against(digits_end, lambda s, i: next((j for j in range(i, len(s)) if not s[j].i
         spec={"sig": "last_nonspace(s: str) -> int", "where": ["0 <= len(s) <= 10", {"text": "s holds letters and spaces", "check": "all(c == ' ' or c.isalpha() for c in s)"}]},
         rating=2,
         section=S3,
-        prompt="Write `last_nonspace(s)`: the index of the last character of `s` that isn't a space, or `-1` if there isn't one. Start at `j = len(s) - 1` and use the loop above.",
+        prompt="Write `last_nonspace(s)`: the index of the last character of `s` that isn't a space, or `-1` if there isn't one.",
+        how="Start at `j = len(s) - 1` and use the loop above.",
         setup="",
         tests="""assert last_nonspace("hi  ") == 1
 
@@ -352,7 +356,8 @@ against(trailing_nines, lambda d: len(d) - len("".join(map(str, d)).rstrip("9"))
         spec={"sig": "run_start(xs: list[int], i: int) -> int", "where": ["1 <= len(xs) <= 20", {"text": "0 <= xs[k] <= 10", "check": "all(0 <= v <= 10 for v in xs)"}, "0 <= i < len(xs)"]},
         rating=2,
         section=S4,
-        prompt="Write `run_start(xs, i)`: the index where the run of equal values at position `i` begins (the smallest index in that run). Use the loop above.",
+        prompt="Write `run_start(xs, i)`: the index where the run of equal values at position `i` begins (the smallest index in that run).",
+        how="Use the loop above.",
         setup="",
         tests=f"""assert run_start([1, 1, 2, 2, 2, 3], 4) == 2
 
@@ -424,7 +429,8 @@ against(trimmed_length, lambda s: len(s.rstrip(" ")), lambda r: ("".join(r.choic
         rating=3,
         section=S5,
         requires=("run-end",),
-        prompt="Write `count_runs(xs)`: how many runs of equal neighbors `xs` has. Use the jumping loop above: `i = 0`, `while i < len(xs):`, count one, then `i = run_end(xs, i)`. For `[1, 1, 2, 1]` that's 3.",
+        prompt="Write `count_runs(xs)`: how many runs of equal neighbors `xs` has. For `[1, 1, 2, 1]` that's 3.",
+        how="Use the jumping loop above: `i = 0`, `while i < len(xs):`, count one, then `i = run_end(xs, i)`.",
         setup="",
         tests=f"""assert count_runs([1, 1, 2, 1]) == 3
 
@@ -509,7 +515,7 @@ def longest_run(xs):
         spec={"sig": "total_checked(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 20", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S6,
-        prompt="Write `total_checked(xs)`: the `while` total again, with the invariant from above as an `assert` at the top of the loop, `assert t == sum(xs[:i])`.",
+        prompt="Write `total_checked(xs)`: the sum of `xs` with a `while` loop, with its invariant as an `assert` at the top of the loop, `assert t == sum(xs[:i])`.",
         setup="",
         tests=f"""assert total_checked([3, 1, 4]) == 8
 
@@ -529,7 +535,8 @@ against(total_checked, sum, {INTS})""",
         spec={"sig": "max_so_far(xs: list[int]) -> int", "where": ["1 <= len(xs) <= 20", "-10 <= xs[i] <= 10"]},
         rating=2,
         section=S6,
-        prompt="Write `max_so_far(xs)`: the largest value, starting from `best = xs[0]` and looping over the rest. Add the invariant as an assert.",
+        prompt="Write `max_so_far(xs)`: the largest value. Add the loop's invariant as an assert.",
+        how="Start from `best = xs[0]` and loop over the rest.",
         setup="",
         tests=f"""assert max_so_far([3, 9, 2]) == 9
 
