@@ -28,10 +28,12 @@ EXERCISES = {
 # `after` is the last lemma in lean/NNG.lean the proof may use.
 LEVELS = {
     1: Level("add_left_comm", "(a b c : ℕ)", "a + (b + c) = b + (a + c)", after="one_ne_zero"),
-    2: Level("", "(a b c d : ℕ)", "a + b + (c + d) = a + c + d + b", after="add_left_comm"),
-    3: Level("", "(a b c d e f g h : ℕ)", "(d + f) + (h + (a + c)) + (g + e + b) = a + b + c + d + e + f + g + h", after="add_left_comm"),
+    2: Level("", "(a b c d : ℕ)", "a + b + (c + d) = a + c + d + b", after="add_left_comm",
+             forbid=frozenset({"simp_add", "simp"})),
+    3: Level("", "(a b c d e f g h : ℕ)", "(d + f) + (h + (a + c)) + (g + e + b) = a + b + c + d + e + f + g + h", after="add_left_comm",
+             forbid=frozenset({"simp_add"})),
     4: Level("", "(a b c d e f g h : ℕ)", "(d + f) + (h + (a + c)) + (g + e + b) = a + b + c + d + e + f + g + h", after="add_left_comm"),
-    5: Level("", "(a b : ℕ) (h : succ a = succ b)", "a = b", after="pred_succ"),
+    5: Level("", "(a b : ℕ) (h : succ a = succ b)", "a = b", after="pred_succ", forbid=frozenset({"succ_inj"})),
     6: Level("succ_ne_zero", "(a : ℕ)", "succ a ≠ 0", after="is_zero_succ"),
     7: Level("succ_ne_succ", "(m n : ℕ) (h : m ≠ n)", "succ m ≠ succ n", after="succ_ne_zero"),
     8: Level("", "", "(20 : ℕ) + 20 = 40", after="succ_ne_succ"),

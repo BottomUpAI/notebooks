@@ -266,12 +266,13 @@ def _refused_tactic(seg: str, allowed: set[str]) -> str:
     return ""
 
 
-def refused(typed: str, after: str) -> str:
+def refused(typed: str, after: str, forbid: frozenset[str] = frozenset()) -> str:
     """Why this answer isn't the game's (a tactic not unlocked yet, or a form the game doesn't use), or ''.
 
     Runs before Lean does. Each tactic must be one of the game's, in the game's shape, and a
     rewrite list may hold only lemma names (with plain arguments) and hypotheses, so nothing
-    else can ride along inside one.
+    else can ride along inside one. `forbid` names tactics or lemmas that one exercise sets
+    aside, though the game has unlocked them (a lesson notebook's "without simp_add").
     """
     if imports_for(after) and not _lean_path():
         return NO_MATHLIB
@@ -281,6 +282,8 @@ def refused(typed: str, after: str) -> str:
         for w in _WORD.findall(seg):
             if w in _NEVER:
                 return f"`{w}` isn't in the game yet."
+            if w in forbid:
+                return f"`{w}` is set aside in this exercise. Do it without `{w}`."
     for seg in segments:
         why = _refused_tactic(seg, allowed)
         if why:
@@ -467,14 +470,14 @@ def _run_json(source: str) -> list[dict] | None:
     return out
 
 
-def trace_proof(context: str, goal: str, typed: str, after: str) -> Trace:
+def trace_proof(context: str, goal: str, typed: str, after: str, forbid: frozenset[str] = frozenset()) -> Trace:
     """check_proof, and the goals after each of his lines.
 
     A `trace_state` goes in after every line that ends a tactic (not inside a rewrite list
     that runs over several lines), in that line's own column, so it changes nothing. Lean
     stops at the first line that fails; the lines before it still report.
     """
-    why = refused(typed, after)
+    why = refused(typed, after, forbid)
     if why:
         return Trace(Result(False, why), [])
     head = _statement(context, goal, after)
