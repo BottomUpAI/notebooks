@@ -122,7 +122,7 @@ def test_render_hides_complete_rows_and_counts_them():
     assert "arrays/01-traversal" not in out and "00-meet" not in out and "Tutorial" not in out
     assert "arrays/12-two-states" in out and "12/16" in out and "0/6 sections" in out
     assert "19/19" in out and "owed: none drafted" in out
-    assert "Complete: DSA 2, NES 1, Lean 1." in out
+    assert "Complete: DSA 2, NES 1." in out   # a card-file row (no exercises) is not a notebook
     assert "Cards due" not in out
 
 

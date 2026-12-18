@@ -236,7 +236,7 @@ def render(rows: list[Row], due: dict[str, int] | None, problems: list[str]) -> 
         lines.append("Nothing open: every notebook is finished and has what it owes.")
     if due is not None:
         lines.append("Cards due: " + " · ".join(f"{kind} {n}" for kind, n in due.items()))
-    complete = Counter(r.family for r in rows if r.complete)
+    complete = Counter(r.family for r in rows if r.complete and r.total is not None)   # card-file rows aren't notebooks
     if complete:
         lines += ["", "Complete: " + ", ".join(f"{family} {n}" for family, n in complete.items()) + "."]
     if problems:
