@@ -170,3 +170,38 @@ def test_the_typescript_checks_print_the_house_lines(tmp_path):
     assert out[1] == "Exercise 2: correct."
     assert out[2].startswith("Exercise 5: not yet. wellKnownUrl(\"newcombot.pds.goldentooth.net\") gave ")
     assert out[3] == "Exercise 3: not yet. It threw TypeError: bad"
+
+
+def test_the_network_checks_answer_from_the_recording(tmp_path):
+    """Checks 4, 6 and 7 pass with no network permission at all: DNS and fetch answer from recorded/handles01.json."""
+    import shutil
+    if not shutil.which("deno"):
+        pytest.skip("deno isn't installed")
+    script = tmp_path / "run.ts"
+    script.write_text(
+        f'import * as check from "{(ROOT / "atproto" / "checks01.ts").as_uri()}";\n'
+        "async function dns(h: string) {\n"
+        "  try {\n"
+        "    const dids = (await Deno.resolveDns(`_atproto.${h}`, \"TXT\")).map((c) => c.join(\"\"))\n"
+        "      .filter((r) => r.startsWith(\"did=\")).map((r) => r.slice(4));\n"
+        "    return dids.length === 1 ? dids[0] : undefined;\n"
+        "  } catch (e) { if (e instanceof Deno.errors.NotFound) return undefined; throw e; }\n"
+        "}\n"
+        "async function http(h: string) {\n"
+        "  try {\n"
+        "    const res = await fetch(`https://${h}/.well-known/atproto-did`);\n"
+        "    const t = (await res.text()).trim();\n"
+        "    return res.ok && t.startsWith(\"did:\") ? t : undefined;\n"
+        "  } catch { return undefined; }\n"
+        "}\n"
+        "await check.ex4(dns);\n"
+        "await check.ex6(http);\n"
+        "await check.ex7(async (s: string) => { const h = s.trim().replace(/^@/, \"\").toLowerCase(); return (await dns(h)) ?? (await http(h)); });\n"
+        "await check.ex6(async (h: string) => (await (await fetch(`https://${h}/.well-known/atproto-did`)).text()).trim());\n"
+        "console.log(typeof Deno.resolveDns, Deno.resolveDns.name, fetch.name);\n")
+    out = subprocess.run(["deno", "run", "--quiet", "--no-lock", str(script)], capture_output=True, text=True,
+                         timeout=120, env={**os.environ, "NO_COLOR": "1"}).stdout.splitlines()
+    assert out[:3] == ["Exercise 4: correct.", "Exercise 6: correct.", "Exercise 7: correct."]
+    assert out[3].startswith('Exercise 6: not yet. resolveHttp("atproto.com") gave "<!DOCTYPE html>')
+    assert "characters)" in out[3]                       # a 404 page is shown cut short
+    assert out[4] == "function resolveDns fetch"         # the real ones are back after each check

@@ -1,6 +1,11 @@
 // Checks for Atproto 1: handle to DID. Each exN prints one line, the same lines every house check prints
 // ("Exercise N: correct." / "Exercise N: not yet. <hint>"), so the tracker reads this notebook like the rest.
 // The names below never change once chosen (tools/lesson.py reads this table).
+//
+// No check touches the network. While checks 4 to 8 run, DNS and fetch answer from recorded/handles01.json,
+// what the real servers answered when it was recorded (Dec 18, 2026), and the real ones are put back after.
+
+import recorded from "./recorded/handles01.json" with { type: "json" };
 
 export const EXERCISES = {
   1: "normalize",
@@ -13,10 +18,47 @@ export const EXERCISES = {
   8: "sdk-resolver",
 };
 
-// Three handles that each resolve a different way (checked Dec 14, 2026).
+// Three handles that each resolve a different way (recorded Dec 18, 2026).
 export const TENESM = "did:plc:cbiqaf3je5podxe65mwwbge2"; // tenesm.us: DNS only; no web server answers
 export const NEWCOMBOT = "did:plc:l657ir3vx5fmze2ixxwkjbjm"; // newcombot.pds.goldentooth.net: HTTPS only
 export const ATPROTO = "did:plc:ewvi7nxzyoun6zhxrhs64oiz"; // atproto.com: DNS, and an HTML 404 over HTTPS
+
+const RECORDS = "recorded/handles01.json";
+const txt = recorded.txt as Record<string, string[][] | null>;
+const https = recorded.https as Record<string, { status?: number; contentType?: string; body?: string; throws?: string }>;
+
+/** Deno.resolveDns, answered from the recorded TXT records. */
+async function recordedResolveDns(query: string, recordType: string): Promise<string[][]> {
+  if (recordType !== "TXT" || !(query in txt)) {
+    throw new Error(`${query} (${recordType}) isn't in the recorded answers, ${RECORDS}. Ask for the handle's _atproto name, TXT.`);
+  }
+  const records = txt[query];
+  if (records === null) throw new Deno.errors.NotFound(`no TXT records found for ${query}`);
+  return records.map((chunks) => [...chunks]);
+}
+
+/** fetch, answered from the recorded responses. */
+async function recordedFetch(input: string | URL | Request, _init?: RequestInit): Promise<Response> {
+  const url = input instanceof Request ? input.url : String(input);
+  const answer = https[url];
+  if (answer === undefined) throw new Error(`${url} isn't in the recorded answers, ${RECORDS}.`);
+  if (answer.throws !== undefined) throw new TypeError(answer.throws.replace(/^TypeError: /, ""));
+  return new Response(answer.body, { status: answer.status, headers: { "content-type": answer.contentType ?? "" } });
+}
+
+/** Runs `test` with DNS and fetch answering from the recording, and puts the real ones back after. */
+async function offline<T>(test: () => Promise<T>): Promise<T> {
+  const realDns = Deno.resolveDns;
+  const realFetch = globalThis.fetch;
+  (Deno as { resolveDns: unknown }).resolveDns = recordedResolveDns;
+  globalThis.fetch = recordedFetch as typeof fetch;
+  try {
+    return await test();
+  } finally {
+    (Deno as { resolveDns: unknown }).resolveDns = realDns;
+    globalThis.fetch = realFetch;
+  }
+}
 
 class Todo extends Error {}
 
@@ -27,7 +69,11 @@ export function todo(): never {
 
 type Hint = string | undefined;
 
-const show = (v: unknown) => (v === undefined ? "undefined" : JSON.stringify(v));
+/** A value as code, cut short when it's long (a 404 page is 5 KB of HTML). */
+function show(v: unknown): string {
+  const text = v === undefined ? "undefined" : JSON.stringify(v);
+  return text.length > 80 ? text.slice(0, 60) + "...(" + text.length + " characters)" : text;
+}
 
 async function report(n: number, answer: unknown, test: () => Hint | Promise<Hint>): Promise<void> {
   if (typeof answer !== "function") {
@@ -96,12 +142,12 @@ export function ex3(didFromTxt: (records: string[][]) => string | undefined) {
 
 export function ex4(resolveDns: (handle: string) => Promise<string | undefined>) {
   return report(4, resolveDns, () =>
-    cases("resolveDns", resolveDns, [
+    offline(() => cases("resolveDns", resolveDns, [
       [["tenesm.us"], TENESM],
       [["atproto.com"], ATPROTO],
       [["newcombot.pds.goldentooth.net"], undefined, "No _atproto record is an answer (undefined), not an error: catch Deno.errors.NotFound."],
       [["nope.invalid"], undefined, "A name that doesn't exist at all resolves to nothing too."],
-    ]));
+    ])));
 }
 
 export function ex5(wellKnownUrl: (handle: string) => string) {
@@ -114,30 +160,45 @@ export function ex5(wellKnownUrl: (handle: string) => string) {
 
 export function ex6(resolveHttp: (handle: string) => Promise<string | undefined>) {
   return report(6, resolveHttp, () =>
-    cases("resolveHttp", resolveHttp, [
+    offline(() => cases("resolveHttp", resolveHttp, [
       [["newcombot.pds.goldentooth.net"], NEWCOMBOT, "Trim the body: a trailing newline is common."],
       [["atproto.com"], undefined, "That URL answers 404 with an HTML page. Check res.ok, and that the text starts with did:."],
       [["tenesm.us"], undefined, "No web server answers there, so fetch throws: catch it and resolve to nothing."],
       [["nope.invalid"], undefined],
-    ]));
+    ])));
 }
 
 export function ex7(resolveHandle: (input: string) => Promise<string | undefined>) {
   return report(7, resolveHandle, () =>
-    cases("resolveHandle", resolveHandle, [
+    offline(() => cases("resolveHandle", resolveHandle, [
       [["@Tenesm.US"], TENESM, "Normalize first (exercise 1)."],
       [["newcombot.pds.goldentooth.net"], NEWCOMBOT, "When DNS has nothing, fall back to HTTPS."],
       [["atproto.com"], ATPROTO, "DNS answers here, so the 404 over HTTPS never matters."],
       [["nope.invalid"], undefined],
-    ]));
+    ])));
 }
 
 export function ex8(sdkResolve: (handle: string) => Promise<string | undefined>) {
-  return report(8, sdkResolve, () =>
-    cases("sdkResolve", sdkResolve, [
-      [["tenesm.us"], TENESM],
-      [["newcombot.pds.goldentooth.net"], NEWCOMBOT],
-      [["atproto.com"], ATPROTO],
-      [["nope.invalid"], undefined],
-    ]));
+  return report(8, sdkResolve, async () => {
+    // The SDK asks DNS through node:dns, not Deno.resolveDns, so its DNS step is pointed at the recording here.
+    // Its HTTPS step calls the fetch the resolver was given, which is the recorded one while this runs.
+    const { HandleResolver } = await import("npm:@atproto/identity@0.5");
+    const proto = HandleResolver.prototype as { resolveDns: (handle: string) => Promise<string | undefined> };
+    const realResolveDns = proto.resolveDns;
+    proto.resolveDns = async function (this: { parseDnsResult(r: string[][]): string | undefined }, handle: string) {
+      const records = txt[`_atproto.${handle}`];
+      return records ? this.parseDnsResult(records) : undefined;
+    };
+    try {
+      return await offline(() =>
+        cases("sdkResolve", sdkResolve, [
+          [["tenesm.us"], TENESM],
+          [["newcombot.pds.goldentooth.net"], NEWCOMBOT, "Only HTTPS answers for this one: the resolver has to be given a fetch it can use."],
+          [["atproto.com"], ATPROTO],
+          [["nope.invalid"], undefined],
+        ]));
+    } finally {
+      proto.resolveDns = realResolveDns;
+    }
+  });
 }
