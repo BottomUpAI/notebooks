@@ -85,7 +85,7 @@ def _anki_connect_local_only(monkeypatch):
     import anki_connect
     monkeypatch.setattr(anki_connect, "_load_env", lambda: None)
     monkeypatch.setenv("ANKI_LOCAL_URL", "http://127.0.0.1:9")
-    for name in ("ANKI_FALLBACK_URL", "ANKI_API_KEY"):
+    for name in ("ANKI_URL", "ANKI_FALLBACK_URL", "ANKI_API_KEY"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr(anki_connect, "_current", None)
     monkeypatch.setattr(anki_connect, "_checked", 0.0)

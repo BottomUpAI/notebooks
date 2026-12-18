@@ -2,14 +2,15 @@
 
 Every tool that talks to Anki sends its request through `request()`. The order:
 
-1. The Anki on this machine (`ANKI_LOCAL_URL`, default http://localhost:8765), with no key.
-2. A fallback Anki, if `ANKI_FALLBACK_URL` is set, with `ANKI_API_KEY` as AnkiConnect's key.
-   An always-on headless Anki that syncs with AnkiWeb, so the drill works while the desktop app is closed.
+1. `ANKI_URL`, if set, with `ANKI_API_KEY` as AnkiConnect's key: the primary Anki, an always-on
+   headless one that syncs with AnkiWeb.
+2. The Anki on this machine (`ANKI_LOCAL_URL`, default http://localhost:8765), with no key.
+3. `ANKI_FALLBACK_URL`, if set, with the same key: a remote Anki tried after this machine's.
 
-Both settings come from the shell or the private folder's .env (tools/paths.py), never from this
+The settings come from the shell or the private folder's .env (tools/paths.py), never from this
 repository. A quick read-only `version` call picks the first that answers, and it is used until it
 stops answering (refused, or a proxy saying it's down). A timeout is raised, not retried elsewhere, so
-a grade is never sent twice. While on the fallback, this machine's Anki is checked again each minute.
+a grade is never sent twice. While not on the first choice, the first is checked again each minute.
 """
 
 from __future__ import annotations
@@ -37,11 +38,10 @@ def _load_env() -> None:
 def endpoints() -> list[tuple[str, str | None]]:
     """(url, key) pairs in the order they are tried."""
     _load_env()
-    out = [(os.environ.get("ANKI_LOCAL_URL") or LOCAL, None)]
-    fallback = os.environ.get("ANKI_FALLBACK_URL")
-    if fallback:
-        out.append((fallback, os.environ.get("ANKI_API_KEY") or None))
-    return out
+    key = os.environ.get("ANKI_API_KEY") or None
+    primary, fallback = os.environ.get("ANKI_URL"), os.environ.get("ANKI_FALLBACK_URL")
+    return ([(primary, key)] if primary else []) + [(os.environ.get("ANKI_LOCAL_URL") or LOCAL, None)] + (
+        [(fallback, key)] if fallback else [])
 
 
 def _unreachable(e: BaseException) -> bool:
@@ -85,7 +85,7 @@ def request(action: str, params: dict | None = None, timeout: float | None = Non
     global _current
     params = params or {}
     if _current and _current != endpoints()[0] and time.monotonic() - _checked > RECHECK:
-        _current = None                         # on the fallback: see whether this machine's Anki is back
+        _current = None                         # not on the first choice: see whether it is back
     if _current:
         try:
             return _post(*_current, action, params, timeout)

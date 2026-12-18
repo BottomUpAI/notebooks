@@ -1,4 +1,5 @@
-"""tools/anki_connect.py: this machine's Anki first, then the fallback with its key; never a grade twice."""
+"""tools/anki_connect.py: the remote Anki first when ANKI_URL names it (with its key), then this machine's;
+or this machine's first and ANKI_FALLBACK_URL after it. Never a grade twice."""
 import urllib.error
 
 import pytest
@@ -38,6 +39,12 @@ def ankis(monkeypatch):
         monkeypatch.setattr(anki_connect, "_post", fake.post)
         return fake
     return make
+
+
+@pytest.fixture
+def primary(monkeypatch):
+    monkeypatch.setenv("ANKI_URL", FALLBACK)
+    monkeypatch.setenv("ANKI_API_KEY", "k")
 
 
 @pytest.fixture
@@ -101,6 +108,35 @@ def test_a_fallback_that_refuses_our_key_is_not_chosen(ankis, monkeypatch):
     ankis(local="down", fallback="up")
     with pytest.raises(OSError):
         anki_connect.request("deckNames")
+
+
+def test_the_primary_is_used_first_with_its_key(ankis, primary):
+    fake = ankis(local="up", fallback="up")
+    assert anki_connect.request("answerCards", {"answers": []})["result"] == "answerCards@fallback"
+    assert fake.sent("answerCards") == [("fallback", "k")]
+
+
+def test_this_machine_when_the_primary_is_down(ankis, primary):
+    fake = ankis(local="up", fallback="down")
+    assert anki_connect.request("answerCards", {"answers": []})["result"] == "answerCards@local"
+    assert fake.sent("answerCards") == [("local", None)]
+
+
+def test_a_primary_timeout_is_raised_not_sent_to_this_machine(ankis, primary):
+    fake = ankis(local="up", fallback="up")
+    anki_connect.request("deckNames")
+    fake.state["fallback"] = "hang"
+    with pytest.raises(OSError):
+        anki_connect.request("answerCards", {"answers": [1]})
+    assert fake.sent("answerCards") == [("fallback", "k")]
+
+
+def test_the_primary_is_preferred_again_once_it_is_back(ankis, primary, monkeypatch):
+    fake = ankis(local="up", fallback="down")
+    anki_connect.request("deckNames")
+    fake.state["fallback"] = "up"
+    monkeypatch.setattr(anki_connect, "_checked", anki_connect._checked - anki_connect.RECHECK - 1)
+    assert anki_connect.request("deckNames")["result"] == "deckNames@fallback"
 
 
 def test_the_tools_go_through_it(monkeypatch):
