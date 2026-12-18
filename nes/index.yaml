@@ -11,6 +11,6 @@ notebooks:
     started: 2026-11-12
     by: nathan-and-claude
   02-the-scroll-question:
-    status: in-progress
-    started: 2026-11-12
+    # Exercises not started yet. A draft is not published.
+    status: draft
     by: nathan-and-claude
