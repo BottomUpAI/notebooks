@@ -19,17 +19,15 @@ import argparse
 import json
 import re
 import sys
-import urllib.request
 from collections import defaultdict
 
+import anki_connect
 import exec_cards
 import paths
 
 
 def anki(action: str, **params):
-    req = urllib.request.Request("http://localhost:8765",
-                                 json.dumps({"action": action, "version": 6, "params": params}).encode())
-    reply = json.load(urllib.request.urlopen(req, timeout=10))
+    reply = anki_connect.request(action, params, timeout=10)
     if reply["error"]:
         raise RuntimeError(f"{action}: {reply['error']}")
     return reply["result"]

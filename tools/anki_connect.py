@@ -1,0 +1,99 @@
+"""Where AnkiConnect is: the one place the tools learn it.
+
+Every tool that talks to Anki sends its request through `request()`. The order:
+
+1. The Anki on this machine (`ANKI_LOCAL_URL`, default http://localhost:8765), with no key.
+2. A fallback Anki, if `ANKI_FALLBACK_URL` is set, with `ANKI_API_KEY` as AnkiConnect's key.
+   An always-on headless Anki that syncs with AnkiWeb, so the drill works while the desktop app is closed.
+
+Both settings come from the shell or the private folder's .env (tools/paths.py), never from this
+repository. A quick read-only `version` call picks the first that answers, and it is used until it
+stops answering (refused, or a proxy saying it's down). A timeout is raised, not retried elsewhere, so
+a grade is never sent twice. While on the fallback, this machine's Anki is checked again each minute.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import time
+import urllib.error
+import urllib.request
+
+import claude_client
+
+LOCAL = "http://localhost:8765"
+PROBE_TIMEOUT = 2      # seconds, for the read-only check that picks an Anki
+RECHECK = 60           # seconds between checks for this machine's Anki while on the fallback
+
+_current: tuple[str, str | None] | None = None
+_checked = 0.0
+
+
+def _load_env() -> None:
+    claude_client.load_dotenv(claude_client.DOTENV)
+
+
+def endpoints() -> list[tuple[str, str | None]]:
+    """(url, key) pairs in the order they are tried."""
+    _load_env()
+    out = [(os.environ.get("ANKI_LOCAL_URL") or LOCAL, None)]
+    fallback = os.environ.get("ANKI_FALLBACK_URL")
+    if fallback:
+        out.append((fallback, os.environ.get("ANKI_API_KEY") or None))
+    return out
+
+
+def _unreachable(e: BaseException) -> bool:
+    """True when the request never reached an Anki: safe to try the next one.
+    A timeout is not: the request may have arrived, and a grade must never be sent twice."""
+    if isinstance(e, urllib.error.HTTPError):
+        return e.code in (404, 502, 503)          # a proxy in front of an Anki that is down
+    if not isinstance(e, urllib.error.URLError):  # failed after connecting (a reset reply): it may have arrived
+        return False
+    reason = getattr(e, "reason", e)
+    return isinstance(reason, OSError) and not isinstance(reason, TimeoutError)
+
+
+def _post(url: str, key: str | None, action: str, params: dict, timeout: float | None) -> dict:
+    body = {"action": action, "version": 6, "params": params}
+    if key:
+        body["key"] = key
+    req = urllib.request.Request(url, json.dumps(body).encode())
+    kw = {} if timeout is None else {"timeout": timeout}
+    with urllib.request.urlopen(req, **kw) as r:
+        return json.load(r)
+
+
+def _answers(url: str, key: str | None) -> bool:
+    """A read-only `version` call with a short timeout: is this Anki up, and does it take our key?"""
+    try:
+        return not _post(url, key, "version", {}, PROBE_TIMEOUT).get("error")
+    except (OSError, ValueError):
+        return False
+
+
+def _choose() -> tuple[str, str | None] | None:
+    global _checked
+    _checked = time.monotonic()
+    return next((e for e in endpoints() if _answers(*e)), None)
+
+
+def request(action: str, params: dict | None = None, timeout: float | None = None) -> dict:
+    """AnkiConnect's reply ({"result": ..., "error": ...}) from the first Anki that answers.
+    Raises an OSError (URLError) when none does."""
+    global _current
+    params = params or {}
+    if _current and _current != endpoints()[0] and time.monotonic() - _checked > RECHECK:
+        _current = None                         # on the fallback: see whether this machine's Anki is back
+    if _current:
+        try:
+            return _post(*_current, action, params, timeout)
+        except OSError as e:
+            if not _unreachable(e):
+                raise
+            _current = None
+    _current = _choose()
+    if _current is None:
+        raise urllib.error.URLError("no Anki answered: " + ", ".join(u for u, _ in endpoints()))
+    return _post(*_current, action, params, timeout)

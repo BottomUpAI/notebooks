@@ -76,3 +76,16 @@ def _no_math_cards_from_anki(monkeypatch):
     except ImportError:
         return
     monkeypatch.setattr(math_cards.MathKind, "due", lambda self, new=0: [])
+
+
+@pytest.fixture(autouse=True)
+def _anki_connect_local_only(monkeypatch):
+    """Where Anki is comes from the private .env in real use. Tests never reach a real Anki: the local
+    address is a closed port and there is no fallback unless a test sets one."""
+    import anki_connect
+    monkeypatch.setattr(anki_connect, "_load_env", lambda: None)
+    monkeypatch.setenv("ANKI_LOCAL_URL", "http://127.0.0.1:9")
+    for name in ("ANKI_FALLBACK_URL", "ANKI_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr(anki_connect, "_current", None)
+    monkeypatch.setattr(anki_connect, "_checked", 0.0)

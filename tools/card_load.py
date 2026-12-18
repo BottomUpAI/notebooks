@@ -40,13 +40,13 @@ import argparse
 import json
 import re
 import sys
-import urllib.request
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from statistics import median
 
+import anki_connect
 import card_times
 
 DECK = "Boot Camp"
@@ -423,9 +423,7 @@ def late(source: dict[int, str], seen, completed: dict, today, limit: int = LAG_
 # --- AnkiConnect ---
 
 def anki(action: str, **params):
-    req = urllib.request.Request("http://localhost:8765",
-                                 json.dumps({"action": action, "version": 6, "params": params}).encode())
-    reply = json.load(urllib.request.urlopen(req, timeout=10))
+    reply = anki_connect.request(action, params, timeout=10)
     if reply["error"]:
         raise RuntimeError(f"{action}: {reply['error']}")
     return reply["result"]
