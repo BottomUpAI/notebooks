@@ -68,3 +68,44 @@ def test_no_notebook_sits_deeper_than_one_level():
             parts = path.relative_to(paths.REPO / subject).with_suffix("").parts
             assert len(parts) == 1 or (len(parts) == 2 and parts[0] == parts[1]), path
             assert slug.match(parts[-1]), path
+
+
+def dsa_notebook(folder, nn, name, passes):
+    """A DSA notebook the dsa_coverage way: exNN_name.py beside NN-name.ipynb, one %%try cell per
+    exercise, passed when its saved output shows ✅."""
+    folder.mkdir(parents=True, exist_ok=True)
+    exercises = ", ".join(f"{i}: E('1. One')" for i in range(len(passes)))
+    (folder / f"ex{nn}_{name}.py").write_text(
+        "class E:\n    def __init__(self, section):\n        self.section = section\n"
+        f"EXERCISES = {{{exercises}}}\nATOMS = ('atom-{nn}',)\n")
+    cells = [{"cell_type": "code", "source": [f"%%try ex{i}\n", "def f(): ..."],
+              "outputs": [{"output_type": "stream", "text": ["✅ passed" if ok else "❌ not yet"]}] if ok is not None else []}
+             for i, ok in enumerate(passes)]
+    (folder / f"{nn}-{name}.ipynb").write_text(json.dumps({"cells": cells}))
+
+
+def test_a_dsa_notebook_is_finished_when_every_try_cell_passes_as_it_is_now(tmp_path):
+    """DSA notebooks have no check.exN cells, so they are read the tracker's DSA way (dsa_coverage).
+    The second pass counts: a notebook reset to blank is unfinished until it passes again."""
+    arrays = tmp_path / "arrays"
+    dsa_notebook(arrays, "09", "prefix", [True, True, True])
+    dsa_notebook(arrays, "10", "triple", [None, None, None])        # reset to blank for the second pass
+    dsa_notebook(arrays, "11", "dutch", [True, False, None])
+    assert card_hold.finished("arrays/09", roots=(tmp_path,)) is True
+    assert card_hold.finished("arrays/10", roots=(tmp_path,)) is False
+    assert card_hold.finished("arrays/11", roots=(tmp_path,)) is False
+    assert card_hold.finished("arrays/12", roots=(tmp_path,)) is False   # no such notebook
+
+
+def test_a_broken_dsa_module_means_unfinished(tmp_path):
+    arrays = tmp_path / "arrays"
+    arrays.mkdir()
+    (arrays / "ex05_half.py").write_text("EXERCISES = {")
+    assert card_hold.finished("arrays/05", roots=(tmp_path,)) is False
+
+
+def test_the_tracker_and_the_hold_agree_on_the_real_arrays_notebooks():
+    import dsa_coverage
+    for nb in dsa_coverage.notebooks():
+        key = nb.key[:nb.key.index("/") + 3]
+        assert card_hold.finished(key) == (nb.tries > 0 and nb.passed == nb.tries), key

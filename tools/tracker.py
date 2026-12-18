@@ -168,7 +168,7 @@ def dsa_rows(nbs: list, in_anki: Counter | None) -> list[Row]:
             continue
         have = nb.drafted if in_anki is None else in_anki
         carded = sum(1 for _, atom in nb.sections if have[atom])
-        owed = nb.passed == nb.tries and carded < len(nb.sections)
+        owed = nb.finished and carded < len(nb.sections)
         cards = f"{carded}/{len(nb.sections)} sections" + (" drafted" if in_anki is None else "")
         rows.append(Row("DSA", nb.key, nb.passed, nb.tries, ("owed: " if owed else "") + cards, owed))
     return rows

@@ -27,6 +27,9 @@ kind of card and for all of them together:
                     typing slip: code that didn't parse or a wrong name (from the drills' log).
                     A slip is still a miss: it counts against both rates and it drives the verdict.
                     This column only says which kind of miss is behind the number.
+  wip               unsettled cards (shown, not suspended, interval under SETTLED_DAYS) of the
+                    kind's work-in-progress limit (tools/wip.py, his call, Dec 18, 2026): a kind
+                    at its limit gets no new cards, and the suggestion respects that
 
 Then a verdict and a suggested number of new cards for today, from three signals:
 overdue cards, the settled rate, and the minutes against a budget once BUDGET_MIN is set.
@@ -37,6 +40,7 @@ Run: python3 tools/card_load.py [--days 7] [--budget MINUTES]
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import re
 import sys
@@ -47,6 +51,7 @@ from pathlib import Path
 from statistics import median
 
 import anki_connect
+import wip
 import card_times
 
 DECK = "Boot Camp"
@@ -95,10 +100,12 @@ class Counts:
     due: int = 0
     overdue: int = 0
     next7: list[int] = field(default_factory=lambda: [0] * 7)
+    unsettled: int | None = None   # shown, not suspended, interval under SETTLED_DAYS (the WIP limit, tools/wip.py)
 
     def __add__(self, other):
+        u = None if self.unsettled is None and other.unsettled is None else (self.unsettled or 0) + (other.unsettled or 0)
         return Counts(self.total + other.total, self.new + other.new, self.due + other.due,
-                      self.overdue + other.overdue, [a + b for a, b in zip(self.next7, other.next7)])
+                      self.overdue + other.overdue, [a + b for a, b in zip(self.next7, other.next7)], u)
 
 
 @dataclass
@@ -283,7 +290,7 @@ def render(counts: dict[str, Counts], acts: dict[str, Activity], total_act: Acti
     total = Counts()
     for c in counts.values():
         total = total + c
-    head = f"{'':10} {'seen/total':>10} {'new left':>8} {'due':>9} {'next 7d':>8} {'new/day':>8} {'answers':>8} {'min/day':>8} {'young':>6} {'settled':>8} {'slips':>6}"
+    head = f"{'':10} {'seen/total':>10} {'new left':>8} {'due':>9} {'next 7d':>8} {'new/day':>8} {'answers':>8} {'min/day':>8} {'young':>6} {'settled':>8} {'slips':>6} {'wip':>7}"
     lines = [head]
 
     def row(label, c, a):
@@ -292,8 +299,10 @@ def render(counts: dict[str, Counts], acts: dict[str, Activity], total_act: Acti
         # Too few settled reviews to mean anything: show the count, not a rate.
         settled = "-" if a.clean_settled is None else f"{a.clean_settled:.0%}" if a.settled >= MIN_SETTLED else f"n={a.settled}"
         fair = f"{a.slip_share:.0%}" if a.slip_share is not None else "-"
+        # Unsettled cards against the kind's work-in-progress limit (tools/wip.py).
+        wip_ = "-" if c.unsettled is None else f"{c.unsettled}/{wip.limit(label)}" if label != "All" else f"{c.unsettled}"
         return (f"{label:10} {f'{c.total - c.new}/{c.total}':>10} {c.new:>8} {due:>9} {sum(c.next7) / 7:>8.0f} "
-                f"{a.new_per_day:>8.1f} {a.answers_per_day:>8.0f} {a.min_per_day:>8.0f} {young:>6} {settled:>8} {fair:>6}")
+                f"{a.new_per_day:>8.1f} {a.answers_per_day:>8.0f} {a.min_per_day:>8.0f} {young:>6} {settled:>8} {fair:>6} {wip_:>7}")
 
     for label, _, _ in KINDS:
         if counts[label].total:
@@ -309,8 +318,20 @@ def render(counts: dict[str, Counts], acts: dict[str, Activity], total_act: Acti
         pace = {label: acts[label].new_per_day for label, _, _ in KINDS}
         # In the proportions you have been adding them; by what is waiting if there is no history yet.
         shares = split(n, pace if any(pace[k] and left[k] for k in pace) else left, left)
+        # Then each kind is cut to its room under the WIP limit (tools/wip.py). What a full kind
+        # can't take is not handed to another: a kind's number never passes its own share.
+        shares = {k: v if counts[k].unsettled is None else min(v, wip.room(k, counts[k].unsettled)) for k, v in shares.items()}
+        n = sum(shares.values())
         parts = ", ".join(f"{k} {v}" for k, v in shares.items() if v)
         lines.append(f"Suggested new today: {n}" + (f" ({parts})" if parts else ""))
+        full = [f"{label} ({counts[label].unsettled} unsettled of {wip.limit(label)})" for label, _, _ in KINDS
+                if counts[label].new and counts[label].unsettled is not None and not wip.room(label, counts[label].unsettled)]
+        if full:
+            lines.append("No new cards while at the WIP limit: " + ", ".join(full) + ".")
+    rooms = [f"{label} {wip.room(label, counts[label].unsettled)}" for label, _, _ in KINDS
+             if counts[label].total and counts[label].unsettled is not None]
+    if rooms:   # standup_prep caps each kind's new number with this line
+        lines.append("Room under the WIP limit: " + " · ".join(rooms))
         if n:
             lines.append(f"At {n} a day the {total.new} waiting cards last about {total.new / n:.0f} days.")
     if total_act.answers_per_day:
@@ -338,10 +359,11 @@ def first_seen(reviews: list[Review]) -> dict[str, dict[int, object]]:
     return out
 
 
-def flow(made: dict[str, dict], first: dict[str, dict], today, weeks: int = 4) -> dict[str, tuple[list, int]]:
+def flow(made: dict[str, dict], first: dict[str, dict], today, weeks: int = 4, new_now=None) -> dict[str, tuple[list, int]]:
     """For each kind: (cards added, cards first shown) for each of the last `weeks` weeks, Monday
     to Sunday with this week last, then how many are waiting now. `made` and `first` map a card
-    to the day it was added and the day it was first answered."""
+    to the day it was added and the day it was first answered. `new_now`, the cards Anki holds as
+    new, decides what is waiting when given: a card reset to new (forgetCards) waits again."""
     monday = today - timedelta(days=today.weekday())
     starts = [monday - timedelta(weeks=w) for w in range(weeks - 1, -1, -1)]
 
@@ -350,14 +372,15 @@ def flow(made: dict[str, dict], first: dict[str, dict], today, weeks: int = 4) -
     out = {}
     for kind, cards in made.items():
         seen = first.get(kind, {})
-        out[kind] = (list(zip(per_week(cards.values()), per_week(seen.values()))), len(cards) - len(seen))
+        waiting = len(cards) - len(seen) if new_now is None else len(set(cards) & new_now)
+        out[kind] = (list(zip(per_week(cards.values()), per_week(seen.values()))), waiting)
     return out
 
 
-def flow_lines(made: dict[str, dict], first: dict[str, dict], today, weeks: int = 4) -> list[str]:
+def flow_lines(made: dict[str, dict], first: dict[str, dict], today, weeks: int = 4, new_now=None) -> list[str]:
     """The table of cards in and out by week, for kinds that have cards. A card comes in when it is
     added to Anki and goes out the first time it is answered."""
-    rows = {k: v for k, v in flow(made, first, today, weeks).items() if made[k]}
+    rows = {k: v for k, v in flow(made, first, today, weeks, new_now).items() if made[k]}
     if not rows:
         return []
     monday = today - timedelta(days=today.weekday())
@@ -370,9 +393,10 @@ def flow_lines(made: dict[str, dict], first: dict[str, dict], today, weeks: int 
     return lines
 
 
-def waiting_by_notebook(source: dict[int, str], seen) -> str:
+def waiting_by_notebook(source: dict[int, str], seen, held=lambda nn: False) -> str:
     """One line: for each DSA notebook with cards not yet seen, how many of its cards are waiting.
-    `source` maps a card to its Source field (dsa/arrays/09-rotate); `seen` holds the cards answered."""
+    `source` maps a card to its Source field (dsa/arrays/09-rotate); `seen` holds the cards answered;
+    `held(nn)` says the drill holds that notebook's new cards until it is finished (tools/card_hold.py)."""
     total: dict[str, int] = {}
     waiting: dict[str, int] = {}
     for card, src in source.items():
@@ -384,7 +408,13 @@ def waiting_by_notebook(source: dict[int, str], seen) -> str:
     if not waiting:
         return ""
     order = sorted(waiting, key=lambda nb: (nb == "other", nb))
-    return "DSA cards not yet seen, by notebook: " + " · ".join(f"{nb} {waiting[nb]} of {total[nb]}" for nb in order)
+    free = [nb for nb in order if nb == "other" or not held(nb)]
+    wait = [nb for nb in order if nb not in free]
+    line = "DSA cards not yet seen, by notebook: " + " · ".join(f"{nb} {waiting[nb]} of {total[nb]}" for nb in free)
+    if wait:
+        line = (line + " · " if free else line) + "held until the notebook is finished: " + \
+            " · ".join(f"{nb} {waiting[nb]} of {total[nb]}" for nb in wait)
+    return line
 
 
 LAG_DAYS = 7     # a finished notebook's cards should all have been shown by now (the alarm he asked for, Dec 6)
@@ -405,14 +435,18 @@ def completed_dates(root) -> dict[str, object]:
     return out
 
 
-def late(source: dict[int, str], seen, completed: dict, today, limit: int = LAG_DAYS) -> str:
+def late(source: dict[int, str], seen, completed: dict, today, limit: int = LAG_DAYS,
+         is_finished=lambda key: True) -> str:
     """The alarm line: finished notebooks with cards still not shown `limit` days on. "" when none.
-    Every kind: `source` maps a card to its Source field (tools/notebook_cards.py reads it)."""
+    Every kind: `source` maps a card to its Source field (tools/notebook_cards.py reads it).
+    A notebook that isn't finished as it stands now (reset for a second pass, or given new rungs;
+    `is_finished` takes "arrays/10") is skipped: the drill holds its cards on purpose (tools/card_hold.py)."""
     import notebook_cards
     waiting: dict[str, int] = {}
     for card, src in source.items():
         nb = notebook_cards.notebook_of(src or "", set(completed))
-        if card not in seen and nb in completed and (today - completed[nb]).days > limit:
+        if card not in seen and nb in completed and (today - completed[nb]).days > limit \
+                and is_finished(nb[:nb.index("/") + 3]):
             waiting[nb] = waiting.get(nb, 0) + 1
     if not waiting:
         return ""
@@ -432,7 +466,8 @@ def anki(action: str, **params):
 def fetch_counts(note_type: str, deck: str = DECK) -> Counts:
     def n(extra):
         return len(anki("findCards", query=f'deck:"{deck}" note:{note_type} -is:suspended {extra}'))
-    return Counts(n(""), n("is:new"), n("is:due"), n("prop:due<0 -is:learn"), [n(f"prop:due={d}") for d in range(1, 8)])
+    return Counts(n(""), n("is:new"), n("is:due"), n("prop:due<0 -is:learn"), [n(f"prop:due={d}") for d in range(1, 8)],
+                  n(f"-is:new prop:ivl<{SETTLED_DAYS}"))
 
 
 def fetch_reviews() -> list[Review]:
@@ -450,10 +485,11 @@ def fetch_reviews() -> list[Review]:
 
 
 def fetch_made() -> dict[str, dict]:
-    """For each kind, the day each of its cards was added (a card's id is the time it was made)."""
+    """For each kind, the day each of its cards was added (a card's id is the time it was made).
+    Suspended cards are left out: the drill never shows them, so they aren't waiting."""
     out = {}
     for label, note_type, _ in KINDS:
-        ids = anki("findCards", query=f'deck:"{KIND_DECK.get(label, DECK)}" note:{note_type}')
+        ids = anki("findCards", query=f'deck:"{KIND_DECK.get(label, DECK)}" note:{note_type} -is:suspended')   # never shown: not waiting
         out[label] = {c: (datetime.fromtimestamp(c / 1000) - timedelta(hours=ROLLOVER_H)).date() for c in ids}
     return out
 
@@ -483,16 +519,25 @@ def main(argv=None) -> int:
     print(render(counts, acts, activity(reviews, today, args.days, None, times), args.budget))
     try:
         made, first = fetch_made(), first_seen(reviews)
-        extra = flow_lines(made, first, today)
+        # Waiting goes by the card's state in Anki, not its history: a card reset to new waits again.
+        new_now = set(anki("findCards", query=f'deck:"{DECK}" is:new -is:suspended'))
+        extra = flow_lines(made, first, today, new_now=new_now)
         dsa_ids = set(made.get("DSA", {}))
         sources = fetch_sources(sorted({c for cards in made.values() for c in cards}))
-        shown = {c for cards in first.values() for c in cards}
-        by_nb = waiting_by_notebook({c: s for c, s in sources.items() if c in dsa_ids}, shown)
-        alarm = late(sources, shown, completed_dates(Path(__file__).resolve().parent.parent), today)   # every kind (Dec 15)
+        shown = set(sources) - new_now
+        import card_hold
+        import cell_cards
+        done = functools.cache(card_hold.finished)
+        by_nb = waiting_by_notebook({c: s for c, s in sources.items() if c in dsa_ids}, shown,
+                                    held=lambda nn: not done(f"arrays/{nn}"))
+        alarm = late(sources, shown, completed_dates(Path(__file__).resolve().parent.parent), today,
+                     is_finished=done)   # every kind (Dec 15)
+        groups, _ = cell_cards.released_by_notebook()
+        released = f"DSA new cards the drill can show now: {sum(len(cs) for _, cs in groups)}"
     except (OSError, RuntimeError, KeyError):      # the report above stands without this part
         return 0
     if extra:
-        print("\n" + "\n".join(extra + ([by_nb] if by_nb else []) + ([alarm] if alarm else [])))
+        print("\n" + "\n".join(extra + ([by_nb] if by_nb else []) + [released] + ([alarm] if alarm else [])))
     return 0
 
 

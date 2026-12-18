@@ -1,10 +1,14 @@
 import json
+import re
 import urllib.error
+from collections import Counter
 
 import pytest
 
+import card_hold
 import cell_cards
 import exec_cards
+import wip
 
 SETUP = "nums = [3, 1, 4]"
 TESTS = "assert total(nums) == 8\n\nassert total([]) == 0"
@@ -193,7 +197,7 @@ def test_due_query_takes_a_deck(recorder):
     cell_cards.due_cell_cards(new=2, deck=cell_cards.ML_DECK)
     assert recorder.queries == [
         '"deck:Boot Camp::ML" note:exec-cell-v1 tag:exec::cell is:due',
-        '"deck:Boot Camp::ML" note:exec-cell-v1 tag:exec::cell is:new',
+        '"deck:Boot Camp::ML" note:exec-cell-v1 tag:exec::cell is:new -is:suspended',
     ]
 
 
@@ -833,27 +837,60 @@ def test_unseen_prints_the_line_on_request(monkeypatch, capsys):
     cell_cards.unseen(kinds=["dsa", "ml"])
     out = capsys.readouterr().out.strip().splitlines()
     assert out[0] == "Not yet seen: DSA 3 · ML 3 (today's new cards included)."
-    assert out[1].startswith("New DSA cards come in this order: ")
+    assert out[1] == "No new DSA cards can come yet. Waiting for their notebook to be finished: no notebook yet (3)"
+
+
+def _nb_tags(src):
+    """The `nb::` tag a card from this Source carries ("dsa/arrays/09-prefix" -> nb::arrays/09)."""
+    m = re.search(r"(\w+)/(\d\d)-", src)
+    return [f"nb::{m.group(1)}/{m.group(2)}"] if m else []
 
 
 def _deck_of_new(sources):
-    """A fake Anki whose new cards have these Sources, by card id."""
+    """A fake Anki whose new cards have these Sources, by card id, and the matching nb:: tags."""
     def anki(action, **params):
         if action == "findCards":
-            return list(sources) if "is:new" in params["query"] else []
+            return list(sources) if params["query"].endswith("is:new -is:suspended") else []
         if action == "cardsInfo":
             f = {"Front": "Sum the list.", "Setup": SETUP, "Solution": SOLUTION, "Tests": TESTS, "Notes": "", "Variants": ""}
             return [{"cardId": c, "note": c, "fields": {**{k: {"value": v} for k, v in f.items()}, "Source": {"value": sources[c]}}}
                     for c in params["cards"]]
+        if action == "notesInfo":
+            return [{"noteId": n, "tags": ["exec::cell", *_nb_tags(sources[n])]} for n in params["notes"]]
         return []
     return anki
 
 
-def test_new_cards_come_one_notebook_at_a_time_oldest_notebook_first(monkeypatch):
+@pytest.fixture
+def all_finished(monkeypatch):
+    monkeypatch.setattr(card_hold, "finished", lambda key: True)
+
+
+def test_new_cards_come_one_notebook_at_a_time_oldest_notebook_first(monkeypatch, all_finished):
     sources = {11: "dsa/arrays/09-prefix", 12: "dsa/arrays/03-ranges", 13: "", 14: "dsa/arrays/09-prefix", 15: "dsa/arrays/03-ranges"}
     monkeypatch.setattr(exec_cards, "anki", _deck_of_new(sources))
     assert [c.card_id for c in cell_cards.due_cell_cards(new=3)] == [12, 15, 11]
-    assert [c.card_id for c in cell_cards.due_cell_cards(new=9)] == [12, 15, 11, 14, 13]
+    assert [c.card_id for c in cell_cards.due_cell_cards(new=9)] == [12, 15, 11, 14]   # 13 names no notebook: it waits
+
+
+def test_a_new_dsa_card_waits_until_its_notebook_is_finished_again(monkeypatch, capsys):
+    """The second pass (Dec 6): arrays/10 is reset to blank, so its cards wait even though they were
+    added when it was first finished. The hold comes before the count, and order is kept."""
+    sources = {11: "dsa/arrays/10-triple", 12: "dsa/arrays/03-ranges", 13: "dsa/arrays/10-triple", 14: "dsa/arrays/09-prefix"}
+    monkeypatch.setattr(exec_cards, "anki", _deck_of_new(sources))
+    asked = []
+    monkeypatch.setattr(card_hold, "finished", lambda key: asked.append(key) or key != "arrays/10")
+    assert [c.card_id for c in cell_cards.due_cell_cards(new=3)] == [12, 14]
+    assert capsys.readouterr().out.strip() == "Held back: 2 new DSA card(s) waiting for their notebooks (2 on arrays/10)."
+    assert sorted(set(asked)) == ["arrays/03", "arrays/09", "arrays/10"]
+
+
+def test_ml_cell_cards_are_held_the_same_way(monkeypatch, capsys):
+    sources = {21: "cnns/01-modules", 22: "cnns/02-conv"}
+    monkeypatch.setattr(exec_cards, "anki", _deck_of_new(sources))
+    monkeypatch.setattr(card_hold, "finished", lambda key: key == "cnns/01")
+    assert [c.card_id for c in cell_cards.due_cell_cards(new=5, deck=cell_cards.ML_DECK)] == [21]
+    assert "1 new ML card(s)" in capsys.readouterr().out
 
 
 def test_new_cards_keep_ankis_order_if_their_notebooks_cannot_be_read(monkeypatch):
@@ -869,13 +906,38 @@ def test_new_cards_keep_ankis_order_if_their_notebooks_cannot_be_read(monkeypatc
         return []
     anki.asked = False
     monkeypatch.setattr(exec_cards, "anki", anki)
+    monkeypatch.setattr(exec_cards, "hold", lambda ids: (list(ids), Counter()))   # the hold is tested on its own
     assert [c.card_id for c in cell_cards.due_cell_cards(new=1)] == [5]
 
 
-def test_waiting_line_lists_notebooks_in_the_order_their_cards_will_come(monkeypatch, capsys):
+def test_waiting_line_lists_notebooks_in_the_order_their_cards_will_come(monkeypatch, capsys, all_finished):
     sources = {11: "dsa/arrays/09-prefix", 12: "dsa/arrays/03-ranges", 14: "dsa/arrays/09-prefix"}
     monkeypatch.setattr(exec_cards, "anki", _deck_of_new(sources))
     assert cell_cards.waiting_line() == "New DSA cards come in this order: arrays 03 (1) · arrays 09 (2)"
+
+
+def test_waiting_line_says_which_cards_wait_on_which_notebook(monkeypatch):
+    sources = {11: "dsa/arrays/09-prefix", 12: "dsa/arrays/10-triple", 13: "dsa/arrays/11-dutch", 14: "dsa/arrays/10-triple"}
+    monkeypatch.setattr(exec_cards, "anki", _deck_of_new(sources))
+    monkeypatch.setattr(card_hold, "finished", lambda key: key == "arrays/09")
+    assert cell_cards.waiting_line() == ("New DSA cards come in this order: arrays 09 (1). "
+                                         "Waiting for their notebook to be finished: arrays 10 (2) · arrays 11 (1)")
+    monkeypatch.setattr(card_hold, "finished", lambda key: False)
+    assert cell_cards.waiting_line() == ("No new DSA cards can come yet. "
+                                         "Waiting for their notebook to be finished: arrays 09 (1) · arrays 10 (2) · arrays 11 (1)")
+
+
+def test_start_cuts_new_cards_to_the_wip_limit_and_says_so(monkeypatch, capsys):
+    """His call, Dec 18: a kind gets new cards only while it has fewer than its limit unsettled."""
+    asked = {}
+    monkeypatch.setattr(exec_cards, "anki", lambda action, **params: [])
+    monkeypatch.setattr(wip, "unsettled", lambda name, anki=None: {"DSA": 39, "ML": 12}[name])
+    monkeypatch.setattr(wip, "shown_today", lambda name, anki=None: 0)
+    monkeypatch.setattr(cell_cards.CellKind, "due", lambda self, new=0: asked.update({self.key: new}) or [])
+    cell_cards.start(new={"dsa": 8, "ml": 5}, kinds=["dsa", "ml"])
+    out = capsys.readouterr().out
+    assert asked == {"dsa": 0, "ml": 3}
+    assert "DSA: 39 unsettled of 15, no new today" in out and "ML: 12 unsettled of 15, 3 new today instead of 5" in out
 
 
 # A %%submit cell's output replaces what the cell showed before, and that is where the question was
@@ -1027,3 +1089,34 @@ def test_a_card_without_a_block_gets_a_bare_submit_cell(two, shell, monkeypatch)
     monkeypatch.setattr(cell_cards, "SESSION", two)
     cell_cards.submit_cell(RIGHT)
     assert shell.replaced == ["%%submit\n"]
+
+
+def test_rerunning_start_brings_no_fresh_batch_of_new_cards(monkeypatch, capsys):
+    """His point, Dec 18: start(new=...) and start_today() ask for the day's total, not "N more".
+    The cards of a kind first shown today are taken off, then the WIP limit applies on top."""
+    asked = []
+    shown = {"DSA": 0}
+    monkeypatch.setattr(exec_cards, "anki", lambda action, **params: [])
+    monkeypatch.setattr(wip, "unsettled", lambda name, anki=None: 0)
+    monkeypatch.setattr(wip, "shown_today", lambda name, anki=None: shown[name])
+    monkeypatch.setattr(cell_cards.CellKind, "due", lambda self, new=0: asked.append(new) or [])
+    cell_cards.start(new={"dsa": 5})
+    shown["DSA"] = 5          # the first run's five were all shown
+    cell_cards.start(new={"dsa": 5})
+    shown["DSA"] = 3          # a run where only three were reached
+    cell_cards.start(new={"dsa": 5})
+    out = capsys.readouterr().out
+    assert asked == [5, 0, 2]
+    assert "DSA: 5 new today, 5 already shown, 0 left" in out and "DSA: 5 new today, 3 already shown, 2 left" in out
+
+
+def test_what_is_left_today_then_meets_the_wip_limit(monkeypatch, capsys):
+    monkeypatch.setattr(exec_cards, "anki", lambda action, **params: [])
+    monkeypatch.setattr(wip, "unsettled", lambda name, anki=None: 13)
+    monkeypatch.setattr(wip, "shown_today", lambda name, anki=None: 2)
+    asked = []
+    monkeypatch.setattr(cell_cards.CellKind, "due", lambda self, new=0: asked.append(new) or [])
+    cell_cards.start(new={"dsa": 8})
+    assert asked == [2]       # 8 - 2 shown = 6 left, and 15 - 13 = 2 of room
+    out = capsys.readouterr().out
+    assert "DSA: 8 new today, 2 already shown, 6 left" in out and "DSA: 13 unsettled of 15, 2 new today instead of 6" in out

@@ -324,6 +324,40 @@ def unseen_line(kinds) -> str:
     return f"Not yet seen: {' · '.join(parts)} (today's new cards included)." if parts else ""
 
 
+def wip_cap(wanted: list, unsettled=None, shown_today=None) -> tuple[list, list[str]]:
+    """`wanted` ([(key, new)], from plan) with each kind's new cards cut to what is left of the day's
+    number and to the room under its work-in-progress limit (tools/wip.py), with a line for each
+    kind it cut.
+
+    A kind's `new` is a total for the day, not "this many more": the cards of that kind already
+    first shown today are taken off, so starting the drill again brings only due cards and what is
+    left of the number (his point, Dec 18). Then the limit (his call, Dec 18): never more than
+    limit - unsettled. The hold has its say when the kind picks which new cards (tools/card_hold.py);
+    this only lowers how many. `unsettled(name)` and `shown_today(name)` count from Anki by default;
+    a kind whose counts can't be read keeps its number."""
+    import wip
+    count_u = unsettled or wip.unsettled
+    count_s = shown_today or wip.shown_today
+    out, lines = [], []
+    for key, n in wanted:
+        name = SHOWN_AS.get(key, key)
+        if n > 0:
+            try:
+                shown, u = count_s(name), count_u(name)
+            except Exception:      # Anki down: the drill says so itself when it asks for cards
+                shown = u = None
+            if shown is not None:
+                left = wip.left_today(n, shown)
+                if shown:
+                    lines.append(f"{name}: {n} new today, {shown} already shown, {left} left")
+                said = wip.line(name, left, u)
+                if said:
+                    lines.append(said)
+                n = wip.cap(name, left, u)
+        out.append((key, n))
+    return out, lines
+
+
 def kind(key: str) -> Kind:
     if key not in REGISTRY:
         raise ValueError(f"No card kind named {key!r}. The kinds are: {', '.join(KEYS)}.")

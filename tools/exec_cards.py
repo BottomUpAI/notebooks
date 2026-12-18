@@ -163,12 +163,21 @@ def released(new_ids: list, kind: str) -> list:
         return []
     import card_hold
 
-    note_of = {c["cardId"]: c["note"] for c in anki("cardsInfo", cards=new_ids)}
-    tags = {n["noteId"]: n["tags"] for n in anki("notesInfo", notes=sorted(set(note_of.values())))}
-    free, held = card_hold.split(new_ids, lambda cid: tags[note_of[cid]])
+    free, held = hold(new_ids)
     if held:
         print(card_hold.held_line(kind, held))
     return free
+
+
+def hold(new_ids: list) -> tuple[list, "Counter"]:
+    """(the new cards that may be shown, in the order given; how many wait on each notebook), by the
+    cards' `nb::` tags (tools/card_hold.py). A card Anki says nothing about has no notebook, and waits."""
+    import card_hold
+
+    note_of = {c["cardId"]: c["note"] for c in anki("cardsInfo", cards=new_ids) if "note" in c}
+    notes = sorted(set(note_of.values()))
+    tags = {n["noteId"]: n["tags"] for n in (anki("notesInfo", notes=notes) if notes else [])}
+    return card_hold.split(new_ids, lambda cid: tags.get(note_of.get(cid), []), card_hold.finished)
 
 
 # ---------- Running and checking ----------
@@ -589,6 +598,9 @@ def drill(new=0, dry_run: bool = False, lean: bool = True, *, kinds=None) -> Non
     if elsewhere:
         print("\n".join(elsewhere))
         return
+    wanted, capped = drill_core.wip_cap(wanted)   # the work-in-progress limit (tools/wip.py)
+    if capped:
+        print("\n".join(capped) + "\n")
 
     def make(key: str) -> Kind:
         if key == "code":

@@ -45,6 +45,7 @@ from __future__ import annotations
 import json
 import random
 import re
+from collections import Counter
 from dataclasses import dataclass, field, replace
 
 import card_links
@@ -89,8 +90,9 @@ def new_by_notebook(deck: str = CELL_DECK) -> list[tuple[str, list[int]]]:
     order they are brought in: one notebook's cards are finished before the next one's start, the
     earliest notebook first, and cards that name no notebook last (his call, Dec 6: a notebook's
     cards arrive together, in the order the notebooks were done). If the notebooks can't be
-    read, the cards come back as one group in Anki's own order."""
-    ids = exec_cards.anki("findCards", query=f'"deck:{deck}" note:{CELL_MODEL} tag:{CELL_TAG} is:new')
+    read, the cards come back as one group in Anki's own order. Suspended cards are left out.
+    This is every new card; `released_by_notebook` keeps only those whose notebook is finished."""
+    ids = exec_cards.anki("findCards", query=f'"deck:{deck}" note:{CELL_MODEL} tag:{CELL_TAG} is:new -is:suspended')
     if not ids:
         return []
     try:
@@ -104,13 +106,39 @@ def new_by_notebook(deck: str = CELL_DECK) -> list[tuple[str, list[int]]]:
     return list(groups.items())
 
 
-def waiting_line(deck: str = CELL_DECK) -> str:
-    """One line: the notebooks with cards not yet shown, in the order their cards will come."""
-    def name(src):
-        m = re.search(r"([^/]+)/(\d\d)-[^/]*$", src)
-        return f"{m.group(1)} {m.group(2)}" if m else (src or "no notebook")
+def released_by_notebook(deck: str = CELL_DECK) -> tuple[list[tuple[str, list[int]]], Counter]:
+    """The new cards that may be shown, grouped and ordered as in `new_by_notebook`, and how many
+    wait on each notebook (Dec 5 rule, tools/card_hold.py: a never-shown card comes only once the
+    notebook its `nb::` tag names is finished; during the DSA second pass, finished again)."""
     groups = new_by_notebook(deck)
-    return "New DSA cards come in this order: " + " · ".join(f"{name(s)} ({len(cs)})" for s, cs in groups) if groups else ""
+    ids = [c for _, cs in groups for c in cs]
+    if not ids:
+        return [], Counter()
+    free, held = exec_cards.hold(ids)
+    free = set(free)
+    return [(src, kept) for src, cs in groups if (kept := [c for c in cs if c in free])], held
+
+
+def _kind_name(deck: str) -> str:
+    return "ML" if deck == ML_DECK else "DSA"
+
+
+def waiting_line(deck: str = CELL_DECK) -> str:
+    """One line: the notebooks with new cards that may come, in the order they will come, then
+    those waiting for their notebook to be finished."""
+    import card_hold
+
+    def name(src):
+        m = re.search(r"([^/]+)/(\d\d)-[^/,]*?(?:,|$)", src) or re.search(r"([^/]+)/(\d\d)\b", src)
+        return f"{m.group(1)} {m.group(2)}" if m else (src or "no notebook")
+    groups, held = released_by_notebook(deck)
+    kind = _kind_name(deck)
+    waits = " · ".join(f"{'no notebook yet' if why == card_hold.NO_NOTEBOOK else why.replace('/', ' ')} ({n})"
+                       for why, n in sorted(held.items()))
+    if groups:
+        line = f"New {kind} cards come in this order: " + " · ".join(f"{name(s)} ({len(cs)})" for s, cs in groups)
+        return line + (f". Waiting for their notebook to be finished: {waits}" if waits else "")
+    return f"No new {kind} cards can come yet. Waiting for their notebook to be finished: {waits}" if waits else ""
 
 
 def due_cell_cards(new: int = 0, deck: str = CELL_DECK) -> list[CellCard]:
@@ -118,7 +146,11 @@ def due_cell_cards(new: int = 0, deck: str = CELL_DECK) -> list[CellCard]:
     base = f'"deck:{deck}" note:{CELL_MODEL} tag:{CELL_TAG}'
     ids = exec_cards.anki("findCards", query=f"{base} is:due")
     if new:
-        ids += [c for _, cards in new_by_notebook(deck) for c in cards][:new]
+        import card_hold
+        groups, held = released_by_notebook(deck)
+        if held:
+            print(card_hold.held_line(_kind_name(deck), held))
+        ids += [c for _, cards in groups for c in cards][:new]
     if not ids:
         return []
     out = []
@@ -611,6 +643,9 @@ def start(new=0, dry_run: bool = False, deck: str | None = None, kinds=None, mix
     except ValueError as e:
         print(e)
         return
+    wanted, capped = drill_core.wip_cap(wanted)   # the work-in-progress limit (tools/wip.py)
+    if capped:
+        print("\n".join(capped) + "\n")
     # A refused start has returned by now and left the running session, and any grade it holds, alone.
     queue, skipped, made = [], False, []
     try:

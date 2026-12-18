@@ -271,3 +271,50 @@ def test_late_reads_every_kind_of_source():
 def test_math_reviews_are_read_as_the_math_kind():
     assert cl.LOG_KIND["math"] == "Math" and cl.KIND_DECK["Math"] == "Boot Camp::Math"
     assert any(k[0] == "Math" for k in cl.KINDS)
+
+
+def test_waiting_by_notebook_splits_off_the_notebooks_whose_cards_are_held():
+    source = {1: "dsa/arrays/09-rotate", 2: "dsa/arrays/10-triple", 3: "dsa/arrays/10-triple", 4: "dsa/arrays/11-dutch"}
+    assert cl.waiting_by_notebook(source, seen=set(), held=lambda nn: nn != "09") == (
+        "DSA cards not yet seen, by notebook: 09 1 of 1 · held until the notebook is finished: 10 2 of 2 · 11 1 of 1")
+    assert cl.waiting_by_notebook(source, seen={1}, held=lambda nn: True) == (
+        "DSA cards not yet seen, by notebook: held until the notebook is finished: 10 2 of 2 · 11 1 of 1")
+
+
+def test_late_skips_a_notebook_that_is_unfinished_now():
+    """Reset for a second pass (or given new rungs): its cards are held on purpose, so not late."""
+    source = {1: "dsa/arrays/09-rotate", 2: "dsa/arrays/10-triple"}
+    done = {"arrays/09-rotate": date(2026, 11, 5), "arrays/10-triple": date(2026, 11, 5)}
+    line = cl.late(source, set(), done, TODAY, is_finished=lambda key: key == "arrays/09")
+    assert line == "LATE: cards still not shown more than 7 days after their notebook was finished: arrays 09 (13 days, 1 waiting)"
+    assert cl.late(source, set(), done, TODAY, is_finished=lambda key: False) == ""
+
+
+def test_render_shows_unsettled_of_the_limit_and_suggests_within_it():
+    c = {label: cl.Counts() for label, _, _ in cl.KINDS}
+    c["Tensors"] = counts(unsettled=22)
+    c["DSA"] = counts(unsettled=10)
+    a = {label: cl.Activity() for label, _, _ in cl.KINDS}
+    a["Tensors"], a["DSA"] = act(), act()
+    a["DSA"] = act(new_per_day=4)
+    out = cl.render(c, a, act(clean_settled=0.8), None)       # Steady: 20 a day, shared 17 Tensors, 3 DSA
+    assert "22/15" in out and "10/15" in out
+    assert "Suggested new today: 3 (DSA 3)" in out           # Tensors is full, and its share isn't handed to DSA
+    assert "No new cards while at the WIP limit: Tensors (22 unsettled of 15)." in out
+    assert "Room under the WIP limit: Tensors 0 · DSA 5" in out
+
+
+def test_a_kind_is_cut_to_its_room_not_past_its_own_share():
+    c = {label: cl.Counts() for label, _, _ in cl.KINDS}
+    c["DSA"], c["Shaders"] = counts(unsettled=39), counts(unsettled=1)
+    a = {label: cl.Activity() for label, _, _ in cl.KINDS}
+    a["DSA"], a["Shaders"] = act(new_per_day=18), act(new_per_day=2)
+    out = cl.render(c, a, act(clean_settled=0.8), None)
+    assert "Suggested new today: 2 (Shaders 2)" in out        # not DSA's 18 moved over to Shaders
+
+
+def test_waiting_goes_by_the_cards_state_so_a_reset_card_waits_again():
+    made = {"DSA": {1: date(2026, 11, 10), 2: date(2026, 11, 10), 3: date(2026, 11, 10)}}
+    first = {"DSA": {1: date(2026, 11, 12), 2: date(2026, 11, 12)}}
+    assert cl.flow(made, first, TODAY)["DSA"][1] == 1
+    assert cl.flow(made, first, TODAY, new_now={2, 3})["DSA"][1] == 2   # card 2 was reset to new

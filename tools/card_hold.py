@@ -26,10 +26,14 @@ def notebook_of(tags) -> str:
 
 
 def finished(key: str, roots=paths.notebook_roots()) -> bool:
-    """Whether the notebook `key` names exists and every one of its exercises has passed."""
+    """Whether the notebook `key` names exists and every one of its exercises has passed, as it is
+    saved now: a notebook reset to blank for a second pass is unfinished until it is done again.
+    DSA notebooks are read the tracker's DSA way (dsa_coverage: every %%try cell passes)."""
     import tracker
 
     folder, _, nn = key.rpartition("/")
+    if folder in tracker.SUBJECTS["DSA"]:
+        return _dsa_finished(folder, nn, roots)
     for root in roots:
         for path in sorted((Path(root) / folder).glob(f"{nn}-*.ipynb")):
             try:
@@ -37,6 +41,19 @@ def finished(key: str, roots=paths.notebook_roots()) -> bool:
             except (OSError, ValueError, KeyError, TypeError, AttributeError, SyntaxError):
                 return False
             return total > 0 and done == total
+    return False
+
+
+def _dsa_finished(folder: str, nn: str, roots) -> bool:
+    import dsa_coverage
+
+    for root in roots:
+        if not list((Path(root) / folder).glob(f"ex{nn}_*.py")):
+            continue
+        try:
+            return any(nb.finished for nb in dsa_coverage.notebooks([Path(root) / folder], nn))
+        except (Exception, SystemExit):     # a half-written exercise module: not finished
+            return False
     return False
 
 

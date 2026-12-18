@@ -34,10 +34,16 @@ class Notebook:
     passed: int
     drafted: Counter       # atom tag -> cards drafted
 
+    @property
+    def finished(self) -> bool:
+        """Every %%try cell of the notebook as it is now passes. A notebook reset to blank for a second
+        pass is unfinished until it is done again."""
+        return self.tries > 0 and self.passed == self.tries
+
     def status(self, in_anki: Counter | None) -> str:
         if not self.tries:
             return "planned"
-        if self.passed < self.tries:
+        if not self.finished:
             return "drafted"
         if in_anki is not None and all(in_anki[a] for _, a in self.sections):
             return "drilled"
@@ -59,13 +65,14 @@ def _passing(nb_path: Path) -> tuple[int, int]:
     return len(cells), sum("✅" in json.dumps(c.get("outputs", []), ensure_ascii=False) for c in cells)
 
 
-def notebooks(folders=None) -> list[Notebook]:
-    """The notebooks of the given subject folders; by default, the DSA subjects of this repository."""
+def notebooks(folders=None, nn: str = "[0-9][0-9]") -> list[Notebook]:
+    """The notebooks of the given subject folders; by default, the DSA subjects of this repository.
+    `nn` picks one notebook by number ("09")."""
     if folders is None:
         import tracker
         folders = [ROOT / subject for subject in tracker.SUBJECTS["DSA"]]
     out = []
-    for path in sorted(p for folder in folders for p in Path(folder).glob("ex[0-9][0-9]_*.py")):
+    for path in sorted(p for folder in folders for p in Path(folder).glob(f"ex{nn}_*.py")):
         mod = _load(path)
         nn, name = path.stem[2:4], path.stem[5:].replace("_", "-")
         headings = list(dict.fromkeys(e.section for e in mod.EXERCISES.values()))
