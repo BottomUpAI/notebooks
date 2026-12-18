@@ -125,6 +125,7 @@ The rules, the same everywhere:
 - Explaining before a grade is Again; after a grade it only explains.
 - Skipping leaves the card due and logs nothing. It is refused once the card has a grade. In the input box, `s`, `?` and `:commands` are commands at a card's first prompt; while retyping an answer ("Now type it", or from memory after `??`) they are checked as answers.
 - A check that couldn't finish (Lean timed out) leaves the card due.
+- A learning card comes up only once its step has actually come (Dec 18, 2026): Anki's `is:due` also matches cards due within its 20-minute learn-ahead, which let a rerun graduate a card at its 10-minute step with a second pass, so every kind fetches due cards through `exec_cards.due_now`. Each card is asked about again just before it is shown, and one graded elsewhere since the queue was built, or not yet due, stays for a later drill.
 
 **Adding a kind:** subclass `Kind` in a module beside its cards, add its key to `KEYS` and `REGISTRY` in `tools/drill_core.py` and to `ALL` in `tools/cell_cards.py`, and add its rule to `KIND_RULES` in `tools/explainer.py`. A kind with its own line in the day file and its own row in the load report also goes in `SHOWN_AS` (`tools/drill_core.py`), `LABEL` and `LINE` (`tools/card_ticks.py`), `CARD` (`tools/today.py`) and `KINDS`, `KIND_DECK` and `LOG_KIND` (`tools/card_load.py`). `tools/shader_cards.py` (Dec 7) is the smallest whole example. **Adding a way to answer:** anything that can hand a string to a `Review` is a front end; it holds no rules.
 

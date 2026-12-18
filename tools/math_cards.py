@@ -124,9 +124,9 @@ class MathKind(Kind):
     key = log_name = rules = "math"
 
     def due(self, new: int = 0) -> list:
-        ids = exec_cards.anki("findCards", query=f"{BASE} is:due")
+        ids = exec_cards.due_now(BASE)
         if new:
-            ids += exec_cards.released(exec_cards.anki("findCards", query=f"{BASE} is:new"), self.key)[:new]
+            ids += exec_cards.released(exec_cards.new_ids(BASE), self.key)[:new]
         if not ids:
             return []
         infos = exec_cards.anki("cardsInfo", cards=ids)
@@ -141,7 +141,7 @@ class MathKind(Kind):
         return out
 
     def unseen(self) -> int:
-        return len(exec_cards.anki("findCards", query=f"{BASE} is:new"))
+        return len(exec_cards.new_ids(BASE))
 
     def present(self, card, rng):
         if card.family:

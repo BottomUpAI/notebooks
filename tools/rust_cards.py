@@ -96,9 +96,9 @@ class RustKind(Kind):
     key = log_name = rules = "rust"
 
     def due(self, new: int = 0) -> list:
-        ids = exec_cards.anki("findCards", query=f"{BASE} is:due")
+        ids = exec_cards.due_now(BASE)
         if new:
-            ids += exec_cards.released(exec_cards.anki("findCards", query=f"{BASE} is:new"), self.key)[:new]
+            ids += exec_cards.released(exec_cards.new_ids(BASE), self.key)[:new]
         if not ids:
             return []
         infos = exec_cards.anki("cardsInfo", cards=ids)
@@ -111,7 +111,7 @@ class RustKind(Kind):
         return out
 
     def unseen(self) -> int:
-        return len(exec_cards.anki("findCards", query=f"{BASE} is:new"))
+        return len(exec_cards.new_ids(BASE))
 
     def unavailable(self) -> str:
         return "" if rust_run.rustc() else "rustc isn't installed or can't be found"

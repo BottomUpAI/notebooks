@@ -55,6 +55,7 @@ import html
 import json
 import re
 import sys
+import time
 from dataclasses import dataclass, field, replace
 
 import random
@@ -83,6 +84,47 @@ def anki(action: str, **params):
     if reply["error"]:
         raise RuntimeError(f"AnkiConnect {action}: {reply['error']}")
     return reply["result"]
+
+
+def due_now(query: str) -> list:
+    """The cards matching `query` that are due now, in Anki's order. Anki's `is:due` also matches
+    learning cards due within its learn-ahead limit (20 minutes), so a rerun of the drill showed a
+    card at its 10-minute step at once and a second pass graduated it (230 times before Dec 18).
+    Those wait until their time."""
+    ids = anki("findCards", query=f"{query} is:due")
+    if not ids:
+        return []
+    now = time.time()
+    early = {c["cardId"] for c in anki("cardsInfo", cards=ids) if _learning_later(c, now)}
+    return [i for i in ids if i not in early]
+
+
+def new_ids(query: str) -> list:
+    """The never-shown cards matching `query`."""
+    return anki("findCards", query=f"{query} is:new")
+
+
+def _learning_later(info: dict, now: float) -> bool:
+    """A card in an intraday learning step that isn't due yet. For those Anki's `due` is epoch seconds."""
+    due = info.get("due")
+    return info.get("queue") == 1 and isinstance(due, (int, float)) and due > now
+
+
+def not_due_reason(card_id: int) -> str:
+    """Why a card in the queue shouldn't be shown now, or "" when it may (or when Anki can't say).
+    Asked just before a card is shown: it may have been graded since the queue was built."""
+    try:
+        (info,) = anki("cardsInfo", cards=[card_id])
+        queue, due = info.get("queue"), info.get("due")
+        if _learning_later(info, time.time()):
+            return f"isn't due yet (back {when(-(due - time.time()))})"
+        if isinstance(queue, int) and queue < 0:
+            return "is suspended or buried now"
+        if queue in (2, 3) and not anki("findCards", query=f"cid:{card_id} is:due"):
+            return "isn't due anymore (it was reviewed since the drill started)"
+    except Exception:      # can't ask: show it, as before
+        return ""
+    return ""
 
 
 def decode(field: str) -> str:
@@ -114,9 +156,9 @@ class Card:
 
 
 def due_cards(new: int = 0) -> list[Card]:
-    ids = anki("findCards", query=f'note:{MODEL} tag:{TAG} is:due')
+    ids = due_now(f'note:{MODEL} tag:{TAG}')
     if new:
-        ids += released(anki("findCards", query=f'note:{MODEL} tag:{TAG} is:new'), "code")[:new]
+        ids += released(new_ids(f'note:{MODEL} tag:{TAG}'), "code")[:new]
     if not ids:
         return []
     out = []
@@ -336,7 +378,7 @@ class CodeKind(Kind):
         return due_cards(new)
 
     def unseen(self) -> int:
-        return len(anki("findCards", query=f"note:{MODEL} tag:{TAG} is:new"))
+        return len(new_ids(f"note:{MODEL} tag:{TAG}"))
 
     def intro(self, n: int) -> str:
         return f"{n} code card(s). {self.commands}."

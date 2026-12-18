@@ -210,10 +210,10 @@ class ShaderKind(Kind):
     key = log_name = rules = "shader"
 
     def due(self, new: int = 0) -> list:
-        ids = exec_cards.anki("findCards", query=f"{BASE} is:due")
+        ids = exec_cards.due_now(BASE)
         if new:
             # A new card waits for its notebook (tools/card_hold.py).
-            ids += exec_cards.released(exec_cards.anki("findCards", query=f"{BASE} is:new"), self.key)[:new]
+            ids += exec_cards.released(exec_cards.new_ids(BASE), self.key)[:new]
         if not ids:
             return []
         infos = exec_cards.anki("cardsInfo", cards=ids)
@@ -226,7 +226,7 @@ class ShaderKind(Kind):
         return out
 
     def unseen(self) -> int:
-        return len(exec_cards.anki("findCards", query=f"{BASE} is:new"))
+        return len(exec_cards.new_ids(BASE))
 
     def unavailable(self) -> str:
         return _gpu_problem()

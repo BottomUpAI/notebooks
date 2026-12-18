@@ -260,6 +260,14 @@ class Review:
         return True
 
 
+def _not_due(card) -> str:
+    """Why the card shouldn't be shown now (graded since the queue was built, or a learning step not
+    yet reached), or "". Asked of Anki just before the card comes up."""
+    import exec_cards   # looked up at call time, like the grade: tests patch its Anki functions
+    card_id = getattr(card, "card_id", None)
+    return exec_cards.not_due_reason(card_id) if isinstance(card_id, int) else ""
+
+
 class Session:
     def __init__(self, queue: list, dry_run: bool = False, rng=None):
         self.queue = list(queue)          # (kind, card) pairs
@@ -286,9 +294,14 @@ class Session:
             else:
                 self.current.send()
             self.current = None
-        if not self.queue:
+        while self.queue:
+            kind, card = self.queue.pop(0)
+            why = _not_due(card)
+            if not why:
+                break
+            print(f"(Card {card.card_id} {why}; it stays for a later drill.)")
+        else:
             return None
-        kind, card = self.queue.pop(0)
         shown = kind.present(card, self.rng)
         self.current = Review(kind, card, shown, dry_run=self.dry_run, tally=self.tally)
         return self.current

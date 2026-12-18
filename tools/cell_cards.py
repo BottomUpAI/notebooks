@@ -144,7 +144,7 @@ def waiting_line(deck: str = CELL_DECK) -> str:
 def due_cell_cards(new: int = 0, deck: str = CELL_DECK) -> list[CellCard]:
     # The deck term is quoted whole: deck names hold spaces and colons.
     base = f'"deck:{deck}" note:{CELL_MODEL} tag:{CELL_TAG}'
-    ids = exec_cards.anki("findCards", query=f"{base} is:due")
+    ids = exec_cards.due_now(base)
     if new:
         import card_hold
         groups, held = released_by_notebook(deck)
@@ -276,7 +276,7 @@ class CellKind(Kind):
         return due_cell_cards(new, deck=self.deck)
 
     def unseen(self) -> int:
-        return len(exec_cards.anki("findCards", query=f'"deck:{self.deck}" note:{CELL_MODEL} tag:{CELL_TAG} is:new'))
+        return len(exec_cards.new_ids(f'"deck:{self.deck}" note:{CELL_MODEL} tag:{CELL_TAG}'))
 
     def present(self, card, rng):
         """A generated family instance, or the card or one of its variants."""

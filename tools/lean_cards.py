@@ -45,9 +45,9 @@ class LeanCard:
 
 def due_lean_cards(new: int = 0) -> list[LeanCard]:
     base = f"note:{LEAN_MODEL}"
-    ids = ec.anki("findCards", query=f"{base} is:due")
+    ids = ec.due_now(base)
     if new:
-        ids += ec.anki("findCards", query=f"{base} is:new")[:new]
+        ids += ec.new_ids(base)[:new]
     if not ids:
         return []
     out = []
@@ -242,7 +242,7 @@ class LeanKind(Kind):
         return ec.due_lean_cards(new)
 
     def unseen(self) -> int:
-        return len(ec.anki("findCards", query=f"note:{LEAN_MODEL} is:new"))
+        return len(ec.new_ids(f"note:{LEAN_MODEL}"))
 
     def unavailable(self) -> str:
         return "" if lean_check.available() else "lean isn't installed"
