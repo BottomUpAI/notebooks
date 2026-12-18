@@ -115,7 +115,8 @@ def ex3(cuts=...):
 
 
 def ex4(count=..., w=1.0, b=-32.0):
-    """On session 3: mistakes where the neuron says "in the air" and the answer key says "on the ground"."""
+    """On session 3, with the setting w, b (the notebook passes its W, B): mistakes where the neuron says
+    "in the air" and the answer key says "on the ground"."""
     if _blank(4, count):
         return
     h3, a3 = _height_data()[2]
