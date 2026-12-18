@@ -307,6 +307,8 @@ The check is "run it and compare", which `tools/lesson.py` already does.
 
 Order decided Dec 18: logic (series 1), then algebra (series 3, moved ahead of combinators), then past the game (series 4), then Tao's *Analysis I* with his Lean companion. Combinators, sets and Curry–Howard come after.
 
+**Tao's *Analysis I*.** Needs: a decision on its form, before it is scheduled. His Lean companion is a Lake project of its own, pinned to its own Lean and Mathlib, which this checker does not share (it runs Lean 4.36.0 and the Mathlib NNG4 pins); its versions were not checked here. Either it is worked as a side project, like `lean/zero-to-qed/`, in its own checkout, with no notebooks and no cards; or chosen sections become checked notebooks, which needs a second Mathlib at the companion's versions, a prelude cut from its files, and a checker that does not hold him to the game's tactic shapes. The first costs nothing to start; the second is weeks of checker work. Recommendation: the first, and notebooks only for the parts where a worked instance before the exercise would help.
+
 Series 1 (logic). It is the most valuable, and with the game finished most of its tactics exist: `intro`, `apply`, `exact`, `cases`, `left`, `right`, `use`, `have`. It still needs `constructor`, `specialize` and `by_contra`, and a prelude with plain statements in place of numbers. Series 2 (combinators) and series 3 (algebra) run on the checker as it is today and need no Mathlib.
 
 ## What was run, and what was not
