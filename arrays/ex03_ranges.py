@@ -119,7 +119,7 @@ def leading_zeros(xs):
     while j < len(xs) and xs[j] == 0:
         j += 1
     return j""",
-        notes="The forward version of the example: the stretch is before j, so it starts empty at 0. The answer is j itself, with no arithmetic.",
+        notes="The forward version of the example: the stretch is before `j`, so it starts empty at 0. The answer is `j` itself, with no arithmetic.",
     ),
     "three-strip": Exercise(
         spec={"sig": "strip_len(xs: list[int], x: int) -> int", "where": ["0 <= len(xs) <= 10", "0 <= xs[i] <= 10", "0 <= x <= 10"]},
@@ -146,7 +146,7 @@ def strip_len(xs, x):
     while j > 0 and xs[j - 1] == x:
         j -= 1
     return j""",
-        notes="trimmed_length with any value in place of the space. Same meaning line, so the same start, test and return.",
+        notes="`trimmed_length` with any value in place of the space. Same meaning line, so the same start, test and return.",
     ),
     "three-count-trailing": Exercise(
         spec={"sig": "count_trailing(xs: list[int], x: int) -> int", "where": ["0 <= len(xs) <= 10", "0 <= xs[i] <= 10", "0 <= x <= 10"]},
@@ -173,7 +173,7 @@ def count_trailing(xs, x):
     while j >= 0 and xs[j] == x:
         j -= 1
     return len(xs) - 1 - j""",
-        notes="trailing_nines with any value. The - 1 in the return isn't a patch: it comes from the meaning line, since the stretch starts at j + 1.",
+        notes="`trailing_nines` with any value. The `- 1` in the return isn't a patch: it comes from the meaning line, since the stretch starts at `j + 1`.",
     ),
     # ---------- 2. Half-open ranges ----------
     "half-sum": Exercise(
@@ -204,7 +204,7 @@ def range_sum(xs, lo, hi):
     return t""",
         pythonic="""def range_sum(xs, lo, hi):
     return sum(xs[lo:hi])""",
-        notes="The Pythonic form breaks this exercise's rule on purpose. The meaning line uses a half-open range itself: xs[lo:i].",
+        notes="The Pythonic form breaks this exercise's rule on purpose. The meaning line uses a half-open range itself: `xs[lo:i]`.",
     ),
     "half-overlap": Exercise(
         spec={"sig": "overlap(a: tuple[int, int], b: tuple[int, int]) -> int", "where": ["0 <= a[0] <= a[1] <= 10", "0 <= b[0] <= b[1] <= 10"]},
@@ -228,7 +228,7 @@ against(overlap, lambda a, b: len(set(range(*a)) & set(range(*b))), {PAIRS})""",
     lo = max(a[0], b[0])
     hi = min(a[1], b[1])
     return max(0, hi - lo)""",
-        notes="The overlap is [max of the los, min of the his). Its length is hi - lo, which goes negative when the ranges don't meet; max(0, ...) is the empty case. Touching ranges like [0, 5) and [5, 8) share nothing.",
+        notes="The overlap is [max of the los, min of the his). Its length is `hi - lo`, which goes negative when the ranges don't meet; `max(0, ...)` is the empty case. Touching ranges like [0, 5) and [5, 8) share nothing.",
     ),
     "half-chunks": Exercise(
         spec={"sig": "chunks(n: int, k: int) -> list[tuple[int, int]]", "where": ["0 <= n <= 20", "1 <= k <= 5"]},
@@ -260,7 +260,7 @@ def chunks(n, k):
     return out""",
         pythonic="""def chunks(n, k):
     return [(lo, min(lo + k, n)) for lo in range(0, n, k)]""",
-        notes="Each piece starts where the last one ended, with no + 1 anywhere: that's the half-open payoff. min(lo + k, n) keeps the last piece inside [0, n).",
+        notes="Each piece starts where the last one ended, with no `+ 1` anywhere: that's the half-open payoff. `min(lo + k, n)` keeps the last piece inside [0, n).",
     ),
     # ---------- 3. Closed ranges ----------
     "closed-sum": Exercise(
@@ -291,7 +291,7 @@ def closed_sum(xs, lo, hi):
     return t""",
         pythonic="""def closed_sum(xs, lo, hi):
     return sum(xs[lo:hi + 1])""",
-        notes="The range you were given is closed; the one the meaning line talks about is still half-open. The + 1 shows up exactly once, where they meet.",
+        notes="The range you were given is closed; the one the meaning line talks about is still half-open. The `+ 1` shows up exactly once, where they meet.",
     ),
     "closed-overlap": Exercise(
         spec={"sig": "closed_overlap(a: tuple[int, int], b: tuple[int, int]) -> int", "where": ["0 <= a[0] <= a[1] <= 10", "0 <= b[0] <= b[1] <= 10"]},
@@ -332,7 +332,7 @@ against(halves, lambda lo, hi: ((lo, (lo + hi) // 2), ((lo + hi) // 2 + 1, hi)),
         solution="""def halves(lo, hi):
     mid = (lo + hi) // 2
     return (lo, mid), (mid + 1, hi)""",
-        notes="Closed pieces don't join end to start: the second starts at mid + 1. With one item, the second half is empty, and lo > hi says so. This is binary search's split.",
+        notes="Closed pieces don't join end to start: the second starts at `mid + 1`. With one item, the second half is empty, and `lo > hi` says so. This is binary search's split.",
     ),
 }
 

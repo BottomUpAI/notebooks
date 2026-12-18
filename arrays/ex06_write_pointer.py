@@ -148,7 +148,7 @@ def matched(sub, xs):
             i += 1
         j += 1
     return i""",
-        notes="Same loop as is_subsequence; only the return changed. The slow pointer's meaning line already says what it counts, so the answer is i itself.",
+        notes="Same loop as `is_subsequence`; only the return changed. The slow pointer's meaning line already says what it counts, so the answer is `i` itself.",
     ),
     "fs-distinct-sorted": Exercise(
         spec={"sig": "count_distinct(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "xs[i] <= xs[i + 1]"]},
@@ -186,7 +186,7 @@ def count_distinct(xs):
     return count""",
         pythonic="""def count_distinct(xs):
     return len(set(xs))""",
-        notes="The slow pointer now marks a position, not a count. Because xs is sorted, comparing with the last new value is enough; the set version works sorted or not, and ignores the order you were given.",
+        notes="Because `xs` is sorted, equal values sit together, so a value is new exactly when it differs from the last new value: count the first item and each such change (0 for an empty list). The set version works sorted or not.",
     ),
     "fs-first-gap": Exercise(
         spec={"sig": "first_missing(xs: list[int], ys: list[int]) -> int | None", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "xs[i] <= xs[i + 1]", "0 <= len(ys) <= 10", "-10 <= ys[i] <= 10", "ys[i] <= ys[i + 1]"]},
@@ -223,7 +223,7 @@ def first_missing(xs, ys):
         else:
             j += 1
     return None""",
-        notes="Two lists, two pointers, both forward. When xs[i] equals ys[j], only i moves, so a repeated value in xs can match the same ys item again. The early return is the third case of the step.",
+        notes="Two lists, two pointers, both forward. When `xs[i]` equals `ys[j]`, only `i` moves, so a repeated value in `xs` can match the same `ys` item again. The early return is the third case of the step.",
     ),
     # ---------- 2. The write pointer ----------
     "wp-keep-positive": Exercise(
@@ -346,7 +346,7 @@ def zeros_to_end(xs):
             w += 1
     for i in range(w, len(xs)):
         xs[i] = 0""",
-        notes="The compaction is unchanged; what changed is that xs[w:] now matters. The exit answer says exactly which slots to fill: the half-open range [w, len(xs)).",
+        notes="The compaction is unchanged; what changed is that `xs[w:]` now matters. The exit answer says exactly which slots to fill: the half-open range [w, len(xs)).",
     ),
     "wp-dedupe-sorted": Exercise(
         spec={"sig": "dedupe(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "xs[i] <= xs[i + 1]"], "in_place": ["xs"]},
@@ -385,7 +385,7 @@ def dedupe(xs):
             xs[w] = xs[r]
             w += 1
     return w""",
-        notes="This is count_distinct from section 1 with writing added. The keep test reads xs[w - 1], the last kept item, which the meaning line guarantees is the newest value. `w == 0` is the empty-kept case, not a patch: with nothing kept yet, anything is new. No clean Pythonic form keeps it in place.",
+        notes="The keep test reads `xs[w - 1]`, the last kept item, which the meaning line guarantees is the newest value. `w == 0` is the empty-kept case, not a patch: with nothing kept yet, anything is new. This is `count_distinct` with writing added. No clean Pythonic form keeps it in place.",
     ),
 }
 

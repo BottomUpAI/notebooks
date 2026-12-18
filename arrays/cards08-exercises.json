@@ -4,7 +4,7 @@
   "setup": "",
   "solution": "# k = how many items have been added: no prefix shorter than k reaches goal; starts at 0\n# t = sum of xs[:k]; starts at 0\ndef first_reach(xs, goal):\n    t = 0\n    k = 0\n    while t < goal:\n        if k == len(xs):\n            return None\n        t += xs[k]\n        k += 1\n    return k",
   "tests": "assert first_reach([3, 1, 4], 4) == 2\n\nassert first_reach([3, 1, 4], 3) == 1\n\nassert first_reach([3, 1, 4], 8) == 3\n\nassert first_reach([3, 1, 4], 9) is None\n\nassert first_reach([3, 1, 4], 0) == 0\n\nassert first_reach([], 0) == 0\n\nassert first_reach([], 1) is None\n\nassert first_reach([5, -4, 5], 6) == 3\n\nagainst(first_reach, lambda xs, goal: next((k for k in range(len(xs) + 1) if sum(xs[:k]) >= goal), None), lambda r: ([r.randint(-5, 9) for _ in range(r.randint(0, 8))], r.randint(-3, 25)))",
-  "notes": "`k` counts items, so `t` is the sum of `xs[:k]` and the empty prefix is a real candidate: a goal of 0 or less is reached before reading anything. `accumulate(xs, initial=0)` yields that empty total first, which is section 3's layout.",
+  "notes": "`k` counts items, so `t` is the sum of `xs[:k]` and the empty prefix is a real candidate: a goal of 0 or less is reached before reading anything. `accumulate(xs, initial=0)` yields that empty total first, the prefix-sum list's layout.",
   "source": "arrays/08-running-values, *Arrays 8: running values*, Bottom-Up Labs notebooks",
   "ex": "sum-reach",
   "tags": [
@@ -242,7 +242,7 @@
   "setup": "def prefix_sums(xs):\n    n = len(xs)\n    prefix = [0] * (n + 1)\n    for i in range(n):\n        prefix[i + 1] = prefix[i] + xs[i]\n    return prefix",
   "solution": "# lo   = start of the next window to try; starts at 1\n# best = largest sum among the windows that start before lo; starts as the window at 0, which exists because k <= n\n# the last window starts at n - k, because lo + k can be at most n\ndef best_window(xs, k):\n    prefix = prefix_sums(xs)\n    n = len(xs)\n    best = prefix[k] - prefix[0]\n    for lo in range(1, n - k + 1):\n        s = prefix[lo + k] - prefix[lo]\n        if s > best:\n            best = s\n    return best",
   "tests": "assert best_window([1, 5, 2, 6, 1], 2) == 8\n\nassert best_window([1, 2, 3], 3) == 6\n\nassert best_window([4], 1) == 4\n\nassert best_window([-3, -1, -2], 1) == -1\n\nassert best_window([-3, -1, -2], 2) == -3\n\nassert best_window([1, 2, 3, 10], 1) == 10\n\nassert best_window([10, 1, 1], 2) == 11\n\nassert unchanged(best_window, [1, 5, 2], 2) == 7\n\nagainst(best_window, lambda xs, k: max(sum(xs[lo:lo + k]) for lo in range(len(xs) - k + 1)), lambda r: (lambda xs: (xs, r.randint(1, len(xs))))([r.randint(-9, 9) for _ in range(r.randint(1, 9))]))",
-  "notes": "It's section 2's running max over section 3's range sums, started from the first window instead of 0 so that all-negative input works. The Pythonic form adds up every window again, `k` steps each; the prefix list makes each one a single subtraction.",
+  "notes": "Each window's sum is `prefix[lo + k] - prefix[lo]`; keep the largest, starting from the first window so all-negative input works. The Pythonic form adds up every window again, `k` steps each; the prefix list makes each one a single subtraction.",
   "source": "arrays/08-running-values, *Arrays 8: running values*, Bottom-Up Labs notebooks",
   "ex": "pfx-window",
   "tags": [

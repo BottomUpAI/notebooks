@@ -21,7 +21,7 @@
    "where": [
     "1 <= len(row) <= 10",
     {
-     "text": "each item of row is 0 or 1",
+     "text": "0 <= row[j] <= 1",
      "check": "all(x in (0, 1) for x in row)"
     },
     "0 <= i < len(row)"

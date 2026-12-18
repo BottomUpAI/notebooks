@@ -351,7 +351,7 @@ def trapped_plain(heights):
     return total""",
         pythonic="""def trapped_plain(heights):
     return sum(water_at(heights, i) for i in range(len(heights)))""",
-        notes="The Pythonic form fits: the total is a sum of one value per position. Both forms read the row again for every position, and section 3 removes that.",
+        notes="The Pythonic form fits: the total is a sum of one value per position. Both forms read the row again for every position, and the version with lists of maxima removes that.",
     ),
     # ---------- 3. Both sides, kept in lists ----------
     "lists-left": Exercise(

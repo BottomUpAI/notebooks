@@ -172,7 +172,7 @@ def expand(pairs):
     return out""",
         pythonic="""def expand(pairs):
     return [x for x, n in pairs for _ in range(n)]""",
-        notes="`out.extend([x] * n)` does the inner loop in one call. The length of out is the sum of the counts, which nothing knows until the end: the case append is for.",
+        notes="`out.extend([x] * n)` does the inner loop in one call. The length of `out` is the sum of the counts, which nothing knows until the end: the case append is for.",
     ),
     "app-chunk": Exercise(
         spec={"sig": "chunk(xs: list[int], k: int) -> list[list[int]]", "where": ["0 <= len(xs) <= 10", "0 <= xs[i] <= 10", "1 <= k <= 5"]},
@@ -210,7 +210,7 @@ def chunk(xs, k):
     return out""",
         pythonic="""def chunk(xs, k):
     return [xs[lo:lo + k] for lo in range(0, len(xs), k)]""",
-        notes="`row = []` makes a new list. `row.clear()` would empty the list that's already inside out, because out holds the list itself, not a copy. The Pythonic form is 03's `chunks`, `range(0, n, k)`, with a slice for each.",
+        notes="`row = []` makes a new list. `row.clear()` would empty the list that's already inside `out`, because `out` holds the list itself, not a copy. The Pythonic form is the half-open chunking, `range(0, n, k)`, with a slice for each.",
     ),
     "app-merge": Exercise(
         spec={"sig": "merge(xs: list[int], ys: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "xs[i] <= xs[i + 1]", "0 <= len(ys) <= 10", "-10 <= ys[i] <= 10", "ys[i] <= ys[i + 1]"]},
@@ -317,7 +317,7 @@ def reversed_copy(xs):
     return out""",
         pythonic="""def reversed_copy(xs):
     return xs[::-1]""",
-        notes="The mirror index from 04, used to pick a slot. Reading forwards and writing backwards is the same result as reading backwards and appending; preallocating lets you choose.",
+        notes="The mirror index, used to pick a slot. Reading forwards and writing backwards is the same result as reading backwards and appending; preallocating lets you choose.",
     ),
     "pre-interleave": Exercise(
         spec={"sig": "interleave(xs: list[int], ys: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "len(ys) == len(xs)", "0 <= xs[i] <= 50", "0 <= ys[i] <= 50"]},
@@ -346,7 +346,7 @@ def interleave(xs, ys):
     return out""",
         pythonic="""def interleave(xs, ys):
     return [v for pair in zip(xs, ys) for v in pair]""",
-        notes="Append works here too (append xs[i], then ys[i]), because the visit order happens to be the output order. The index form says where each item goes without leaning on that.",
+        notes="Append works here too (append `xs[i]`, then `ys[i]`), because the visit order happens to be the output order. The index form says where each item goes without leaning on that.",
     ),
     "pre-place": Exercise(
         spec={"sig": "place(xs: list[int | str], where: list[int]) -> list[int | str]", "where": ["0 <= len(xs) <= 10", {"text": "where is a permutation of 0..len(xs) - 1", "check": "sorted(where) == list(range(len(xs)))"}]},
@@ -408,7 +408,7 @@ def identity(n):
     return out""",
         pythonic="""def identity(n):
     return [[1 if i == j else 0 for j in range(n)] for i in range(n)]""",
-        notes="`[[0] * n] * n` would be one row, n times, and setting any [i][i] would set that column in every row. `[0] * n` is safe inside the loop because it runs again for each row. The outer list is built by append, the inner ones preallocated: both tools in one function.",
+        notes="`[[0] * n] * n` would be one row, `n` times, and setting any `[i][i]` would set that column in every row. `[0] * n` is safe inside the loop because it runs again for each row. The outer list is built by append, the inner ones preallocated: both tools in one function.",
     ),
     # ---------- 3. Fill from both ends ----------
     "both-squares": Exercise(
@@ -456,7 +456,7 @@ def sorted_squares(xs):
     return out""",
         pythonic="""def sorted_squares(xs):
     return sorted(x * x for x in xs)""",
-        notes="The Pythonic form sorts again, O(n log n), and ignores that xs came sorted. The loop is O(n) because sortedness already says where the next largest is.",
+        notes="The Pythonic form sorts again, O(n log n), and ignores that `xs` came sorted. The loop is O(n) because sortedness already says where the next largest is.",
     ),
     "both-desc": Exercise(
         spec={"sig": "squares_descending(xs: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "xs[i] <= xs[i + 1]"]},
@@ -495,7 +495,7 @@ def squares_descending(xs):
             hi -= 1
         w += 1
     return out""",
-        notes="Filling from the front in order is what append does, so `out = []` and `out.append(...)` would work here with no w at all. Filling from the back is the case that needs the preallocated list.",
+        notes="Filling from the front in order is what append does, so `out = []` and `out.append(...)` would work here with no `w` at all. Filling from the back is the case that needs the preallocated list.",
     ),
     "both-split": Exercise(
         spec={"sig": "split_parity(xs: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
@@ -534,7 +534,7 @@ def split_parity(xs):
             out[b] = x
             b -= 1
     return out""",
-        notes="The back half comes out reversed because the first odd item takes the last slot. The two write pointers never collide for the same reason w was tied to lo and hi: slots left always equals items left.",
+        notes="The back half comes out reversed because the first odd item takes the last slot. The two write pointers never collide for the same reason `w` was tied to `lo` and `hi`: slots left always equals items left.",
     ),
     "both-merge-back": Exercise(
         spec={"sig": "merge_into(xs: list[int], m: int, ys: list[int]) -> None", "where": ["0 <= m <= 10", "0 <= len(ys) <= 10", "len(xs) == m + len(ys)", "-10 <= xs[i] <= 10", {"text": "xs[:m] is sorted", "check": "xs[:m] == sorted(xs[:m])"}, "-10 <= ys[i] <= 10", "ys[i] <= ys[i + 1]"], "in_place": ["xs"]},
@@ -578,7 +578,7 @@ def merge_into(xs, m, ys):
             xs[w] = ys[j]
             j -= 1
         w -= 1""",
-        notes="The loop runs on j alone: once ys is used up, w == i and the rest of xs is already in place. This is the write pointer's safety argument from 06 turned around: there the write stayed behind the read, here it stays ahead of it. No clean Pythonic form that stays in place without a second list.",
+        notes="The loop runs on `j` alone: once `ys` is used up, `w == i` and the rest of `xs` is already in place. This is the write pointer's safety argument turned around: there the write stayed behind the read, here it stays ahead of it. No clean Pythonic form that stays in place without a second list.",
     ),
 }
 

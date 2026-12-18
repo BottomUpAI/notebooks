@@ -199,7 +199,7 @@
     "xs"
    ]
   },
-  "rating": 3
+  "rating": 4
  },
  {
   "front": "`reverse_part(xs, lo, hi)` is given: it reverses the half-open stretch `xs[lo:hi]` in place and leaves the rest alone. Write `reverse_each_word(chars)`: in place, reverse the letters of each word and leave the words where they are. `list(\"the sky\")` becomes `list(\"eht yks\")`.",

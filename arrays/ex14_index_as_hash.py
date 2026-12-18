@@ -532,7 +532,7 @@ def sent_home(xs, i):
         xs[i], xs[h] = xs[h], xs[i]
         return True
     return False""",
-        notes="No Pythonic form, for the same reason. A `False` says slot `i` is settled: its value has no home, or its home already holds that value. Section 4 keeps going until that is so.",
+        notes="No Pythonic form, for the same reason. A `False` says slot `i` is settled: its value has no home, or its home already holds that value. `settle` keeps going until that is so.",
     ),
     # ---------- 4. Until the slot is settled ----------
     "settle-slot": Exercise(
@@ -777,7 +777,7 @@ def first_missing_zero(xs):
         if xs[i] != i:
             return i
     return n""",
-        notes="No clean Pythonic form. Three places changed, and each one follows from the first comment line: `h` is `xs[i]`, at home is `xs[i] == i`, and the answer is the slot itself. `[1, 2]` is the case that catches the old code with 1 taken off its answer.",
+        notes="Slot `i` now stands for the value `i`: the home of `v` is `v`, at home means `xs[i] == i`, and the answer is the first slot not at home. `[1, 2]` catches taking the positive version's answer and subtracting 1. No clean Pythonic form.",
     ),
     # ---------- 7. When the trick doesn't apply ----------
     "none-repeat": Exercise(

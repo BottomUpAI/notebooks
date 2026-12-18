@@ -4,7 +4,7 @@
   "setup": "",
   "solution": "def total(xs):\n    t = 0\n    i = 0\n    while i < len(xs):\n        t += xs[i]\n        i += 1\n    return t",
   "tests": "assert total([3, 1, 4]) == 8\n\nassert total([]) == 0\n\nassert total([5]) == 5\n\nagainst(total, sum, lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 12))],))",
-  "notes": "The Pythonic form breaks this exercise's rule on purpose: in real code it's just sum(xs). These first reps are practice for the shape: set up, test, move.",
+  "notes": "The Pythonic form breaks this exercise's rule on purpose: in real code it's just `sum(xs)`. These first reps are practice for the shape: set up, test, move.",
   "source": "arrays/02-while-loops, *Arrays 2: while loops*, Bottom-Up Labs notebooks",
   "ex": "while-total",
   "tags": [
@@ -30,7 +30,7 @@
   "setup": "",
   "solution": "def sum_every_third(xs):\n    t = 0\n    i = 0\n    while i < len(xs):\n        t += xs[i]\n        i += 3\n    return t",
   "tests": "assert sum_every_third([1, 2, 3, 4, 5, 6, 7]) == 12\n\nassert sum_every_third([]) == 0\n\nassert sum_every_third([5]) == 5\n\nassert sum_every_third([1, 2]) == 1\n\nagainst(sum_every_third, lambda xs: sum(xs[::3]), lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 12))],))",
-  "notes": "The step is the only change. With for, it's range(0, len(xs), 3); with a slice, xs[::3].",
+  "notes": "The step is the only change. With `for`, it's `range(0, len(xs), 3)`; with a slice, `xs[::3]`.",
   "source": "arrays/02-while-loops, *Arrays 2: while loops*, Bottom-Up Labs notebooks",
   "ex": "while-step",
   "tags": [
@@ -56,7 +56,7 @@
   "setup": "",
   "solution": "def first_negative(xs):\n    i = 0\n    while i < len(xs) and xs[i] >= 0:\n        i += 1\n    return i if i < len(xs) else -1",
   "tests": "assert first_negative([3, -1, -2]) == 1\n\nassert first_negative([-5]) == 0\n\nassert first_negative([1, 2]) == -1\n\nassert first_negative([]) == -1\n\nagainst(first_negative, lambda xs: next((i for i, x in enumerate(xs) if x < 0), -1), lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 12))],))",
-  "notes": "The bounds test comes first: `and` stops at the first False, so xs[i] is never read past the end.",
+  "notes": "The bounds test comes first: `and` stops at the first `False`, so `xs[i]` is never read past the end.",
   "source": "arrays/02-while-loops, *Arrays 2: while loops*, Bottom-Up Labs notebooks",
   "ex": "while-stop",
   "tags": [
@@ -82,7 +82,7 @@
   "setup": "",
   "solution": "def matches(a, b):\n    n = 0\n    i = 0\n    while i < len(a) and i < len(b):\n        if a[i] == b[i]:\n            n += 1\n        i += 1\n    return n",
   "tests": "assert matches([1, 2, 3], [1, 0, 3, 4]) == 2\n\nassert matches([], [1]) == 0\n\nassert matches([7], [7]) == 1\n\nassert matches([1], []) == 0\n\nagainst(matches, lambda a, b: sum(x == y for x, y in zip(a, b)), lambda r: ([r.randint(0, 2) for _ in range(r.randint(0, 8))], [r.randint(0, 2) for _ in range(r.randint(0, 8))]))",
-  "notes": "Two bounds, one condition. zip does the same: it stops at the shorter list.",
+  "notes": "Two bounds, one condition. `zip` does the same: it stops at the shorter list.",
   "source": "arrays/02-while-loops, *Arrays 2: while loops*, Bottom-Up Labs notebooks",
   "ex": "while-two-lists",
   "tags": [
@@ -110,7 +110,7 @@
   "setup": "",
   "solution": "def next_word_start(s, i):\n    while i < len(s) and s[i] == \" \":\n        i += 1\n    return i",
   "tests": "assert next_word_start(\"  hi\", 0) == 2\n\nassert next_word_start(\"a b\", 1) == 2\n\nassert next_word_start(\"x\", 0) == 0\n\nassert next_word_start(\"   \", 0) == 3\n\nassert next_word_start(\"\", 0) == 0\n\nagainst(next_word_start, lambda s, i: next((j for j in range(i, len(s)) if s[j] != \" \"), len(s)), lambda r: (s := \"\".join(r.choice(\" ab\") for _ in range(r.randint(1, 10))), r.randrange(len(s))))",
-  "notes": "The same atom on a string: the condition changes, the shape doesn't. Here i is a parameter, so the loop can move it directly.",
+  "notes": "The same atom on a string: the condition changes, the shape doesn't. Here `i` is a parameter, so the loop can move it directly.",
   "source": "arrays/02-while-loops, *Arrays 2: while loops*, Bottom-Up Labs notebooks",
   "ex": "skip-spaces",
   "tags": [
@@ -139,7 +139,7 @@
   "setup": "",
   "solution": "def digits_end(s, i):\n    j = i\n    while j < len(s) and s[j].isdigit():\n        j += 1\n    return j",
   "tests": "assert digits_end(\"ab123c\", 2) == 5\n\nassert digits_end(\"123\", 0) == 3\n\nassert digits_end(\"a1\", 0) == 0\n\nassert digits_end(\"x9\", 1) == 2\n\nagainst(digits_end, lambda s, i: next((j for j in range(i, len(s)) if not s[j].isdigit()), len(s)), lambda r: (s := \"\".join(r.choice(\"a12\") for _ in range(r.randint(1, 10))), r.randrange(len(s))))",
-  "notes": "The same atom with a different test: str.isdigit() checks one character.",
+  "notes": "The same atom with a different test: `str.isdigit()` checks one character.",
   "source": "arrays/02-while-loops, *Arrays 2: while loops*, Bottom-Up Labs notebooks",
   "ex": "digits-end",
   "tags": [
@@ -162,9 +162,9 @@
  {
   "front": "Write `last_nonspace(s)`: the index of the last character of `s` that isn't a space, or `-1` if there isn't one.",
   "setup": "",
-  "solution": "def last_nonspace(s):\n    j = len(s) - 1\n    while j >= 0 and s[j] == \" \":\n        j -= 1\n    return j",
+  "solution": "# j: s[j + 1:] is all spaces; starts at len(s) - 1\ndef last_nonspace(s):\n    j = len(s) - 1\n    while j >= 0 and s[j] == \" \":\n        j -= 1\n    return j",
   "tests": "assert last_nonspace(\"hi  \") == 1\n\nassert last_nonspace(\"a\") == 0\n\nassert last_nonspace(\"a   \") == 0\n\nassert last_nonspace(\"   \") == -1\n\nassert last_nonspace(\"\") == -1\n\nagainst(last_nonspace, lambda s: len(s.rstrip(\" \")) - 1, lambda r: (\"\".join(r.choice(\" ab\") for _ in range(r.randint(0, 10))),))",
-  "notes": "When every character is a space, j walks off the front and stops at -1, which is exactly the answer.",
+  "notes": "When every character is a space, `j` walks off the front and stops at `-1`, which is exactly the answer.",
   "source": "arrays/02-while-loops, *Arrays 2: while loops*, Bottom-Up Labs notebooks",
   "ex": "last-nonspace",
   "tags": [
@@ -190,9 +190,9 @@
  {
   "front": "Write `before_run(xs, i)`. Position `i` sits in a run of equal values (`xs[i]` and its equal neighbors). Return the index just before that run, or `-1` if the run starts at index 0.",
   "setup": "",
-  "solution": "def before_run(xs, i):\n    j = i\n    while j >= 0 and xs[j] == xs[i]:\n        j -= 1\n    return j",
+  "solution": "# j: xs[j + 1:i + 1] is all equal to xs[i]; starts at i\ndef before_run(xs, i):\n    j = i\n    while j >= 0 and xs[j] == xs[i]:\n        j -= 1\n    return j",
   "tests": "assert before_run([1, 1, 2, 2, 2, 3], 4) == 1\n\nassert before_run([1, 1, 2, 2, 2, 3], 1) == -1\n\nassert before_run([1, 1, 2, 2, 2, 3], 5) == 4\n\nassert before_run([4], 0) == -1\n\nagainst(before_run, lambda xs, i: next((j for j in range(i - 1, -1, -1) if xs[j] != xs[i]), -1), lambda r: (xs := [r.randint(0, 2) for _ in range(r.randint(1, 12))], r.randrange(len(xs))))",
-  "notes": "run_end walked left. The run itself is xs[j + 1:i + 1].",
+  "notes": "`j` moves left while `xs[j]` equals `xs[i]`, so it stops just before the run, or at `-1`. The run is `xs[j + 1:i + 1]`.",
   "source": "arrays/02-while-loops, *Arrays 2: while loops*, Bottom-Up Labs notebooks",
   "ex": "before-run",
   "tags": [
@@ -219,9 +219,9 @@
  {
   "front": "`digits` is a number written as a list of digits, most significant first. Write `trailing_nines(digits)`, how many 9s it ends with.",
   "setup": "",
-  "solution": "def trailing_nines(digits):\n    j = len(digits) - 1\n    while j >= 0 and digits[j] == 9:\n        j -= 1\n    return len(digits) - 1 - j",
+  "solution": "# j: digits[j + 1:] is all 9s; starts at len(digits) - 1\ndef trailing_nines(digits):\n    j = len(digits) - 1\n    while j >= 0 and digits[j] == 9:\n        j -= 1\n    return len(digits) - 1 - j",
   "tests": "assert trailing_nines([1, 2, 9, 9]) == 2\n\nassert trailing_nines([9, 9, 9]) == 3\n\nassert trailing_nines([9, 1]) == 0\n\nassert trailing_nines([]) == 0\n\nagainst(trailing_nines, lambda d: len(d) - len(\"\".join(map(str, d)).rstrip(\"9\")), lambda r: ([r.choice([1, 9, 9]) for _ in range(r.randint(0, 8))],))",
-  "notes": "The answer comes from where j stopped: everything after j is a 9. This loop is the heart of adding one to a number stored as digits.",
+  "notes": "The answer comes from where `j` stopped: everything after `j` is a 9. This loop is the heart of adding one to a number stored as digits.",
   "source": "arrays/02-while-loops, *Arrays 2: while loops*, Bottom-Up Labs notebooks",
   "ex": "trailing-nines",
   "tags": [
@@ -244,9 +244,9 @@
  {
   "front": "Write `run_start(xs, i)`: the index where the run of equal values at position `i` begins (the smallest index in that run).",
   "setup": "",
-  "solution": "def run_start(xs, i):\n    j = i\n    while j > 0 and xs[j - 1] == xs[i]:\n        j -= 1\n    return j",
+  "solution": "# j: xs[j:i + 1] is all equal to xs[i]; starts at i\ndef run_start(xs, i):\n    j = i\n    while j > 0 and xs[j - 1] == xs[i]:\n        j -= 1\n    return j",
   "tests": "assert run_start([1, 1, 2, 2, 2, 3], 4) == 2\n\nassert run_start([1, 1, 2, 2, 2, 3], 1) == 0\n\nassert run_start([1, 1, 2, 2, 2, 3], 5) == 5\n\nassert run_start([4], 0) == 0\n\nagainst(run_start, lambda xs, i: next((j + 1 for j in range(i - 1, -1, -1) if xs[j] != xs[i]), 0), lambda r: (xs := [r.randint(0, 2) for _ in range(r.randint(1, 12))], r.randrange(len(xs))))",
-  "notes": "before_run plus one, without the + 1: peeking at xs[j - 1] stops j on the run's first index.",
+  "notes": "Peeking at `xs[j - 1]` keeps `j` inside the run, so the loop stops with `j` on its first index, and `j` is the answer with no `+ 1`.",
   "source": "arrays/02-while-loops, *Arrays 2: while loops*, Bottom-Up Labs notebooks",
   "ex": "run-start",
   "tags": [
@@ -273,9 +273,9 @@
  {
   "front": "Write `word_start(s, i)`. Words are separated by spaces. Return the index where the word holding `s[i]` begins.",
   "setup": "",
-  "solution": "def word_start(s, i):\n    j = i\n    while j > 0 and s[j - 1] != \" \":\n        j -= 1\n    return j",
+  "solution": "# j: s[j:i + 1] has no spaces; starts at i\ndef word_start(s, i):\n    j = i\n    while j > 0 and s[j - 1] != \" \":\n        j -= 1\n    return j",
   "tests": "assert word_start(\"hello world\", 8) == 6\n\nassert word_start(\"hello world\", 0) == 0\n\nassert word_start(\"hi\", 1) == 0\n\nassert word_start(\"a b\", 2) == 2\n\nagainst(word_start, lambda s, i: next((j + 1 for j in range(i - 1, -1, -1) if s[j] == \" \"), 0), lambda r: (s := \"\".join(r.choice(\" ab\") for _ in range(r.randint(0, 10))) + \"a\", r.choice([k for k, c in enumerate(s) if c != \" \"])))",
-  "notes": "The same shape; the test is now \"the character before isn't a space\" instead of \"equals s[i]\".",
+  "notes": "The same shape; the test is now \"the character before isn't a space\" instead of \"equals `s[i]`\".",
   "source": "arrays/02-while-loops, *Arrays 2: while loops*, Bottom-Up Labs notebooks",
   "ex": "word-start",
   "tags": [
@@ -306,9 +306,9 @@
  {
   "front": "Write `trimmed_length(s)`, the length of `s` without its trailing spaces. Don't use `rstrip()`.",
   "setup": "",
-  "solution": "def trimmed_length(s):\n    j = len(s)\n    while j > 0 and s[j - 1] == \" \":\n        j -= 1\n    return j",
+  "solution": "# j: s[j:] is all spaces; starts at len(s)\ndef trimmed_length(s):\n    j = len(s)\n    while j > 0 and s[j - 1] == \" \":\n        j -= 1\n    return j",
   "tests": "assert trimmed_length(\"hi  \") == 2\n\nassert trimmed_length(\"hi\") == 2\n\nassert trimmed_length(\" a b \") == 4\n\nassert trimmed_length(\"   \") == 0\n\nassert trimmed_length(\"\") == 0\n\nagainst(trimmed_length, lambda s: len(s.rstrip(\" \")), lambda r: (\"\".join(r.choice(\" ab\") for _ in range(r.randint(0, 10))),))",
-  "notes": "Start at len(s): the loop only ever reads s[j - 1], so that's safe. The Pythonic form breaks this exercise's rule on purpose: in real code it's len(s.rstrip(\" \")).",
+  "notes": "Start at `len(s)`: the loop only ever reads `s[j - 1]`, so that's safe. The Pythonic form breaks this exercise's rule on purpose: in real code it's `len(s.rstrip(\" \"))`.",
   "source": "arrays/02-while-loops, *Arrays 2: while loops*, Bottom-Up Labs notebooks",
   "ex": "trimmed-length",
   "tags": [
@@ -337,7 +337,7 @@
   "setup": "def run_end(xs, i):\n    j = i\n    while j < len(xs) and xs[j] == xs[i]:\n        j += 1\n    return j",
   "solution": "def count_runs(xs):\n    n = 0\n    i = 0\n    while i < len(xs):\n        n += 1\n        i = run_end(xs, i)\n    return n",
   "tests": "assert count_runs([1, 1, 2, 1]) == 3\n\nassert count_runs([]) == 0\n\nassert count_runs([7]) == 1\n\nassert count_runs([2, 2, 2]) == 1\n\nagainst(count_runs, lambda xs: sum(1 for i in range(len(xs)) if i == 0 or xs[i] != xs[i - 1]), lambda r: ([r.randint(0, 2) for _ in range(r.randint(0, 12))],))",
-  "notes": "Jumping i to run_end(xs, i) is the outer loop's whole step. Each index is visited once, so it's O(n), not O(n²). groupby yields one group per run.",
+  "notes": "Jumping `i` to `run_end(xs, i)` is the outer loop's whole step. Each index is visited once, so it's O(n), not O(n²). `groupby` yields one group per run.",
   "source": "arrays/02-while-loops, *Arrays 2: while loops*, Bottom-Up Labs notebooks",
   "ex": "count-runs",
   "tags": [
@@ -363,7 +363,7 @@
   "setup": "def run_end(xs, i):\n    j = i\n    while j < len(xs) and xs[j] == xs[i]:\n        j += 1\n    return j",
   "solution": "def compress(xs):\n    out = []\n    i = 0\n    while i < len(xs):\n        j = run_end(xs, i)\n        out.append((xs[i], j - i))\n        i = j\n    return out",
   "tests": "assert compress([4, 4, 4, 9, 4]) == [(4, 3), (9, 1), (4, 1)]\n\nassert compress([]) == []\n\nassert compress([1]) == [(1, 1)]\n\nagainst(compress, lambda xs: [(k, len(list(g))) for k, g in __import__(\"itertools\").groupby(xs)], lambda r: ([r.randint(0, 2) for _ in range(r.randint(0, 12))],))",
-  "notes": "The run is xs[i:j], so its length is j - i. This is run-length encoding.",
+  "notes": "The run is `xs[i:j]`, so its length is `j - i`. This is run-length encoding.",
   "source": "arrays/02-while-loops, *Arrays 2: while loops*, Bottom-Up Labs notebooks",
   "ex": "compress",
   "tags": [
@@ -389,7 +389,7 @@
   "setup": "def run_end(xs, i):\n    j = i\n    while j < len(xs) and xs[j] == xs[i]:\n        j += 1\n    return j",
   "solution": "def longest_run(xs):\n    best = 0\n    i = 0\n    while i < len(xs):\n        j = run_end(xs, i)\n        best = max(best, j - i)\n        i = j\n    return best",
   "tests": "assert longest_run([1, 1, 2, 2, 2, 3]) == 3\n\nassert longest_run([]) == 0\n\nassert longest_run([7]) == 1\n\nagainst(longest_run, lambda xs: max((len(list(g)) for _, g in __import__(\"itertools\").groupby(xs)), default=0), lambda r: ([r.randint(0, 2) for _ in range(r.randint(0, 12))],))",
-  "notes": "Same jumping loop, different thing carried: a running max instead of a list. best starts at 0 so an empty list is right.",
+  "notes": "Same jumping loop, different thing carried: a running max instead of a list. `best` starts at 0 so an empty list is right.",
   "source": "arrays/02-while-loops, *Arrays 2: while loops*, Bottom-Up Labs notebooks",
   "ex": "longest-run",
   "tags": [

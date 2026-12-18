@@ -163,7 +163,7 @@ def suffix_sums(xs):
 
 def suffix_sums(xs):
     return list(accumulate(reversed(xs), initial=0))[::-1]""",
-        notes="The Pythonic form runs 08's prefix sums over the reversed list and turns the result back around, which is the mirror image said in code.",
+        notes="The Pythonic form runs the prefix sums over the reversed list and turns the result back around, which is the mirror image said in code.",
         contract="`suffix_sums(xs)` returns a list `s` of length `len(xs) + 1` in which `s[i]` is the sum of `xs[i:]`",
     ),
     "sfx-max": Exercise(
@@ -237,7 +237,7 @@ def count_leaders(xs):
             best = xs[i]
             n += 1
     return n""",
-        notes="It's 08's `records` read from the other end: a leader is a record of the reversed list. The strict `>` is why only the last of two equal items counts.",
+        notes="It's `records`, the running-max count, read from the other end: a leader is a record of the reversed list. The strict `>` is why only the last of two equal items counts.",
     ),
     # ---------- 2. Take it back out ----------
     "exc-sum": Exercise(
@@ -273,7 +273,7 @@ def others_sum(xs):
         pythonic="""def others_sum(xs):
     total = sum(xs)
     return [total - x for x in xs]""",
-        notes="A one-item list gives `[0]`: the total is that item, and taking it back out leaves the sum of nothing.",
+        notes="Item `i` is the total minus `xs[i]`: one pass for the total, one to subtract. A one-item list gives `[0]`: the total is that item, and taking it back out leaves the sum of nothing.",
     ),
     "exc-product-nonzero": Exercise(
         spec={"sig": "others_product_nonzero(xs: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "xs[i] != 0"]},
@@ -310,7 +310,7 @@ def others_product_nonzero(xs):
 def others_product_nonzero(xs):
     total = prod(xs)
     return [total // x for x in xs]""",
-        notes="For `+`, the line for `out[i]` was true of every number. For `*`, it's true only because the contract rules out 0. Take that promise away and the line is false, which is where section 3 starts.",
+        notes="For `+`, the line for `out[i]` was true of every number. For `*`, it's true only because the contract rules out 0. Take that promise away and the line is false, which is where the version with both sides starts.",
     ),
     # ---------- 3. Never put it in ----------
     "exc-product": Exercise(
@@ -350,7 +350,7 @@ def others_product(xs):
     for i in range(n):
         out[i] = before[i] * after[i]
     return out""",
-        notes="A one-item list gives `[1]`: both stretches are empty, each side list holds a single 1, and that works without a special case.",
+        notes="Item `i` is the product of `xs[:i]` times the product of `xs[i + 1:]`; building both sides means a 0 never has to be divided out. A one-item list gives `[1]`: both stretches are empty, each side list holds a single 1, and that works without a special case.",
     ),
     "exc-max": Exercise(
         spec={"sig": "others_max(xs: list[int]) -> list[int]", "where": ["2 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
@@ -387,7 +387,7 @@ def others_max(xs):
     for i in range(n):
         out[i] = max(before[i], after[i])
     return out""",
-        notes="`[5, 5]` is the case to keep in mind: the other item can equal the one left out.",
+        notes="Item `i` is the larger of the max of `xs[:i]` and the max of `xs[i + 1:]`, with `-inf` for an empty side. `[5, 5]` is the case to keep in mind: the other item can equal the one left out.",
     ),
     # ---------- 4. One output list, two passes ----------
     "two-product": Exercise(

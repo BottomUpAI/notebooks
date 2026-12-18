@@ -161,7 +161,7 @@ def first_reach(xs, goal):
 
 def first_reach(xs, goal):
     return next((k for k, t in enumerate(accumulate(xs, initial=0)) if t >= goal), None)""",
-        notes="`k` counts items, so `t` is the sum of `xs[:k]` and the empty prefix is a real candidate: a goal of 0 or less is reached before reading anything. `accumulate(xs, initial=0)` yields that empty total first, which is section 3's layout.",
+        notes="`k` counts items, so `t` is the sum of `xs[:k]` and the empty prefix is a real candidate: a goal of 0 or less is reached before reading anything. `accumulate(xs, initial=0)` yields that empty total first, the prefix-sum list's layout.",
     ),
     "sum-balance": Exercise(
         spec={"sig": "balance_point(xs: list[int]) -> int | None", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
@@ -460,7 +460,7 @@ def best_window(xs, k):
     return best""",
         pythonic="""def best_window(xs, k):
     return max(sum(xs[lo:lo + k]) for lo in range(len(xs) - k + 1))""",
-        notes="It's section 2's running max over section 3's range sums, started from the first window instead of 0 so that all-negative input works. The Pythonic form adds up every window again, `k` steps each; the prefix list makes each one a single subtraction.",
+        notes="Each window's sum is `prefix[lo + k] - prefix[lo]`; keep the largest, starting from the first window so all-negative input works. The Pythonic form adds up every window again, `k` steps each; the prefix list makes each one a single subtraction.",
     ),
 }
 

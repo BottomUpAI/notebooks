@@ -254,7 +254,7 @@
     "xs"
    ]
   },
-  "rating": 3
+  "rating": 4
  },
  {
   "front": "Write `three_way(xs, t)`: in place and in one pass, put the items below `t` first, then the items equal to `t`, then the items above `t`. Return `(lo, hi)` so that `xs[lo:hi]` is exactly the items equal to `t`. The order inside the first and last groups isn't checked.",
@@ -283,7 +283,7 @@
     "xs"
    ]
   },
-  "rating": 3
+  "rating": 4
  },
  {
   "front": "`pairs` holds `(color, name)` pairs. Write `sort_pairs(pairs)`: in place and in one pass, put the pairs with color 0 first, then color 1, then color 2. Every pair must still be in the list, whole.",
@@ -311,7 +311,7 @@
     "pairs"
    ]
   },
-  "rating": 3
+  "rating": 4
  },
  {
   "front": "`pairs` holds `(color, name)` pairs. Write `grouped_in_order(pairs)`: a *new* list with the color-0 pairs first, then color 1, then color 2. Inside each color the pairs keep the order they had in `pairs`.",

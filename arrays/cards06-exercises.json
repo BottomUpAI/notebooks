@@ -32,7 +32,7 @@
   "setup": "",
   "solution": "# j = how much of xs has been read: xs[:j]; starts at 0\n# i = how much of sub has been found: sub[:i] appears in xs[:j], in order; starts at 0\ndef matched(sub, xs):\n    i = j = 0\n    while i < len(sub) and j < len(xs):\n        if xs[j] == sub[i]:\n            i += 1\n        j += 1\n    return i",
   "tests": "assert matched([1, 2, 3], [1, 3, 2]) == 2\n\nassert matched([1, 2], [2, 1]) == 1\n\nassert matched([1, 2], [1, 2, 3]) == 2\n\nassert matched([], [1]) == 0\n\nassert matched([1], []) == 0\n\nassert matched([-2, 5], [-2, -3]) == 1\n\nagainst(matched, lambda sub, xs: next((k for k in range(len(sub), -1, -1) if (lambda it: all(x in it for x in sub[:k]))(iter(xs)))), lambda r: ([r.choice([1, 2, 3]) for _ in range(r.randint(0, 4))], [r.choice([1, 2, 3]) for _ in range(r.randint(0, 8))]))",
-  "notes": "Same loop as is_subsequence; only the return changed. The slow pointer's definition line already says what it counts, so the answer is i itself.",
+  "notes": "Same loop as `is_subsequence`; only the return changed. The slow pointer's definition line already says what it counts, so the answer is `i` itself.",
   "source": "arrays/06-write-pointer, *Arrays 6: the write pointer*, Bottom-Up Labs notebooks",
   "ex": "fs-matched",
   "tags": [
@@ -59,7 +59,7 @@
   "setup": "",
   "solution": "# f = how much of xs has been read: xs[:f]; starts at 1 (an empty xs is handled first)\n# s = index of the newest distinct value in xs[:f]; starts at 0\n# count = how many distinct values are in xs[:f]; starts at 1\ndef count_distinct(xs):\n    if not xs:\n        return 0\n    s, count = 0, 1\n    for f in range(1, len(xs)):\n        if xs[f] != xs[s]:\n            s = f\n            count += 1\n    return count",
   "tests": "assert count_distinct([1, 1, 2, 3, 3]) == 3\n\nassert count_distinct([4, 4, 4]) == 1\n\nassert count_distinct([1, 2, 3]) == 3\n\nassert count_distinct([7]) == 1\n\nassert count_distinct([]) == 0\n\nassert count_distinct([-3, -3, 0]) == 2\n\nagainst(count_distinct, lambda xs: len(set(xs)), lambda r: (sorted(r.choice([1, 2, 3, 4]) for _ in range(r.randint(0, 10))),))",
-  "notes": "The slow pointer now marks a position, not a count. Because xs is sorted, comparing with the last new value is enough; the set version works sorted or not, and ignores the order you were given.",
+  "notes": "Because `xs` is sorted, equal values sit together, so a value is new exactly when it differs from the last new value: count the first item and each such change (0 for an empty list). The set version works sorted or not.",
   "source": "arrays/06-write-pointer, *Arrays 6: the write pointer*, Bottom-Up Labs notebooks",
   "ex": "fs-distinct-sorted",
   "tags": [
@@ -86,7 +86,7 @@
   "setup": "",
   "solution": "# i = how much of xs is known to be in ys: every value in xs[:i]; starts at 0\n# j = how much of ys is ruled out for xs[i]: every value in ys[:j] is smaller than xs[i]; starts at 0\ndef first_missing(xs, ys):\n    i = j = 0\n    while i < len(xs):\n        if j == len(ys) or ys[j] > xs[i]:\n            return xs[i]\n        if ys[j] == xs[i]:\n            i += 1\n        else:\n            j += 1\n    return None",
   "tests": "assert first_missing([1, 3, 5], [1, 2, 3, 4]) == 5\n\nassert first_missing([2, 4], [1, 2, 3]) == 4\n\nassert first_missing([1, 2], [1, 2]) is None\n\nassert first_missing([1], []) == 1\n\nassert first_missing([], [1]) is None\n\nassert first_missing([-4, -2], [-4]) == -2\n\nagainst(first_missing, lambda xs, ys: next((x for x in xs if x not in ys), None), lambda r: (sorted(r.randint(1, 6) for _ in range(r.randint(0, 6))), sorted(r.randint(1, 6) for _ in range(r.randint(0, 6)))))",
-  "notes": "Two lists, two pointers, both forward. When xs[i] equals ys[j], only i moves, so a repeated value in xs can match the same ys item again. The early return is the third case of the step.",
+  "notes": "Two lists, two pointers, both forward. When `xs[i]` equals `ys[j]`, only `i` moves, so a repeated value in `xs` can match the same `ys` item again. The early return is the third case of the step.",
   "source": "arrays/06-write-pointer, *Arrays 6: the write pointer*, Bottom-Up Labs notebooks",
   "ex": "fs-first-gap",
   "tags": [
@@ -173,7 +173,7 @@
   "setup": "",
   "solution": "# r = how much of xs has been read: xs[:r]; starts at 0\n# w = how many items are kept: xs[:w] holds the nonzero items of xs[:r], in order; starts at 0\n# after the loop the zeros belong in xs[w:]\ndef zeros_to_end(xs):\n    w = 0\n    for r in range(len(xs)):\n        if xs[r] != 0:\n            xs[w] = xs[r]\n            w += 1\n    for i in range(w, len(xs)):\n        xs[i] = 0",
   "tests": "xs = [0, 1, 0, 3, 12]\nassert zeros_to_end(xs) is None\nassert xs == [1, 3, 12, 0, 0]\n\nxs = [0, 0]\nzeros_to_end(xs)\nassert xs == [0, 0]\n\nxs = [1, 2]\nzeros_to_end(xs)\nassert xs == [1, 2]\n\nxs = []\nzeros_to_end(xs)\nassert xs == []\n\nxs = [-1, 0, 2]\nzeros_to_end(xs)\nassert xs == [-1, 2, 0]\n\nagainst(lambda xs: (zeros_to_end(xs), xs)[1], lambda xs: [x for x in xs if x != 0] + [0] * xs.count(0), lambda r: ([r.choice([0, 0, 1, 2, 3]) for _ in range(r.randint(0, 10))],))",
-  "notes": "The compaction is unchanged; what changed is that xs[w:] now matters. What `w` holds says exactly which slots to fill: the half-open range [w, len(xs)).",
+  "notes": "The compaction is unchanged; what changed is that `xs[w:]` now matters. What `w` holds says exactly which slots to fill: the half-open range [w, len(xs)).",
   "source": "arrays/06-write-pointer, *Arrays 6: the write pointer*, Bottom-Up Labs notebooks",
   "ex": "wp-zeros-to-end",
   "tags": [
@@ -201,7 +201,7 @@
   "setup": "",
   "solution": "# r = how much of xs has been read: xs[:r]; starts at 0\n# w = how many items are kept: xs[:w] holds one copy of each value in xs[:r], in order; starts at 0\ndef dedupe(xs):\n    w = 0\n    for r in range(len(xs)):\n        if w == 0 or xs[r] != xs[w - 1]:\n            xs[w] = xs[r]\n            w += 1\n    return w",
   "tests": "xs = [1, 1, 2, 3, 3, 3]\nk = dedupe(xs)\nassert (k, xs[:k]) == (3, [1, 2, 3])\n\nxs = [5, 5]\nk = dedupe(xs)\nassert (k, xs[:k]) == (1, [5])\n\nxs = [7]\nassert dedupe(xs) == 1\n\nassert dedupe([]) == 0\n\nxs = [-2, -2, 3]\nk = dedupe(xs)\nassert (k, xs[:k]) == (2, [-2, 3])\n\nagainst(lambda xs, *rest: (lambda k: (k, xs[:k]))(dedupe(xs, *rest)), lambda xs: (len(d := sorted(set(xs))), d), lambda r: (sorted(r.choice([1, 2, 3, 4]) for _ in range(r.randint(0, 10))),))",
-  "notes": "This is count_distinct from section 1 with writing added. The keep test reads xs[w - 1], the last kept item, which the definition line guarantees is the newest value. `w == 0` is the empty-kept case, not a patch: with nothing kept yet, anything is new. No clean Pythonic form keeps it in place.",
+  "notes": "The keep test reads `xs[w - 1]`, the last kept item, which the definition line guarantees is the newest value. `w == 0` is the empty-kept case, not a patch: with nothing kept yet, anything is new. This is `count_distinct` with writing added. No clean Pythonic form keeps it in place.",
   "source": "arrays/06-write-pointer, *Arrays 6: the write pointer*, Bottom-Up Labs notebooks",
   "ex": "wp-dedupe-sorted",
   "tags": [

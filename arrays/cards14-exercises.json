@@ -167,7 +167,7 @@
   "setup": "def _want_first(xs, start=1):\n    v = start\n    while v in xs:\n        v += 1\n    return v\n\ndef _want_send(xs, i):\n    h = xs[i] - 1\n    if 0 <= h < len(xs) and xs[h] != xs[i]:\n        xs[i], xs[h] = xs[h], xs[i]\n        return True\n    return False\n\ndef _want_settle(xs, i):\n    count = 0\n    while _want_send(xs, i):\n        count += 1\n    return count\n\ndef _homes(xs):\n    return [xs[i] == i + 1 for i in range(len(xs))]\n\ndef _want_homes(xs):\n    return [i + 1 in xs for i in range(len(xs))]\n\ndef _want_repeat(xs):\n    for i in range(len(xs)):\n        if xs[i] in xs[:i]:\n            return xs[i]\n    return None\n",
   "solution": "# h = the slot where the value xs[i] belongs\ndef sent_home(xs, i):\n    h = xs[i] - 1\n    if 0 <= h < len(xs) and xs[h] != xs[i]:\n        xs[i], xs[h] = xs[h], xs[i]\n        return True\n    return False",
   "tests": "xs = [3, 4, -1, 1]\nassert sent_home(xs, 1) is True\nassert xs == [3, 1, -1, 4]\n\nxs = [3, 4, -1, 1]\nassert sent_home(xs, 2) is False\nassert xs == [3, 4, -1, 1]\n\nxs = [1, 2]\nassert sent_home(xs, 0) is False\nassert xs == [1, 2]\n\nxs = [1, 1]\nassert sent_home(xs, 1) is False\nassert xs == [1, 1]\n\nxs = [2, 1]\nassert sent_home(xs, 0) is True\nassert xs == [1, 2]\n\nxs = [0, 1]\nassert sent_home(xs, 0) is False\nassert xs == [0, 1]\n\nagainst(lambda xs, i: (sent_home(xs, i), xs), lambda xs, i: (_want_send(xs, i), xs), lambda r: (lambda xs: (xs, r.randrange(len(xs))))([r.randint(-2, 7) for _ in range(r.randint(1, 7))]))",
-  "notes": "No Pythonic form, for the same reason. A `False` says slot `i` is settled: its value has no home, or its home already holds that value. Section 4 keeps going until that is so.",
+  "notes": "No Pythonic form, for the same reason. A `False` says slot `i` is settled: its value has no home, or its home already holds that value. `settle` keeps going until that is so.",
   "source": "arrays/14-index-as-hash, *Arrays 14: the index as a hash, in place (the smallest missing positive)*, Bottom-Up Labs notebooks",
   "ex": "swap-report",
   "tags": [
@@ -338,7 +338,7 @@
     "xs"
    ]
   },
-  "rating": 4
+  "rating": 3
  },
  {
   "front": "`settle_all(xs)` is given: it rearranges `xs` in place so that slot `v - 1` holds `v` for every `v` from 1 to `n` that was in `xs`, and loses no item. Write `all_missing(xs)`: a list of every value from 1 to `n` that is not in `xs`, in rising order, where `n` is `len(xs)`. `all_missing([2, 2, 5, 9])` is `[1, 3, 4]`.",
@@ -374,7 +374,7 @@
   "setup": "def _want_first(xs, start=1):\n    v = start\n    while v in xs:\n        v += 1\n    return v\n\ndef _want_send(xs, i):\n    h = xs[i] - 1\n    if 0 <= h < len(xs) and xs[h] != xs[i]:\n        xs[i], xs[h] = xs[h], xs[i]\n        return True\n    return False\n\ndef _want_settle(xs, i):\n    count = 0\n    while _want_send(xs, i):\n        count += 1\n    return count\n\ndef _homes(xs):\n    return [xs[i] == i + 1 for i in range(len(xs))]\n\ndef _want_homes(xs):\n    return [i + 1 in xs for i in range(len(xs))]\n\ndef _want_repeat(xs):\n    for i in range(len(xs)):\n        if xs[i] in xs[:i]:\n            return xs[i]\n    return None\n",
   "solution": "# slot i stands for the value i, so the value v belongs in slot v\n# i = the slot being settled, then the slot being checked\n# h = the slot where the value now in slot i belongs\ndef first_missing_zero(xs):\n    n = len(xs)\n    for i in range(n):\n        h = xs[i]\n        while 0 <= h < n and xs[h] != xs[i]:\n            xs[i], xs[h] = xs[h], xs[i]\n            h = xs[i]\n    for i in range(n):\n        if xs[i] != i:\n            return i\n    return n",
   "tests": "assert first_missing_zero([0, 1, 3]) == 2\nassert first_missing_zero([1, 2]) == 0\nassert first_missing_zero([0, 1, 2]) == 3\nassert first_missing_zero([2, 0, 1]) == 3\nassert first_missing_zero([0, 0]) == 1\nassert first_missing_zero([1, 1]) == 0\nassert first_missing_zero([-1, 0]) == 1\nassert first_missing_zero([5]) == 0\nassert first_missing_zero([0]) == 1\nassert first_missing_zero([]) == 0\n\nagainst(first_missing_zero, lambda xs: _want_first(xs, 0), lambda r: ([r.randint(-2, 7) for _ in range(r.randint(0, 7))],))",
-  "notes": "No clean Pythonic form. Three places changed, and each one follows from the first comment line: `h` is `xs[i]`, at home is `xs[i] == i`, and the answer is the slot itself. `[1, 2]` is the case that catches the old code with 1 taken off its answer.",
+  "notes": "Slot `i` now stands for the value `i`: the home of `v` is `v`, at home means `xs[i] == i`, and the answer is the first slot not at home. `[1, 2]` catches taking the positive version's answer and subtracting 1. No clean Pythonic form.",
   "source": "arrays/14-index-as-hash, *Arrays 14: the index as a hash, in place (the smallest missing positive)*, Bottom-Up Labs notebooks",
   "ex": "other-zero",
   "tags": [

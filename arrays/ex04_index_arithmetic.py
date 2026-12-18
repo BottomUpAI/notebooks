@@ -117,7 +117,7 @@ def rises(xs):
     return count""",
         pythonic="""def rises(xs):
     return sum(b > a for a, b in zip(xs, xs[1:]))""",
-        notes="Starting at 0 would compare xs[0] with xs[-1], the *last* item: Python's negative index makes that silently wrap instead of failing.",
+        notes="Starting at 0 would compare `xs[0]` with `xs[-1]`, the *last* item: Python's negative index makes that silently wrap instead of failing.",
     ),
     "nbr-first-drop": Exercise(
         spec={"sig": "first_drop(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
@@ -141,7 +141,7 @@ def first_drop(xs):
         if xs[i] < xs[i - 1]:
             return i
     return -1""",
-        notes="The answer is i, the smaller item: the one that drops. Returning i - 1 would name the item before the drop, a different question.",
+        notes="The answer is `i`, the smaller item: the one that drops. Returning `i - 1` would name the item before the drop, a different question.",
     ),
     "nbr-diffs": Exercise(
         spec={"sig": "diffs(xs: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
@@ -167,7 +167,7 @@ def diffs(xs):
     return out""",
         pythonic="""def diffs(xs):
     return [b - a for a, b in zip(xs, xs[1:])]""",
-        notes="There are n - 1 neighbor pairs, and [1, n) has exactly n - 1 indices, so the length comes out right with nothing added or subtracted.",
+        notes="There are `n - 1` neighbor pairs, and [1, n) has exactly `n - 1` indices, so the length comes out right with nothing added or subtracted.",
     ),
     "nbr-running-total": Exercise(
         spec={"sig": "running_total(xs: list[int]) -> None", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"], "in_place": ["xs"]},
@@ -193,7 +193,7 @@ against(lambda xs: (running_total(xs), xs)[1], lambda xs: [sum(xs[:i + 1]) for i
 def running_total(xs):
     for i in range(1, len(xs)):
         xs[i] += xs[i - 1]""",
-        notes="It works left to right because xs[i - 1] has already been updated when you read it. Going right to left would add the old values instead.",
+        notes="It works left to right because `xs[i - 1]` has already been updated when you read it. Going right to left would add the old values instead.",
     ),
     # ---------- 2. The mirror index ----------
     "mirror-palindrome": Exercise(
@@ -281,7 +281,7 @@ def mirror_pairs(xs):
         pythonic="""def mirror_pairs(xs):
     n = len(xs)
     return [(xs[i], xs[n - 1 - i]) for i in range(n // 2)]""",
-        notes="(n + 1) // 2 would include the middle of an odd list, paired with itself.",
+        notes="`(n + 1) // 2` would include the middle of an odd list, paired with itself.",
     ),
     # ---------- 3. Midpoints ----------
     "mid-middle": Exercise(
@@ -303,7 +303,7 @@ against(middle, lambda xs: xs[(len(xs) - 1) // 2], {NONEMPTY})""",
         solution="""def middle(xs):
     lo, hi = 0, len(xs) - 1  # closed: both ends are indices
     return xs[(lo + hi) // 2]""",
-        notes="With lo = 0 and hi = len(xs) - 1, this is xs[(len(xs) - 1) // 2]. Naming lo and hi first keeps the kind of range visible.",
+        notes="With `lo = 0` and `hi = len(xs) - 1`, this is `xs[(len(xs) - 1) // 2]`. Naming `lo` and `hi` first keeps the kind of range visible.",
     ),
     "mid-right": Exercise(
         spec={"sig": "right_middle(xs: list[int]) -> int", "where": ["1 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
@@ -324,7 +324,7 @@ against(right_middle, lambda xs: xs[len(xs) // 2], {NONEMPTY})""",
         solution="""def right_middle(xs):
     lo, hi = 0, len(xs)  # half-open: hi is one past the end
     return xs[(lo + hi) // 2]""",
-        notes="Same formula, different range. That's the whole difference between len(xs) // 2 and (len(xs) - 1) // 2, and with an odd count both name the same item.",
+        notes="With the half-open range `lo = 0`, `hi = len(xs)`, the middle `(lo + hi) // 2` is `len(xs) // 2`: for 4 items that's index 2, the right of the two middles. With an odd count it's the same item as `(len(xs) - 1) // 2`.",
     ),
     "mid-split": Exercise(
         spec={"sig": "split_half(xs: list[int]) -> tuple[list[int], list[int]]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
@@ -355,7 +355,7 @@ def split_half(xs):
         pythonic="""def split_half(xs):
     m = (len(xs) + 1) // 2
     return xs[:m], xs[m:]""",
-        notes="m is one past the left middle: (n - 1) // 2 + 1, which simplifies to (n + 1) // 2. The halves meet at m with nothing lost, the half-open split from 03.",
+        notes="`m` is one past the left middle: `(n - 1) // 2 + 1`, which simplifies to `(n + 1) // 2`. The halves meet at `m` with nothing lost, a half-open split.",
     ),
     # ---------- 4. Wraparound with % ----------
     "wrap-circular-rises": Exercise(
@@ -384,7 +384,7 @@ def circular_rises(xs):
         if xs[(i + 1) % n] > xs[i]:
             count += 1
     return count""",
-        notes="On a circle there are n neighbor pairs, not n - 1: the extra one is last-to-first. With one item, it's its own next.",
+        notes="On a circle there are `n` neighbor pairs, not `n - 1`: the extra one is last-to-first. With one item, it's its own next.",
     ),
     "wrap-rotated": Exercise(
         spec={"sig": "rotated(xs: list[int], k: int) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "-20 <= k <= 20"]},
@@ -409,7 +409,7 @@ against(rotated, lambda xs, k: [xs[(i - k) % len(xs)] for i in range(len(xs))], 
     for i in range(n):
         out[(i + k) % n] = xs[i]
     return out""",
-        notes="Filling by index lets each item go straight to its spot; appending would need the target order worked out first. Python's % keeps the result in [0, n) even for negative k.",
+        notes="Filling by index lets each item go straight to its spot; appending would need the target order worked out first. Python's `%` keeps the result in [0, n) even for negative `k`.",
     ),
     "wrap-clock": Exercise(
         spec={"sig": "clock(h: int, d: int) -> int", "where": ["1 <= h <= 12", "-50 <= d <= 50"]},
@@ -428,7 +428,7 @@ assert clock(1, -1) == 12
 against(clock, lambda h, d: [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11][(h + d) % 12], lambda r: (r.randint(1, 12), r.randint(-30, 30)))""",
         solution="""def clock(h, d):
     return (h - 1 + d) % 12 + 1  # shift to 0..11, wrap, shift back""",
-        notes="% wraps into [0, 12), but hours live in [1, 12]. (h + d) % 12 gets every hour right except 12, which comes out as 0: shift down first, wrap, then shift back.",
+        notes="`%` wraps into [0, 12), but hours live in [1, 12]. `(h + d) % 12` gets every hour right except 12, which comes out as 0: shift down first, wrap, then shift back.",
     ),
     "wrap-circle-sums": Exercise(
         spec={"sig": "circle_sums(xs: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
@@ -456,7 +456,7 @@ def circle_sums(xs):
         pythonic="""def circle_sums(xs):
     n = len(xs)
     return [xs[i - 1] + xs[i] + xs[(i + 1) % n] for i in range(n)]""",
-        notes="xs[i - 1] already wraps at i = 0, since xs[-1] is the last item; the right side needs % because xs[n] fails. Writing % on both sides says on purpose what the left side does by accident.",
+        notes="`xs[i - 1]` already wraps at `i = 0`, since `xs[-1]` is the last item; the right side needs `%` because `xs[n]` fails. Writing `%` on both sides says on purpose what the left side does by accident.",
     ),
     # ---------- 5. Swaps ----------
     "swap-ends": Exercise(
@@ -487,7 +487,7 @@ against(lambda xs: (swap_ends(xs), xs)[1], lambda xs: xs[-1:] + xs[1:-1] + xs[:1
     if len(xs) > 1:
         i, j = 0, len(xs) - 1
         xs[i], xs[j] = xs[j], xs[i]""",
-        notes="With one item, i and j are both 0 and the swap does nothing, so only the empty list needs the guard; the guard here covers both. Two plain assignments (xs[0] = xs[-1], then xs[-1] = xs[0]) would copy one value over the other.",
+        notes="With one item, `i` and `j` are both 0 and the swap does nothing, so only the empty list needs the guard; the guard here covers both. Two plain assignments (`xs[0] = xs[-1]`, then `xs[-1] = xs[0]`) would copy one value over the other.",
     ),
     "swap-pairs": Exercise(
         spec={"sig": "swap_pairs(xs: list[int]) -> None", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"], "in_place": ["xs"]},
@@ -517,7 +517,7 @@ against(lambda xs: (swap_pairs(xs), xs)[1], lambda xs: [xs[i ^ 1] if i ^ 1 < len
 def swap_pairs(xs):
     for i in range(1, len(xs), 2):
         xs[i - 1], xs[i] = xs[i], xs[i - 1]""",
-        notes="Visiting the right item of each pair means every i has a partner, so an odd leftover is never touched. range(0, n, 2) with xs[i + 1] needs n - 1 as its stop to say the same thing.",
+        notes="Visiting the right item of each pair means every `i` has a partner, so an odd leftover is never touched. `range(0, n, 2)` with `xs[i + 1]` needs `n - 1` as its stop to say the same thing.",
     ),
     "swap-min-front": Exercise(
         spec={"sig": "min_to_front(xs: list[int]) -> None", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"], "in_place": ["xs"]},
@@ -550,7 +550,7 @@ against(lambda xs: (min_to_front(xs), xs)[1], lambda xs: xs if not xs else (i :=
         if xs[i] < xs[best]:
             best = i
     xs[0], xs[best] = xs[best], xs[0]""",
-        notes="Find the index first, then swap. `xs[0], xs[xs.index(m)] = m, xs[0]` looks right but fails: xs[0] is assigned before xs.index(m) runs, so the index search finds the new value at 0.",
+        notes="Find the index first, then swap. `xs[0], xs[xs.index(m)] = m, xs[0]` looks right but fails: `xs[0]` is assigned before `xs.index(m)` runs, so the index search finds the new value at 0.",
     ),
     "swap-bubble-pass": Exercise(
         spec={"sig": "bubble_pass(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"], "in_place": ["xs"]},

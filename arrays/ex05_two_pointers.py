@@ -158,7 +158,7 @@ def mirror_depth(xs):
         lo += 1
         hi -= 1
     return lo""",
-        notes="The count is lo itself, because lo also counts the pairs outside. When every pair matches, lo stops at len(xs) // 2 for odd and even lengths alike.",
+        notes="The count is `lo` itself, because `lo` also counts the pairs outside. When every pair matches, `lo` stops at `len(xs) // 2` for odd and even lengths alike.",
     ),
     "ends-count": Exercise(
         spec={"sig": "count_mismatches(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
@@ -193,7 +193,7 @@ def count_mismatches(xs):
     return n""",
         pythonic="""def count_mismatches(xs):
     return sum(xs[i] != xs[-1 - i] for i in range(len(xs) // 2))""",
-        notes="The Pythonic form uses the mirror index -1 - i in place of hi, and len(xs) // 2 as the number of pairs.",
+        notes="The Pythonic form uses the mirror index `-1 - i` in place of `hi`, and `len(xs) // 2` as the number of pairs.",
     ),
     "ends-fold": Exercise(
         spec={"sig": "fold(xs: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
@@ -227,7 +227,7 @@ def fold(xs):
     if lo == hi:
         out.append(xs[lo])
     return out""",
-        notes="The if after the loop isn't a patch: the exit answer names the two cases, and only lo == hi leaves an item over.",
+        notes="The `if` after the loop isn't a patch: the exit answer names the two cases, and only `lo == hi` leaves an item over.",
     ),
     # ---------- 2. In-place reversal ----------
     "rev-whole": Exercise(
@@ -264,7 +264,7 @@ def reverse_in_place(xs):
         hi -= 1""",
         pythonic="""def reverse_in_place(xs):
     xs.reverse()""",
-        notes="`xs[:] = xs[::-1]` also works in place. `xs = xs[::-1]` doesn't: it rebinds the name, and the caller's list is unchanged, the same trap as `shift` in 01.",
+        notes="`xs[:] = xs[::-1]` also works in place. `xs = xs[::-1]` doesn't: it rebinds the name, and the caller's list is unchanged, the same trap as rebinding a parameter.",
     ),
     "rev-part": Exercise(
         spec={"sig": "reverse_part(xs: list[int], lo: int, hi: int) -> None", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "0 <= lo <= hi <= len(xs)"], "in_place": ["xs"]},
@@ -298,7 +298,7 @@ def reverse_part(xs, lo, hi):
         j -= 1""",
         pythonic="""def reverse_part(xs, lo, hi):
     xs[lo:hi] = xs[lo:hi][::-1]""",
-        notes="The - 1 appears once, where the half-open range you were given becomes the closed range the pointers walk. An empty stretch gives i > j, so the loop never runs.",
+        notes="The `- 1` appears once, where the half-open range you were given becomes the closed range the pointers walk. An empty stretch gives `i > j`, so the loop never runs.",
     ),
     "rev-fill": Exercise(
         spec={"sig": "mirror_fill(xs: list[int]) -> None", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"], "in_place": ["xs"]},
@@ -404,7 +404,7 @@ def best_under(xs, t):
         else:
             hi -= 1
     return best""",
-        notes="Same movement as has_pair_sum; what changes is what the step carries. The s <= t branch settles lo because nothing larger than xs[hi] is left for it.",
+        notes="The pointers move as in the pair-sum search; what changes is what the step carries. The `s <= t` branch settles `lo` because nothing larger than `xs[hi]` is left for it.",
     ),
     "one-count": Exercise(
         spec={"sig": "count_pairs_under(xs: list[int], t: int) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "xs[i] <= xs[i + 1]", "-20 <= t <= 20"]},
@@ -438,7 +438,7 @@ def count_pairs_under(xs, t):
         else:
             hi -= 1
     return n""",
-        notes="hi - lo is the length of the half-open range (lo, hi], written [lo + 1, hi + 1): one subtraction, no + 1. One step settles a whole batch of pairs, which is why this is O(n) and not O(n²).",
+        notes="`hi - lo` is the length of the range (lo, hi], written [lo + 1, hi + 1): one subtraction, no `+ 1`. One step settles a whole batch of pairs, which is why this is O(n) and not O(n²).",
     ),
 }
 

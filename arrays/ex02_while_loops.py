@@ -129,7 +129,7 @@ against(total, sum, {INTS})""",
     return t""",
         pythonic="""def total(xs):
     return sum(xs)""",
-        notes="The Pythonic form breaks this exercise's rule on purpose: in real code it's just sum(xs). These first reps are practice for the shape: set up, test, move.",
+        notes="The Pythonic form breaks this exercise's rule on purpose: in real code it's just `sum(xs)`. These first reps are practice for the shape: set up, test, move.",
     ),
     "while-step": Exercise(
         spec={"sig": "sum_every_third(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 20", "-10 <= xs[i] <= 10"]},
@@ -155,7 +155,7 @@ against(sum_every_third, lambda xs: sum(xs[::3]), {INTS})""",
     return t""",
         pythonic="""def sum_every_third(xs):
     return sum(xs[::3])""",
-        notes="The step is the only change. With for, it's range(0, len(xs), 3); with a slice, xs[::3].",
+        notes="The step is the only change. With `for`, it's `range(0, len(xs), 3)`; with a slice, `xs[::3]`.",
     ),
     "while-stop": Exercise(
         spec={"sig": "first_negative(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 20", "-10 <= xs[i] <= 10"]},
@@ -180,7 +180,7 @@ against(first_negative, lambda xs: next((i for i, x in enumerate(xs) if x < 0), 
     return i if i < len(xs) else -1""",
         pythonic="""def first_negative(xs):
     return next((i for i, x in enumerate(xs) if x < 0), -1)""",
-        notes="The bounds test comes first: `and` stops at the first False, so xs[i] is never read past the end.",
+        notes="The bounds test comes first: `and` stops at the first `False`, so `xs[i]` is never read past the end.",
     ),
     "while-two-lists": Exercise(
         spec={"sig": "matches(a: list[int], b: list[int]) -> int", "where": ["0 <= len(a) <= 10", "0 <= a[i] <= 10", "0 <= len(b) <= 10", "0 <= b[i] <= 10"]},
@@ -207,7 +207,7 @@ against(matches, lambda a, b: sum(x == y for x, y in zip(a, b)), lambda r: ([r.r
     return n""",
         pythonic="""def matches(a, b):
     return sum(x == y for x, y in zip(a, b))""",
-        notes="Two bounds, one condition. zip does the same: it stops at the shorter list.",
+        notes="Two bounds, one condition. `zip` does the same: it stops at the shorter list.",
     ),
     # ---------- 2. Advance while a condition holds ----------
     "run-end": Exercise(
@@ -258,7 +258,7 @@ against(next_word_start, lambda s, i: next((j for j in range(i, len(s)) if s[j] 
     while i < len(s) and s[i] == " ":
         i += 1
     return i""",
-        notes="The same atom on a string: the condition changes, the shape doesn't. Here i is a parameter, so the loop can move it directly.",
+        notes="The same atom on a string: the condition changes, the shape doesn't. Here `i` is a parameter, so the loop can move it directly.",
     ),
     "digits-end": Exercise(
         spec={"sig": "digits_end(s: str, i: int) -> int", "where": ["1 <= len(s) <= 10", "0 <= i < len(s)"]},
@@ -280,7 +280,7 @@ against(digits_end, lambda s, i: next((j for j in range(i, len(s)) if not s[j].i
     while j < len(s) and s[j].isdigit():
         j += 1
     return j""",
-        notes="The same atom with a different test: str.isdigit() checks one character.",
+        notes="The same atom with a different test: `str.isdigit()` checks one character.",
     ),
     # ---------- 3. Move left, testing the current item ----------
     "last-nonspace": Exercise(
@@ -307,7 +307,7 @@ def last_nonspace(s):
     while j >= 0 and s[j] == " ":
         j -= 1
     return j""",
-        notes="When every character is a space, j walks off the front and stops at -1, which is exactly the answer.",
+        notes="When every character is a space, `j` walks off the front and stops at `-1`, which is exactly the answer.",
     ),
     "before-run": Exercise(
         spec={"sig": "before_run(xs: list[int], i: int) -> int", "where": ["1 <= len(xs) <= 20", {"text": "0 <= xs[k] <= 10", "check": "all(0 <= v <= 10 for v in xs)"}, "0 <= i < len(xs)"]},
@@ -330,7 +330,7 @@ def before_run(xs, i):
     while j >= 0 and xs[j] == xs[i]:
         j -= 1
     return j""",
-        notes="run_end walked left. The run itself is xs[j + 1:i + 1].",
+        notes="`j` moves left while `xs[j]` equals `xs[i]`, so it stops just before the run, or at `-1`. The run is `xs[j + 1:i + 1]`.",
     ),
     "trailing-nines": Exercise(
         spec={"sig": "trailing_nines(digits: list[int]) -> int", "where": ["0 <= len(digits) <= 10", "0 <= digits[i] <= 9"]},
@@ -353,7 +353,7 @@ def trailing_nines(digits):
     while j >= 0 and digits[j] == 9:
         j -= 1
     return len(digits) - 1 - j""",
-        notes="The answer comes from where j stopped: everything after j is a 9. This loop is the heart of adding one to a number stored as digits.",
+        notes="The answer comes from where `j` stopped: everything after `j` is a 9. This loop is the heart of adding one to a number stored as digits.",
     ),
     # ---------- 4. Move left, peeking at the item before ----------
     "run-start": Exercise(
@@ -378,7 +378,7 @@ def run_start(xs, i):
     while j > 0 and xs[j - 1] == xs[i]:
         j -= 1
     return j""",
-        notes="before_run plus one, without the + 1: peeking at xs[j - 1] stops j on the run's first index.",
+        notes="Peeking at `xs[j - 1]` keeps `j` inside the run, so the loop stops with `j` on its first index, and `j` is the answer with no `+ 1`.",
     ),
     "word-start": Exercise(
         spec={"sig": "word_start(s: str, i: int) -> int", "where": ["1 <= len(s) <= 20", {"text": "s holds letters and spaces", "check": "all(c == ' ' or c.isalpha() for c in s)"}, "0 <= i < len(s)", {"text": "s[i] != ' '", "check": "s[i:i + 1] != ' '"}]},
@@ -401,7 +401,7 @@ def word_start(s, i):
     while j > 0 and s[j - 1] != " ":
         j -= 1
     return j""",
-        notes="The same shape; the test is now \"the character before isn't a space\" instead of \"equals s[i]\".",
+        notes="The same shape; the test is now \"the character before isn't a space\" instead of \"equals `s[i]`\".",
     ),
     "trimmed-length": Exercise(
         spec={"sig": "trimmed_length(s: str) -> int", "where": ["0 <= len(s) <= 10", {"text": "s holds letters and spaces", "check": "all(c == ' ' or c.isalpha() for c in s)"}]},
@@ -428,7 +428,7 @@ def trimmed_length(s):
     return j""",
         pythonic="""def trimmed_length(s):
     return len(s.rstrip(" "))""",
-        notes="Start at len(s): the loop only ever reads s[j - 1], so that's safe. The Pythonic form breaks this exercise's rule on purpose: in real code it's len(s.rstrip(\" \")).",
+        notes="Start at `len(s)`: the loop only ever reads `s[j - 1]`, so that's safe. The Pythonic form breaks this exercise's rule on purpose: in real code it's `len(s.rstrip(\" \"))`.",
     ),
     # ---------- 5. A loop that jumps: run-length ----------
     "count-runs": Exercise(
@@ -459,7 +459,7 @@ against(count_runs, lambda xs: sum(1 for i in range(len(xs)) if i == 0 or xs[i] 
 
 def count_runs(xs):
     return sum(1 for _ in groupby(xs))""",
-        notes="Jumping i to run_end(xs, i) is the outer loop's whole step. Each index is visited once, so it's O(n), not O(n²). groupby yields one group per run.",
+        notes="Jumping `i` to `run_end(xs, i)` is the outer loop's whole step. Each index is visited once, so it's O(n), not O(n²). `groupby` yields one group per run.",
     ),
     "compress": Exercise(
         spec={"sig": "compress(xs: list[int]) -> list[tuple[int, int]]", "where": ["0 <= len(xs) <= 20", "0 <= xs[i] <= 10"]},
@@ -487,7 +487,7 @@ against(compress, lambda xs: [(k, len(list(g))) for k, g in __import__("itertool
 
 def compress(xs):
     return [(k, len(list(g))) for k, g in groupby(xs)]""",
-        notes="The run is xs[i:j], so its length is j - i. This is run-length encoding.",
+        notes="The run is `xs[i:j]`, so its length is `j - i`. This is run-length encoding.",
     ),
     "longest-run": Exercise(
         spec={"sig": "longest_run(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 20", "0 <= xs[i] <= 10"]},
@@ -515,7 +515,7 @@ against(longest_run, lambda xs: max((len(list(g)) for _, g in __import__("iterto
 
 def longest_run(xs):
     return max((len(list(g)) for _, g in groupby(xs)), default=0)""",
-        notes="Same jumping loop, different thing carried: a running max instead of a list. best starts at 0 so an empty list is right.",
+        notes="Same jumping loop, different thing carried: a running max instead of a list. `best` starts at 0 so an empty list is right.",
     ),
     # ---------- 6. Invariants as asserts ----------
     "invariant-total": Exercise(
@@ -536,7 +536,7 @@ against(total_checked, sum, {INTS})""",
         t += xs[i]
         i += 1
     return t""",
-        notes="The assert costs O(i) a pass, so this is O(n²). Keep it in here: the assert is the exercise. In real code, asserts like this check your reasoning while you write the loop, then come out once it's right.",
+        notes="The `assert` costs O(i) a pass, so this is O(n²). Keep it in here: the `assert` is the exercise. In real code, asserts like this check your reasoning while you write the loop, then come out once it's right.",
     ),
     "invariant-max": Exercise(
         spec={"sig": "max_so_far(xs: list[int]) -> int", "where": ["1 <= len(xs) <= 20", "-10 <= xs[i] <= 10"]},
@@ -563,7 +563,7 @@ against(max_so_far, max, {NONEMPTY})""",
     return best""",
         pythonic="""def max_so_far(xs):
     return max(xs)""",
-        notes="Starting from xs[0], not 0, keeps all-negative lists right. Start from 0 and the invariant fires on the first pass.",
+        notes="Starting from `xs[0]`, not 0, keeps all-negative lists right. Start from 0 and the invariant fires on the first pass.",
     ),
     "invariant-count": Exercise(
         spec={"sig": "count_below(xs: list[int], t: int) -> int", "where": ["0 <= len(xs) <= 20", "-10 <= xs[i] <= 10", "-10 <= t <= 10"]},
@@ -588,7 +588,7 @@ against(count_below, lambda xs, t: sum(x < t for x in xs), lambda r: ([r.randint
     return n""",
         pythonic="""def count_below(xs, t):
     return sum(x < t for x in xs)""",
-        notes="The invariant names what n means: the count among xs[:i]. Write that first and the body follows.",
+        notes="The invariant names what `n` means: the count among `xs[:i]`. Write that first and the body follows.",
     ),
 }
 

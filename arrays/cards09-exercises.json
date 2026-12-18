@@ -4,7 +4,7 @@
   "setup": "",
   "solution": "# suffix[i] = sum of xs[i:], for i from 0 to n      so suffix[n] = 0, and there are n + 1 slots\ndef suffix_sums(xs):\n    n = len(xs)\n    suffix = [0] * (n + 1)\n    for i in range(n - 1, -1, -1):\n        suffix[i] = suffix[i + 1] + xs[i]\n    return suffix",
   "tests": "assert suffix_sums([3, 1, 4]) == [8, 5, 4, 0]\n\nassert suffix_sums([5]) == [5, 0]\n\nassert suffix_sums([-1, 1]) == [0, 1, 0]\n\nassert suffix_sums([]) == [0]\n\nassert unchanged(suffix_sums, [3, 1, 4]) == [8, 5, 4, 0]\n\nagainst(suffix_sums, lambda xs: [sum(xs[i:]) for i in range(len(xs) + 1)], lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
-  "notes": "The Pythonic form runs 08's prefix sums over the reversed list and turns the result back around, which is the mirror image said in code.",
+  "notes": "The Pythonic form runs the prefix sums over the reversed list and turns the result back around, which is the mirror image said in code.",
   "source": "arrays/09-prefix-suffix, *Arrays 9: prefix and suffix values*, Bottom-Up Labs notebooks",
   "ex": "sfx-build",
   "tags": [
@@ -56,7 +56,7 @@
   "setup": "",
   "solution": "# best = largest of xs[i + 1:]; -inf while that's empty\n# n    = how many leaders are in xs[i + 1:]\ndef count_leaders(xs):\n    best = float(\"-inf\")\n    n = 0\n    for i in range(len(xs) - 1, -1, -1):\n        if xs[i] > best:\n            best = xs[i]\n            n += 1\n    return n",
   "tests": "assert count_leaders([5, 3, 4, 1]) == 3\n\nassert count_leaders([1, 2, 3]) == 1\n\nassert count_leaders([3, 2, 1]) == 3\n\nassert count_leaders([2, 2]) == 1\n\nassert count_leaders([-1, -5]) == 2\n\nassert count_leaders([4]) == 1\n\nassert count_leaders([]) == 0\n\nagainst(count_leaders, lambda xs: sum(all(xs[i] > y for y in xs[i + 1:]) for i in range(len(xs))), lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
-  "notes": "It's 08's `records` read from the other end: a leader is a record of the reversed list. The strict `>` is why only the last of two equal items counts.",
+  "notes": "It's `records`, the running-max count, read from the other end: a leader is a record of the reversed list. The strict `>` is why only the last of two equal items counts.",
   "source": "arrays/09-prefix-suffix, *Arrays 9: prefix and suffix values*, Bottom-Up Labs notebooks",
   "ex": "sfx-leaders",
   "tags": [
@@ -81,7 +81,7 @@
   "setup": "",
   "solution": "# total  = sum of every item\n# out[i] = total - xs[i]: the sum without xs[i], because subtracting takes exactly that item back out\ndef others_sum(xs):\n    total = 0\n    for x in xs:\n        total += x\n    out = []\n    for x in xs:\n        out.append(total - x)\n    return out",
   "tests": "assert others_sum([1, 2, 3]) == [5, 4, 3]\n\nassert others_sum([4, 4]) == [4, 4]\n\nassert others_sum([7]) == [0]\n\nassert others_sum([]) == []\n\nassert others_sum([-1, 0, 1]) == [1, 0, -1]\n\nassert unchanged(others_sum, [1, 2, 3]) == [5, 4, 3]\n\nagainst(others_sum, lambda xs: [sum(xs[:i] + xs[i + 1:]) for i in range(len(xs))], lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 9))],))",
-  "notes": "A one-item list gives `[0]`: the total is that item, and taking it back out leaves the sum of nothing.",
+  "notes": "Item `i` is the total minus `xs[i]`: one pass for the total, one to subtract. A one-item list gives `[0]`: the total is that item, and taking it back out leaves the sum of nothing.",
   "source": "arrays/09-prefix-suffix, *Arrays 9: prefix and suffix values*, Bottom-Up Labs notebooks",
   "ex": "exc-sum",
   "tags": [
@@ -107,7 +107,7 @@
   "setup": "",
   "solution": "# total  = product of every item; starts from 1\n# out[i] = total // xs[i]: xs[i] is never 0 (the contract), and total is a multiple of it, so // is exact\ndef others_product_nonzero(xs):\n    total = 1\n    for x in xs:\n        total *= x\n    out = []\n    for x in xs:\n        out.append(total // x)\n    return out",
   "tests": "assert others_product_nonzero([1, 2, 3, 4]) == [24, 12, 8, 6]\n\nassert others_product_nonzero([-2, 3]) == [3, -2]\n\nassert others_product_nonzero([5, 5]) == [5, 5]\n\nassert others_product_nonzero([7]) == [1]\n\nassert others_product_nonzero([]) == []\n\nassert unchanged(others_product_nonzero, [1, 2, 3]) == [6, 3, 2]\n\nagainst(others_product_nonzero, lambda xs: [__import__('math').prod(xs[:i] + xs[i + 1:]) for i in range(len(xs))], lambda r: ([r.choice([-3, -2, -1, 1, 2, 3]) for _ in range(r.randint(0, 7))],))",
-  "notes": "For `+`, the line for `out[i]` was true of every number. For `*`, it's true only because the contract rules out 0. Take that promise away and the line is false, which is where section 3 starts.",
+  "notes": "For `+`, the line for `out[i]` was true of every number. For `*`, it's true only because the contract rules out 0. Take that promise away and the line is false, which is where the version with both sides starts.",
   "source": "arrays/09-prefix-suffix, *Arrays 9: prefix and suffix values*, Bottom-Up Labs notebooks",
   "ex": "exc-product-nonzero",
   "tags": [
@@ -134,7 +134,7 @@
   "setup": "",
   "solution": "# before[i] = product of xs[:i]          so before[0] = 1\n# after[i]  = product of xs[i + 1:]      so after[n - 1] = 1\n# out[i]    = before[i] * after[i]\ndef others_product(xs):\n    n = len(xs)\n    before = [1] * n\n    for i in range(1, n):\n        before[i] = before[i - 1] * xs[i - 1]\n    after = [1] * n\n    for i in range(n - 2, -1, -1):\n        after[i] = after[i + 1] * xs[i + 1]\n    out = [1] * n\n    for i in range(n):\n        out[i] = before[i] * after[i]\n    return out",
   "tests": "assert others_product([1, 2, 3, 4]) == [24, 12, 8, 6]\n\nassert others_product([0, 2, 3]) == [6, 0, 0]\n\nassert others_product([0, 0, 5]) == [0, 0, 0]\n\nassert others_product([-2, 3]) == [3, -2]\n\nassert others_product([7]) == [1]\n\nassert others_product([]) == []\n\nassert unchanged(others_product, [1, 2, 3]) == [6, 3, 2]\n\nagainst(others_product, lambda xs: [__import__('math').prod(xs[:i] + xs[i + 1:]) for i in range(len(xs))], lambda r: ([r.randint(-3, 3) for _ in range(r.randint(0, 7))],))",
-  "notes": "A one-item list gives `[1]`: both stretches are empty, each side list holds a single 1, and that works without a special case.",
+  "notes": "Item `i` is the product of `xs[:i]` times the product of `xs[i + 1:]`; building both sides means a 0 never has to be divided out. A one-item list gives `[1]`: both stretches are empty, each side list holds a single 1, and that works without a special case.",
   "source": "arrays/09-prefix-suffix, *Arrays 9: prefix and suffix values*, Bottom-Up Labs notebooks",
   "ex": "exc-product",
   "tags": [
@@ -159,7 +159,7 @@
   "setup": "",
   "solution": "# before[i] = largest of xs[:i]; -inf when that's empty\n# after[i]  = largest of xs[i + 1:]; -inf when that's empty\n# out[i]    = max(before[i], after[i]); with two or more items the two sides are never both empty\ndef others_max(xs):\n    n = len(xs)\n    before = [float(\"-inf\")] * n\n    for i in range(1, n):\n        before[i] = max(before[i - 1], xs[i - 1])\n    after = [float(\"-inf\")] * n\n    for i in range(n - 2, -1, -1):\n        after[i] = max(after[i + 1], xs[i + 1])\n    out = [0] * n\n    for i in range(n):\n        out[i] = max(before[i], after[i])\n    return out",
   "tests": "assert others_max([3, 9, 2]) == [9, 3, 9]\n\nassert others_max([5, 5]) == [5, 5]\n\nassert others_max([1, 2]) == [2, 1]\n\nassert others_max([-3, -1, -2]) == [-1, -2, -1]\n\nassert others_max([4, 1, 4, 0]) == [4, 4, 4, 4]\n\nassert unchanged(others_max, [3, 9, 2]) == [9, 3, 9]\n\nagainst(others_max, lambda xs: [max(xs[:i] + xs[i + 1:]) for i in range(len(xs))], lambda r: ([r.randint(-9, 9) for _ in range(r.randint(2, 9))],))",
-  "notes": "`[5, 5]` is the case to keep in mind: the other item can equal the one left out.",
+  "notes": "Item `i` is the larger of the max of `xs[:i]` and the max of `xs[i + 1:]`, with `-inf` for an empty side. `[5, 5]` is the case to keep in mind: the other item can equal the one left out.",
   "source": "arrays/09-prefix-suffix, *Arrays 9: prefix and suffix values*, Bottom-Up Labs notebooks",
   "ex": "exc-max",
   "tags": [
@@ -227,7 +227,7 @@
     "-10 <= xs[i] <= 10"
    ]
   },
-  "rating": 3
+  "rating": 4
  },
  {
   "front": "Write `left_minus_right(xs)`: a new list in which item `i` is the sum of the items before `xs[i]` minus the sum of the items after it. `[10, 4, 8, 3]` gives `[-15, -1, 11, 22]`. One output list, one carried value.",
@@ -252,6 +252,6 @@
     "-10 <= xs[i] <= 10"
    ]
   },
-  "rating": 3
+  "rating": 4
  }
 ]
