@@ -332,6 +332,19 @@ def test_a_level_plays_in_the_world_of_the_next_lemma():
         lc.playing("nope")
 
 
+def test_an_exercise_after_a_worlds_last_lemma_can_stay_in_that_world():
+    # Without `world`, the level after succ_eq_add_one is Addition World's, with induction.
+    assert "induction" in lc.allowed_tactics("succ_eq_add_one")
+    assert "induction" not in lc.allowed_tactics("succ_eq_add_one", "tutorial")
+    assert "isn't in the game yet" in lc.refused("induction a with d hd", "succ_eq_add_one", world="tutorial")
+    assert "cases" not in lc.allowed_tactics("succ_ne_succ", "algorithm")
+    assert lc.imports_for("one_ne_zero", "implication") == ["Mathlib.Tactic.ApplyAt"]
+    text = lc.prelude_upto("succ_eq_add_one", "tutorial")
+    assert "succ_eq_add_one" in text and "@world addition" not in text
+    with pytest.raises(ValueError):
+        lc.playing("succ_eq_add_one", "multiplication")   # only its own world or the next
+
+
 def test_powers_take_the_games_numbers_as_exponents_and_rewrites_take_powers():
     assert lc.check_proof("(a : ℕ)", "a ^ succ 0 = a", "rw [pow_succ, pow_zero, one_mul]\nrfl", "pow_succ").ok
     assert lc.check_proof("(a b : ℕ)", "a ^ 2 * b = b * a ^ 2", "rw [mul_comm (a ^ 2) b]\nrfl", "pow_succ").ok

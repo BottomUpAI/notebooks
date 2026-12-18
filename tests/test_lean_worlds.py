@@ -387,3 +387,13 @@ def test_algorithm_world_checks_refuse_the_shortcut(monkeypatch, capsys):
     assert "`simp_add` is set aside" in said(capsys, check.ex2, "simp_add")
     assert "`simp_add` is set aside" in said(capsys, check.ex3, "simp_add")
     assert "`succ_inj` is set aside" in said(capsys, check.ex5, "apply succ_inj at h\nexact h")
+
+
+@needs_lean
+def test_the_last_exercises_of_a_world_use_only_that_worlds_tactics(monkeypatch, capsys):
+    # Tutorial World's last two come after its last lemma, but induction is Addition World's.
+    check = checks("01", monkeypatch)
+    for n in (11, 12):
+        assert check.LEVELS[n].world == "tutorial"
+        out = said(capsys, getattr(check, f"ex{n}"), "induction a with d hd")
+        assert out == f"Exercise {n}: not yet. `induction` isn't in the game yet.\n", out

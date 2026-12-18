@@ -37,8 +37,8 @@ LEVELS = {
     8: Level("", "(a b : ℕ)", "a + 0 + (b + 0 + 0) = a + b", after="add_zero"),
     9: Level("", "(a b c : ℕ)", "a + (b + 0) + (c + 0) = a + b + c", after="add_zero"),
     10: Level("succ_eq_add_one", "(n : ℕ)", "succ n = n + 1", after="add_succ"),
-    11: Level("", "(a b : ℕ)", "a + succ b = a + (b + 1)", after="succ_eq_add_one"),
-    12: Level("", "", "(2 : ℕ) + 2 = 4", after="succ_eq_add_one"),
+    11: Level("", "(a b : ℕ)", "a + succ b = a + (b + 1)", after="succ_eq_add_one", world="tutorial"),
+    12: Level("", "", "(2 : ℕ) + 2 = 4", after="succ_eq_add_one", world="tutorial"),
 }
 
 
