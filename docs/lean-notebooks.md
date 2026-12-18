@@ -298,10 +298,12 @@ The check is "run it and compare", which `tools/lesson.py` already does.
 - **Organizational dynamics, adversarial organizational dynamics.** Judgment, with no answer a program can check. The rule here is that every exercise is checked by running it.
 - **Complexity theory, communication complexity, descriptive complexity, circuit-style lower bounds.** The content is proofs about all algorithms. Formalizing them in Lean is research-level, and in Python there is nothing to run.
 - **Topology, category theory, modal logic.** Possible in Lean with Mathlib, but the first notebook would be weeks of definitions before a proof he could type. Not now.
-- **Limits, differential calculus, trigonometry.** Real analysis in Lean is steep (the Real Analysis game is 139 levels), and MathAcademy already covers the ground.
+- **Limits, differential calculus, trigonometry.** Real analysis in Lean is steep (the Real Analysis game is 139 levels), and MathAcademy already covers the calculus. Revisited Dec 18: real analysis is back as the destination, by Tao's route (*Analysis I* with his Lean companion), after the logic and algebra series and alongside MathAcademy's calculus. MathAcademy covers calculus, not the proofs of why it works.
 - **Distributed systems, concurrency.** They want a model checker, which is a different tool from either kind of notebook.
 
 ### If only one is started
+
+Order decided Dec 18: logic (series 1), then algebra (series 3, moved ahead of combinators), then past the game (series 4), then Tao's *Analysis I* with his Lean companion. Combinators, sets and Curry–Howard come after.
 
 Series 1 (logic). It is the most valuable, and with the game finished most of its tactics exist: `intro`, `apply`, `exact`, `cases`, `left`, `right`, `use`, `have`. It still needs `constructor`, `specialize` and `by_contra`, and a prelude with plain statements in place of numbers. Series 2 (combinators) and series 3 (algebra) run on the checker as it is today and need no Mathlib.
 
