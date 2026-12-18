@@ -579,7 +579,7 @@ def sort_colors(xs):
     ),
     "flag-bounds": Exercise(
         spec={"sig": "color_bounds(xs: list[int]) -> tuple[int, int]", "where": ["0 <= len(xs) <= 10", "0 <= xs[i] <= 2"], "in_place": ["xs"]},
-        rating=3,
+        rating=4,
         section=S4,
         prompt="Write `color_bounds(xs)`: sort it in place in one pass, as `sort_colors` does, and return `(lo, hi)` so that `xs[lo:hi]` is exactly the 1s. `[2, 0, 1, 2, 0]` becomes `[0, 0, 1, 2, 2]` and the return is `(2, 3)`.",
         how="One thing changes: what it returns. First, the same four lines; the return comes straight from them.",
@@ -630,7 +630,7 @@ def color_bounds(xs):
     ),
     "flag-pivot": Exercise(
         spec={"sig": "three_way(xs: list[int], t: int) -> tuple[int, int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "-10 <= t <= 10"], "in_place": ["xs"]},
-        rating=3,
+        rating=4,
         section=S4,
         prompt="Write `three_way(xs, t)`: in place and in one pass, put the items below `t` first, then the items equal to `t`, then the items above `t`. Return `(lo, hi)` so that `xs[lo:hi]` is exactly the items equal to `t`. The order inside the first and last groups isn't checked.",
         how="One thing changes: the three groups come from comparing with `t`, not from the colors 0, 1 and 2. First, the four lines, reworded for these groups.",
@@ -688,7 +688,7 @@ def three_way(xs, t):
     ),
     "flag-pairs": Exercise(
         spec={"sig": "sort_pairs(pairs: list[tuple[int, str]]) -> None", "where": ["0 <= len(pairs) <= 10", "0 <= pairs[i][0] <= 2"], "in_place": ["pairs"]},
-        rating=3,
+        rating=4,
         section=S4,
         prompt="`pairs` holds `(color, name)` pairs. Write `sort_pairs(pairs)`: in place and in one pass, put the pairs with color 0 first, then color 1, then color 2. Every pair must still be in the list, whole.",
         how="One thing changes: an item is more than its color, so nothing can be rewritten from a count. First, the four lines.",
