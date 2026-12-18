@@ -53,6 +53,8 @@ Each trick notebook states its invariant first and includes a case where the tri
 | Running maxima from both ends | composition | running max/min, two pointers from the ends | `arrays/13-maxima-both-ends` | Trapping Rain Water | drafted |
 | The index as a hash, in place | composition | swaps, index arithmetic, invariants | `arrays/14-index-as-hash` | First Missing Positive | drafted |
 
+Notebooks 10 to 14 were reset on Dec 6 for a second pass from blank, and rewritten since; their cards in Anki were drawn from the versions before the reset. When one of those cards doesn't match the notebook, check it against the notebook's current text and fix the card.
+
 ### Whole problems
 
 After the atoms and tricks: whole problems under neutral names, built only from the rows above. No heading or prompt names the atom; picking it is the practice. Each Reference ends with a "Built from" line naming the atoms and their notebooks.
