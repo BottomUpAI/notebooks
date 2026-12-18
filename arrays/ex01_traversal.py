@@ -46,6 +46,10 @@ Pick one of these and argue it out with Claude for a few minutes:
 INTS = "lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 12))],)"
 NONEMPTY = "lambda r: ([r.randint(-9, 9) for _ in range(r.randint(1, 12))],)"
 INTS_T = "lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 12))], r.randint(-9, 9))"
+R_TEMPS = "lambda r: ([r.randint(0, 12) for _ in range(r.randint(0, 10))],)"
+R_TEMPS_T = "lambda r: ([r.randint(0, 12) for _ in range(r.randint(0, 10))], r.randint(0, 12))"
+R_TEMPS_D = "lambda r: ([r.randint(0, 12) for _ in range(r.randint(0, 10))], r.randint(-10, 10))"
+R_XS = "lambda r: ([r.randint(-100, 100) for _ in range(r.randint(0, 10))],)"
 SMALL_V = "lambda r: ([r.randint(0, 3) for _ in range(r.randint(0, 12))], r.randint(0, 3))"
 
 EXERCISES = {
@@ -56,13 +60,15 @@ EXERCISES = {
         section=S[0],
         prompt="Write `count_above(temps, t)`, the number of readings above `t`.",
         setup=TEMPS,
-        tests="""assert count_above(temps, 65) == 3
+        tests=f"""assert count_above(temps, 65) == 3
 
 assert count_above(temps, 64) == 3
 
 assert count_above(temps, 100) == 0
 
-assert count_above([], 0) == 0""",
+assert count_above([], 0) == 0
+
+against(count_above, lambda xs, t: sum(x > t for x in xs), {R_TEMPS_T})""",
         solution="""def count_above(temps, t):
     n = 0
     for x in temps:
@@ -128,7 +134,7 @@ against(count_between, lambda xs, lo, hi: sum(lo <= x <= hi for x in xs), lambda
         section=S[1],
         prompt="Write `clamp(temps, hi)`: replace every reading above `hi` with `hi`.",
         setup=TEMPS,
-        tests="""xs = [61, 64, 59, 70, 72, 68]
+        tests=f"""xs = [61, 64, 59, 70, 72, 68]
 clamp(xs, 65)
 assert xs == [61, 64, 59, 65, 65, 65]
 
@@ -136,7 +142,9 @@ xs = []
 clamp(xs, 1)
 assert xs == []
 
-assert clamp([1], 0) is None""",
+assert clamp([1], 0) is None
+
+against(lambda xs, hi: (clamp(xs, hi), xs), lambda xs, hi: (None, [min(x, hi) for x in xs]), {R_TEMPS_T})""",
         solution="""def clamp(temps, hi):
     for i in range(len(temps)):
         if temps[i] > hi:
@@ -149,7 +157,7 @@ assert clamp([1], 0) is None""",
         section=S[1],
         prompt="Write `raise_floor(temps, lo)`: every reading below `lo` becomes `lo`.",
         setup=TEMPS,
-        tests="""xs = [61, 64, 59, 70]
+        tests=f"""xs = [61, 64, 59, 70]
 raise_floor(xs, 62)
 assert xs == [62, 64, 62, 70]
 
@@ -161,7 +169,9 @@ xs = []
 raise_floor(xs, 1)
 assert xs == []
 
-assert raise_floor([1], 5) is None""",
+assert raise_floor([1], 5) is None
+
+against(lambda xs, lo: (raise_floor(xs, lo), xs), lambda xs, lo: (None, [max(x, lo) for x in xs]), {R_TEMPS_T})""",
         solution="""def raise_floor(temps, lo):
     for i in range(len(temps)):
         if temps[i] < lo:
@@ -174,7 +184,7 @@ assert raise_floor([1], 5) is None""",
         section=S[1],
         prompt="Write `shift(temps, d)`: add `d` to every reading.",
         setup=TEMPS,
-        tests="""xs = [1, 2, 3]
+        tests=f"""xs = [1, 2, 3]
 shift(xs, -1)
 assert xs == [0, 1, 2]
 
@@ -182,7 +192,9 @@ xs = []
 shift(xs, 5)
 assert xs == []
 
-assert shift([1], 1) is None""",
+assert shift([1], 1) is None
+
+against(lambda xs, d: (shift(xs, d), xs), lambda xs, d: (None, [x + d for x in xs]), {R_TEMPS_D})""",
         solution="""def shift(temps, d):
     for i in range(len(temps)):
         temps[i] += d""",
@@ -195,11 +207,13 @@ assert shift([1], 1) is None""",
         section=S[2],
         prompt="Write `indices_above(temps, t)`, a list of the indices whose reading is above `t`.",
         setup=TEMPS,
-        tests="""assert indices_above(temps, 65) == [3, 4, 5]
+        tests=f"""assert indices_above(temps, 65) == [3, 4, 5]
 
 assert indices_above(temps, 100) == []
 
-assert indices_above([], 0) == []""",
+assert indices_above([], 0) == []
+
+against(indices_above, lambda xs, t: [i for i, x in enumerate(xs) if x > t], {R_TEMPS_T})""",
         solution="""def indices_above(temps, t):
     out = []
     for i, x in enumerate(temps):
@@ -239,11 +253,13 @@ against(indices_of, lambda xs, v: [i for i in range(len(xs)) if xs[i] == v], {SM
         section=S[2],
         prompt="Write `pairs_above(temps, t)`, a list of `(day, reading)` tuples for the readings above `t`.",
         setup=TEMPS,
-        tests="""assert pairs_above(temps, 65) == [(3, 70), (4, 72), (5, 68)]
+        tests=f"""assert pairs_above(temps, 65) == [(3, 70), (4, 72), (5, 68)]
 
 assert pairs_above(temps, 100) == []
 
-assert pairs_above([], 0) == []""",
+assert pairs_above([], 0) == []
+
+against(pairs_above, lambda xs, t: [(i, x) for i, x in enumerate(xs) if x > t], {R_TEMPS_T})""",
         solution="""def pairs_above(temps, t):
     out = []
     for i, x in enumerate(temps):
@@ -261,11 +277,13 @@ assert pairs_above([], 0) == []""",
         section=S[3],
         prompt="Write `newest_first_above(temps, t)`, the readings above `t`, newest first.",
         setup=TEMPS,
-        tests="""assert newest_first_above(temps, 65) == [68, 72, 70]
+        tests=f"""assert newest_first_above(temps, 65) == [68, 72, 70]
 
 assert newest_first_above(temps, 100) == []
 
-assert newest_first_above([], 0) == []""",
+assert newest_first_above([], 0) == []
+
+against(newest_first_above, lambda xs, t: [x for x in xs[::-1] if x > t], {R_TEMPS_T})""",
         solution="""def newest_first_above(temps, t):
     out = []
     for x in reversed(temps):
@@ -282,11 +300,13 @@ assert newest_first_above([], 0) == []""",
         section=S[3],
         prompt="Write `newest_first(temps)`, a new list of every reading, newest first.",
         setup=TEMPS,
-        tests="""assert unchanged(newest_first, temps) == [68, 72, 70, 59, 64, 61]
+        tests=f"""assert unchanged(newest_first, temps) == [68, 72, 70, 59, 64, 61]
 
 assert newest_first([5]) == [5]
 
-assert newest_first([]) == []""",
+assert newest_first([]) == []
+
+against(newest_first, lambda xs: xs[::-1], {R_TEMPS})""",
         solution="""def newest_first(temps):
     out = []
     for x in reversed(temps):
@@ -302,11 +322,13 @@ assert newest_first([]) == []""",
         section=S[3],
         prompt="Write `newest_first_capped(temps, hi)`: every reading, newest first, with any reading above `hi` given as `hi`.",
         setup=TEMPS,
-        tests="""assert newest_first_capped(temps, 65) == [65, 65, 65, 59, 64, 61]
+        tests=f"""assert newest_first_capped(temps, 65) == [65, 65, 65, 59, 64, 61]
 
 assert newest_first_capped(temps, 100) == [68, 72, 70, 59, 64, 61]
 
-assert newest_first_capped([], 0) == []""",
+assert newest_first_capped([], 0) == []
+
+against(newest_first_capped, lambda xs, hi: [min(x, hi) for x in xs[::-1]], {R_TEMPS_T})""",
         solution="""def newest_first_capped(temps, hi):
     out = []
     for x in reversed(temps):
@@ -326,13 +348,15 @@ assert newest_first_capped([], 0) == []""",
         section=S[4],
         prompt="Write `last_above(temps, t)`, the index of the last reading above `t`, or `-1`.",
         setup=TEMPS,
-        tests="""assert last_above(temps, 65) == 5
+        tests=f"""assert last_above(temps, 65) == 5
 
 assert last_above([70, 50, 50], 65) == 0
 
 assert last_above(temps, 100) == -1
 
-assert last_above([], 0) == -1""",
+assert last_above([], 0) == -1
+
+against(last_above, lambda xs, t: max((i for i, x in enumerate(xs) if x > t), default=-1), {R_TEMPS_T})""",
         solution="""def last_above(temps, t):
     for i in range(len(temps) - 1, -1, -1):
         if temps[i] > t:
@@ -368,13 +392,15 @@ against(last_index_of, lambda xs, v: max((i for i, x in enumerate(xs) if x == v)
         section=S[4],
         prompt="Write `indices_newest_first_above(temps, t)`, the indices of the readings above `t`, last day first.",
         setup=TEMPS,
-        tests="""assert indices_newest_first_above(temps, 65) == [5, 4, 3]
+        tests=f"""assert indices_newest_first_above(temps, 65) == [5, 4, 3]
 
 assert indices_newest_first_above([70, 50], 65) == [0]
 
 assert indices_newest_first_above(temps, 100) == []
 
-assert indices_newest_first_above([], 0) == []""",
+assert indices_newest_first_above([], 0) == []
+
+against(indices_newest_first_above, lambda xs, t: [i for i in range(len(xs) - 1, -1, -1) if xs[i] > t], {R_TEMPS_T})""",
         solution="""def indices_newest_first_above(temps, t):
     out = []
     for i in range(len(temps) - 1, -1, -1):
@@ -392,13 +418,15 @@ assert indices_newest_first_above([], 0) == []""",
         section=S[5],
         prompt="Write `rises(temps)`, the number of days warmer than the day before.",
         setup=TEMPS,
-        tests="""assert rises(temps) == 3
+        tests=f"""assert rises(temps) == 3
 
 assert rises([3, 3, 4]) == 1
 
 assert rises([5]) == 0
 
-assert rises([]) == 0""",
+assert rises([]) == 0
+
+against(rises, lambda xs: sum(xs[i] > xs[i - 1] for i in range(1, len(xs))), {R_TEMPS})""",
         solution="""def rises(temps):
     n = 0
     for a, b in zip(temps, temps[1:]):
@@ -415,11 +443,13 @@ assert rises([]) == 0""",
         section=S[5],
         prompt="Write `changes(temps)`, the list of day-to-day changes: each reading minus the one before it.",
         setup=TEMPS,
-        tests="""assert changes(temps) == [3, -5, 11, 2, -4]
+        tests=f"""assert changes(temps) == [3, -5, 11, 2, -4]
 
 assert changes([5]) == []
 
-assert changes([]) == []""",
+assert changes([]) == []
+
+against(changes, lambda xs: [xs[i] - xs[i - 1] for i in range(1, len(xs))], {R_TEMPS})""",
         solution="""def changes(temps):
     out = []
     for a, b in zip(temps, temps[1:]):
@@ -435,7 +465,7 @@ assert changes([]) == []""",
         section=S[5],
         prompt="Write `peaks(temps)`, the number of days warmer than both the day before and the day after. The first and last days don't count.",
         setup=TEMPS,
-        tests="""assert peaks(temps) == 2
+        tests=f"""assert peaks(temps) == 2
 
 assert peaks([1, 3, 1]) == 1
 
@@ -443,7 +473,9 @@ assert peaks([1, 3, 3, 1]) == 0
 
 assert peaks([1, 2]) == 0
 
-assert peaks([]) == 0""",
+assert peaks([]) == 0
+
+against(peaks, lambda xs: sum(xs[i - 1] < xs[i] > xs[i + 1] for i in range(1, len(xs) - 1)), {R_TEMPS})""",
         solution="""def peaks(temps):
     n = 0
     for a, b, c in zip(temps, temps[1:], temps[2:]):
@@ -461,13 +493,15 @@ assert peaks([]) == 0""",
         section=S[6],
         prompt="Write `running(xs)`, the list of running sums. For `[1, 2, 3, 4]` that's `[1, 3, 6, 10]`.",
         setup=TEMPS,
-        tests="""assert running([1, 2, 3, 4]) == [1, 3, 6, 10]
+        tests=f"""assert running([1, 2, 3, 4]) == [1, 3, 6, 10]
 
 assert running([]) == []
 
 assert running([3, -5, 1]) == [3, -2, -1]
 
-assert running(temps)[-1] == sum(temps)""",
+assert running(temps)[-1] == sum(temps)
+
+against(running, lambda xs: [sum(xs[:i + 1]) for i in range(len(xs))], {R_XS})""",
         solution="""def running(xs):
     out, total = [], 0
     for x in xs:
@@ -538,13 +572,15 @@ def running_max(xs):
         section=S[7],
         prompt="Write `first_above(temps, t)`, the index of the first reading above `t`, or `-1`.",
         setup=TEMPS,
-        tests="""assert first_above(temps, 65) == 3
+        tests=f"""assert first_above(temps, 65) == 3
 
 assert first_above(temps, 60) == 0
 
 assert first_above(temps, 100) == -1
 
-assert first_above([], 0) == -1""",
+assert first_above([], 0) == -1
+
+against(first_above, lambda xs, t: next((i for i, x in enumerate(xs) if x > t), -1), {R_TEMPS_T})""",
         solution="""def first_above(temps, t):
     for i, x in enumerate(temps):
         if x > t:
