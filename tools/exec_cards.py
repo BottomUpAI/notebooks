@@ -55,11 +55,11 @@ import html
 import json
 import re
 import sys
-import urllib.request
 from dataclasses import dataclass, field, replace
 
 import random
 
+import anki_connect
 import card_markup
 import card_times
 import card_ticks
@@ -69,7 +69,6 @@ import tensor_view
 from drill_core import BrokenCard, Kind, Review, Verdict as Outcome, block, indented, undecided_line
 from claude_client import GraderError
 
-ANKI = "http://localhost:8765"
 MODEL = "exec-python-v1"
 TAG = "exec::python"
 GOOD, HARD, AGAIN = 3, 2, 1
@@ -80,9 +79,7 @@ LEADING_RETURN = re.compile(r"^\s*return\s+(?=\S)")   # `return x @ W.T + b` on 
 
 
 def anki(action: str, **params):
-    body = json.dumps({"action": action, "version": 6, "params": params}).encode()
-    with urllib.request.urlopen(ANKI, body) as r:
-        reply = json.load(r)
+    reply = anki_connect.request(action, params)
     if reply["error"]:
         raise RuntimeError(f"AnkiConnect {action}: {reply['error']}")
     return reply["result"]
