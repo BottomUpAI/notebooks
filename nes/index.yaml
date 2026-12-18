@@ -7,8 +7,9 @@ notebooks:
     by: nathan-and-claude
     description: Introduction to NES emulation and how data is represented
   01-one-neuron:
-    status: in-progress
+    status: complete
     started: 2026-11-12
+    completed: 2026-11-29  # finished late Nov (exact day unrecorded); reset Dec 18 for a second pass
     by: nathan-and-claude
   02-the-scroll-question:
     # Exercises not started yet. A draft is not published.

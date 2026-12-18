@@ -20,7 +20,7 @@ Boot Camp
     └── Behavioral
 ```
 
-The kinds of card are named for their subject in every tool and report: **Tensors**, **DSA**, **ML**, **Lean**, **Shaders** (Dec 8, 2026). Whether a kind is answered in one line (Tensors), in several (DSA, ML, Shaders) or either (Lean) belongs to the kind, not to its name. The one-line cards moved from `Boot Camp::ML` to `Boot Camp::Tensors` that day, so `Boot Camp::ML` holds only the ML component cards. The NumPy one-liners from Shaders 00 are Tensors cards that live in `Boot Camp::Graphics`. The NES notebooks' cards (since Dec 18, 2026) are Tensors cards in `Boot Camp::Tensors`: their setups play the run the card names on the emulator (`greenstone`), the notebook's own instance, so a card takes about a second to set up.
+The kinds of card are named for their subject in every tool and report: **Tensors**, **DSA**, **ML**, **Lean**, **Shaders** (Dec 8, 2026). Whether a kind is answered in one line (Tensors), in several (DSA, ML, Shaders) or either (Lean) belongs to the kind, not to its name. The one-line cards moved from `Boot Camp::ML` to `Boot Camp::Tensors` that day, so `Boot Camp::ML` holds only the ML component cards. The NumPy one-liners from Shaders 00 are Tensors cards that live in `Boot Camp::Graphics`. The NES notebooks' cards (since Dec 18, 2026) are Tensors cards in `Boot Camp::Tensors`: their setups play the run the card names on the emulator (`greenstone`), the notebook's own instance, so a card takes about a second to set up. The eight NES 1 cards (`tag:src::notebook::nes-01`) are suspended since Dec 18, 2026, while *NES 1* is redone from blank (a second pass); unsuspend them when it is finished again.
 
 In Anki: `Boot Camp::Systems`, `Boot Camp::Interview::System design`, and so on.
 
