@@ -90,7 +90,7 @@ To drill them: `tools/drill.ipynb` (with plots on a miss), or `uv run tools/exec
 | Code, Bourke 00 | 59 | 0 | No | From a hand-copied tutorial notebook (`arena-preparation/pytorch-fundamentals`), which has no checked exercises. Fix: a notebook with checks over the same ground. |
 | Code, einops basics | 8 | 0 | No | Same, from `arena-preparation/einops-basics`. |
 | Code, MathAcademy | 14 | 0 | No | Written from lesson topics, with no notebook. Fix: one small notebook. |
-| Lean | 25 | 16 | Decide | From Natural Number Game worlds. The game plays the notebook's part (it introduces each tactic and checks it). Either name it as a third exception or build Lean lesson notebooks. |
+| Lean | 25 | 16 | Yes, since Dec 8 | From Natural Number Game worlds. Lean lesson notebooks were built (`lean/01` to `09`, see [`lean-notebooks.md`](lean-notebooks.md)), and the cards carry `nb::lean/01` and `nb::lean/02`. |
 | Prose | 5 | 4 | Removed Dec 5 | Removed from Anki with their code. |
 
 All 230 seen code cards outside the 0.2 set stay in review as they are. The notebooks that go back and cover them should be quick, since the cards have taught the pieces; finishing each one is what lets its cards be linked.
