@@ -20,7 +20,7 @@ Boot Camp
     └── Behavioral
 ```
 
-The kinds of card are named for their subject in every tool and report: **Tensors**, **DSA**, **ML**, **Lean**, **Shaders** (Dec 8, 2026). Whether a kind is answered in one line (Tensors), in several (DSA, ML, Shaders) or either (Lean) belongs to the kind, not to its name. The one-line cards moved from `Boot Camp::ML` to `Boot Camp::Tensors` that day, so `Boot Camp::ML` holds only the ML component cards. The NumPy one-liners from Shaders 00 are Tensors cards that live in `Boot Camp::Graphics`.
+The kinds of card are named for their subject in every tool and report: **Tensors**, **DSA**, **ML**, **Lean**, **Shaders** (Dec 8, 2026). Whether a kind is answered in one line (Tensors), in several (DSA, ML, Shaders) or either (Lean) belongs to the kind, not to its name. The one-line cards moved from `Boot Camp::ML` to `Boot Camp::Tensors` that day, so `Boot Camp::ML` holds only the ML component cards. The NumPy one-liners from Shaders 00 are Tensors cards that live in `Boot Camp::Graphics`. The NES notebooks' cards (since Dec 18, 2026) are Tensors cards in `Boot Camp::Tensors`: their setups play the run the card names on the emulator (`greenstone`), the notebook's own instance, so a card takes about a second to set up.
 
 In Anki: `Boot Camp::Systems`, `Boot Camp::Interview::System design`, and so on.
 
@@ -43,7 +43,7 @@ Use as many as are useful. Every card gets at least `src::` and one `topic::`.
 
 (Add each new topic tag here the first time it's used.)
 
-- `topic::tai`, `topic::alignment-definitions`, `topic::multi-agent`, `topic::inner-outer-alignment`, `topic::evals`, `topic::spec-gaming`, `topic::data-filtering`, `topic::rlhf`, `topic::scalable-oversight`, `topic::governance`, `topic::misalignment`, `topic::situational-awareness`, `topic::einops`, `topic::torch`, `topic::interpretability`, `topic::arrays`, `topic::indexing`, `topic::tensor-creation`, `topic::linear-algebra`, `topic::debugging`, `topic::devices`, `topic::linear-layer`, `topic::loss`, `topic::convolution`, `topic::pooling`, `topic::batch-norm`, `topic::modules`, `topic::learning`, `topic::ideonomy`, `topic::lean`, `topic::proof`, `topic::shaders`
+- `topic::tai`, `topic::alignment-definitions`, `topic::multi-agent`, `topic::inner-outer-alignment`, `topic::evals`, `topic::spec-gaming`, `topic::data-filtering`, `topic::rlhf`, `topic::scalable-oversight`, `topic::governance`, `topic::misalignment`, `topic::situational-awareness`, `topic::einops`, `topic::torch`, `topic::interpretability`, `topic::arrays`, `topic::indexing`, `topic::tensor-creation`, `topic::linear-algebra`, `topic::debugging`, `topic::devices`, `topic::linear-layer`, `topic::loss`, `topic::convolution`, `topic::pooling`, `topic::batch-norm`, `topic::modules`, `topic::learning`, `topic::ideonomy`, `topic::lean`, `topic::proof`, `topic::shaders`, `topic::nes`
 
 ## Exec cards (`exec-python-v1`)
 

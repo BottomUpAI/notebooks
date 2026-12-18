@@ -199,7 +199,7 @@ def collect(root: Path, dsa_anki: Counter | None, nb_anki: Counter | None,
         "DSA": lambda d: dsa_rows(dsa_coverage.notebooks([d]), dsa_anki),
         "ML": lambda d: check_rows("ML", d, True, nb_anki, elsewhere=elsewhere(root)),
         "Shaders": lambda d: check_rows("Shaders", d, True, nb_anki),
-        "NES": lambda d: check_rows("NES", d, False, nb_anki),
+        "NES": lambda d: check_rows("NES", d, True, nb_anki),   # one-line code cards since Dec 18, 2026
         "Lean": lambda d: check_rows("Lean", d, False, nb_anki) + lean_rows(d, lean_anki),
         "Atproto": lambda d: check_rows("Atproto", d, False, nb_anki),   # owes no cards until there's a TS card kind
         "Rust": lambda d: check_rows("Rust", d, True, nb_anki),

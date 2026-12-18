@@ -1,0 +1,230 @@
+[
+ {
+  "front": "`height`: Mario's height on six frames, in pixels; `w`, `b`: the weight and bias of a neuron with one input. The neuron's guess for every frame, as True/False (True: in the air).",
+  "setup": "import numpy as np\nheight = np.array([32, 51, 103, 80, 26, 32])\nair = np.array([False, True, True, False, True, False])\nw, b = 1.0, -32.0",
+  "answer": "w * height + b > 0",
+  "alts": [
+   "height * w + b > 0"
+  ],
+  "compare": "",
+  "notes": "A neuron adds the weighted input and the bias and says yes when the total is above zero. A total of exactly 0 is a no: frame one, height 32, gives 0 here.",
+  "nb": "nes/01",
+  "source": "nes/01-one-neuron, *NES 1: one neuron draws a line*, Bottom-Up Labs notebooks",
+  "tags": [
+   "topic::nes",
+   "topic::linear-layer",
+   "src::notebook::nes-01",
+   "ex::neuron"
+  ],
+  "variants": [
+   {
+    "front": "`height`: Mario's height on six frames, in pixels; `w`, `b`: the weight and bias of a neuron with one input. The neuron's guess for every frame, as True/False.",
+    "setup": "import numpy as np\nheight = np.array([32, 51, 103, 80, 26, 32])\nair = np.array([False, True, True, False, True, False])\nw, b = -1.0, 32.0",
+    "answer": "w * height + b > 0",
+    "alts": [],
+    "compare": ""
+   },
+   {
+    "front": "`height`: Mario's height on six frames, in pixels; `w`, `b`: the weight and bias of a neuron with one input. The neuron's guess for every frame, as True/False.",
+    "setup": "import numpy as np\nheight = np.array([32, 51, 103, 80, 26, 32])\nair = np.array([False, True, True, False, True, False])\nw, b = 0.5, -40.0",
+    "answer": "w * height + b > 0",
+    "alts": [],
+    "compare": ""
+   }
+  ]
+ },
+ {
+  "front": "`w`, `b`: a neuron with one input and a positive weight. The cut it makes: the height above which it says yes.",
+  "setup": "w, b = 2.0, -64.0",
+  "answer": "-b / w",
+  "alts": [],
+  "compare": "allclose",
+  "notes": "w × height + b > 0 is height > −b ÷ w when w is positive. With a negative weight the inequality flips and the yes side is below the cut.",
+  "nb": "nes/01",
+  "source": "nes/01-one-neuron, *NES 1: one neuron draws a line*, Bottom-Up Labs notebooks",
+  "tags": [
+   "topic::nes",
+   "topic::linear-layer",
+   "src::notebook::nes-01",
+   "ex::neuron"
+  ],
+  "variants": [
+   {
+    "front": "`w`, `b`: a neuron with one input and a positive weight. The cut it makes: the height above which it says yes.",
+    "setup": "w, b = 0.5, -20.0",
+    "answer": "-b / w",
+    "alts": [],
+    "compare": "allclose"
+   }
+  ]
+ },
+ {
+  "front": "`guess`, `answer`: True/False arrays, one entry per frame. The share of frames where the guess is right.",
+  "setup": "import numpy as np\nguess = np.array([False, True, True, True, False, False])\nanswer = np.array([False, True, True, False, True, False])",
+  "answer": "(guess == answer).mean()",
+  "alts": [
+   "np.mean(guess == answer)"
+  ],
+  "compare": "allclose",
+  "notes": "`guess == answer` is True where they match, and the mean of a True/False array is the share that are True.",
+  "nb": "nes/01",
+  "source": "nes/01-one-neuron, *NES 1: one neuron draws a line*, Bottom-Up Labs notebooks",
+  "tags": [
+   "topic::nes",
+   "topic::linear-layer",
+   "src::notebook::nes-01",
+   "ex::best-cut"
+  ],
+  "variants": [
+   {
+    "front": "`guess`, `answer`: True/False arrays, one entry per frame. The share of frames where the guess is right.",
+    "setup": "import numpy as np\nrng = np.random.default_rng(1)\nguess = rng.random(40) < 0.5\nanswer = rng.random(40) < 0.5",
+    "answer": "(guess == answer).mean()",
+    "alts": [],
+    "compare": "allclose"
+   }
+  ]
+ },
+ {
+  "front": "`height`, `air`: heights and the answer key for six frames; `cuts`: every cut from 0 to 255. A cut guesses \"in the air\" where `height > cut`. The cut that gets the most frames right (the first, if several tie).",
+  "setup": "import numpy as np\nheight = np.array([32, 51, 103, 80, 26, 32])\nair = np.array([False, True, True, False, True, False])\ncuts = np.arange(256)",
+  "answer": "cuts[((height[:, None] > cuts[None, :]) == air[:, None]).mean(axis=0).argmax()]",
+  "alts": [
+   "cuts[np.argmax([((height > c) == air).mean() for c in cuts])]"
+  ],
+  "compare": "",
+  "notes": "One row per frame and one column per cut: the mean down each column is each cut's accuracy, and `argmax` picks the best column. Here cuts 32 to 50 all get 4 of 6, and the first is 32.",
+  "nb": "nes/01",
+  "source": "nes/01-one-neuron, *NES 1: one neuron draws a line*, Bottom-Up Labs notebooks",
+  "tags": [
+   "topic::nes",
+   "topic::linear-layer",
+   "src::notebook::nes-01",
+   "ex::best-cut"
+  ],
+  "variants": [
+   {
+    "front": "`height`, `air`: heights and the answer key for six frames; `cuts`: every cut from 0 to 255. A cut guesses \"in the air\" where `height > cut`. The cut that gets the most frames right (the first, if several tie).",
+    "setup": "import numpy as np\nheight = np.array([10, 40, 45, 70, 90, 30])\nair = np.array([False, False, True, True, True, False])\ncuts = np.arange(256)",
+    "answer": "cuts[((height[:, None] > cuts[None, :]) == air[:, None]).mean(axis=0).argmax()]",
+    "alts": [],
+    "compare": ""
+   },
+   {
+    "front": "`height`, `air`: heights and the answer key for six frames; `cuts`: three cuts to try. A cut guesses \"in the air\" where `height > cut`. The cut that gets the most frames right.",
+    "setup": "import numpy as np\nheight = np.array([32, 51, 103, 80, 26, 32])\nair = np.array([False, True, True, False, True, False])\ncuts = np.array([20, 32, 60])",
+    "answer": "cuts[((height[:, None] > cuts[None, :]) == air[:, None]).mean(axis=0).argmax()]",
+    "alts": [],
+    "compare": ""
+   }
+  ]
+ },
+ {
+  "front": "`guess`, `air`: a neuron's guesses and the answer key, True for in the air, one entry per frame. How many frames the neuron says \"in the air\" while Mario is on the ground.",
+  "setup": "import numpy as np\nrng = np.random.default_rng(0)\nguess = rng.random(40) < 0.5\nair = rng.random(40) < 0.5",
+  "answer": "(guess & ~air).sum()",
+  "alts": [
+   "np.sum(guess & ~air)",
+   "((guess == True) & (air == False)).sum()"
+  ],
+  "compare": "",
+  "notes": "`&` is \"and\" and `~` is \"not\", entry by entry, so `guess & ~air` is True on exactly those mistakes, and the sum counts them.",
+  "nb": "nes/01",
+  "source": "nes/01-one-neuron, *NES 1: one neuron draws a line*, Bottom-Up Labs notebooks",
+  "tags": [
+   "topic::nes",
+   "topic::linear-layer",
+   "src::notebook::nes-01",
+   "ex::false-air-count"
+  ],
+  "variants": [
+   {
+    "front": "`guess`, `air`: a neuron's guesses and the answer key, True for in the air, one entry per frame. How many frames the neuron says \"on the ground\" while Mario is in the air.",
+    "setup": "import numpy as np\nrng = np.random.default_rng(2)\nguess = rng.random(40) < 0.5\nair = rng.random(40) < 0.5",
+    "answer": "(~guess & air).sum()",
+    "alts": [],
+    "compare": ""
+   }
+  ]
+ },
+ {
+  "front": "`x`: one row per frame, depth in `x[:, 0]` and falling speed in `x[:, 1]`; `w1`, `w2`, `b`: the weights and bias of a neuron with two inputs. Its guess for every frame, as True/False (True: lands soon).",
+  "setup": "import numpy as np\nx = np.array([[141, -3], [105, 0], [114, 2], [144, 4], [165, 4]])\nw1, w2, b = 1.0, 5.0, -152.0",
+  "answer": "w1 * x[:, 0] + w2 * x[:, 1] + b > 0",
+  "alts": [
+   "x @ np.array([w1, w2]) + b > 0"
+  ],
+  "compare": "",
+  "notes": "Each input gets its own weight; the neuron still adds the bias and says yes above zero. Return the comparison, not the total.",
+  "nb": "nes/01",
+  "source": "nes/01-one-neuron, *NES 1: one neuron draws a line*, Bottom-Up Labs notebooks",
+  "tags": [
+   "topic::nes",
+   "topic::linear-layer",
+   "src::notebook::nes-01",
+   "ex::neuron2"
+  ],
+  "variants": [
+   {
+    "front": "`x`: one row per frame, depth in `x[:, 0]` and falling speed in `x[:, 1]`; `w1`, `w2`, `b`: the weights and bias of a neuron with two inputs. Its guess for every frame, as True/False.",
+    "setup": "import numpy as np\nx = np.array([[141, -3], [105, 0], [114, 2], [144, 4], [165, 4]])\nw1, w2, b = 0.2, 1.0, -30.4",
+    "answer": "w1 * x[:, 0] + w2 * x[:, 1] + b > 0",
+    "alts": [],
+    "compare": ""
+   }
+  ]
+ },
+ {
+  "front": "`angle`: a direction, in radians. The pair of weights `(w1, w2)` at that angle, as an array.",
+  "setup": "import numpy as np\nangle = np.radians(30)",
+  "answer": "np.array([np.cos(angle), np.sin(angle)])",
+  "alts": [],
+  "compare": "allclose",
+  "notes": "The direction at angle θ is (cos θ, sin θ): at 0 all the weight is on the first input, at 90° all of it on the second.",
+  "nb": "nes/01",
+  "source": "nes/01-one-neuron, *NES 1: one neuron draws a line*, Bottom-Up Labs notebooks",
+  "tags": [
+   "topic::nes",
+   "topic::linear-layer",
+   "src::notebook::nes-01",
+   "ex::line-by-hand"
+  ],
+  "variants": [
+   {
+    "front": "`angle`: a direction, in radians. The pair of weights `(w1, w2)` at that angle, as an array.",
+    "setup": "import numpy as np\nangle = np.radians(60)",
+    "answer": "np.array([np.cos(angle), np.sin(angle)])",
+    "alts": [],
+    "compare": "allclose"
+   }
+  ]
+ },
+ {
+  "front": "`x`: one row per frame, depth in `x[:, 0]` and falling speed in `x[:, 1]`; `w`: an array of two weights. Every frame's weighted sum, w₁ × depth + w₂ × speed, as one array.",
+  "setup": "import numpy as np\nx = np.array([[141, -3], [105, 0], [114, 2], [144, 4], [165, 4]])\nw = np.array([1, 5])",
+  "answer": "x @ w",
+  "alts": [
+   "(x * w).sum(axis=1)",
+   "w[0] * x[:, 0] + w[1] * x[:, 1]"
+  ],
+  "compare": "",
+  "notes": "`x @ w` multiplies each row by the weights and adds across, which is the weighted sum of every row at once.",
+  "nb": "nes/01",
+  "source": "nes/01-one-neuron, *NES 1: one neuron draws a line*, Bottom-Up Labs notebooks",
+  "tags": [
+   "topic::nes",
+   "topic::linear-layer",
+   "src::notebook::nes-01",
+   "ex::line-by-hand"
+  ],
+  "variants": [
+   {
+    "front": "`x`: one row per frame, depth in `x[:, 0]` and falling speed in `x[:, 1]`; `w`: an array of two weights. Every frame's weighted sum, as one array.",
+    "setup": "import numpy as np\nx = np.array([[141, -3], [105, 0], [114, 2], [144, 4], [165, 4]])\nw = np.array([np.cos(0.5), np.sin(0.5)])",
+    "answer": "x @ w",
+    "alts": [],
+    "compare": "allclose"
+   }
+  ]
+ }
+]

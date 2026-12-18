@@ -225,7 +225,7 @@ def test_collect_reads_every_family(tmp_path):
     root = tree(tmp_path)
     rows, problems = tracker.collect(root, Counter(), Counter(), Counter({"tutorial": 2, "addition": 1}))
     assert problems == []
-    assert [(r.family, r.owed) for r in rows] == [("ML", True), ("Shaders", True), ("NES", False), ("Lean", False)]
+    assert [(r.family, r.owed) for r in rows] == [("ML", True), ("Shaders", True), ("NES", True), ("Lean", False)]
     assert rows[1].cards == "owed: none drafted"
 
 
