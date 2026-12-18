@@ -429,7 +429,7 @@ def product_except_self(xs):
     ),
     "two-max": Exercise(
         spec={"sig": "others_max_lean(xs: list[int]) -> list[int]", "where": ["2 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
-        rating=3,
+        rating=4,
         section=S4,
         prompt="Write `others_max_lean(xs)`: the same result as `others_max`, with one output list and one carried value. `max(a, b)` on two numbers is fine.",
         how="One thing changes from `product_except_self`: the operation, and with it what stands for an empty side. First, one line for what `out[i]` holds between the two loops and one for the carried value.",
@@ -464,7 +464,7 @@ def others_max_lean(xs):
     ),
     "two-diff": Exercise(
         spec={"sig": "left_minus_right(xs: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
-        rating=3,
+        rating=4,
         section=S4,
         prompt="Write `left_minus_right(xs)`: a new list in which item `i` is the sum of the items before `xs[i]` minus the sum of the items after it. `[10, 4, 8, 3]` gives `[-15, -1, 11, 22]`. One output list, one carried value.",
         how="One thing changes: the two sides aren't combined with the operation that built them. First, one line for what `out[i]` holds between the two loops and one for the carried value.",

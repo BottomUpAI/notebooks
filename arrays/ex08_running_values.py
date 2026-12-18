@@ -12,9 +12,9 @@ TITLE = "Arrays 8: running values"
 INTRO = """\
 Three kinds of state carried across a list. A running sum is the total so far. A running max or min is the best so far. A prefix-sum list keeps every running sum, so that any range sum becomes one subtraction.
 
-The meaning line says what the carried value covers: which items, and whether the current one is in yet. Write the meaning line and the three answers (start, step, exit) as comments before the code.
+**Before the code, say what each thing holds.** One comment line for each list, carried value or index your solution keeps: what it holds, which items it covers (is the current one in yet?), and its starting value. Write them in your own words and your own convention. The Reference shows one convention, not the only one. A line that would only repeat the code doesn't belong.
 
-Write each answer in its `%%try` cell and run it: ✅ means the checks passed, and the closed **Reference** below holds the loop form (and a Pythonic one where it fits). When a check fails, go back to your meaning line, not the symptom."""
+Write each answer in its `%%try` cell and run it: ✅ means the checks passed, and the closed **Reference** below holds the loop form (and a Pythonic one where it fits). When a check fails, go back to those lines before you touch an index: either a line is wrong, or the code doesn't do what the line says."""
 
 S1, S2, S3 = ("1. Running sums", "2. Running max and min", "3. Prefix sums")
 
@@ -23,22 +23,18 @@ SECTIONS = {
 A running sum is carried state with a meaning you can check: after reading `xs[:i]`, the total is `sum(xs[:i])`. In 02 and 04 you carried a total to the end, or wrote it back in place. Here the totals along the way are the answer.
 
 ```python
+# t   = sum of the items read so far, the current one included; 0 before any
+# out = every total so far, one per item read; empty before any
 def running_sums(xs):
     out = []
     t = 0
-    for x in xs:          # meaning: t is the sum of the items read so far, and out holds every total up to here
+    for x in xs:
         t += x
         out.append(t)
     return out
 ```
 
-The three questions:
-
-1. **Start.** Nothing has been read, so `t` is 0 and `out` is empty.
-2. **Step.** Adding `x` makes `t` the sum through `x`, and that total is appended.
-3. **Exit.** Everything has been read, so `out` holds one total per item.
-
-Two things to pin down every time, because the reps change both. Does the total include the current item yet, or only the ones before it? And is the answer a count of items or an index? Those differ by one, and the meaning line is where you decide.""",
+Two things to pin down every time, because the reps change both. Does the total include the current item yet, or only the ones before it? And is the answer a count of items or an index? Those differ by one, and the line for the total is where you decide.""",
     S2: """\
 A running max or min is carried state too: after reading `xs[:i]`, `best` is the largest of them. What decides the code is what `best` is before anything has been read.
 
@@ -47,17 +43,13 @@ There are two honest starts. Start from the first item and loop from 1, which ne
 ```python
 def argmax(xs):           # xs is not empty
     best = 0
-    for i in range(1, len(xs)):   # meaning: best is the index of the first largest item in xs[:i]
+    for i in range(1, len(xs)):   # best = index of the first largest item in xs[:i]; 0 when i is 1
         if xs[i] > xs[best]:
             best = i
     return best
 ```
 
-The three questions:
-
-1. **Start.** `i = 1`: `xs[:1]` is one item, and index 0 is its largest.
-2. **Step.** `xs[i]` replaces `best` only if it's strictly larger, so a tie keeps the earlier one.
-3. **Exit.** `i == len(xs)`, so `best` is the first largest of the whole list.
+`xs[i]` replaces `best` only if it's strictly larger, so a tie keeps the earlier one, and when the loop ends `best` covers the whole list.
 
 Carrying the index instead of the value loses nothing, since `xs[best]` is the value. The strict `>` is a decision, not a detail: `>=` would return the last largest instead.""",
     S3: """\
@@ -67,16 +59,12 @@ A prefix-sum list answers any range sum with one subtraction. `prefix[i]` is the
 def prefix_sums(xs):
     n = len(xs)
     prefix = [0] * (n + 1)
-    for i in range(n):    # meaning: for every j <= i, prefix[j] is the sum of xs[:j]
+    for i in range(n):    # prefix[j] = sum of xs[:j], for j from 0 to n; so prefix[0] = 0
         prefix[i + 1] = prefix[i] + xs[i]
     return prefix
 ```
 
-The three questions:
-
-1. **Start.** `i = 0`: only `prefix[0]` is covered, and the sum of no items is 0.
-2. **Step.** `xs[:i + 1]` is `xs[:i]` plus `xs[i]`, so its sum is `prefix[i] + xs[i]`.
-3. **Exit.** `i == n`, so every slot from 0 to `n` holds its sum.
+`xs[:i + 1]` is `xs[:i]` plus `xs[i]`, so `prefix[i + 1]` is `prefix[i] + xs[i]`.
 
 The extra slot is what keeps the arithmetic clean. The sum of `xs[lo:hi]` is everything before `hi` minus everything before `lo`: `prefix[hi] - prefix[lo]`, with no `+ 1` or `- 1` anywhere. It's 03's half-open range again: `prefix` is indexed by boundaries, not by items.
 
@@ -106,7 +94,7 @@ EXERCISES = {
         rating=2,
         section=S1,
         prompt="Write `running_sums(xs)`: a new list whose item `i` is the sum of `xs[0]` through `xs[i]`. `[1, 2, 3]` gives `[1, 3, 6]`.",
-        how="Use the loop above. Meaning line and three answers first.",
+        how="Use the loop above. First, one line for each thing you keep: what it holds and its starting value.",
         setup="",
         tests=f"""assert running_sums([1, 2, 3]) == [1, 3, 6]
 
@@ -119,10 +107,8 @@ assert running_sums([]) == []
 assert unchanged(running_sums, [1, 2, 3]) == [1, 3, 6]
 
 against(running_sums, lambda xs: [sum(xs[:i + 1]) for i in range(len(xs))], {LISTS})""",
-        solution="""# meaning: t is the sum of the items read so far, and out holds every total up to here
-# start: nothing read; t is 0 and out is empty
-# step: adding x makes t the sum through x, and that total is appended
-# exit: everything read, so out holds one total per item
+        solution="""# t   = sum of the items read so far, the current one included; 0 before any
+# out = every total so far, one per item read; empty before any
 def running_sums(xs):
     out = []
     t = 0
@@ -141,7 +127,7 @@ def running_sums(xs):
         rating=2,
         section=S1,
         prompt="Write `first_reach(xs, goal)`: the smallest `k` such that the first `k` items sum to at least `goal`, or `None` if no prefix gets there. `first_reach([3, 1, 4], 4)` is `2`, and `first_reach([3, 1, 4], 0)` is `0`. The answer is a count, not an index.",
-        how="Meaning line and three answers first.",
+        how="First, one line for each thing you keep: what it holds and its starting value.",
         setup="",
         tests=f"""assert first_reach([3, 1, 4], 4) == 2
 
@@ -160,10 +146,8 @@ assert first_reach([], 1) is None
 assert first_reach([5, -4, 5], 6) == 3
 
 against(first_reach, lambda xs, goal: next((k for k in range(len(xs) + 1) if sum(xs[:k]) >= goal), None), {WITH_GOAL})""",
-        solution="""# meaning: t is the sum of xs[:k], and no prefix shorter than k reaches goal
-# start: k = 0 and t = 0, the empty prefix; nothing is shorter than it
-# step: t < goal, so k items aren't enough; adding xs[k] makes t the sum of xs[:k + 1]
-# exit: t >= goal, so k is the smallest count; or k == len(xs) with t < goal, so no prefix reaches
+        solution="""# k = how many items are in the total; 0 to start
+# t = sum of xs[:k], and no prefix shorter than k reaches goal; 0 to start
 def first_reach(xs, goal):
     t = 0
     k = 0
@@ -184,7 +168,7 @@ def first_reach(xs, goal):
         rating=3,
         section=S1,
         prompt="Write `balance_point(xs)`: the first index `i` where the items before `i` and the items after `i` have the same sum, or `None`. `balance_point([2, 1, 5, 3])` is `2`, with 2 + 1 on the left and 3 on the right. Either side can be empty, and an empty side sums to 0. One pass after a `sum(xs)`.",
-        how="Meaning line and three answers first.",
+        how="First, one line for each thing you keep: what it holds and its starting value.",
         setup="",
         tests=f"""assert balance_point([2, 1, 5, 3]) == 2
 
@@ -203,10 +187,8 @@ assert balance_point([]) is None
 assert unchanged(balance_point, [1, 9, 1]) == 1
 
 against(balance_point, lambda xs: next((i for i in range(len(xs)) if sum(xs[:i]) == sum(xs[i + 1:])), None), {LISTS})""",
-        solution="""# meaning: left is the sum of xs[:i], and no index before i balances
-# start: i = 0; left is 0, the sum of nothing, and no index is before 0
-# step: the right side is total - left - xs[i]; if it differs from left, i doesn't balance, and xs[i] joins left
-# exit: a return at the first i that balances; or every index was tried, so None
+        solution="""# left  = sum of xs[:i], the items before i (xs[i] not in yet); 0 at i = 0
+# right = total - left - xs[i], the items after i
 def balance_point(xs):
     total = sum(xs)
     left = 0
@@ -223,7 +205,7 @@ def balance_point(xs):
         rating=2,
         section=S2,
         prompt="Write `argmax(xs)`: the index of the largest item of `xs`, the first one on a tie. No `max()` and no `.index()`.",
-        how="Use the loop above. Meaning line and three answers first.",
+        how="Use the loop above. First, one line for each thing you keep: what it holds and its starting value.",
         setup="",
         tests=f"""assert argmax([1, 3, 2]) == 1
 
@@ -238,10 +220,7 @@ assert argmax([7]) == 0
 assert unchanged(argmax, [1, 3, 2]) == 1
 
 against(argmax, lambda xs: xs.index(max(xs)), {NONEMPTY})""",
-        solution="""# meaning: best is the index of the first largest item in xs[:i]
-# start: i = 1; xs[:1] is one item, and index 0 is its largest
-# step: xs[i] replaces best only if it's strictly larger, so a tie keeps the earlier one
-# exit: i == len(xs), so best is the first largest of the whole list
+        solution="""# best = index of the first largest item in xs[:i]; 0 when i is 1
 def argmax(xs):
     best = 0
     for i in range(1, len(xs)):
@@ -257,7 +236,7 @@ def argmax(xs):
         rating=2,
         section=S2,
         prompt="Write `records(xs)`: how many items are strictly larger than everything before them. The first item always counts, and an empty list has none: `records([3, 1, 4, 4, 5])` is `3`.",
-        how="One thing changes: the start, chosen so the first item needs no special case. Meaning line and three answers first.",
+        how="One thing changes: the start, chosen so the first item needs no special case. First, one line for each thing you keep: what it holds and its starting value.",
         setup="",
         tests=f"""assert records([3, 1, 4, 4, 5]) == 3
 
@@ -272,10 +251,8 @@ assert records([2, 2, 2]) == 1
 assert records([]) == 0
 
 against(records, lambda xs: sum(all(x > y for y in xs[:i]) for i, x in enumerate(xs)), {LISTS})""",
-        solution="""# meaning: best is the largest item read so far (-inf if none), and n counts the records among them
-# start: nothing read; best is -inf, which loses to everything, and n is 0
-# step: x is a record exactly when it beats best; then it becomes best and n goes up
-# exit: everything read, so n is the answer
+        solution="""# best = largest item read so far; -inf before any, so it loses to everything
+# n    = how many records among the items read so far; 0 before any
 def records(xs):
     best = float("-inf")
     n = 0
@@ -291,7 +268,7 @@ def records(xs):
         rating=2,
         section=S2,
         prompt="Write `smallest_or(xs, default)`: the smallest item of `xs`, or `default` when `xs` is empty. No `min()`.",
-        how="One thing changes: the caller must never get the start value back, so decide how the code knows nothing was read. Meaning line and three answers first.",
+        how="One thing changes: the caller must never get the start value back, so decide how the code knows nothing was read. First, one line for each thing you keep: what it holds and its starting value.",
         setup="",
         tests=f"""assert smallest_or([3, 1, 2], 0) == 1
 
@@ -308,10 +285,7 @@ assert smallest_or([float("inf")], 0) == float("inf")
 assert unchanged(smallest_or, [3, 1, 2], 0) == 1
 
 against(smallest_or, lambda xs, default: min(xs, default=default), {WITH_DEFAULT})""",
-        solution="""# meaning: best is the smallest item read so far, or None if nothing has been read
-# start: nothing read, so best is None
-# step: x becomes best if it's the first item or smaller than best
-# exit: everything read; best is None only for an empty list, and then the answer is default
+        solution="""# best = smallest item read so far; None before any, so it is None at the end only for an empty list
 def smallest_or(xs, default):
     best = None
     for x in xs:
@@ -327,7 +301,7 @@ def smallest_or(xs, default):
         rating=3,
         section=S2,
         prompt="`prices` holds one price per day. Write `max_rise(prices)`: the largest `prices[j] - prices[i]` with `i < j` (buy, then sell later), or `0` if no pair rises. `max_rise([7, 1, 5, 3, 6])` is `5`.",
-        how="Two values are carried now, so write a meaning line for each, then the three answers.",
+        how="Two values are carried now. First, one line for each: what it holds and its starting value.",
         setup="",
         tests=f"""assert max_rise([7, 1, 5, 3, 6]) == 5
 
@@ -346,11 +320,8 @@ assert max_rise([]) == 0
 assert unchanged(max_rise, [1, 5, 2]) == 4
 
 against(max_rise, lambda ps: max([ps[j] - ps[i] for i in range(len(ps)) for j in range(i + 1, len(ps))] + [0]), {LISTS})""",
-        solution="""# meaning (low): low is the smallest price read so far (inf if none)
-# meaning (best): best is the largest rise between two prices read so far, or 0
-# start: nothing read; low is inf and best is 0
-# step: the best sale that ends today buys at low, so compare p - low with best; then p may become low
-# exit: everything read, so best is the answer
+        solution="""# low  = smallest price read before today; inf before any
+# best = largest rise from an earlier price to a later one, among the prices read so far; 0 before any
 def max_rise(prices):
     low = float("inf")
     best = 0
@@ -368,7 +339,7 @@ def max_rise(prices):
         rating=2,
         section=S3,
         prompt="Write `prefix_sums(xs)`: a list `prefix` of length `len(xs) + 1` in which `prefix[i]` is the sum of `xs[:i]`. `[3, 1, 4]` gives `[0, 3, 4, 8]`.",
-        how="Use the loop above. Meaning line and three answers first.",
+        how="Use the loop above. First, one line for each thing you keep: what it holds and its starting value.",
         setup="",
         tests=f"""assert prefix_sums([3, 1, 4]) == [0, 3, 4, 8]
 
@@ -381,10 +352,7 @@ assert prefix_sums([]) == [0]
 assert unchanged(prefix_sums, [3, 1, 4]) == [0, 3, 4, 8]
 
 against(prefix_sums, lambda xs: [sum(xs[:i]) for i in range(len(xs) + 1)], {LISTS})""",
-        solution="""# meaning: for every j <= i, prefix[j] is the sum of xs[:j]
-# start: i = 0; only prefix[0] is covered, and the sum of no items is 0
-# step: xs[:i + 1] is xs[:i] plus xs[i], so prefix[i + 1] = prefix[i] + xs[i]
-# exit: i == n, so every slot from 0 to n holds its sum
+        solution="""# prefix[j] = sum of xs[:j], for j from 0 to n      so prefix[0] = 0, and there are n + 1 slots
 def prefix_sums(xs):
     n = len(xs)
     prefix = [0] * (n + 1)
@@ -460,7 +428,7 @@ def closed_span_sum(prefix, lo, hi):
         section=S3,
         requires=("pfx-build",),
         prompt="Write `best_window(xs, k)`: the largest sum of `k` items in a row. `best_window([1, 5, 2, 6, 1], 2)` is `8`.",
-        how="Build the prefix sums once, and then each window is one subtraction; a window can start at any `lo` that leaves room for `k` items. Meaning line and three answers first, and say what the last `lo` is and why.",
+        how="Build the prefix sums once, and then each window is one subtraction; a window can start at any `lo` that leaves room for `k` items. First, one line for each thing you keep: what it holds and its starting value. Say what the last `lo` is and why.",
         setup="",
         tests=f"""assert best_window([1, 5, 2, 6, 1], 2) == 8
 
@@ -479,10 +447,8 @@ assert best_window([10, 1, 1], 2) == 11
 assert unchanged(best_window, [1, 5, 2], 2) == 7
 
 against(best_window, lambda xs, k: max(sum(xs[lo:lo + k]) for lo in range(len(xs) - k + 1)), {WINDOWS})""",
-        solution="""# meaning: best is the largest sum among the windows that start before lo
-# start: lo = 1, and best is the window at 0, which exists because k <= n
-# step: the window at lo is xs[lo:lo + k], and its sum is prefix[lo + k] - prefix[lo]
-# exit: lo == n - k + 1; the last window starts at n - k, because lo + k can be at most n
+        solution="""# window at lo = xs[lo:lo + k], sum prefix[lo + k] - prefix[lo]; lo runs from 0 to n - k, since lo + k <= n
+# best         = largest sum among the windows that start before lo; the window at 0 to start
 def best_window(xs, k):
     prefix = prefix_sums(xs)
     n = len(xs)

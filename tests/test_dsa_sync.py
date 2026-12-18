@@ -289,3 +289,18 @@ def test_reset_puts_every_answer_cell_back_to_blank_and_clears_outputs(tmp_nb):
     assert [c.source for c in after] == fresh
     assert all(not c.get("outputs") and c.get("execution_count") is None for c in after if c.cell_type == "code")
     assert dsa_sync.sync(tmp_nb) == []                       # and it is exactly what the module asks for
+
+
+HEADED = MODULE.replace(
+    'prompt="Write `a()`.", section="First atom", contract="`a()`: always 1"',
+    'prompt="### 1. The a\\n\\nWrite `a()`.", section="First atom", contract="`a()`: always 1", rating=3, '
+    'spec={"sig": "a() -> int", "where": []}')
+
+
+def test_a_prompt_heading_stays_above_the_rating_and_given_block(tmp_nb):
+    (tmp_nb.parent / "ex01_fixture.py").write_text(HEADED)
+    dsa_sync.sync(tmp_nb)
+    a = _prompts(tmp_nb)["a"]
+    assert a.startswith("### 1. The a\n\n*Rating 3"), a
+    assert a.index("a() -> int") < a.index("Write `a()`.")
+    assert a.count("### 1. The a") == 1

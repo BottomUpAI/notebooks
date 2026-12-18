@@ -210,7 +210,7 @@ def chunk(xs, k):
     return out""",
         pythonic="""def chunk(xs, k):
     return [xs[lo:lo + k] for lo in range(0, len(xs), k)]""",
-        notes="`row = []` makes a new list. `row.clear()` would empty the list that's already inside out, because out holds the list itself, not a copy. The Pythonic form is 05's block starts, `range(0, n, k)`, with a slice for each.",
+        notes="`row = []` makes a new list. `row.clear()` would empty the list that's already inside out, because out holds the list itself, not a copy. The Pythonic form is 03's `chunks`, `range(0, n, k)`, with a slice for each.",
     ),
     "app-merge": Exercise(
         spec={"sig": "merge(xs: list[int], ys: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "xs[i] <= xs[i + 1]", "0 <= len(ys) <= 10", "-10 <= ys[i] <= 10", "ys[i] <= ys[i + 1]"]},

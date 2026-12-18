@@ -89,7 +89,7 @@ def rotate(xs, k):
     reverse_part(xs, k, n)
 ```
 
-We expect `[1, 2, 3, 4, 5]` with `k = 2` to give `[4, 5, 1, 2, 3]`, the same list 04's `rotated` builds, and it does. Each reversal swaps about half its stretch, so the three together make about `n` swaps whatever `k` is.
+The result is the list 04's `rotated` builds: the old last `k` items, then the old first `n - k`, each block in its original order, as the comment lines above say. Each reversal swaps about half its stretch, so the three together make about `n` swaps whatever `k` is.
 
 **Watch out!** `k %= n` comes after the empty check. With `n = 0` there is nothing to wrap around, and `k % 0` raises `ZeroDivisionError`.
 
@@ -452,7 +452,7 @@ def rotate(xs, k):
     ),
     "rot-left": Exercise(
         spec={"sig": "rotate_left(xs: list[int], k: int) -> None", "where": ["0 <= len(xs) <= 10", "0 <= xs[i] <= 10", "-20 <= k <= 20"], "in_place": ["xs"]},
-        rating=3,
+        rating=4,
         section=S3,
         prompt="Write `rotate_left(xs, k)`: in place and with no second list, move the item at index `i` to index `(i - k) % n`. `[1, 2, 3, 4, 5]` with `k = 2` becomes `[3, 4, 5, 1, 2]`. No call to `rotate`.",
         how="Three calls to your `reverse_part`. One thing changes: the direction, so the block that moves is the *first* `k` items. First, one line for `k` after wrapping and one for where the two blocks sit after the whole reversal.",
@@ -502,7 +502,7 @@ def rotate_left(xs, k):
     ),
     "rot-parts-first": Exercise(
         spec={"sig": "rotate_parts_first(xs: list[int], k: int) -> None", "where": ["0 <= len(xs) <= 10", "0 <= xs[i] <= 10", "-20 <= k <= 20"], "in_place": ["xs"]},
-        rating=3,
+        rating=4,
         section=S3,
         prompt="Write `rotate_parts_first(xs, k)`: the same result as `rotate`, with the whole reversal *last*: reverse each block where it stands, then reverse everything. Three calls to your `reverse_part`.",
         how="One thing changes: the order of the reversals, and with it where the blocks are when you split them. First, one line for `k` after wrapping and one for which two stretches the blocks are *before* anything has moved.",
