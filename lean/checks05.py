@@ -37,7 +37,7 @@ LEVELS = {
     8: Level("", "(x y : ℕ) (h1 : x = y) (h2 : x ≠ y)", "False", after="succ_inj"),
     9: Level("zero_ne_one", "", "(0 : ℕ) ≠ 1", after="zero_ne_succ"),
     10: Level("one_ne_zero", "", "(1 : ℕ) ≠ 0", after="zero_ne_one"),
-    11: Level("", "", "succ (succ 0) + succ (succ 0) ≠ succ (succ (succ (succ (succ 0))))", after="one_ne_zero"),
+    11: Level("", "", "succ (succ 0) + succ (succ 0) ≠ succ (succ (succ (succ (succ 0))))", after="one_ne_zero", world="implication"),
 }
 
 

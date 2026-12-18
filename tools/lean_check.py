@@ -84,12 +84,20 @@ def below(world: str) -> list[str]:
     return [w for w in WORLDS if w in seen]
 
 
-def playing(after: str) -> str:
-    """The world of the level played once `after` is the last lemma above it in the file."""
+def playing(after: str, world: str = "") -> str:
+    """The world of the level played once `after` is the last lemma above it in the file.
+
+    That is the world of the lemma after `after`. A level that comes after a world's last lemma
+    and still belongs to that world (an extra exercise at the end of a world) says so with
+    `world`, which may only be `after`'s own world or that next one.
+    """
     if after not in ORDER:
         raise ValueError(f"unknown lemma: {after}")
     i = ORDER.index(after)
-    return WORLD_OF[ORDER[min(i + 1, len(ORDER) - 1)]]
+    nxt = WORLD_OF[ORDER[min(i + 1, len(ORDER) - 1)]]
+    if world and world not in (WORLD_OF[after], nxt):
+        raise ValueError(f"a level after {after} is in {WORLD_OF[after]} or {nxt} world, not {world}")
+    return world or nxt
 
 
 # Never part of a game answer, wherever they appear (`rw [by simp]`).
@@ -128,9 +136,9 @@ def _lean_path() -> str:
     return os.pathsep.join(str(p) for p in libs) if any(p.parts[-5] == "mathlib" for p in libs) else ""
 
 
-def imports_for(after: str) -> list[str]:
+def imports_for(after: str, world: str = "") -> list[str]:
     """The imports the level after `after` runs with: its world's and those of the worlds below it."""
-    world = playing(after)
+    world = playing(after, world)
     return [m for w in [*below(world), world] for m in WORLD_IMPORTS.get(w, ())]
 
 
@@ -149,16 +157,16 @@ def _env(source: str) -> dict | None:
     return env
 
 
-def prelude_upto(after: str) -> str:
+def prelude_upto(after: str, world: str = "") -> str:
     """What a level sees: the header, the worlds its world stands on, and its own world through `after`.
 
     `after` is the lemma just above the level in the file. For a world's first level that is the
     last lemma of the world before it in the file, which the level sees only if its world stands
-    on that one.
+    on that one. `world` is as in `playing`.
     """
-    world = playing(after)
+    world = playing(after, world)
     header, blocks = _blocks(PRELUDE.read_text())
-    out = "".join(f"import {m}\n" for m in imports_for(after)) + header + "".join(f"-- @world {w}\n{blocks[w]}" for w in below(world))
+    out = "".join(f"import {m}\n" for m in imports_for(after, world)) + header + "".join(f"-- @world {w}\n{blocks[w]}" for w in below(world))
     if WORLD_OF[after] == world:
         own = blocks[world]
         start = own.index(f"-- @lemma {after}\n")
@@ -169,9 +177,9 @@ def prelude_upto(after: str) -> str:
     return out
 
 
-def allowed_tactics(after: str) -> set[str]:
+def allowed_tactics(after: str, world: str = "") -> set[str]:
     """Tactics unlocked on the level that comes after `after` (the one being played)."""
-    world = playing(after)
+    world = playing(after, world)
     out: set[str] = set()
     for w in [*below(world), world]:
         out |= WORLD_TACTICS[w]
@@ -266,17 +274,18 @@ def _refused_tactic(seg: str, allowed: set[str]) -> str:
     return ""
 
 
-def refused(typed: str, after: str, forbid: frozenset[str] = frozenset()) -> str:
+def refused(typed: str, after: str, forbid: frozenset[str] = frozenset(), world: str = "") -> str:
     """Why this answer isn't the game's (a tactic not unlocked yet, or a form the game doesn't use), or ''.
 
     Runs before Lean does. Each tactic must be one of the game's, in the game's shape, and a
     rewrite list may hold only lemma names (with plain arguments) and hypotheses, so nothing
     else can ride along inside one. `forbid` names tactics or lemmas that one exercise sets
-    aside, though the game has unlocked them (a lesson notebook's "without simp_add").
+    aside, though the game has unlocked them (a lesson notebook's "without simp_add"). `world`
+    is as in `playing`.
     """
-    if imports_for(after) and not _lean_path():
+    if imports_for(after, world) and not _lean_path():
         return NO_MATHLIB
-    allowed = allowed_tactics(after)
+    allowed = allowed_tactics(after, world)
     segments = _segments(typed)
     for seg in segments:
         for w in _WORD.findall(seg):
@@ -343,17 +352,17 @@ def _run(source: str) -> tuple[list[tuple[int, str, str]], str] | None:
     return msgs, "\n".join(loose).strip()
 
 
-def _statement(context: str, goal: str, after: str) -> list[str]:
-    head = prelude_upto(after).rstrip("\n").split("\n")
+def _statement(context: str, goal: str, after: str, world: str = "") -> list[str]:
+    head = prelude_upto(after, world).rstrip("\n").split("\n")
     ctx = f"{context.strip()} " if context.strip() else ""
     return head + ["", f"example {ctx}: {goal.strip()} := by"]
 
 
-def goal_text(context: str, goal: str, after: str) -> str:
+def goal_text(context: str, goal: str, after: str, world: str = "") -> str:
     """The goal as Lean prints it, hypotheses included."""
-    if imports_for(after) and not _lean_path():
+    if imports_for(after, world) and not _lean_path():
         raise ValueError(NO_MATHLIB)
-    lines = _statement(context, goal, after) + ["  trace_state", "  sorry"]
+    lines = _statement(context, goal, after, world) + ["  trace_state", "  sorry"]
     got = _run("\n".join(lines) + "\n")
     if got is None:
         raise ValueError("lean took too long")
@@ -470,17 +479,18 @@ def _run_json(source: str) -> list[dict] | None:
     return out
 
 
-def trace_proof(context: str, goal: str, typed: str, after: str, forbid: frozenset[str] = frozenset()) -> Trace:
+def trace_proof(context: str, goal: str, typed: str, after: str, forbid: frozenset[str] = frozenset(),
+                world: str = "") -> Trace:
     """check_proof, and the goals after each of his lines.
 
     A `trace_state` goes in after every line that ends a tactic (not inside a rewrite list
     that runs over several lines), in that line's own column, so it changes nothing. Lean
     stops at the first line that fails; the lines before it still report.
     """
-    why = refused(typed, after, forbid)
+    why = refused(typed, after, forbid, world)
     if why:
         return Trace(Result(False, why), [])
-    head = _statement(context, goal, after)
+    head = _statement(context, goal, after, world)
     source, at, lines = list(head), {}, []   # at: source line of a trace_state -> index into lines
     pending, depth = [], 0
     source.append("  trace_state")

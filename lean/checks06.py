@@ -36,8 +36,8 @@ LEVELS = {
     5: Level("", "(a b : ℕ) (h : succ a = succ b)", "a = b", after="pred_succ", forbid=frozenset({"succ_inj"})),
     6: Level("succ_ne_zero", "(a : ℕ)", "succ a ≠ 0", after="is_zero_succ"),
     7: Level("succ_ne_succ", "(m n : ℕ) (h : m ≠ n)", "succ m ≠ succ n", after="succ_ne_zero"),
-    8: Level("", "", "(20 : ℕ) + 20 = 40", after="succ_ne_succ"),
-    9: Level("", "", "(2 : ℕ) + 2 ≠ 5", after="succ_ne_succ"),
+    8: Level("", "", "(20 : ℕ) + 20 = 40", after="succ_ne_succ", world="algorithm"),
+    9: Level("", "", "(2 : ℕ) + 2 ≠ 5", after="succ_ne_succ", world="algorithm"),
 }
 
 

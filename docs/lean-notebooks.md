@@ -25,7 +25,7 @@ The idea: each world of the [Natural Number Game](https://adam.math.hhu.de/#/g/l
 ## Open questions
 
 1. **`succ_inj` and `zero_ne_succ`** are proved in `NNG.lean` in ordinary Lean and given to the player in Implication World, as the game gives them. Algorithm World (06) then has him prove both from `pred` and `is_zero`, as the game does. **Answered Dec 18:** a `Level` can set tactics or lemmas aside with `forbid=` (`lean/game.py`), checked by the same screen that refuses a locked tactic (`lean_check.refused`). 06 sets aside `simp` and `simp_add` in exercise 2, `simp_add` in exercise 3 and `succ_inj` in exercise 5.
-2. **An exercise after a world's last lemma is checked with the next world's tactics unlocked.** The checker knows a level's world from the lemma that follows it in the file. So the two exercises at the end of 01 may use `induction`, 05's last may use Algorithm World's tactics, and 06's last two may use `cases`. No reference proof needs this, and closing it means telling the checker each level's world, which changes what the card files store. Worth doing?
+2. **An exercise after a world's last lemma was checked with the next world's tactics unlocked.** The checker knew a level's world only from the lemma that follows it in the file, so the two exercises at the end of 01 could use `induction`, 05's last could use Algorithm World's tactics, and 06's last two could use `cases`. **Answered Dec 18:** a `Level` can name its world with `world=` (`lean/game.py`), passed on to `lean_check` (`playing`, `allowed_tactics`, `refused`, `trace_proof`), which accepts only the world of `after` or the next one. 01 ex 11 and 12, 05 ex 11 and 06 ex 8 and 9 set it. The card files store nothing new: a card without a world plays as before.
 3. **The hold for Lean cards is not built** (see "Cards"): with the tags written, nothing holds a new Lean card until its notebook is finished. Build it, now that every Lean card has a notebook?
 4. **The series in section 6:** which first. **Answered Dec 18** (section 6, "If only one is started"): logic, then algebra, then past the game, then Tao's *Analysis I*.
 
@@ -105,7 +105,7 @@ The later worlds' tactics are held to these forms and no others: `cases n with d
 | `cases` | the game's own tactic | a stand-in: on a number, the two goals; on "there is", "and" or "or", told apart by the hypothesis's form. The two goals of an "or" are tagged `first` and `second`. |
 | `use` | the game's own, which does not try `rfl` afterward | a stand-in that only names the number |
 | `have`, `tauto`, `contrapose!`, `apply … at` | Mathlib's | Mathlib's, the same files |
-| An exercise after a world's last lemma | the level's own world | the next world's tactics are unlocked too (open question 2) |
+| An exercise after a world's last lemma | the level's own world | the same, when its `Level` says `world=` (every such exercise in 01 to 09 does); a Lean card has no world and plays in the next one |
 | Power World, level 10 | a joke level with a pretend tactic | left out |
 
 **The game's own package** was not built, and is no longer needed: the plain prelude plus single Mathlib tactic files does what the worlds so far need. Earlier findings stand: the game's `Rfl.lean` compiles in plain Lean, and `Rw.lean` does once one unused Mathlib import is removed.
@@ -306,6 +306,8 @@ The check is "run it and compare", which `tools/lesson.py` already does.
 ### If only one is started
 
 Order decided Dec 18: logic (series 1), then algebra (series 3, moved ahead of combinators), then past the game (series 4), then Tao's *Analysis I* with his Lean companion. Combinators, sets and Curry–Howard come after.
+
+**Tao's *Analysis I*.** Needs: a decision on its form, before it is scheduled. His Lean companion is a Lake project of its own, pinned to its own Lean and Mathlib, which this checker does not share (it runs Lean 4.36.0 and the Mathlib NNG4 pins); its versions were not checked here. Either it is worked as a side project, like `lean/zero-to-qed/`, in its own checkout, with no notebooks and no cards; or chosen sections become checked notebooks, which needs a second Mathlib at the companion's versions, a prelude cut from its files, and a checker that does not hold him to the game's tactic shapes. The first costs nothing to start; the second is weeks of checker work. Recommendation: the first, and notebooks only for the parts where a worked instance before the exercise would help.
 
 Series 1 (logic). It is the most valuable, and with the game finished most of its tactics exist: `intro`, `apply`, `exact`, `cases`, `left`, `right`, `use`, `have`. It still needs `constructor`, `specialize` and `by_contra`, and a prelude with plain statements in place of numbers. Series 2 (combinators) and series 3 (algebra) run on the checker as it is today and need no Mathlib.
 
