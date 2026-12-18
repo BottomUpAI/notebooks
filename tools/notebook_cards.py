@@ -30,6 +30,16 @@ NOTEBOOK_KEY = re.compile(r"^([a-z0-9-]+/\d\d-[a-z0-9-]+)")
 NNG_WORLD = re.compile(r"· (.+?) World, level")
 
 
+def footer(key: str) -> str:
+    """The source footer for a card drafted from the notebook `key` (`arrays/01-traversal`): its
+    path and its title, `arrays/01-traversal, *Arrays 1: traversal*, Bottom-Up Labs notebooks`.
+    The path comes first, so `notebook_of` still finds the notebook. Only the title is read, so
+    rewording a notebook's prose never changes its cards."""
+    nb = json.loads((paths.REPO / f"{key}.ipynb").read_text())
+    title = "".join(nb["cells"][0]["source"]).split("\n")[0].removeprefix("# ").strip()
+    return f"{key}, *{title}*, Bottom-Up Labs notebooks"
+
+
 @dataclass
 class Row:
     key: str
