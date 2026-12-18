@@ -259,7 +259,9 @@ def ex6(log_uniform=...):
 @exercise(7, "sample-config")
 def ex7(sample_config=...):
     """sample_config(space, g): one value for each name, a pick from "values" or a log-uniform draw from min to max."""
-    space = {"lr": {"min": 1e-4, "max": 1e-1}, "batch_size": {"values": [32, 64, 128]}, "decay": {"min": 0.5, "max": 50.0}}
+    log = "log_uniform_values"
+    space = {"lr": {"distribution": log, "min": 1e-4, "max": 1e-1}, "batch_size": {"values": [32, 64, 128]},
+             "decay": {"distribution": log, "min": 0.5, "max": 50.0}}
     kept = {k: dict(v) for k, v in space.items()}
     g = _gen(3)
     seen = []
@@ -290,7 +292,7 @@ def ex7(sample_config=...):
         low, high = space[name]["min"], space[name]["max"]
         below = sum(c[name] < math.sqrt(low * high) for c in seen) / len(seen)
         if below < 0.4 or below > 0.6:
-            return f"{name} is not spread evenly in logs: {below:.0%} of the draws fall in the lower half. Use log_uniform for a min and max."
+            return f"{name} is not spread evenly in logs: {below:.0%} of the draws fall in the lower half. A 'log_uniform_values' setting is drawn with your log_uniform, not uniformly between min and max."
     if len({c["lr"] for c in seen}) < 150:
         return "The draws repeat. Pass g on to every draw."
     return None
