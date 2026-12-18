@@ -362,11 +362,19 @@ def ex12(accuracy=...):
     v, hint = _number(accuracy(logits, labels))
     if hint:
         return hint
-    if abs(v - 0.625) < 1e-6:
-        return None
     if v == 5:
         return "That is how many are right. Divide by how many there are."
-    return f"It gives {v:g}; five of these eight rows are right, so it should give 0.625. Take the argmax along the last axis."
+    if abs(v - 0.625) >= 1e-6:
+        return f"It gives {v:g}; five of these eight rows are right, so it should give 0.625. Take the argmax along the last axis."
+    g = torch.Generator().manual_seed(12)   # a second batch, so a fixed number can't pass
+    logits, labels = torch.randn(50, 7, generator=g), torch.randint(7, (50,), generator=g)
+    want = (logits.argmax(dim=-1) == labels).float().mean().item()
+    v, hint = _number(accuracy(logits, labels))
+    if hint:
+        return hint
+    if abs(v - want) < 1e-6:
+        return None
+    return f"On a batch of 50 rows and 7 classes it gives {v:g}, and should give {want:g}. Work from the logits and labels it is given."
 
 
 # --- 13. A gradient ---

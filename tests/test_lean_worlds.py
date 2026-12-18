@@ -369,3 +369,21 @@ def test_no_worked_example_states_an_exercise_and_proves_it(nn, monkeypatch):
 def test_the_notebook_credits_the_game_and_its_license(nn):
     top = "".join(cells(nn)[0]["source"])
     assert "leanprover-community/NNG4" in top and "Apache 2.0" in top
+
+
+def test_an_exercise_can_set_an_unlocked_tactic_or_lemma_aside():
+    # Algorithm World unlocks simp_add, but its "by hand" exercise sets it aside.
+    assert lc.refused("simp_add", "add_left_comm") == ""
+    why = lc.refused("simp_add", "add_left_comm", frozenset({"simp_add", "simp"}))
+    assert why == "`simp_add` is set aside in this exercise. Do it without `simp_add`."
+    assert "`succ_inj` is set aside" in lc.refused("apply succ_inj at h\nexact h", "pred_succ", frozenset({"succ_inj"}))
+    assert lc.refused("rw [add_comm]", "add_left_comm", frozenset({"simp_add"})) == ""
+
+
+@needs_lean
+def test_algorithm_world_checks_refuse_the_shortcut(monkeypatch, capsys):
+    check = checks("06", monkeypatch)
+    assert check.LEVELS[2].forbid == {"simp_add", "simp"}
+    assert "`simp_add` is set aside" in said(capsys, check.ex2, "simp_add")
+    assert "`simp_add` is set aside" in said(capsys, check.ex3, "simp_add")
+    assert "`succ_inj` is set aside" in said(capsys, check.ex5, "apply succ_inj at h\nexact h")

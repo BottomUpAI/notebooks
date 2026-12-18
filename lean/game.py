@@ -27,6 +27,7 @@ class Level:
     context: str   # "(m : ℕ)"
     goal: str      # "m * 1 = m"
     after: str     # the lemma just before this level, in the game's order
+    forbid: frozenset[str] = frozenset()   # tactics or lemmas this exercise sets aside, though unlocked
 
 
 def statement(level: Level) -> str:
@@ -133,7 +134,7 @@ def check(n: int, level: Level, proof=...) -> None:
             goal = lean_check.goal_text(level.context, level.goal, level.after)
             print(f"Exercise {n}: type your proof under the %%prove line, one tactic to a line.\n\nGoal:\n{_indented(goal)}")
             return
-        verdict, rest = _report(lean_check.trace_proof(level.context, level.goal, proof, level.after))
+        verdict, rest = _report(lean_check.trace_proof(level.context, level.goal, proof, level.after, level.forbid))
     except Exception as e:  # the notebook must keep running whatever he typed
         verdict, rest = f"not yet. The check itself failed ({type(e).__name__}: {' '.join(str(e).split())[:160]}).", ""
     print(f"Exercise {n}: {verdict}" + (f"\n\n{rest}" if rest else ""))

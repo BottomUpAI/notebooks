@@ -1,6 +1,6 @@
 # Lean lesson notebooks: the Natural Number Game, a world to a notebook
 
-Status, Dec 8, 2026: all nine worlds of the game are built on the branch `lean-game-notebooks`, as notebooks 01 to 09: 91 exercises, of which 78 are the game's levels and 13 are smaller steps put between them. Nothing here is on `main`, and no `index.yaml` was added or changed.
+Status, Dec 18, 2026: all nine worlds of the game are on `main` as notebooks 01 to 09: 91 exercises, of which 78 are the game's levels and 13 are smaller steps put between them. `lean/index.yaml` lists all nine as `draft` until he starts them. (Built Dec 8 on the branch `lean-game-notebooks`; the sections below that say "on the branch" describe that build.)
 
 The idea: each world of the [Natural Number Game](https://adam.math.hhu.de/#/g/leanprover-community/nng4) becomes a lesson notebook. He types a proof in a cell, Lean checks it on this machine with the checker the Lean cards use, and the cell shows the goal after each line. One place to work, and a place where a question can be asked. The aim is the game's coverage and then well past it, not a replica of the game.
 
@@ -24,10 +24,10 @@ The idea: each world of the [Natural Number Game](https://adam.math.hhu.de/#/g/l
 
 ## Open questions
 
-1. **`succ_inj` and `zero_ne_succ`** are proved in `NNG.lean` in ordinary Lean and given to the player in Implication World, as the game gives them. Algorithm World (06) then has him prove both from `pred` and `is_zero`, as the game does. The check there cannot tell a proof by `pred_succ` from `apply succ_inj at h`; the notebook says so. Leave it, or hide `succ_inj` in that one exercise?
+1. **`succ_inj` and `zero_ne_succ`** are proved in `NNG.lean` in ordinary Lean and given to the player in Implication World, as the game gives them. Algorithm World (06) then has him prove both from `pred` and `is_zero`, as the game does. **Answered Dec 18:** a `Level` can set tactics or lemmas aside with `forbid=` (`lean/game.py`), checked by the same screen that refuses a locked tactic (`lean_check.refused`). 06 sets aside `simp` and `simp_add` in exercise 2, `simp_add` in exercise 3 and `succ_inj` in exercise 5.
 2. **An exercise after a world's last lemma is checked with the next world's tactics unlocked.** The checker knows a level's world from the lemma that follows it in the file. So the two exercises at the end of 01 may use `induction`, 05's last may use Algorithm World's tactics, and 06's last two may use `cases`. No reference proof needs this, and closing it means telling the checker each level's world, which changes what the card files store. Worth doing?
 3. **The hold for Lean cards is not built** (see "Cards"): with the tags written, nothing holds a new Lean card until its notebook is finished. Build it, now that every Lean card has a notebook?
-4. **The series in section 6:** which first.
+4. **The series in section 6:** which first. **Answered Dec 18** (section 6, "If only one is started"): logic, then algebra, then past the game, then Tao's *Analysis I*.
 
 ## 1. License and text
 
@@ -100,7 +100,7 @@ The later worlds' tactics are held to these forms and no others: `cases n with d
 | `rfl` | a version limited to what is plainly equal | Lean's own, held back by the sealed numerals and opaque operations. Tested the same on six goals; not proved the same in general. |
 | Unlocking | level by level | tactics by world, lemmas by level. Three levels are a little looser: the first two of Tutorial World may use `one_eq_succ_zero`, and the tactics of a world are all there from its first level. |
 | Automatic names | every hypothesis reachable | Lean's default. It has not mattered yet. |
-| `succ_inj`, `zero_ne_succ` | proved from `pred` and `is_zero` | proved from how the type is built, and proved again by him in 06 (open question 1) |
+| `succ_inj`, `zero_ne_succ` | proved from `pred` and `is_zero` | proved from how the type is built, and proved again by him in 06, where the check sets `succ_inj` aside |
 | `decide` | runs a procedure for equality built from Algorithm World's lemmas | carries the numerals over to Lean's own numbers and decides there, because `+` here has no definition to run. It settles statements with numerals, `succ`, `+`, `=` and `≠`; not `*`, `^` or `≤`. |
 | `cases` | the game's own tactic | a stand-in: on a number, the two goals; on "there is", "and" or "or", told apart by the hypothesis's form. The two goals of an "or" are tagged `first` and `second`. |
 | `use` | the game's own, which does not try `rfl` afterward | a stand-in that only names the number |
@@ -221,9 +221,11 @@ tests/test_lean_worlds.py                the reference proofs
 
 A new world adds `NN-<world>.ipynb`, `checksNN.py`, its statements under a `-- @world` line in `NNG.lean`, its entries in `WORLD_TACTICS` and `DEPENDS` (and `WORLD_IMPORTS` if it needs Mathlib), and its proofs and names in the tests. A level's `after` is the lemma just above it in `NNG.lean`; for a world's first level that is the last lemma of the world before it in the file.
 
-**`index.yaml`: not added.** What I would propose: title "Lean: the Natural Number Game", each notebook `by: nathan-and-claude`, listed as `draft` until he starts it. A listed notebook is shown as saved, so his proofs would be public, as his code is in the other subjects.
+**`index.yaml`:** added on `main`, each notebook `by: nathan-and-claude` and `draft` until he starts it. A notebook listed as `in-progress` or `complete` is shown as saved, so his proofs will be public, as his code is in the other subjects.
 
-**Docs to update on approval, not done here:** the Lean row of the table in `docs/decks.md` ("Decide"), its "Adding" paragraph (one cards file per notebook now), and the list of family docs in `CLAUDE.md`.
+`zero-to-qed/` is a plain Lean project, not a notebook, and is left out of `index.yaml` on purpose.
+
+The Lean row of the table in `docs/decks.md` was updated Dec 18.
 
 ### Cards
 
@@ -311,7 +313,7 @@ Series 1 (logic). It is the most valuable, and with the game finished most of it
 
 Run on the branch:
 
-- `sh tools/test.sh` and `node ../site/sites/notebooks/scripts/check-content.mjs <worktree>`; the run at the branch's tip is in the report. `lean` is among the content check's ignored folders, since it has no `index.yaml`.
+- `sh tools/test.sh` and `node ../site/sites/notebooks/scripts/check-content.mjs <worktree>`; the run at the branch's tip is in the report. (Then `lean` had no `index.yaml` and the content check ignored it; it has one now.)
 - Every exercise of the nine notebooks is proved in the tests through the notebook's own checks: 91 reference proofs.
 - Each notebook was executed top to bottom in a Jupyter kernel; the saved outputs of the worked cells are from those runs. No proof cell holds a proof. Each "Watch out!" that says what Lean will do was tried against Lean, in a worked cell or beside it.
 - The adder's dry run on both card files, and the tagger's dry run against Anki (which only read).
@@ -322,7 +324,7 @@ Found on the way and fixed: `lean_check.prelude_upto` could not cut at the last 
 Not run, or not known:
 
 - Nobody has typed a proof into a notebook in JupyterLab by hand. The magics ran in a kernel, not in the browser.
-- How the notebooks read on the site: none is listed, so nothing renders them.
+- How the notebooks read on the site: all nine are `draft`, so nothing renders them yet.
 - The game itself was never run, so "as in the game" rests on reading its level files: statements, unlocked tactics and imports. Its proofs and hints were not read, so a reference proof here may take another route than the game's.
 - `tools/tag_lean_notebooks.py --write` has only been run against a stand-in for Anki, in the tests.
 - The teaching text follows the summary of the house rules in `CLAUDE.md`; the full rules are in the private folder and were not read from here.

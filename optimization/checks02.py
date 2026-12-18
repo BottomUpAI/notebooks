@@ -36,7 +36,7 @@ def ex1(second_moment=...):
             if _close(out, alpha * v + (1 - alpha) * g):
                 return "It averages the gradient. Average its square: g**2."
             if _close(out, (1 - alpha) * v + alpha * g ** 2):
-                return "The weights are the other way round: alpha goes with the old v, and 1 - alpha with g**2."
+                return "The weights are the other way around: alpha goes with the old v, and 1 - alpha with g**2."
             if _close(out, alpha * v + g ** 2):
                 return "That adds the whole square, as SGD's buffer does. This is a running mean: weight g**2 by 1 - alpha."
             return "The values are not right. The new v is alpha * v + (1 - alpha) * g**2."
@@ -188,7 +188,7 @@ def ex5(first_moment=...):
             if _close(out, beta1 * m + g):
                 return "That is SGD's buffer, which adds the whole gradient. Adam's m is a running mean: weight g by 1 - beta1."
             if _close(out, (1 - beta1) * m + beta1 * g):
-                return "The weights are the other way round: beta1 goes with the old m."
+                return "The weights are the other way around: beta1 goes with the old m."
             if _close(out, beta1 * m + (1 - beta1) * g ** 2):
                 return "That is v's update. m averages the gradient itself, not its square."
             return "The values are not right. The new m is beta1 * m + (1 - beta1) * g."
