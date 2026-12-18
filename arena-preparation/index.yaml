@@ -24,7 +24,7 @@ notebooks:
     source: https://github.com/mrdbourke/pytorch-deep-learning/blob/main/00_pytorch_fundamentals.ipynb
     licence: LEARN-PYTORCH-LICENSE
     description: "Daniel Bourke's PyTorch Fundamentals, worked through: tensors, their operations, and running them on a GPU"
-  # Not started: no cell has been run. A draft is not published.
+  # Not started: no puzzle attempted yet. A draft is not published.
   tensor-puzzles:
     status: draft
     by: third-party
