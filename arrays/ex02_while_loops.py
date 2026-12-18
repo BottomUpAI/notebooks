@@ -228,7 +228,8 @@ assert run_end([4], 0) == 1
 assert run_end([5, 5, 5], 1) == 3
 
 against(run_end, lambda xs, i: next((j for j in range(i, len(xs)) if xs[j] != xs[i]), len(xs)), {AT})""",
-        solution="""def run_end(xs, i):
+        solution="""# j: xs[i:j] is all equal to xs[i]; starts at i
+def run_end(xs, i):
     j = i
     while j < len(xs) and xs[j] == xs[i]:
         j += 1
@@ -300,7 +301,8 @@ assert last_nonspace("   ") == -1
 assert last_nonspace("") == -1
 
 against(last_nonspace, lambda s: len(s.rstrip(" ")) - 1, lambda r: ("".join(r.choice(" ab") for _ in range(r.randint(0, 10))),))""",
-        solution="""def last_nonspace(s):
+        solution="""# j: s[j + 1:] is all spaces; starts at len(s) - 1
+def last_nonspace(s):
     j = len(s) - 1
     while j >= 0 and s[j] == " ":
         j -= 1
@@ -322,7 +324,8 @@ assert before_run([1, 1, 2, 2, 2, 3], 5) == 4
 assert before_run([4], 0) == -1
 
 against(before_run, lambda xs, i: next((j for j in range(i - 1, -1, -1) if xs[j] != xs[i]), -1), {AT})""",
-        solution="""def before_run(xs, i):
+        solution="""# j: xs[j + 1:i + 1] is all equal to xs[i]; starts at i
+def before_run(xs, i):
     j = i
     while j >= 0 and xs[j] == xs[i]:
         j -= 1
@@ -344,7 +347,8 @@ assert trailing_nines([9, 1]) == 0
 assert trailing_nines([]) == 0
 
 against(trailing_nines, lambda d: len(d) - len("".join(map(str, d)).rstrip("9")), lambda r: ([r.choice([1, 9, 9]) for _ in range(r.randint(0, 8))],))""",
-        solution="""def trailing_nines(digits):
+        solution="""# j: digits[j + 1:] is all 9s; starts at len(digits) - 1
+def trailing_nines(digits):
     j = len(digits) - 1
     while j >= 0 and digits[j] == 9:
         j -= 1
@@ -368,7 +372,8 @@ assert run_start([1, 1, 2, 2, 2, 3], 5) == 5
 assert run_start([4], 0) == 0
 
 against(run_start, lambda xs, i: next((j + 1 for j in range(i - 1, -1, -1) if xs[j] != xs[i]), 0), {AT})""",
-        solution="""def run_start(xs, i):
+        solution="""# j: xs[j:i + 1] is all equal to xs[i]; starts at i
+def run_start(xs, i):
     j = i
     while j > 0 and xs[j - 1] == xs[i]:
         j -= 1
@@ -390,7 +395,8 @@ assert word_start("hi", 1) == 0
 assert word_start("a b", 2) == 2
 
 against(word_start, lambda s, i: next((j + 1 for j in range(i - 1, -1, -1) if s[j] == " "), 0), lambda r: (s := "".join(r.choice(" ab") for _ in range(r.randint(0, 10))) + "a", r.choice([k for k, c in enumerate(s) if c != " "])))""",
-        solution="""def word_start(s, i):
+        solution="""# j: s[j:i + 1] has no spaces; starts at i
+def word_start(s, i):
     j = i
     while j > 0 and s[j - 1] != " ":
         j -= 1
@@ -414,7 +420,8 @@ assert trimmed_length("   ") == 0
 assert trimmed_length("") == 0
 
 against(trimmed_length, lambda s: len(s.rstrip(" ")), lambda r: ("".join(r.choice(" ab") for _ in range(r.randint(0, 10))),))""",
-        solution="""def trimmed_length(s):
+        solution="""# j: s[j:] is all spaces; starts at len(s)
+def trimmed_length(s):
     j = len(s)
     while j > 0 and s[j - 1] == " ":
         j -= 1
