@@ -1,17 +1,20 @@
 [
  {
-  "front": "Write `first_missing_even(xs)`: the smallest positive even integer that is not in `xs`, the plain way, one candidate at a time. `first_missing_even([2, 4, 5, 8])` is 6, and `first_missing_even([1, 3])` is 2.",
+  "front": "Write `first_missing_even(xs)`: the smallest positive even integer that is not in `xs`. `first_missing_even([2, 4, 5, 8])` is 6, and `first_missing_even([1, 3])` is 2. Approach: try candidates in turn.",
   "setup": "",
   "solution": "# v = the candidate: every positive even value below v is in xs; starts at 2\ndef first_missing_even(xs):\n    v = 2\n    while v in xs:\n        v += 2\n    return v",
   "tests": "assert first_missing_even([2, 4, 5, 8]) == 6\nassert first_missing_even([1, 3]) == 2\nassert first_missing_even([2]) == 4\nassert first_missing_even([0, -2]) == 2\nassert first_missing_even([4, 6]) == 2\nassert first_missing_even([6, 2, 4]) == 8\nassert first_missing_even([]) == 2\n\nassert unchanged(first_missing_even, [2, 4, 5, 8]) == 6\n\nagainst(first_missing_even, lambda xs: next(v for v in range(2, 100, 2) if v not in xs), lambda r: ([r.randint(-2, 7) for _ in range(r.randint(0, 7))],))",
   "pythonic": "from itertools import count\n\ndef first_missing_even(xs):\n    return next(v for v in count(2, 2) if v not in xs)",
   "notes": "Two things come from the sentence about the candidate: where it starts and how far it steps. `[0, -2]` is the case that catches a start at 0, since 0 is even and not positive. Each `v in xs` reads the list from the front, so this is about `n * n` reads.",
-  "source": "dsa/arrays/14-index-as-hash",
+  "source": "arrays/14-index-as-hash, *Arrays 14: the index as a hash, in place (the smallest missing positive)*, Bottom-Up Labs notebooks",
   "tags": [
    "dsa",
    "arrays",
    "index-as-hash",
-   "atom::missing-plain"
+   "atom::missing-plain",
+   "nb::arrays/14",
+   "src::notebook::arrays-14",
+   "topic::arrays"
   ],
   "variants": [
    {
@@ -42,22 +45,25 @@
   }
  },
  {
-  "front": "Write `missing_count(xs)`: how many of the values 1 to `n` are not in `xs`, where `n` is `len(xs)`. Use a list of `n` flags, in which each value picks its own slot. `missing_count([3, 4, -1, 1])` is 1, and `missing_count([7, 7, 7])` is 3. One pass over `xs` and one over the flags.",
+  "front": "Write `missing_count(xs)`: how many of the values 1 to `n` are not in `xs`, where `n` is `len(xs)`. Approach: a list of `n` flags, in which each value picks its own slot. `missing_count([3, 4, -1, 1])` is 1, and `missing_count([7, 7, 7])` is 3. One pass over `xs` and one over the flags.",
   "setup": "",
   "solution": "# seen[i] = True when the value i + 1 is among the items read so far; starts as n Falses\n# count = the Falses among the flags read so far; starts at 0\ndef missing_count(xs):\n    n = len(xs)\n    seen = [False] * n\n    for v in xs:\n        h = v - 1\n        if 0 <= h < n:\n            seen[h] = True\n    count = 0\n    for flag in seen:\n        if not flag:\n            count += 1\n    return count",
   "tests": "assert missing_count([3, 4, -1, 1]) == 1\nassert missing_count([7, 7, 7]) == 3\nassert missing_count([1, 2, 3]) == 0\nassert missing_count([1, 1]) == 1\nassert missing_count([0, 2]) == 1\nassert missing_count([0]) == 1\nassert missing_count([]) == 0\n\nassert unchanged(missing_count, [3, 4, -1, 1]) == 1\n\nagainst(missing_count, lambda xs: sum(1 for v in range(1, len(xs) + 1) if v not in xs), lambda r: ([r.randint(-2, 7) for _ in range(r.randint(0, 7))],))",
   "pythonic": "def missing_count(xs):\n    present = set(xs)\n    return sum(1 for v in range(1, len(xs) + 1) if v not in present)",
   "notes": "Slot `i` stands for the value `i + 1`, so the value `v` belongs in slot `v - 1`, and a value with no slot is ignored. `[0, 2]` is the case that catches a test with no lower bound: the value 0 would set `seen[-1]`, which Python reads as the last flag. `[1, 1]` is the one that catches counting items when the question is about values.",
-  "source": "dsa/arrays/14-index-as-hash",
+  "source": "arrays/14-index-as-hash, *Arrays 14: the index as a hash, in place (the smallest missing positive)*, Bottom-Up Labs notebooks",
   "tags": [
    "dsa",
    "arrays",
    "index-as-hash",
-   "atom::value-picks-slot"
+   "atom::value-picks-slot",
+   "nb::arrays/14",
+   "src::notebook::arrays-14",
+   "topic::arrays"
   ],
   "variants": [
    {
-    "front": "A class of `n` pupils have the roll numbers 1 to `n`. `signed` lists the numbers written on today's sign-in sheet, `n` entries in all: some pupils signed twice, and some entries are not roll numbers at all. Write `missing_count(signed)`: how many pupils did not sign. Use a list of `n` flags.",
+    "front": "A class of `n` pupils have the roll numbers 1 to `n`. `signed` lists the numbers written on today's sign-in sheet, `n` entries in all: some pupils signed twice, and some entries are not roll numbers at all. Write `missing_count(signed)`: how many pupils did not sign. Approach: a list of `n` flags.",
     "setup": "signed = [2, 5, 2, 9, 1]",
     "tests": "assert missing_count(signed) == 2\nassert signed == [2, 5, 2, 9, 1]\nassert missing_count([4, 3, 2, 1]) == 0\nassert missing_count([0, 0]) == 2\n\nassert missing_count([]) == 0",
     "spec": {
@@ -69,7 +75,7 @@
     }
    },
    {
-    "front": "Write `missing_count(xs)`, with `n = len(xs)`: the number of `v` in 1 to `n` for which no item of `xs` equals `v`. Use one list of `n` booleans and read `xs` once.",
+    "front": "Write `missing_count(xs)`, with `n = len(xs)`: the number of `v` in 1 to `n` for which no item of `xs` equals `v`. Read `xs` once. Approach: a list of `n` flags.",
     "setup": "",
     "tests": "assert missing_count([2, 2]) == 1\nassert missing_count([-1, 0, 4]) == 3\nassert missing_count([3, 1, 2]) == 0\nxs = [5, 1, 1, 0, 6]\nassert missing_count(xs) == 3 and xs == [5, 1, 1, 0, 6]\n\nassert missing_count([]) == 0"
    }
@@ -89,12 +95,15 @@
   "solution": "# h = the slot where the value xs[i] belongs\ndef sent_to(xs, i):\n    h = xs[i] - 1\n    if 0 <= h < len(xs) and xs[h] != xs[i]:\n        xs[i], xs[h] = xs[h], xs[i]\n        return h\n    return None",
   "tests": "xs = [3, 4, -1, 1]\nassert sent_to(xs, 0) == 2\nassert xs == [-1, 4, 3, 1]\nassert sent_to(xs, 0) is None\nassert xs == [-1, 4, 3, 1]\nassert sent_to(xs, 2) is None\nassert sent_to(xs, 3) == 0\nassert xs == [1, 4, 3, -1]\n\nxs = [1, 1]\nassert sent_to(xs, 1) is None\nassert xs == [1, 1]\n\nxs = [0, 5]\nassert sent_to(xs, 0) is None and sent_to(xs, 1) is None\nassert xs == [0, 5]\n\nxs = [2, 1]\nassert sent_to(xs, 0) == 1\nassert xs == [1, 2]\n\nxs = [1]\nassert sent_to(xs, 0) is None\nassert xs == [1]",
   "notes": "The test has two parts: does the value have a home, and does that home still need it. `[1, 1]` at slot 1 is the case that catches `h != i` in place of `xs[h] != xs[i]`: another copy is already at home. Name `h` before the swap; with `xs[xs[i] - 1]` written on the left side, the slot is worked out after `xs[i]` has changed.",
-  "source": "dsa/arrays/14-index-as-hash",
+  "source": "arrays/14-index-as-hash, *Arrays 14: the index as a hash, in place (the smallest missing positive)*, Bottom-Up Labs notebooks",
   "tags": [
    "dsa",
    "arrays",
    "index-as-hash",
-   "atom::swap-toward-home"
+   "atom::swap-toward-home",
+   "nb::arrays/14",
+   "src::notebook::arrays-14",
+   "topic::arrays"
   ],
   "variants": [
    {
@@ -117,7 +126,7 @@
     }
    },
    {
-    "front": "Write `sent_to(xs, i)`. Let `h = xs[i] - 1`. If `h` is an index of `xs` and `xs[h] != xs[i]`, exchange the items at `i` and `h` and return `h`; otherwise leave `xs` alone and return `None`.",
+    "front": "Slot `i` of `xs` stands for the value `i + 1`. Write `sent_to(xs, i)`: afterward the value that was in slot `i` sits in its home slot, and the call returns that slot. When the value has no home, or its home already holds it, nothing moves and the call returns `None`. At most one swap.",
     "setup": "",
     "tests": "xs = [4, 0, 3, 3]\nassert sent_to(xs, 0) == 3\nassert xs == [3, 0, 3, 4]\nassert sent_to(xs, 0) is None\nassert sent_to(xs, 1) is None\nassert xs == [3, 0, 3, 4]\nxs = [1]\nassert sent_to(xs, 0) is None and xs == [1]\n\nxs = [-2, 1]\nassert sent_to(xs, 0) is None and xs == [-2, 1]"
    }
@@ -144,12 +153,15 @@
   "solution": "# h = the slot where the value now in slot i belongs\n# slot i is settled when that value has no home, or its home already holds it\n# trail = the values sent home so far, in order; starts empty\ndef settle_trail(xs, i):\n    trail = []\n    h = xs[i] - 1\n    while 0 <= h < len(xs) and xs[h] != xs[i]:\n        trail.append(xs[i])\n        xs[i], xs[h] = xs[h], xs[i]\n        h = xs[i] - 1\n    return trail",
   "tests": "xs = [3, 4, -1, 1]\nassert settle_trail(xs, 1) == [4, 1, 3]\nassert xs == [1, -1, 3, 4]\nassert settle_trail(xs, 1) == []\n\nxs = [1, 1]\nassert settle_trail(xs, 1) == []\nassert xs == [1, 1]\n\nxs = [2, 3, 1]\nassert settle_trail(xs, 0) == [2, 3]\nassert xs == [1, 2, 3]\n\nxs = [2, 2, 5, 9]\nassert settle_trail(xs, 0) == []\nassert settle_trail(xs, 2) == []\nassert xs == [2, 2, 5, 9]\n\nxs = [0]\nassert settle_trail(xs, 0) == []",
   "notes": "What comes back to slot `i` after a swap has not been looked at, so the slot is read again: the `if` becomes a `while`, and `h` is worked out again from the new item. Each swap fills a home that did not hold its value, so there are at most `n` of them. `[1, 1]` at slot 1 is the case that never ends when the test compares slots (`h != i`) and not values.",
-  "source": "dsa/arrays/14-index-as-hash",
+  "source": "arrays/14-index-as-hash, *Arrays 14: the index as a hash, in place (the smallest missing positive)*, Bottom-Up Labs notebooks",
   "tags": [
    "dsa",
    "arrays",
    "index-as-hash",
-   "atom::settle-slot"
+   "atom::settle-slot",
+   "nb::arrays/14",
+   "src::notebook::arrays-14",
+   "topic::arrays"
   ],
   "variants": [
    {
@@ -172,7 +184,7 @@
     }
    },
    {
-    "front": "Write `settle_trail(xs, i)`. While `h = xs[i] - 1` is an index of `xs` and `xs[h] != xs[i]`: record `xs[i]`, then exchange the items at `i` and `h`. Return the recorded values in order.",
+    "front": "Slot `i` of `xs` stands for the value `i + 1`. Write `settle_trail(xs, i)`: afterward slot `i` holds a value with no home or one whose home already holds it; return the values sent home on the way, in order.",
     "setup": "",
     "tests": "xs = [3, 3, 1]\nassert settle_trail(xs, 0) == [3]\nassert xs == [1, 3, 3]\nassert settle_trail(xs, 1) == []\nxs = [5, 4, 3, 2, 1]\nassert settle_trail(xs, 0) == [5]\nassert xs == [1, 4, 3, 2, 5]\n\nxs = [-1]\nassert settle_trail(xs, 0) == [] and xs == [-1]"
    }
@@ -199,12 +211,15 @@
   "solution": "# slot i stands for the value i + 1, so the value v belongs in slot v - 1\n# i = the slot being settled: slots [0, i) are settled; starts at 0\n# h = the slot where the value now in slot i belongs\n# after the first loop: slot v - 1 holds v exactly when v was in xs\ndef smallest_missing(xs):\n    n = len(xs)\n    for i in range(n):\n        h = xs[i] - 1\n        while 0 <= h < n and xs[h] != xs[i]:\n            xs[i], xs[h] = xs[h], xs[i]\n            h = xs[i] - 1\n    for i in range(n):\n        if xs[i] != i + 1:\n            return i + 1\n    return n + 1",
   "tests": "assert smallest_missing([3, 4, -1, 1]) == 2\nassert smallest_missing([1, 2, 3]) == 4\nassert smallest_missing([7, 8]) == 1\nassert smallest_missing([1, 1]) == 2\nassert smallest_missing([2, 1]) == 3\nassert smallest_missing([0]) == 1\nassert smallest_missing([2, 2, 5, 9]) == 1\nassert smallest_missing([2, 3, 4, 1]) == 5\nassert smallest_missing([]) == 1\n\nxs = [4, 0, 0, 2]\nassert smallest_missing(xs) == 1\nassert sorted(xs) == [0, 0, 2, 4]\n\nagainst(smallest_missing, lambda xs: next(v for v in range(1, 100) if v not in xs), lambda r: ([r.randint(-2, 7) for _ in range(r.randint(0, 7))],))",
   "notes": "The loop inside the loop is still about `n` steps: every swap fills one home slot, a slot at home is never swapped out of, and there are `n` slots. A list that is all at home needs no special case, because a scan that finds nothing stands for the value `n + 1`. `[1, 1]` catches a test that compares slots, and `[0]` one that lets slot -1 through.",
-  "source": "dsa/arrays/14-index-as-hash",
+  "source": "arrays/14-index-as-hash, *Arrays 14: the index as a hash, in place (the smallest missing positive)*, Bottom-Up Labs notebooks",
   "tags": [
    "dsa",
    "arrays",
    "index-as-hash",
-   "atom::settle-all-scan"
+   "atom::settle-all-scan",
+   "nb::arrays/14",
+   "src::notebook::arrays-14",
+   "topic::arrays"
   ],
   "variants": [
    {
@@ -246,12 +261,15 @@
   "solution": "# slot i stands for the value lo + i, so the value v belongs in slot v - lo\n# i = the slot being settled, then the slot being checked\n# h = the slot where the value now in slot i belongs\ndef first_missing_from(xs, lo):\n    n = len(xs)\n    for i in range(n):\n        h = xs[i] - lo\n        while 0 <= h < n and xs[h] != xs[i]:\n            xs[i], xs[h] = xs[h], xs[i]\n            h = xs[i] - lo\n    for i in range(n):\n        if xs[i] != lo + i:\n            return lo + i\n    return lo + n",
   "tests": "assert first_missing_from([5, 7, 4], 4) == 6\nassert first_missing_from([1, 2], 0) == 0\nassert first_missing_from([0, 1, 3], 0) == 2\nassert first_missing_from([3, 4, -1, 1], 1) == 2\nassert first_missing_from([-2, -3, -1], -3) == 0\nassert first_missing_from([4, 4], 4) == 5\nassert first_missing_from([9], 4) == 4\nassert first_missing_from([], 7) == 7\n\nxs = [6, 5, 5, 2]\nassert first_missing_from(xs, 5) == 7\nassert sorted(xs) == [2, 5, 5, 6]\n\nagainst(first_missing_from, lambda xs, lo: next(v for v in range(lo, lo + 100) if v not in xs), lambda r: ([r.randint(-3, 7) for _ in range(r.randint(0, 7))], r.randint(-3, 4)))",
   "notes": "Write the table again from the new sentence; don't adjust the old answer. Slot `i` stands for `lo + i`, so every `i + 1` becomes `lo + i` and every `v - 1` becomes `v - lo`, three places in all, and a scan that finds nothing stands for `lo + n`. `[1, 2]` with `lo = 0` is the case that catches taking the positive answer and subtracting.",
-  "source": "dsa/arrays/14-index-as-hash",
+  "source": "arrays/14-index-as-hash, *Arrays 14: the index as a hash, in place (the smallest missing positive)*, Bottom-Up Labs notebooks",
   "tags": [
    "dsa",
    "arrays",
    "index-as-hash",
-   "atom::slots-other-questions"
+   "atom::slots-other-questions",
+   "nb::arrays/14",
+   "src::notebook::arrays-14",
+   "topic::arrays"
   ],
   "variants": [
    {
@@ -297,55 +315,6 @@
    ],
    "in_place": [
     "xs"
-   ]
-  }
- },
- {
-  "front": "Write `has_repeat(xs)`: `True` when some item equals an item before it, and `False` otherwise. No `set`, no `dict` and no sorting.",
-  "setup": "",
-  "solution": "# no slot can stand for a value here: the values are not confined to 1 to n\n# i = the item being tested: no item of xs[:i] equals one before it; starts at 0\n# j = an earlier position: xs[j] is compared with xs[i]\ndef has_repeat(xs):\n    for i in range(len(xs)):\n        for j in range(i):\n            if xs[j] == xs[i]:\n                return True\n    return False",
-  "tests": "assert has_repeat([5, 1000000000, 5]) is True\nassert has_repeat([1, 2, 3]) is False\nassert has_repeat([1000000000, -1000000000]) is False\nassert has_repeat([0, 0]) is True\nassert has_repeat([-7, 3, 9, 3]) is True\nassert has_repeat([4]) is False\nassert has_repeat([]) is False\n\nassert unchanged(has_repeat, [5, 1000000000, 5]) is True\n\nagainst(has_repeat, lambda xs: len(set(xs)) < len(xs), lambda r: ([r.randint(-10**9, 10**9) if r.random() < 0.5 else r.randint(0, 4) for _ in range(r.randint(0, 7))],))",
-  "pythonic": "def has_repeat(xs):\n    return len(set(xs)) < len(xs)",
-  "notes": "The index trick rests on two things: every value that matters has a slot, and the list may be rearranged. Here neither holds, so the plain way is what's left, at about `n * n` compares. Giving any value a slot is what a hash table does, and that comes with hashing. When the values are 1 to `n` and only the order must be kept, a list of flags does it in one pass.",
-  "source": "dsa/arrays/14-index-as-hash",
-  "tags": [
-   "dsa",
-   "arrays",
-   "index-as-hash",
-   "atom::no-slot-for-value"
-  ],
-  "variants": [
-   {
-    "front": "`ids` holds the ID numbers scanned at a door today, in order. IDs are ten-digit numbers, so no list could have a slot for each. Write `has_repeat(ids)`: `True` when anyone was scanned twice. No `set`, no `dict` and no sorting.",
-    "setup": "ids = [4410002731, 1200450099, 9981203344, 1200450099]",
-    "tests": "assert has_repeat(ids) is True\nassert ids == [4410002731, 1200450099, 9981203344, 1200450099]\nassert has_repeat(ids[:3]) is False\nassert has_repeat([7, 7]) is True\n\nassert has_repeat([]) is False",
-    "spec": {
-     "sig": "has_repeat(ids: list[int]) -> bool",
-     "where": [
-      "0 <= len(ids) <= 10",
-      "0 <= ids[i] <= 9999999999"
-     ]
-    }
-   },
-   {
-    "front": "Write `has_repeat(xs)`: return True exactly when there are positions `j < i` with `xs[j] == xs[i]`. Only loops and compares: no `set`, `dict`, `sorted` or `in`.",
-    "setup": "",
-    "tests": "assert has_repeat([2, 1, 2]) is True\nassert has_repeat([1, 2]) is False\nassert has_repeat([-1, 1]) is False\nxs = [10**12, 3, 10**12]\nassert has_repeat(xs) is True and xs == [10**12, 3, 10**12]\n\nassert has_repeat([]) is False",
-    "spec": {
-     "sig": "has_repeat(xs: list[int]) -> bool",
-     "where": [
-      "0 <= len(xs) <= 10",
-      "-1000000000000 <= xs[i] <= 1000000000000"
-     ]
-    }
-   }
-  ],
-  "rating": 3,
-  "spec": {
-   "sig": "has_repeat(xs: list[int]) -> bool",
-   "where": [
-    "0 <= len(xs) <= 10",
-    "-1000000000 <= xs[i] <= 1000000000"
    ]
   }
  }

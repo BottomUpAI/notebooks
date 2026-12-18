@@ -5,12 +5,15 @@
     "solution": "def count_negative(xs):\n    n = 0\n    for x in xs:\n        if x < 0:\n            n += 1\n    return n",
     "tests": "assert count_negative(xs) == 3\n\nassert count_negative([0, 2]) == 0\n\nassert count_negative([]) == 0",
     "notes": "Loop over the values themselves: no index needed. A count is a sum of comparisons.",
-    "source": "dsa/arrays/01-traversal",
+    "source": "arrays/01-traversal, *Arrays 1: traversal*, Bottom-Up Labs notebooks",
     "tags": [
       "dsa",
       "arrays",
       "traversal",
-      "atom::by-value"
+      "atom::by-value",
+      "nb::arrays/01",
+      "src::notebook::arrays-01",
+      "topic::arrays"
     ],
     "family": "by-value",
     "pythonic": "def count_negative(xs):\n    return sum(x < 0 for x in xs)",
@@ -21,13 +24,16 @@
     "setup": "",
     "solution": "def zero_negatives(xs):\n    for i in range(len(xs)):\n        if xs[i] < 0:\n            xs[i] = 0",
     "tests": "ys = [3, -1, 4, -5]\nzero_negatives(ys)\nassert ys == [3, 0, 4, 0]\n\nys = []\nzero_negatives(ys)\nassert ys == []\n\nassert zero_negatives([1]) is None",
-    "notes": "Writing to the list needs the slot, so loop over indices. `x = 0` in a value loop only rebinds x.",
-    "source": "dsa/arrays/01-traversal",
+    "notes": "Writing to the list needs the slot, so loop over indexes. `x = 0` in a value loop only rebinds `x`.",
+    "source": "arrays/01-traversal, *Arrays 1: traversal*, Bottom-Up Labs notebooks",
     "tags": [
       "dsa",
       "arrays",
       "traversal",
-      "atom::by-index"
+      "atom::by-index",
+      "nb::arrays/01",
+      "src::notebook::arrays-01",
+      "topic::arrays"
     ],
     "variants": [
       {
@@ -68,13 +74,16 @@
     "setup": "",
     "solution": "def indices_negative(xs):\n    out = []\n    for i, x in enumerate(xs):\n        if x < 0:\n            out.append(i)\n    return out",
     "tests": "assert indices_negative([3, -1, 4, -5]) == [1, 3]\n\nassert indices_negative([1, 2]) == []\n\nassert indices_negative([]) == []",
-    "notes": "Index and value together: enumerate, not range(len(...)) plus xs[i]. A filter, so a comprehension fits.",
-    "source": "dsa/arrays/01-traversal",
+    "notes": "Index and value together: `enumerate`, not `range(len(...))` plus `xs[i]`. A filter, so a comprehension fits.",
+    "source": "arrays/01-traversal, *Arrays 1: traversal*, Bottom-Up Labs notebooks",
     "tags": [
       "dsa",
       "arrays",
       "traversal",
-      "atom::enumerate"
+      "atom::enumerate",
+      "nb::arrays/01",
+      "src::notebook::arrays-01",
+      "topic::arrays"
     ],
     "variants": [
       {
@@ -110,13 +119,16 @@
     "setup": "",
     "solution": "def newest_first_even(xs):\n    out = []\n    for x in reversed(xs):\n        if x % 2 == 0:\n            out.append(x)\n    return out",
     "tests": "assert newest_first_even([1, 2, 3, 4, 6]) == [6, 4, 2]\n\nassert newest_first_even([1, 3]) == []\n\nassert newest_first_even([]) == []\n\nassert newest_first_even([-4, -3, 2]) == [2, -4]",
-    "notes": "Values only, backwards: reversed(xs) walks without copying. A filter, so a comprehension fits.",
-    "source": "dsa/arrays/01-traversal",
+    "notes": "Values only, backwards: `reversed(xs)` walks without copying. A filter, so a comprehension fits.",
+    "source": "arrays/01-traversal, *Arrays 1: traversal*, Bottom-Up Labs notebooks",
     "tags": [
       "dsa",
       "arrays",
       "traversal",
-      "atom::reverse-values"
+      "atom::reverse-values",
+      "nb::arrays/01",
+      "src::notebook::arrays-01",
+      "topic::arrays"
     ],
     "variants": [
       {
@@ -132,7 +144,7 @@
         }
       },
       {
-        "front": "Write `newest_first_even(xs)`: walking from the end of `xs` to the start, collect the even numbers.",
+        "front": "Write `newest_first_even(xs)`: the even values of `xs`, in the reverse of their order in `xs`.",
         "setup": "",
         "tests": "assert newest_first_even([0, 1, -2]) == [-2, 0]\n\nassert newest_first_even([7, 9]) == []\n\nassert newest_first_even([]) == []"
       }
@@ -152,13 +164,16 @@
     "setup": "",
     "solution": "def last_negative(xs):\n    for i in range(len(xs) - 1, -1, -1):\n        if xs[i] < 0:\n            return i\n    return -1",
     "tests": "assert last_negative([3, -1, 4, -5, 2]) == 3\n\nassert last_negative([-1, 2]) == 0\n\nassert last_negative([1]) == -1\n\nassert last_negative([]) == -1",
-    "notes": "Count down: range(len(xs) - 1, -1, -1). The stop is -1 so index 0 is included. It stops early, so no comprehension.",
-    "source": "dsa/arrays/01-traversal",
+    "notes": "Count down: `range(len(xs) - 1, -1, -1)`. The stop is `-1` so index 0 is included. It stops early, so no comprehension.",
+    "source": "arrays/01-traversal, *Arrays 1: traversal*, Bottom-Up Labs notebooks",
     "tags": [
       "dsa",
       "arrays",
       "traversal",
-      "atom::reverse-index"
+      "atom::reverse-index",
+      "nb::arrays/01",
+      "src::notebook::arrays-01",
+      "topic::arrays"
     ],
     "variants": [
       {
@@ -174,7 +189,7 @@
         }
       },
       {
-        "front": "Write `last_negative(xs)`: search `xs` from the end and return the index of the first negative value you meet, or -1.",
+        "front": "Write `last_negative(xs)`: the largest index holding a negative value, or `-1`.",
         "setup": "",
         "tests": "assert last_negative([-3, -2, -1]) == 2\n\nassert last_negative([-4, 1, 1]) == 0\n\nassert last_negative([]) == -1"
       }
@@ -193,13 +208,16 @@
     "setup": "",
     "solution": "def falls(xs):\n    n = 0\n    for a, b in zip(xs, xs[1:]):\n        if b < a:\n            n += 1\n    return n",
     "tests": "assert falls([5, 3, 3, 4, 1]) == 2\n\nassert falls([1, 2, 3]) == 0\n\nassert falls([7]) == 0\n\nassert falls([]) == 0\n\nassert falls([-1, -3, 0]) == 1",
-    "notes": "Compare neighbors with zip(xs, xs[1:]): it stops at the end on its own, so there's no off-by-one.",
-    "source": "dsa/arrays/01-traversal",
+    "notes": "Compare neighbors with `zip(xs, xs[1:])`: it stops at the end on its own, so there's no off-by-one.",
+    "source": "arrays/01-traversal, *Arrays 1: traversal*, Bottom-Up Labs notebooks",
     "tags": [
       "dsa",
       "arrays",
       "traversal",
-      "atom::neighbors"
+      "atom::neighbors",
+      "nb::arrays/01",
+      "src::notebook::arrays-01",
+      "topic::arrays"
     ],
     "variants": [
       {
@@ -215,7 +233,7 @@
         }
       },
       {
-        "front": "Write `falls(xs)`: walk through consecutive pairs `(previous, current)` and count the pairs where current is smaller.",
+        "front": "Write `falls(xs)`: how many indexes `i` from 1 on have `xs[i] < xs[i - 1]`.",
         "setup": "",
         "tests": "assert falls([3, 2, 1]) == 2\n\nassert falls([1, 1, 1]) == 0\n\nassert falls([4]) == 0\n\nassert falls([]) == 0\n\nassert falls([-1, -4]) == 1"
       }
@@ -235,13 +253,16 @@
     "setup": "",
     "solution": "def running_min(xs):\n    out = []\n    for x in xs:\n        if not out or x < out[-1]:\n            out.append(x)\n        else:\n            out.append(out[-1])\n    return out",
     "tests": "assert running_min([4, 2, 3, 1]) == [4, 2, 2, 1]\n\nassert running_min([-1, 5]) == [-1, -1]\n\nassert running_min([]) == []",
-    "notes": "Carry one value forward and record it each step. accumulate(xs, min) is the library form.",
-    "source": "dsa/arrays/01-traversal",
+    "notes": "Carry one value forward and record it each step. `accumulate(xs, min)` is the library form.",
+    "source": "arrays/01-traversal, *Arrays 1: traversal*, Bottom-Up Labs notebooks",
     "tags": [
       "dsa",
       "arrays",
       "traversal",
-      "atom::carrying-state"
+      "atom::carrying-state",
+      "nb::arrays/01",
+      "src::notebook::arrays-01",
+      "topic::arrays"
     ],
     "variants": [
       {
@@ -277,13 +298,16 @@
     "setup": "",
     "solution": "def first_below(xs, t):\n    for i, x in enumerate(xs):\n        if x < t:\n            return i\n    return -1",
     "tests": "assert first_below([5, 3, 1], 4) == 1\n\nassert first_below([5, 3], 9) == 0\n\nassert first_below([5, 6], 1) == -1\n\nassert first_below([], 0) == -1\n\nassert first_below([1, None], 2) == 0\n\nassert first_below([-1, -3], -2) == 1",
-    "notes": "Return the moment you find it; the line after the loop runs only if nothing matched. (The None case checks that you stopped.)",
-    "source": "dsa/arrays/01-traversal",
+    "notes": "Return the moment you find it; the line after the loop runs only if nothing matched. (The `None` case checks that you stopped.)",
+    "source": "arrays/01-traversal, *Arrays 1: traversal*, Bottom-Up Labs notebooks",
     "tags": [
       "dsa",
       "arrays",
       "traversal",
-      "atom::stopping-early"
+      "atom::stopping-early",
+      "nb::arrays/01",
+      "src::notebook::arrays-01",
+      "topic::arrays"
     ],
     "variants": [
       {
@@ -303,7 +327,7 @@
         }
       },
       {
-        "front": "Write `first_below(xs, t)`: scan from the start, and return the index of the first value under `t` as soon as you see it (or -1 at the end).",
+        "front": "Write `first_below(xs, t)`: the smallest index whose value is below `t`, or `-1`, reading no item after it.",
         "setup": "",
         "tests": "assert first_below([2, 2, 1], 2) == 2\n\nassert first_below([0], 1) == 0\n\nassert first_below([4], 4) == -1\n\nassert first_below([0, None], 1) == 0\n\nassert first_below([], 3) == -1\n\nassert first_below([-4, -6], -5) == 1"
       }
@@ -327,13 +351,16 @@
     "setup": "",
     "solution": "def odd_indexed(xs):\n    return xs[1::2]",
     "tests": "assert odd_indexed([0, 1, 2, 3, 4]) == [1, 3]\n\nassert odd_indexed([9]) == []\n\nassert odd_indexed([]) == []\n\nassert odd_indexed([-1, -2, -3]) == [-2]",
-    "notes": "A slice with a start and a step: xs[start:stop:step], any part left out.",
-    "source": "dsa/arrays/01-traversal",
+    "notes": "A slice with a start and a step: `xs[start:stop:step]`, any part left out.",
+    "source": "arrays/01-traversal, *Arrays 1: traversal*, Bottom-Up Labs notebooks",
     "tags": [
       "dsa",
       "arrays",
       "traversal",
-      "atom::steps"
+      "atom::steps",
+      "nb::arrays/01",
+      "src::notebook::arrays-01",
+      "topic::arrays"
     ],
     "variants": [
       {
@@ -349,7 +376,7 @@
         }
       },
       {
-        "front": "Write `odd_indexed(xs)`: skip the first item, then take every second one.",
+        "front": "Write `odd_indexed(xs)`: the items at odd indexes, in order.",
         "setup": "",
         "tests": "assert odd_indexed(list('abcdefg')) == ['b', 'd', 'f']\n\nassert odd_indexed([1, 2]) == [2]\n\nassert odd_indexed([]) == []",
         "spec": {

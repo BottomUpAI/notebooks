@@ -4,13 +4,16 @@
   "setup": "",
   "solution": "# lo, hi = the ends of the part not yet checked: every pair outside [lo, hi] is an opener with its own closer; start at 0 and len(s) - 1\ndef nested(s):\n    closer = {\"(\": \")\", \"[\": \"]\"}\n    lo, hi = 0, len(s) - 1\n    while lo < hi:\n        if closer.get(s[lo]) != s[hi]:\n            return False\n        lo += 1\n        hi -= 1\n    return lo > hi",
   "tests": "assert nested(\"([()])\") is True\n\nassert nested(\"(]\") is False\n\nassert nested(\"([)\") is False\n\nassert nested(\"()()\") is False\n\nassert nested(\")(\") is False\n\nassert nested(\"\") is True",
-  "notes": "The exit has two cases, and here they differ: lo == hi leaves a bracket with no partner, lo > hi leaves nothing. So the return is the exit test itself.",
-  "source": "dsa/arrays/05-two-pointers",
+  "notes": "The exit has two cases, and here they differ: `lo == hi` leaves a bracket with no partner, `lo > hi` leaves nothing. So the return is the exit test itself.",
+  "source": "arrays/05-two-pointers, *Arrays 5: two pointers from the ends*, Bottom-Up Labs notebooks",
   "tags": [
    "dsa",
    "arrays",
    "two-pointers",
-   "atom::two-pointers-ends"
+   "atom::two-pointers-ends",
+   "nb::arrays/05",
+   "src::notebook::arrays-05",
+   "topic::arrays"
   ],
   "variants": [
    {
@@ -41,13 +44,16 @@
   "setup": "",
   "solution": "# lo, hi = the ends of the part not yet paired; start at 0 and len(xs) - 1\n# best = largest sum among the pairs outside [lo, hi]; None while there are none\ndef max_pair(xs):\n    best = None\n    lo, hi = 0, len(xs) - 1\n    while lo < hi:\n        s = xs[lo] + xs[hi]\n        if best is None or s > best:\n            best = s\n        lo += 1\n        hi -= 1\n    if lo == hi and (best is None or xs[lo] > best):\n        best = xs[lo]\n    return best",
   "tests": "assert max_pair([1, 5, 2, 3]) == 7\n\nassert max_pair([1, 9, 2]) == 9\n\nassert max_pair([-5, -1, -2]) == -1\n\nassert max_pair([-3, -4]) == -7\n\nassert max_pair([4]) == 4\n\nassert max_pair([]) is None",
-  "notes": "best starts as None, not 0, so all-negative input works. The if after the loop is the lo == hi case: one item left, with no partner.",
-  "source": "dsa/arrays/05-two-pointers",
+  "notes": "`best` starts as `None`, not 0, so all-negative input works. The `if` after the loop is the `lo == hi` case: one item left, with no partner.",
+  "source": "arrays/05-two-pointers, *Arrays 5: two pointers from the ends*, Bottom-Up Labs notebooks",
   "tags": [
    "dsa",
    "arrays",
    "two-pointers",
-   "atom::two-pointers-ends"
+   "atom::two-pointers-ends",
+   "nb::arrays/05",
+   "src::notebook::arrays-05",
+   "topic::arrays"
   ],
   "variants": [
    {
@@ -78,21 +84,24 @@
   }
  },
  {
-  "front": "Write `rotate_left(xs, k)`: in place, move the first `k` items to the end, order kept (`[1, 2, 3, 4, 5]` with `k = 2` becomes `[3, 4, 5, 1, 2]`). No slicing: reverse `xs[:k]`, reverse `xs[k:]`, then reverse all of it, using one helper that reverses a half-open stretch.",
+  "front": "Write `rotate_left(xs, k)`: in place, move the first `k` items to the end, order kept (`[1, 2, 3, 4, 5]` with `k = 2` becomes `[3, 4, 5, 1, 2]`). No slicing and no second list. Approach: three reversals of half-open stretches, with one helper that reverses a stretch.",
   "setup": "",
   "solution": "# i, j = the ends of the part of xs[lo:hi] not yet swapped: inside xs[lo:hi], every item outside [i, j] is in its final place; start at lo and hi - 1\ndef reverse_part(xs, lo, hi):\n    i, j = lo, hi - 1\n    while i < j:\n        xs[i], xs[j] = xs[j], xs[i]\n        i += 1\n        j -= 1\n\ndef rotate_left(xs, k):\n    reverse_part(xs, 0, k)\n    reverse_part(xs, k, len(xs))\n    reverse_part(xs, 0, len(xs))",
   "tests": "xs = [1, 2, 3, 4, 5]\nassert rotate_left(xs, 2) is None\nassert xs == [3, 4, 5, 1, 2]\n\nxs = [1, 2, 3]\nrotate_left(xs, 0)\nassert xs == [1, 2, 3]\n\nxs = [1, 2, 3]\nrotate_left(xs, 3)\nassert xs == [1, 2, 3]\n\nxs = []\nrotate_left(xs, 0)\nassert xs == []\n\nxs = [-1, 0, 2]\nrotate_left(xs, 1)\nassert xs == [0, 2, -1]",
-  "notes": "The half-open end becomes a closed one once, inside the helper (j = hi - 1), so the three calls read as plain half-open pieces: [0, k), [k, n), [0, n).",
-  "source": "dsa/arrays/05-two-pointers",
+  "notes": "The half-open end becomes a closed one once, inside the helper (`j = hi - 1`), so the three calls read as plain half-open pieces: [0, k), [k, n), [0, n).",
+  "source": "arrays/05-two-pointers, *Arrays 5: two pointers from the ends*, Bottom-Up Labs notebooks",
   "tags": [
    "dsa",
    "arrays",
    "two-pointers",
-   "atom::in-place-reversal"
+   "atom::in-place-reversal",
+   "nb::arrays/05",
+   "src::notebook::arrays-05",
+   "topic::arrays"
   ],
   "variants": [
    {
-    "front": "People wait in `line`. The first `k` step out and rejoin at the back, in the same order. Write `rotate_left(line, k)`: change `line` in place with three in-place reversals, no slicing.",
+    "front": "People wait in `line`. The first `k` step out and rejoin at the back, in the same order. Write `rotate_left(line, k)`: change `line` in place, with no slicing and no second list. Approach: three reversals of half-open stretches.",
     "setup": "line = [\"a\", \"b\", \"c\", \"d\"]",
     "tests": "rotate_left(line, 1)\nassert line == [\"b\", \"c\", \"d\", \"a\"]\n\nrotate_left(line, 2)\nassert line == [\"c\", \"d\", \"a\", \"b\"]\n\nxs = []\nrotate_left(xs, 0)\nassert xs == []",
     "spec": {
@@ -111,7 +120,7 @@
     }
    },
    {
-    "front": "Write `rotate_left(xs, k)`: afterwards the same list object holds what `xs[k:] + xs[:k]` was. Build it from a helper that reverses a half-open stretch in place.",
+    "front": "Write `rotate_left(xs, k)`: afterwards the same list object holds what `xs[k:] + xs[:k]` was. No slicing and no second list. Approach: three reversals of half-open stretches, with one helper that reverses a stretch.",
     "setup": "",
     "tests": "xs = [1, 2, 3]\nsame = xs\nrotate_left(xs, 2)\nassert xs == [3, 1, 2] and xs is same\n\nxs = [7]\nrotate_left(xs, 1)\nassert xs == [7]\n\nxs = []\nrotate_left(xs, 0)\nassert xs == []\n\nxs = [-3, 4]\nrotate_left(xs, 1)\nassert xs == [4, -3]"
    }
@@ -134,13 +143,16 @@
   "setup": "",
   "solution": "# i, j = the ends of the part of xs[lo:hi] not yet swapped: inside xs[lo:hi], every item outside [i, j] is in its final place; start at lo and hi - 1\ndef reverse_part(xs, lo, hi):\n    i, j = lo, hi - 1\n    while i < j:\n        xs[i], xs[j] = xs[j], xs[i]\n        i += 1\n        j -= 1\n\ndef flip_blocks(xs, k):\n    for lo in range(0, len(xs), k):\n        reverse_part(xs, lo, min(lo + k, len(xs)))",
   "tests": "xs = [1, 2, 3, 4, 5]\nassert flip_blocks(xs, 2) is None\nassert xs == [2, 1, 4, 3, 5]\n\nxs = [1, 2, 3, 4, 5, 6]\nflip_blocks(xs, 3)\nassert xs == [3, 2, 1, 6, 5, 4]\n\nxs = [1, 2, 3]\nflip_blocks(xs, 1)\nassert xs == [1, 2, 3]\n\nxs = [1, 2, 3]\nflip_blocks(xs, 5)\nassert xs == [3, 2, 1]\n\nxs = []\nflip_blocks(xs, 2)\nassert xs == []\n\nxs = [-1, -2, 3]\nflip_blocks(xs, 2)\nassert xs == [-2, -1, 3]",
-  "notes": "Block starts are range(0, n, k), and each block is [lo, min(lo + k, n)): the min is the short last block. The reversal never needs to know about blocks.",
-  "source": "dsa/arrays/05-two-pointers",
+  "notes": "Block starts are `range(0, n, k)`, and each block is [lo, min(lo + k, n)): the `min` is the short last block. The reversal never needs to know about blocks.",
+  "source": "arrays/05-two-pointers, *Arrays 5: two pointers from the ends*, Bottom-Up Labs notebooks",
   "tags": [
    "dsa",
    "arrays",
    "two-pointers",
-   "atom::in-place-reversal"
+   "atom::in-place-reversal",
+   "nb::arrays/05",
+   "src::notebook::arrays-05",
+   "topic::arrays"
   ],
   "variants": [
    {
@@ -186,13 +198,16 @@
   "setup": "",
   "solution": "# lo, hi = the ends of the indices still in play: no pair using an index outside [lo, hi] sums to t; start at 0 and len(xs) - 1\ndef pair_indices(xs, t):\n    lo, hi = 0, len(xs) - 1\n    while lo < hi:\n        s = xs[lo] + xs[hi]\n        if s == t:\n            return lo, hi\n        if s < t:\n            lo += 1\n        else:\n            hi -= 1\n    return None",
   "tests": "assert pair_indices([1, 3, 4, 6], 9) == (1, 3)\n\nassert pair_indices([1, 3, 4, 6], 5) == (0, 2)\n\nassert pair_indices([2, 2], 4) == (0, 1)\n\nassert pair_indices([1, 2, 4], 10) is None\n\nassert pair_indices([2], 4) is None\n\nassert pair_indices([], 0) is None\n\nassert pair_indices([-5, -1, 3], -6) == (0, 1)",
-  "notes": "s < t settles lo: xs[hi] is the biggest partner lo has left, and even that falls short. s > t settles hi the same way. Sortedness is what makes dropping an end safe.",
-  "source": "dsa/arrays/05-two-pointers",
+  "notes": "`s < t` settles `lo`: `xs[hi]` is the biggest partner `lo` has left, and even that falls short. `s > t` settles `hi` the same way. Sortedness is what makes dropping an end safe.",
+  "source": "arrays/05-two-pointers, *Arrays 5: two pointers from the ends*, Bottom-Up Labs notebooks",
   "tags": [
    "dsa",
    "arrays",
    "two-pointers",
-   "atom::one-end-at-a-time"
+   "atom::one-end-at-a-time",
+   "nb::arrays/05",
+   "src::notebook::arrays-05",
+   "topic::arrays"
   ],
   "variants": [
    {
@@ -239,13 +254,16 @@
   "setup": "",
   "solution": "# lo, hi = the ends of the indices still in play; start at 0 and len(xs) - 1\n# best = nearest sum to t among pairs using an index outside [lo, hi]; None while there are none\ndef closest_sum(xs, t):\n    best = None\n    lo, hi = 0, len(xs) - 1\n    while lo < hi:\n        s = xs[lo] + xs[hi]\n        if best is None or (abs(s - t), s) < (abs(best - t), best):\n            best = s\n        if s == t:\n            return s\n        if s < t:\n            lo += 1\n        else:\n            hi -= 1\n    return best",
   "tests": "assert closest_sum([1, 3, 4, 6], 8) == 7\n\nassert closest_sum([1, 3, 4, 6], 100) == 10\n\nassert closest_sum([1, 3, 4, 6], -5) == 4\n\nassert closest_sum([1, 2, 3], 4) == 4\n\nassert closest_sum([2, 5], 0) == 7\n\nassert closest_sum([-6, -2, 5], -1) == -1",
-  "notes": "When s < t, xs[hi] is lo's largest partner left, so s is the nearest lo can get: record it and settle lo. The (distance, sum) pair makes the tie rule one comparison.",
-  "source": "dsa/arrays/05-two-pointers",
+  "notes": "When `s < t`, `xs[hi]` is `lo`'s largest partner left, so `s` is the nearest `lo` can get: record it and settle `lo`. The (distance, sum) pair makes the tie rule one comparison.",
+  "source": "arrays/05-two-pointers, *Arrays 5: two pointers from the ends*, Bottom-Up Labs notebooks",
   "tags": [
    "dsa",
    "arrays",
    "two-pointers",
-   "atom::one-end-at-a-time"
+   "atom::one-end-at-a-time",
+   "nb::arrays/05",
+   "src::notebook::arrays-05",
+   "topic::arrays"
   ],
   "variants": [
    {

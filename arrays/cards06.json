@@ -5,12 +5,15 @@
   "solution": "# i, j = how much of xs and ys has been compared: nothing in xs[:i] or ys[:j] matches anything left; start at 0\n# n = how many values xs[:i] and ys[:j] share; starts at 0\ndef common_count(xs, ys):\n    i = j = n = 0\n    while i < len(xs) and j < len(ys):\n        if xs[i] == ys[j]:\n            n += 1\n            i += 1\n            j += 1\n        elif xs[i] < ys[j]:\n            i += 1\n        else:\n            j += 1\n    return n",
   "tests": "assert common_count([1, 3, 5], [1, 2, 3, 4]) == 2\n\nassert common_count([1, 2], [3, 4]) == 0\n\nassert common_count([1, 2, 3], [1, 2, 3]) == 3\n\nassert common_count([2], [2]) == 1\n\nassert common_count([], [1]) == 0\n\nassert common_count([1], []) == 0\n\nassert common_count([-3, -1, 2], [-3, 2]) == 2",
   "notes": "The smaller of xs[i] and ys[j] can't appear later in the other list, because that list only goes up: so its index moves. On a match both move, since neither list repeats.",
-  "source": "dsa/arrays/06-write-pointer",
+  "source": "arrays/06-write-pointer, *Arrays 6: the write pointer*, Bottom-Up Labs notebooks",
   "tags": [
    "dsa",
    "arrays",
    "write-pointer",
-   "atom::fast-slow"
+   "atom::fast-slow",
+   "nb::arrays/06",
+   "src::notebook::arrays-06",
+   "topic::arrays"
   ],
   "variants": [
    {
@@ -54,12 +57,15 @@
   "solution": "# j = how much of xs has been read: xs[:j]; starts at 0\n# i = how much of sub has been found: sub[:i] appears in xs[:j], in order, and no more of sub does; starts at 0\ndef match_end(sub, xs):\n    i = j = 0\n    while i < len(sub) and j < len(xs):\n        if xs[j] == sub[i]:\n            i += 1\n        j += 1\n    return j if i == len(sub) else None",
   "tests": "assert match_end([1, 3], [1, 2, 3, 4]) == 3\n\nassert match_end([3, 1], [1, 2, 3]) is None\n\nassert match_end([2, 2], [2, 1, 2]) == 3\n\nassert match_end([1], [1, 1]) == 1\n\nassert match_end([], [1, 2]) == 0\n\nassert match_end([1], []) is None\n\nassert match_end([-1, -2], [-1, 0, -2, 5]) == 3",
   "notes": "The loop stops the moment i reaches len(sub), so j is just past the last match: the fast pointer's definition line is the answer. Which exit happened decides between j and None.",
-  "source": "dsa/arrays/06-write-pointer",
+  "source": "arrays/06-write-pointer, *Arrays 6: the write pointer*, Bottom-Up Labs notebooks",
   "tags": [
    "dsa",
    "arrays",
    "write-pointer",
-   "atom::fast-slow"
+   "atom::fast-slow",
+   "nb::arrays/06",
+   "src::notebook::arrays-06",
+   "topic::arrays"
   ],
   "variants": [
    {
@@ -112,12 +118,15 @@
   "solution": "# r = how much of words has been read: words[:r]; starts at 0\n# w = how many words are kept: words[:w] holds the words of words[:r] with at least n letters, in order; starts at 0\ndef drop_short(words, n):\n    w = 0\n    for r in range(len(words)):\n        if len(words[r]) >= n:\n            words[w] = words[r]\n            w += 1\n    return w",
   "tests": "words = [\"a\", \"tree\", \"is\", \"green\", \"now\"]\nk = drop_short(words, 3)\nassert (k, words[:k]) == (3, [\"tree\", \"green\", \"now\"])\n\nwords = [\"hi\", \"yo\"]\nk = drop_short(words, 3)\nassert (k, words[:k]) == (0, [])\n\nwords = [\"hi\", \"yo\"]\nk = drop_short(words, 2)\nassert (k, words[:k]) == (2, [\"hi\", \"yo\"])\n\nassert drop_short([], 1) == 0",
   "notes": "Only the keep test is new. Phrase it as what you keep (len >= n), and the write pointer's definition line keeps its shape.",
-  "source": "dsa/arrays/06-write-pointer",
+  "source": "arrays/06-write-pointer, *Arrays 6: the write pointer*, Bottom-Up Labs notebooks",
   "tags": [
    "dsa",
    "arrays",
    "write-pointer",
-   "atom::write-pointer"
+   "atom::write-pointer",
+   "nb::arrays/06",
+   "src::notebook::arrays-06",
+   "topic::arrays"
   ],
   "variants": [
    {
@@ -153,12 +162,15 @@
   "solution": "# r = how much of xs has been read: xs[:r]; starts at 0\n# w = how many items are kept: xs[:w] holds the items of xs[:r], at most two copies of each value, in order; starts at 0\ndef dedupe_two(xs):\n    w = 0\n    for r in range(len(xs)):\n        if w < 2 or xs[r] != xs[w - 2]:\n            xs[w] = xs[r]\n            w += 1\n    return w",
   "tests": "xs = [1, 1, 1, 2, 2, 3]\nk = dedupe_two(xs)\nassert (k, xs[:k]) == (5, [1, 1, 2, 2, 3])\n\nxs = [5, 5, 5, 5]\nk = dedupe_two(xs)\nassert (k, xs[:k]) == (2, [5, 5])\n\nxs = [1, 2, 3]\nk = dedupe_two(xs)\nassert (k, xs[:k]) == (3, [1, 2, 3])\n\nassert dedupe_two([7]) == 1\n\nassert dedupe_two([]) == 0\n\nxs = [-2, -2, -2, 0]\nk = dedupe_two(xs)\nassert (k, xs[:k]) == (3, [-2, -2, 0])",
   "notes": "xs[w - 2] is the kept item two back. If it equals xs[r], then both of the last two kept items do (sorted), so this would be a third copy. w < 2 is the case where fewer than two are kept, so anything fits.",
-  "source": "dsa/arrays/06-write-pointer",
+  "source": "arrays/06-write-pointer, *Arrays 6: the write pointer*, Bottom-Up Labs notebooks",
   "tags": [
    "dsa",
    "arrays",
    "write-pointer",
-   "atom::write-pointer"
+   "atom::write-pointer",
+   "nb::arrays/06",
+   "src::notebook::arrays-06",
+   "topic::arrays"
   ],
   "variants": [
    {
@@ -202,12 +214,15 @@
   "solution": "# r = how much of xs has been read: xs[:r]; starts at 0\n# w = how many items are kept: xs[:w] holds the items of xs[:r] that aren't None, in order; starts at 0\ndef drop_none(xs):\n    w = 0\n    for r in range(len(xs)):\n        if xs[r] is not None:\n            xs[w] = xs[r]\n            w += 1\n    del xs[w:]",
   "tests": "xs = [1, None, 2, None]\nassert drop_none(xs) is None\nassert xs == [1, 2]\n\nxs = [0, None, False, \"\"]\ndrop_none(xs)\nassert xs == [0, False, \"\"]\n\nxs = [None, None]\ndrop_none(xs)\nassert xs == []\n\nxs = []\ndrop_none(xs)\nassert xs == []",
   "notes": "When the loop ends, xs[:w] is everything kept, so the tail to cut is the half-open range [w, len(xs)). The keep test is `is not None`, not truthiness: 0, False and \"\" stay.",
-  "source": "dsa/arrays/06-write-pointer",
+  "source": "arrays/06-write-pointer, *Arrays 6: the write pointer*, Bottom-Up Labs notebooks",
   "tags": [
    "dsa",
    "arrays",
    "write-pointer",
-   "atom::write-pointer"
+   "atom::write-pointer",
+   "nb::arrays/06",
+   "src::notebook::arrays-06",
+   "topic::arrays"
   ],
   "variants": [
    {

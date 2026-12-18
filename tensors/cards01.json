@@ -22,6 +22,12 @@
     "alts": [],
     "compare": ""
    }
+  ],
+  "source": "tensors/01-index-sentences, *Tensors 1: index sentences*, Bottom-Up Labs notebooks",
+  "tags": [
+   "src::notebook::tensors-01",
+   "topic::indexing",
+   "topic::torch"
   ]
  },
  {
@@ -55,6 +61,12 @@
     ],
     "compare": ""
    }
+  ],
+  "source": "tensors/01-index-sentences, *Tensors 1: index sentences*, Bottom-Up Labs notebooks",
+  "tags": [
+   "src::notebook::tensors-01",
+   "topic::indexing",
+   "topic::torch"
   ]
  },
  {
@@ -82,6 +94,12 @@
     ],
     "compare": ""
    }
+  ],
+  "source": "tensors/01-index-sentences, *Tensors 1: index sentences*, Bottom-Up Labs notebooks",
+  "tags": [
+   "src::notebook::tensors-01",
+   "topic::indexing",
+   "topic::torch"
   ]
  },
  {
@@ -113,6 +131,12 @@
     ],
     "compare": ""
    }
+  ],
+  "source": "tensors/01-index-sentences, *Tensors 1: index sentences*, Bottom-Up Labs notebooks",
+  "tags": [
+   "src::notebook::tensors-01",
+   "topic::indexing",
+   "topic::torch"
   ]
  },
  {
@@ -143,6 +167,12 @@
     "alts": [],
     "compare": ""
    }
+  ],
+  "source": "tensors/01-index-sentences, *Tensors 1: index sentences*, Bottom-Up Labs notebooks",
+  "tags": [
+   "src::notebook::tensors-01",
+   "topic::indexing",
+   "topic::torch"
   ]
  },
  {
@@ -174,10 +204,16 @@
     ],
     "compare": ""
    }
+  ],
+  "source": "tensors/01-index-sentences, *Tensors 1: index sentences*, Bottom-Up Labs notebooks",
+  "tags": [
+   "src::notebook::tensors-01",
+   "topic::indexing",
+   "topic::torch"
   ]
  },
  {
-  "front": "`flat`: a list of 12 numbers. Cell `(2, 1)`, read with strides `(1, 4)`.",
+  "front": "`flat`: a list of 12 numbers, the storage of a grid read with strides `(1, 4)`. The value of cell `(2, 1)`, read from `flat`.",
   "setup": "import torch as t\nflat = list(range(100, 112))",
   "answer": "flat[2 * 1 + 1 * 4]",
   "alts": [
@@ -188,7 +224,7 @@
   "nb": "tensors/01",
   "variants": [
    {
-    "front": "`flat`: a list of 12 numbers. Cell `(2, 1)`, read with strides `(4, 1)`.",
+    "front": "`flat`: a list of 12 numbers, the storage of a grid read with strides `(4, 1)`. The value of cell `(2, 1)`, read from `flat`.",
     "setup": "import torch as t\nflat = list(range(100, 112))",
     "answer": "flat[2 * 4 + 1 * 1]",
     "alts": [
@@ -197,7 +233,7 @@
     "compare": ""
    },
    {
-    "front": "`flat`: a list of 12 numbers. Cell `(1, 4)`, read with strides `(6, 1)`.",
+    "front": "`flat`: a list of 12 numbers, the storage of a grid read with strides `(6, 1)`. The value of cell `(1, 4)`, read from `flat`.",
     "setup": "import torch as t\nflat = list(range(100, 112))",
     "answer": "flat[1 * 6 + 4 * 1]",
     "alts": [
@@ -205,6 +241,12 @@
     ],
     "compare": ""
    }
+  ],
+  "source": "tensors/01-index-sentences, *Tensors 1: index sentences*, Bottom-Up Labs notebooks",
+  "tags": [
+   "src::notebook::tensors-01",
+   "topic::indexing",
+   "topic::torch"
   ]
  },
  {
@@ -230,6 +272,12 @@
     "alts": [],
     "compare": ""
    }
+  ],
+  "source": "tensors/01-index-sentences, *Tensors 1: index sentences*, Bottom-Up Labs notebooks",
+  "tags": [
+   "src::notebook::tensors-01",
+   "topic::indexing",
+   "topic::torch"
   ]
  },
  {
@@ -266,6 +314,12 @@
     ],
     "compare": ""
    }
+  ],
+  "source": "tensors/01-index-sentences, *Tensors 1: index sentences*, Bottom-Up Labs notebooks",
+  "tags": [
+   "src::notebook::tensors-01",
+   "topic::indexing",
+   "topic::torch"
   ]
  },
  {
@@ -293,6 +347,12 @@
     ],
     "compare": ""
    }
+  ],
+  "source": "tensors/01-index-sentences, *Tensors 1: index sentences*, Bottom-Up Labs notebooks",
+  "tags": [
+   "src::notebook::tensors-01",
+   "topic::indexing",
+   "topic::torch"
   ]
  },
  {
@@ -301,7 +361,7 @@
   "answer": "(2, 0)",
   "alts": [],
   "compare": "",
-  "notes": "A transpose is a view: y`[i, j]` reads the same storage as m`[j, i]`.",
+  "notes": "A transpose is a view: `y[i, j]` reads the same storage as `m[j, i]`.",
   "nb": "tensors/01",
   "variants": [
    {
@@ -320,6 +380,12 @@
     "alts": [],
     "compare": ""
    }
+  ],
+  "source": "tensors/01-index-sentences, *Tensors 1: index sentences*, Bottom-Up Labs notebooks",
+  "tags": [
+   "src::notebook::tensors-01",
+   "topic::indexing",
+   "topic::torch"
   ]
  },
  {
@@ -345,6 +411,12 @@
     "alts": [],
     "compare": ""
    }
+  ],
+  "source": "tensors/01-index-sentences, *Tensors 1: index sentences*, Bottom-Up Labs notebooks",
+  "tags": [
+   "src::notebook::tensors-01",
+   "topic::indexing",
+   "topic::torch"
   ]
  }
 ]

@@ -6,12 +6,15 @@
   "tests": "assert sheltered([3, 0, 2], 1) is True\nassert sheltered([3, 0, 2], 0) is False\nassert sheltered([3, 0, 2], 2) is False\nassert sheltered([2, 2, 2], 1) is False\nassert sheltered([0, 0, 0], 1) is False\nassert sheltered([1, 0], 1) is False\nassert sheltered([5, 1, 4, 1, 2], 3) is True\nassert sheltered([4], 0) is False\n\nassert unchanged(sheltered, [3, 1, 2], 1) is True\n\nagainst(sheltered, lambda h, i: max(h[:i], default=0) > h[i] and max(h[i + 1:], default=0) > h[i], lambda r: (lambda h: (h, r.randrange(len(h))))([r.randint(0, 4) for _ in range(r.randint(1, 8))]))",
   "pythonic": "def sheltered(heights, i):\n    return max(heights[:i], default=0) > heights[i] and max(heights[i + 1:], default=0) > heights[i]",
   "notes": "Here each side leaves position `i` out, because the question is about the *other* walls. That is the same as asking whether the level at `i` is above its own wall, which is when water stands there. `[2, 2, 2]` is the case that catches `>=`: a wall of the same height holds nothing in. A side with no walls keeps its starting 0, and 0 is never taller than a wall.",
-  "source": "dsa/arrays/13-maxima-both-ends",
+  "source": "arrays/13-maxima-both-ends, *Arrays 13: running maxima from both ends (trapped rain water)*, Bottom-Up Labs notebooks",
   "tags": [
    "dsa",
    "arrays",
    "maxima-both-ends",
-   "atom::tallest-each-side"
+   "atom::tallest-each-side",
+   "nb::arrays/13",
+   "src::notebook::arrays-13",
+   "topic::arrays"
   ],
   "variants": [
    {
@@ -45,12 +48,15 @@
   "tests": "assert dry_positions([3, 0, 2]) == [0, 2]\nassert dry_positions([4, 1, 0, 3]) == [0, 3]\nassert dry_positions([1, 2, 3]) == [0, 1, 2]\nassert dry_positions([2, 0, 2, 0, 2]) == [0, 2, 4]\nassert dry_positions([0, 0]) == [0, 1]\nassert dry_positions([5]) == [0]\nassert dry_positions([]) == []\n\nassert unchanged(dry_positions, [2, 1, 2]) == [0, 2]\n\nagainst(dry_positions, lambda h: [i for i in range(len(h)) if min(max(h[:i + 1]), max(h[i:])) == h[i]], lambda r: ([r.randint(0, 6) for _ in range(r.randint(0, 9))],))",
   "pythonic": "def dry_positions(heights):\n    return [i for i in range(len(heights)) if level_at(heights, i) == heights[i]]",
   "notes": "The level is never below the wall, because both sides include position `i`. So a position is dry exactly when the two are equal, and `==` is the whole test. A row that only climbs, such as `[1, 2, 3]`, is dry everywhere: every wall is the tallest on its own left side. This is the plain way, and it rereads the row for every position.",
-  "source": "dsa/arrays/13-maxima-both-ends",
+  "source": "arrays/13-maxima-both-ends, *Arrays 13: running maxima from both ends (trapped rain water)*, Bottom-Up Labs notebooks",
   "tags": [
    "dsa",
    "arrays",
    "maxima-both-ends",
-   "atom::water-plain"
+   "atom::water-plain",
+   "nb::arrays/13",
+   "src::notebook::arrays-13",
+   "topic::arrays"
   ],
   "variants": [
    {
@@ -74,17 +80,20 @@
   }
  },
  {
-  "front": "`heights` is a list of wall heights. Write `water_list(heights)`: a new list the same length, in which item `i` is the water standing above position `i`. That is the lower of the tallest wall at or left of `i` and the tallest wall at or right of `i`, minus `heights[i]`. `water_list([4, 1, 0, 3])` is `[0, 2, 3, 0]`. Read the row a fixed number of times, however long it is: keep each side's maxima in a list. No `max()` or `min()`.",
+  "front": "`heights` is a list of wall heights. Write `water_list(heights)`: a new list the same length, in which item `i` is the water standing above position `i`. That is the lower of the tallest wall at or left of `i` and the tallest wall at or right of `i`, minus `heights[i]`. `water_list([4, 1, 0, 3])` is `[0, 2, 3, 0]`. Read the row a fixed number of times, however long it is. No `max()` or `min()`. Approach: a list of maxima for each side.",
   "setup": "",
   "solution": "# left[i]  = the tallest of heights[:i + 1]; filled from the left end; starts as n zeros\n# right[i] = the tallest of heights[i:]; filled from the right end; starts as n zeros\n# out[i]   = the smaller of left[i] and right[i], minus heights[i]; starts as n zeros\ndef water_list(heights):\n    n = len(heights)\n    left = [0] * n\n    best = 0\n    for i in range(n):\n        if heights[i] > best:\n            best = heights[i]\n        left[i] = best\n    right = [0] * n\n    best = 0\n    for i in range(n - 1, -1, -1):\n        if heights[i] > best:\n            best = heights[i]\n        right[i] = best\n    out = [0] * n\n    for i in range(n):\n        if left[i] < right[i]:\n            out[i] = left[i] - heights[i]\n        else:\n            out[i] = right[i] - heights[i]\n    return out",
   "tests": "assert water_list([4, 1, 0, 3]) == [0, 2, 3, 0]\nassert water_list([3, 0, 2]) == [0, 2, 0]\nassert water_list([1, 2, 3]) == [0, 0, 0]\nassert water_list([3, 2, 1]) == [0, 0, 0]\nassert water_list([2, 0, 2, 0, 2]) == [0, 2, 0, 2, 0]\nassert water_list([5]) == [0]\nassert water_list([]) == []\n\nassert unchanged(water_list, [2, 1, 2]) == [0, 1, 0]\n\nh = [0]\nassert water_list(h) is not h\n\nagainst(water_list, lambda h: [min(max(h[:i + 1]), max(h[i:])) - h[i] for i in range(len(h))], lambda r: ([r.randint(0, 6) for _ in range(r.randint(0, 9))],))",
   "notes": "No clean Pythonic form without `max()` over slices, and that form rereads the row for every position. Three passes replace `n` of them, and the price is two extra lists as long as the row. Each running max is updated *before* it is written, so slot `i` counts wall `i` itself, and that is why no item comes out negative. `[3, 2, 1]` is the case that catches a right-hand list filled from the left end.",
-  "source": "dsa/arrays/13-maxima-both-ends",
+  "source": "arrays/13-maxima-both-ends, *Arrays 13: running maxima from both ends (trapped rain water)*, Bottom-Up Labs notebooks",
   "tags": [
    "dsa",
    "arrays",
    "maxima-both-ends",
-   "atom::tallest-lists"
+   "atom::tallest-lists",
+   "nb::arrays/13",
+   "src::notebook::arrays-13",
+   "topic::arrays"
   ],
   "variants": [
    {
@@ -108,26 +117,29 @@
   }
  },
  {
-  "front": "`heights` is a list of wall heights. Write `water_by_ends(heights)`: a new list the same length, in which item `i` is the water standing above position `i`, made with *no* lists of maxima. Walk in from both ends, each end carrying its own running max, and fill each slot at the moment its position is read. `water_by_ends([4, 1, 0, 3])` is `[0, 2, 3, 0]`.",
+  "front": "`heights` is a list of wall heights. Write `water_by_ends(heights)`: a new list the same length, in which item `i` is the water standing above position `i`, made with *no* lists of maxima. `water_by_ends([4, 1, 0, 3])` is `[0, 2, 3, 0]`. Approach: two indexes walking in from the ends, one carried max each.",
   "setup": "",
   "solution": "# lo    = the next position from the left: heights[:lo] has been read; starts at 0\n# hi    = where the right group starts: heights[hi:] has been read; starts at n\n# left  = the tallest of heights[:lo]; 0 while there are none\n# right = the tallest of heights[hi:]; 0 while there are none\n# the side with the smaller carried max moves: its next position's level is known from that side alone\ndef water_by_ends(heights):\n    n = len(heights)\n    out = [0] * n\n    lo, hi = 0, n\n    left = right = 0\n    while lo < hi:\n        if left <= right:\n            if heights[lo] > left:\n                left = heights[lo]\n            out[lo] = left - heights[lo]\n            lo += 1\n        else:\n            hi -= 1\n            if heights[hi] > right:\n                right = heights[hi]\n            out[hi] = right - heights[hi]\n    return out",
   "tests": "assert water_by_ends([4, 1, 0, 3]) == [0, 2, 3, 0]\nassert water_by_ends([3, 0, 2]) == [0, 2, 0]\nassert water_by_ends([1, 2, 3]) == [0, 0, 0]\nassert water_by_ends([3, 2, 1]) == [0, 0, 0]\nassert water_by_ends([2, 0, 2, 0, 2]) == [0, 2, 0, 2, 0]\nassert water_by_ends([1, 0, 3, 0, 2]) == [0, 1, 0, 2, 0]\nassert water_by_ends([5]) == [0]\nassert water_by_ends([]) == []\n\nassert unchanged(water_by_ends, [2, 1, 2]) == [0, 1, 0]\n\nagainst(water_by_ends, lambda h: [min(max(h[:i + 1]), max(h[i:])) - h[i] for i in range(len(h))], lambda r: ([r.randint(0, 6) for _ in range(r.randint(0, 9))],))",
   "notes": "No clean Pythonic form: the order the slots are filled in is the point. When `left <= right`, position `lo` has a wall at least as tall as `left` somewhere on its right, so its left side decides its level, and that side is fully read. On the right, `hi` steps first and the read comes second, because `hi` is where the read group starts. `[1, 0, 3, 0, 2]` is the case that catches moving the *larger* side: position 3 would be settled against the 3 on its left, and its right side is the lower one.",
-  "source": "dsa/arrays/13-maxima-both-ends",
+  "source": "arrays/13-maxima-both-ends, *Arrays 13: running maxima from both ends (trapped rain water)*, Bottom-Up Labs notebooks",
   "tags": [
    "dsa",
    "arrays",
    "maxima-both-ends",
-   "atom::smaller-side-moves"
+   "atom::smaller-side-moves",
+   "nb::arrays/13",
+   "src::notebook::arrays-13",
+   "topic::arrays"
   ],
   "variants": [
    {
-    "front": "`posts` holds the heights of a row of fence posts, in order, and snow has drifted between them. At each post the snow lies up to the lower of the tallest post at or before it and the tallest post at or after it. Write `water_by_ends(posts)`: a new list of how deep the snow lies above the top of each post. Keep no lists of tallest posts: walk in from both ends, with one carried value per end.",
+    "front": "`posts` holds the heights of a row of fence posts, in order, and snow has drifted between them. At each post the snow lies up to the lower of the tallest post at or before it and the tallest post at or after it. Write `water_by_ends(posts)`: a new list of how deep the snow lies above the top of each post. Keep no lists of tallest posts. Approach: two indexes walking in from the ends, one carried max each.",
     "setup": "posts = [2, 0, 1, 4, 1, 3]",
     "tests": "assert water_by_ends(posts) == [0, 2, 1, 0, 2, 0]\nassert posts == [2, 0, 1, 4, 1, 3]\nassert water_by_ends([1, 0, 3, 0, 2]) == [0, 1, 0, 2, 0]\nassert water_by_ends([]) == []"
    },
    {
-    "front": "Write `water_by_ends(heights)`: return a new list `out` with `out[i] == min(L, R) - heights[i]`, where `L` is the largest of `heights[0..i]` and `R` is the largest of `heights[i..n - 1]`. Use one pass with two indices that move toward each other and two carried maxima. Build no list other than `out`.",
+    "front": "Write `water_by_ends(heights)`: return a new list `out` with `out[i] == min(L, R) - heights[i]`, where `L` is the largest of `heights[0..i]` and `R` is the largest of `heights[i..n - 1]`. Build no list other than `out`. Approach: two indexes walking in from the ends, one carried max each.",
     "setup": "",
     "tests": "assert water_by_ends([3, 0, 0, 3]) == [0, 3, 3, 0]\nassert water_by_ends([0, 2, 0, 1]) == [0, 0, 1, 0]\nassert water_by_ends([2, 0, 3, 0, 1]) == [0, 2, 0, 1, 0]\nh = [1, 0, 1]\nassert water_by_ends(h) == [0, 1, 0] and h == [1, 0, 1]\n\nassert water_by_ends([]) == []"
    }
@@ -147,12 +159,15 @@
   "solution": "# lo    = the next position from the left: heights[:lo] is settled; starts at 0\n# hi    = where the settled right group starts: heights[hi:] is settled; starts at n\n# left  = the tallest of heights[:lo]; 0 while there are none\n# right = the tallest of heights[hi:]; 0 while there are none\n# total = the water above the settled positions, none of it above cap; starts at 0\ndef trapped_capped(heights, cap):\n    lo, hi = 0, len(heights)\n    left = right = 0\n    total = 0\n    while lo < hi:\n        if left <= right:\n            if heights[lo] > left:\n                left = heights[lo]\n            level = left\n            if cap < level:\n                level = cap\n            if level > heights[lo]:\n                total += level - heights[lo]\n            lo += 1\n        else:\n            hi -= 1\n            if heights[hi] > right:\n                right = heights[hi]\n            level = right\n            if cap < level:\n                level = cap\n            if level > heights[hi]:\n                total += level - heights[hi]\n    return total",
   "tests": "assert trapped_capped([4, 1, 0, 3], 2) == 3\nassert trapped_capped([4, 1, 0, 3], 9) == 5\nassert trapped_capped([4, 1, 0, 3], 0) == 0\nassert trapped_capped([3, 0, 2], 1) == 1\nassert trapped_capped([5, 3, 5], 2) == 0\nassert trapped_capped([5, 3, 0, 5], 4) == 5\nassert trapped_capped([1, 2, 3], 9) == 0\nassert trapped_capped([], 3) == 0\n\nassert unchanged(trapped_capped, [2, 0, 2], 1) == 1\n\nagainst(trapped_capped, lambda h, cap: sum(max(0, min(max(h[:i + 1]), max(h[i:]), cap) - h[i]) for i in range(len(h))), lambda r: ([r.randint(0, 6) for _ in range(r.randint(0, 9))], r.randint(0, 7)))",
   "notes": "No clean Pythonic form in one pass. The walk is unchanged: the carried maxima still track the real walls, and the cap only lowers the level each settled position is given. `[5, 3, 5]` with a cap of 2 is the case that catches a missing test: the capped level is under the wall, and without `level > heights[lo]` the position would add a negative amount. Capping `left` itself would be a mistake, because the comparison `left <= right` needs the true maxima.",
-  "source": "dsa/arrays/13-maxima-both-ends",
+  "source": "arrays/13-maxima-both-ends, *Arrays 13: running maxima from both ends (trapped rain water)*, Bottom-Up Labs notebooks",
   "tags": [
    "dsa",
    "arrays",
    "maxima-both-ends",
-   "atom::trapped-one-pass"
+   "atom::trapped-one-pass",
+   "nb::arrays/13",
+   "src::notebook::arrays-13",
+   "topic::arrays"
   ],
   "variants": [
    {
@@ -161,7 +176,7 @@
     "tests": "assert trapped_capped(floor, 2) == 4\nassert trapped_capped(floor, 3) == 7\nassert trapped_capped(floor, 10) == 7\nassert trapped_capped(floor, 0) == 0\nassert floor == [3, 1, 2, 0, 4, 1, 2]\n\nassert trapped_capped([], 3) == 0"
    },
    {
-    "front": "Write `trapped_capped(heights, cap)`: return the sum over every index `i` of `max(0, min(L, R, cap) - heights[i])`, where `L` is the largest of `heights[0..i]` and `R` is the largest of `heights[i..n - 1]`. Use one pass with two indices moving toward each other, and build no list.",
+    "front": "Write `trapped_capped(heights, cap)`: return the sum over every index `i` of `max(0, min(L, R, cap) - heights[i])`, where `L` is the largest of `heights[0..i]` and `R` is the largest of `heights[i..n - 1]`. One pass, and build no list. Approach: two indexes walking in from the ends, one carried max each.",
     "setup": "",
     "tests": "assert trapped_capped([2, 0, 2], 1) == 1\nassert trapped_capped([2, 0, 2], 2) == 2\nassert trapped_capped([2, 0, 2], 5) == 2\nassert trapped_capped([6, 4, 6], 3) == 0\nassert trapped_capped([1, 0, 0, 1], 1) == 2\nh = [3, 0, 3]\nassert trapped_capped(h, 2) == 2 and h == [3, 0, 3]\n\nassert trapped_capped([], 2) == 0"
    }
@@ -177,22 +192,25 @@
   }
  },
  {
-  "front": "`heights` is a list of wall heights. Write `recent_tallest(heights, k)`: a new list the same length, in which item `i` is the tallest wall among positions `i - k` to `i`, both included, leaving out any position before the start of the row. `recent_tallest([5, 1, 2, 0], 1)` is `[5, 5, 2, 2]`. The plain way: read each stretch again. No `max()`.",
+  "front": "`heights` is a list of wall heights. Write `recent_tallest(heights, k)`: a new list the same length, in which item `i` is the tallest wall among positions `i - k` to `i`, both included, leaving out any position before the start of the row. `recent_tallest([5, 1, 2, 0], 1)` is `[5, 5, 2, 2]`. Approach: read each stretch again. No `max()`.",
   "setup": "",
   "solution": "# out[i] = the tallest of positions max(i - k, 0) to i; slots [0, i) are filled; starts as n zeros\n# a carried max only grows: when the tallest wall falls out of reach, one number can't say what the next tallest was\ndef recent_tallest(heights, k):\n    n = len(heights)\n    out = [0] * n\n    for i in range(n):\n        best = 0\n        for j in range(max(i - k, 0), i + 1):\n            if heights[j] > best:\n                best = heights[j]\n        out[i] = best\n    return out",
   "tests": "assert recent_tallest([5, 1, 2, 0], 1) == [5, 5, 2, 2]\nassert recent_tallest([5, 1, 2, 0], 0) == [5, 1, 2, 0]\nassert recent_tallest([5, 1, 2, 0], 9) == [5, 5, 5, 5]\nassert recent_tallest([1, 0, 0, 0, 3], 2) == [1, 1, 1, 0, 3]\nassert recent_tallest([0, 0, 4], 1) == [0, 0, 4]\nassert recent_tallest([7], 3) == [7]\nassert recent_tallest([], 2) == []\n\nassert unchanged(recent_tallest, [2, 1, 0], 1) == [2, 2, 1]\n\nh = [0]\nassert recent_tallest(h, 1) is not h\n\nagainst(recent_tallest, lambda h, k: [max(h[max(i - k, 0):i + 1]) for i in range(len(h))], lambda r: ([r.randint(0, 6) for _ in range(r.randint(0, 9))], r.randint(0, 4)))",
   "pythonic": "def recent_tallest(heights, k):\n    return [max(heights[max(i - k, 0):i + 1]) for i in range(len(heights))]",
   "notes": "`[5, 1, 2, 0]` with `k = 1` is the case that catches a carried max: it would still say 5 at position 2, where the 5 is out of reach. The start of each stretch needs `max(i - k, 0)`. A start below 0 gives an empty range in a loop, which hides the mistake, but in the Pythonic slice it would count from the far end of the row. This costs up to `k + 1` reads for each position.",
-  "source": "dsa/arrays/13-maxima-both-ends",
+  "source": "arrays/13-maxima-both-ends, *Arrays 13: running maxima from both ends (trapped rain water)*, Bottom-Up Labs notebooks",
   "tags": [
    "dsa",
    "arrays",
    "maxima-both-ends",
-   "atom::max-cannot-forget"
+   "atom::max-cannot-forget",
+   "nb::arrays/13",
+   "src::notebook::arrays-13",
+   "topic::arrays"
   ],
   "variants": [
    {
-    "front": "`temps` holds the high temperature of each day, in order. Write `recent_tallest(temps, k)`: a new list in which item `i` is the highest temperature of day `i` and the `k` days before it, or of as many of those days as there are. Read each stretch of days again. No `max()`.",
+    "front": "`temps` holds the high temperature of each day, in order. Write `recent_tallest(temps, k)`: a new list in which item `i` is the highest temperature of day `i` and the `k` days before it, or of as many of those days as there are. Approach: read each stretch again. No `max()`.",
     "setup": "temps = [20, 31, 25, 22, 18, 24]",
     "tests": "assert recent_tallest(temps, 2) == [20, 31, 31, 31, 25, 24]\nassert recent_tallest(temps, 0) == [20, 31, 25, 22, 18, 24]\nassert recent_tallest(temps, 1) == [20, 31, 31, 25, 22, 24]\nassert temps == [20, 31, 25, 22, 18, 24]\nassert recent_tallest([], 3) == []",
     "spec": {

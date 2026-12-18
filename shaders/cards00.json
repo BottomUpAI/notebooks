@@ -9,7 +9,7 @@
   "compare": "allclose",
   "notes": "A picture is indexed `[row, col]`, and what is there is the pixel's color: three numbers.",
   "nb": "shaders/00",
-  "source": "shaders/00-one-pixel-at-a-time",
+  "source": "shaders/00-one-pixel-at-a-time, *Shaders 0: one pixel at a time*, Bottom-Up Labs notebooks",
   "tags": [
    "topic::shaders",
    "src::notebook::shaders-00"
@@ -43,7 +43,7 @@
   "compare": "allclose",
   "notes": "u is measured to the pixel's center: the column plus a half, over the width.",
   "nb": "shaders/00",
-  "source": "shaders/00-one-pixel-at-a-time",
+  "source": "shaders/00-one-pixel-at-a-time, *Shaders 0: one pixel at a time*, Bottom-Up Labs notebooks",
   "tags": [
    "topic::shaders",
    "src::notebook::shaders-00"
@@ -73,7 +73,7 @@
   "compare": "allclose",
   "notes": "`rgb` stacks three grids into a picture, and a plain number is repeated for every pixel.",
   "nb": "shaders/00",
-  "source": "shaders/00-one-pixel-at-a-time",
+  "source": "shaders/00-one-pixel-at-a-time, *Shaders 0: one pixel at a time*, Bottom-Up Labs notebooks",
   "tags": [
    "topic::shaders",
    "src::notebook::shaders-00"
@@ -103,7 +103,7 @@
   "compare": "allclose",
   "notes": "`step(edge, x)`: 0 below the edge, 1 from the edge onward. The edge comes first.",
   "nb": "shaders/00",
-  "source": "shaders/00-one-pixel-at-a-time",
+  "source": "shaders/00-one-pixel-at-a-time, *Shaders 0: one pixel at a time*, Bottom-Up Labs notebooks",
   "tags": [
    "topic::shaders",
    "src::notebook::shaders-00"
@@ -136,7 +136,7 @@
   "compare": "allclose",
   "notes": "`step` is a `where` on a comparison: 0.0 where x is below the edge, 1.0 elsewhere.",
   "nb": "shaders/00",
-  "source": "shaders/00-one-pixel-at-a-time",
+  "source": "shaders/00-one-pixel-at-a-time, *Shaders 0: one pixel at a time*, Bottom-Up Labs notebooks",
   "tags": [
    "topic::shaders",
    "src::notebook::shaders-00"
@@ -163,7 +163,7 @@
   "compare": "allclose",
   "notes": "The distance is the square root of across squared plus down squared, each measured from the point.",
   "nb": "shaders/00",
-  "source": "shaders/00-one-pixel-at-a-time",
+  "source": "shaders/00-one-pixel-at-a-time, *Shaders 0: one pixel at a time*, Bottom-Up Labs notebooks",
   "tags": [
    "topic::shaders",
    "src::notebook::shaders-00"
@@ -197,7 +197,7 @@
   "compare": "allclose",
   "notes": "`step(0.3, d)` is 0 inside the circle, so inside is 1 minus it.",
   "nb": "shaders/00",
-  "source": "shaders/00-one-pixel-at-a-time",
+  "source": "shaders/00-one-pixel-at-a-time, *Shaders 0: one pixel at a time*, Bottom-Up Labs notebooks",
   "tags": [
    "topic::shaders",
    "src::notebook::shaders-00"
@@ -220,7 +220,7 @@
   "compare": "allclose",
   "notes": "x and y measure from the middle, and both are divided by the height, so a circle comes out round.",
   "nb": "shaders/00",
-  "source": "shaders/00-one-pixel-at-a-time",
+  "source": "shaders/00-one-pixel-at-a-time, *Shaders 0: one pixel at a time*, Bottom-Up Labs notebooks",
   "tags": [
    "topic::shaders",
    "src::notebook::shaders-00"
@@ -252,7 +252,7 @@
   "compare": "allclose",
   "notes": "`mix(a, b, t)` is a · (1 − t) + b · t: a when t is 0, b when t is 1.",
   "nb": "shaders/00",
-  "source": "shaders/00-one-pixel-at-a-time",
+  "source": "shaders/00-one-pixel-at-a-time, *Shaders 0: one pixel at a time*, Bottom-Up Labs notebooks",
   "tags": [
    "topic::shaders",
    "src::notebook::shaders-00"
@@ -287,7 +287,7 @@
   "compare": "allclose",
   "notes": "To move a circle, measure the distance to its center: across is x − cx and down is y − cy.",
   "nb": "shaders/00",
-  "source": "shaders/00-one-pixel-at-a-time",
+  "source": "shaders/00-one-pixel-at-a-time, *Shaders 0: one pixel at a time*, Bottom-Up Labs notebooks",
   "tags": [
    "topic::shaders",
    "src::notebook::shaders-00"
@@ -319,7 +319,7 @@
   "compare": "allclose",
   "notes": "A pixel is in one circle or the other when the larger of its two numbers is 1.",
   "nb": "shaders/00",
-  "source": "shaders/00-one-pixel-at-a-time",
+  "source": "shaders/00-one-pixel-at-a-time, *Shaders 0: one pixel at a time*, Bottom-Up Labs notebooks",
   "tags": [
    "topic::shaders",
    "src::notebook::shaders-00"
@@ -351,7 +351,7 @@
   "compare": "allclose",
   "notes": "The ring is the large circle with the small one taken out: 1 − 1 where both hold, 1 − 0 between.",
   "nb": "shaders/00",
-  "source": "shaders/00-one-pixel-at-a-time",
+  "source": "shaders/00-one-pixel-at-a-time, *Shaders 0: one pixel at a time*, Bottom-Up Labs notebooks",
   "tags": [
    "topic::shaders",
    "src::notebook::shaders-00"
@@ -374,7 +374,7 @@
   "compare": "allclose",
   "notes": "`mix` takes any t from 0 to 1, and its first color can be a whole picture.",
   "nb": "shaders/00",
-  "source": "shaders/00-one-pixel-at-a-time",
+  "source": "shaders/00-one-pixel-at-a-time, *Shaders 0: one pixel at a time*, Bottom-Up Labs notebooks",
   "tags": [
    "topic::shaders",
    "src::notebook::shaders-00"

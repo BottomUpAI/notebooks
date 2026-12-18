@@ -14,6 +14,21 @@ COACHING = re.compile(
     re.I,
 )
 
+# Saying how to write it (Dec 18, 2026 review): what the drafts slipped in most. Checked on card
+# fronts only, outside a closing `Approach: ...` sentence, which may name the approach when the
+# cards drill more than one (rule 9's exception). Exercise prompts may name their section's atom.
+HOW = re.compile(
+    r"\bpreallocat|fill(ed)? (it )?by index|(?<!n't )\bUse (`|(a|an|one|only|prefix)\b)|walk(ing)? in\b"
+    r"|with (three|3) (in-place )?reversals|with a `while` loop|\bLet `|\bWhile `|by append\b|by counting\b"
+    r"|two (read )?pointers|three indices|one loop of swaps|\bthe plain way\b|\bwalking (from|through)\b"
+    r"|\bsearch `\w+` from\b|\bskip the first\b",
+    re.I,
+)
+
+
+def _outside_approach(text: str) -> str:
+    return re.split(r"\bApproach:", text or "", maxsplit=1)[0]
+
 
 def _card_files():
     for p in sorted(REPO.glob("*/cards*.json")) + sorted(REPO.glob("cards/*/*.json")):
@@ -39,9 +54,25 @@ def test_no_card_front_coaches():
             if not isinstance(c, dict):
                 continue
             for f in _fronts(c):
-                if m := COACHING.search(f or ""):
+                if m := COACHING.search(f or "") or HOW.search(_outside_approach(f)):
                     bad.append(f"{p.relative_to(REPO)}#{i}: …{f[max(0, m.start() - 30):m.end() + 30]}…")
     assert not bad, "\n".join(bad)
+
+
+def test_how_pattern_catches_the_known_leaks():
+    leaks = [
+        "Write `twice(xs)`: a new list, preallocated and filled by index.",
+        "Write `count_below(xs, t)`, with a `while` loop and its invariant as an assert.",
+        "Write `sent_to(xs, i)`. Let `h = xs[i] - 1`.",
+        "While `h = xs[i] - 1` is an index of `xs`: record `xs[i]`.",
+        "found by walking in from both ends.",
+        "Change `line` in place with three in-place reversals.",
+        "Use `range(1, len(xs))` and `xs[i - 1]`.",
+        "in one pass with two read pointers and one write index.",
+    ]
+    for text in leaks:
+        assert HOW.search(_outside_approach(text)), text
+    assert not HOW.search(_outside_approach("Write `twice(xs)`. Approach: preallocate, then fill by index."))
 
 
 def test_no_exercise_prompt_coaches():

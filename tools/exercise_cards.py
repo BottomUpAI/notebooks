@@ -18,14 +18,21 @@ what tools/dsa_spec.py finds wrong with each card's given block.
 import sys,glob,importlib.util,re,json,os
 sys.path.insert(0,'tools')
 import card_rewrites
+import notebook_cards
 import dsa_spec
 CHECK=sys.argv[sys.argv.index('--check')+1:] if '--check' in sys.argv else None
 FORCE=sys.argv[sys.argv.index('--force')+1:] if '--force' in sys.argv else []   # write these even while drafted
 # Exercises that already have a card elsewhere. blk-part is 05's reverse_part again. The rest are
 # later notebooks re-asking an earlier card's problem with the same approach (Dec 17,
 # tools/card_duplicates.py): rot-left is 05's rotate_left, sum-running 01's running, new-list
-# 04's rotated. Re-asks with a different approach stay, each card naming its approach (OVR).
-SKIP={'by-value-between','run-end','rev-part','blk-part','rot-left','sum-running','new-list'}
+# 04's rotated. Re-asks with a different approach stay, each card naming its approach (OVR). lists-left and
+# lists-right are 01's running_max and 09's suffix_max again (Dec 18 review; dropped before
+# they were shown).
+# Retired (Dec 18): the invariant-assert cards drill the derivation form dropped on Nov 22; their
+# notes are suspended in Anki (tools/push_card_edits.py), and the notebook keeps the exercises.
+RETIRED={'invariant-total','invariant-max','invariant-count'}
+SKIP={'by-value-between','run-end','rev-part','blk-part','rot-left','sum-running','new-list',
+      'lists-left','lists-right',*RETIRED}
 OVR={
  # Two approaches to one problem, each card naming its own (his call, Dec 17, 2026).
  'adjacent-pairs': 'Write `rises(temps)`, the number of days warmer than the day before. Approach: walk the neighbor pairs with `zip(temps, temps[1:])`.',
@@ -37,6 +44,18 @@ OVR={
  'ends-mirror': 'Write `is_mirror(xs)`: whether `xs` reads the same forwards and backwards. No slicing. Approach: two indexes, `lo` from the left and `hi` from the right, moving inward until they meet.',
  'ends-count': "Write `count_mismatches(xs)`: how many of the outside-in pairs don't match. Approach: two indexes, `lo` from the left and `hi` from the right, moving inward until they meet.",
  'rev-fill': 'Write `mirror_fill(xs)`: in place, copy each left item over its partner on the right, so `xs` reads the same both ways (`[1, 2, 3, 4]` becomes `[1, 2, 2, 1]`). Approach: two indexes, `lo` from the left and `hi` from the right, moving inward until they meet.',
+ 'reverse-values-all': 'Write `newest_first(temps)`, a new list of every reading, newest first. Approach: one slice.',
+ 'pre-reversed': 'Write `reversed_copy(xs)`: a new list with the items of `xs` in reverse order. No slicing. Approach: preallocate the new list, then fill it by index.',
+ 'compress': "Write `compress(xs)`: a list of `(value, count)` pairs, one per run, in order. For `[4, 4, 4, 9, 4]` that's `[(4, 3), (9, 1), (4, 1)]`. Approach: jump `i` to `run_end(xs, i)`.",
+ 'mid-split': 'Write `split_half(xs)`: return `(front, back)`, two new lists that together are `xs`, with the extra item in `front` when the length is odd. No slicing.',
+ 'app-chunk': 'Write `chunk(xs, k)`: `xs` split into lists of `k` items, in order, as a list of lists; the last may be short. `chunk([1, 2, 3, 4, 5], 2)` gives `[[1, 2], [3, 4], [5]]`. No slicing. Approach: append each item to the chunk being built.',
+ 'pre-twice': 'Write `twice(xs)`: a new list holding `xs` followed by `xs` again. No `+` or `*` on `xs` itself. Approach: preallocate, then fill by index.',
+ 'pre-interleave': 'Write `interleave(xs, ys)`: a new list `[xs[0], ys[0], xs[1], ys[1], ...]`. Approach: preallocate, then fill by index.',
+ 'pre-identity': "Write `identity(n)`: an `n` by `n` grid (a list of `n` rows, each a list of `n` numbers) that's all 0 except for a 1 at `[i][i]` in every row. Approach: preallocate each row, then fill by index.",
+ 'exc-product-nonzero': 'Write `others_product_nonzero(xs)`: a new list in which item `i` is the product of every item except `xs[i]`. `[1, 2, 3, 4]` gives `[24, 12, 8, 6]`. Approach: the product of everything, divided by `xs[i]`.',
+ 'rot-right': 'Write `rotate(xs, k)`: in place and with no second list, move the item at index `i` to index `(i + k) % n`. `[1, 2, 3, 4, 5]` with `k = 2` becomes `[4, 5, 1, 2, 3]`. Approach: three calls to `reverse_part`, the whole reversal first.',
+ 'three-count': "Write `sort_colors_count(xs)`: in place, make it the 0s, then the 1s, then the 2s. It doesn't call `sort` or `sorted`. Approach: count each color, then write the list over.",
+ 'plain-first': 'Write `first_missing_plain(xs)`: the smallest positive integer that is not in `xs`. Approach: try 1, 2, 3 and so on in turn.',
  'wrap-circle-sums': "The list is a circle: after the last item comes the first, and before the first comes the last. Write `circle_sums(xs)`: a new list where each item is replaced by itself plus its two neighbors on the circle.",
  'pfx-span': "`prefix` is the prefix-sum list of some `xs`: `prefix[i]` is the sum of `xs[:i]`. Write `span_sum(prefix, lo, hi)`: the sum of `xs[lo:hi]`, without seeing `xs`. No loop.",
  'pfx-closed': "`prefix` is the prefix-sum list of some `xs`: `prefix[i]` is the sum of `xs[:i]`. Write `closed_span_sum(prefix, lo, hi)`: the sum of `xs[lo]` through `xs[hi]`, both included.",
@@ -63,12 +82,10 @@ OVR={
  'side-level': "Write `level_at(heights, i)`: the height water rises to above position `i` of a row of walls, which is the lower of the tallest wall at or left of `i` and the tallest wall at or right of `i`. `level_at([3, 0, 2], 1)` is 2. No `min()`.",
  'plain-at': "Write `water_at(heights, i)`: how much water stands above position `i` of a row of walls, which is the level there minus the wall already standing there. `water_at([3, 0, 2], 1)` is 2, and `water_at([3, 0, 2], 0)` is 0.",
  'plain-total': "Write `trapped_plain(heights)`: the total water a row of walls holds, by adding up the water above every position. `trapped_plain([3, 0, 2])` is 2, and an empty row holds 0.",
- 'lists-left': "`heights` is a list of wall heights. Write `left_tallest(heights)`: a new list the same length as `heights`, in which item `i` is the tallest wall among positions 0 to `i`. One pass, with a carried value. `left_tallest([1, 4, 2, 5])` is `[1, 4, 4, 5]`.",
- 'lists-right': "`heights` is a list of wall heights. Write `right_tallest(heights)`: a new list the same length as `heights`, in which item `i` is the tallest wall among positions `i` to the end. One pass, with a carried value. `right_tallest([1, 4, 2, 5])` is `[5, 5, 5, 5]`, and `right_tallest([3, 0, 2])` is `[3, 2, 2]`.",
  'lists-levels': "Write `levels(heights)`: a new list in which item `i` is the level at position `i` of a row of walls, the smaller of the tallest wall at or left of `i` and the tallest wall at or right of `i`. Make it from the two given lists, with no rereading of the row. `levels([3, 0, 2])` is `[3, 2, 2]`, and `levels([4, 1, 0, 3])` is `[4, 3, 3, 3]`.",
  'lists-total': "Write `trapped_lists(heights)`: the total water a row of walls holds, from the list of levels. `trapped_lists([4, 1, 0, 3])` is 5.",
- 'ends-walk': "`heights` is a list of wall heights. Write `tallest_by_ends(heights)`: the tallest wall of the row, or 0 for an empty row, found by walking in from both ends. Each end carries its own running max, and the side with the smaller one moves. No `max()`.",
- 'ends-levels': "`heights` is a list of wall heights. The level at position `i` is the lower of the tallest wall at or left of `i` and the tallest wall at or right of `i`. Write `levels_by_ends(heights)`: a new list of the level at every position, made by walking in from both ends with one carried max per end and no lists of maxima. `levels_by_ends([4, 1, 0, 3])` is `[4, 3, 3, 3]`.",
+ 'ends-walk': "`heights` is a list of wall heights. Write `tallest_by_ends(heights)`: the tallest wall of the row, or 0 for an empty row. No `max()`. Approach: two indexes walking in from the ends.",
+ 'ends-levels': "`heights` is a list of wall heights. The level at position `i` is the lower of the tallest wall at or left of `i` and the tallest wall at or right of `i`. Write `levels_by_ends(heights)`: a new list of the level at every position, with no lists of maxima. `levels_by_ends([4, 1, 0, 3])` is `[4, 3, 3, 3]`. Approach: two indexes walking in from the ends, one carried max each.",
  'pass-total': "`heights` is a row of walls, each one unit wide. Rain falls and runs off both ends. Write `trapped(heights)`: the total water the row holds, in one pass and with no lists. `trapped([4, 1, 0, 3])` is 5, and an empty row holds 0.",
  'pass-deepest': "`heights` is a row of walls, each one unit wide, and rain has filled it. Write `deepest(heights)`: the most water standing above any one position, or 0 when the row holds none. `deepest([4, 1, 0, 3])` is 3, the water above position 2. One pass and no lists.",
  'pass-wet': "`heights` is a row of walls, each one unit wide, and rain has filled it. Write `wet_count(heights)`: how many positions have any water above them. `wet_count([4, 1, 0, 3])` is 2, and `wet_count([2, 0, 2, 0, 2])` is 2. One pass and no lists.",
@@ -146,9 +163,9 @@ for f in sorted(glob.glob('arrays/ex*.py')):
         for r in [*e.requires,*reversed(deep)]:
             setup=(code_only(m.EXERCISES[r].solution)+("\n\n"+setup if setup else "")).strip()
         if re.search(r"\babove\b(?! `)|this time|again\b|as in 0|One thing|Same ", front) and nn!='01': left.append((k,front))
-        c={"front":front,"setup":setup,"solution":e.solution,"tests":e.tests,"notes":e.notes or "","source":"dsa/"+nb,   # the Source the cards already carry in Anki; card_rewrites matches on it
+        c={"front":front,"setup":setup,"solution":e.solution,"tests":e.tests,"notes":e.notes or "","source":notebook_cards.footer(nb),   # path and title (tools/notebook_cards.py)
            "ex":k,   # the exercise's stable name: push tags the note with it, and the drill links to it (tools/card_links.py)
-           "tags":["dsa","arrays",topic,"atom::"+m.ATOMS[secs.index(e.section)],"src::notebook-exercise"]}
+           "tags":["dsa","arrays",topic,"atom::"+m.ATOMS[secs.index(e.section)],"src::notebook-exercise","nb::"+nb.split('-')[0]]}
         if e.pythonic: c["pythonic"]=e.pythonic
         if e.spec: c["spec"]=e.spec   # the given block (tools/dsa_spec.py)
         if e.rating is not None: c["rating"]=e.rating   # the card inherits the exercise's rating

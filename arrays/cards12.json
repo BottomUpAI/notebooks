@@ -1,17 +1,20 @@
 [
  {
-  "front": "`row` is a list of cells, each 1 (live) or 0 (dead). Write `spread(row)`: a *new* list where cell `i` is 1 when the cell itself or either of its two neighbors is live in `row`, and 0 otherwise. A neighbor that would be off the row counts as dead. `spread([0, 0, 1, 0, 0])` is `[0, 1, 1, 1, 0]`. Preallocate and fill by index.",
+  "front": "`row` is a list of cells, each 1 (live) or 0 (dead). Write `spread(row)`: a *new* list where cell `i` is 1 when the cell itself or either of its two neighbors is live in `row`, and 0 otherwise. A neighbor that would be off the row counts as dead. `spread([0, 0, 1, 0, 0])` is `[0, 1, 1, 1, 0]`.",
   "setup": "",
   "solution": "# out[i] = 1 when cell i or one of its neighbors is live in row; slots [0, i) are filled; starts as n zeros\ndef spread(row):\n    n = len(row)\n    out = [0] * n\n    for i in range(n):\n        live = row[i]\n        if i - 1 >= 0 and row[i - 1] == 1:\n            live = 1\n        if i + 1 < n and row[i + 1] == 1:\n            live = 1\n        out[i] = live\n    return out",
   "tests": "assert spread([0, 0, 1, 0, 0]) == [0, 1, 1, 1, 0]\nassert spread([0, 0, 1]) == [0, 1, 1]\nassert spread([1, 0, 0]) == [1, 1, 0]\nassert spread([1, 0, 0, 0, 1]) == [1, 1, 0, 1, 1]\nassert spread([0, 0]) == [0, 0]\nassert spread([1]) == [1]\nassert spread([]) == []\n\nassert unchanged(spread, [0, 1, 0]) == [1, 1, 1]\n\nrow = [0]\nassert spread(row) is not row\n\nagainst(spread, lambda row: [int(any(row[j] for j in (i - 1, i, i + 1) if 0 <= j < len(row))) for i in range(len(row))], lambda r: ([r.randint(0, 1) for _ in range(r.randint(0, 8))],))",
   "pythonic": "def spread(row):\n    return [int(any(row[max(i - 1, 0):i + 2])) for i in range(len(row))]",
   "notes": "Every read is of `row`, which never changes, so each slot is worked out from the row as it is now. `[0, 0, 1]` is the case that catches a missing left test: without it, cell 0 reads `row[-1]`, the last cell, as its neighbor. In the Pythonic form the slice start needs `max(i - 1, 0)` for the same reason.",
-  "source": "dsa/arrays/12-two-states",
+  "source": "arrays/12-two-states, *Arrays 12: two states in one cell (the Game of Life)*, Bottom-Up Labs notebooks",
   "tags": [
    "dsa",
    "arrays",
    "two-states",
-   "atom::next-in-copy"
+   "atom::next-in-copy",
+   "nb::arrays/12",
+   "src::notebook::arrays-12",
+   "topic::arrays"
   ],
   "variants": [
    {
@@ -41,12 +44,15 @@
   "tests": "assert unpacked([3, 2, 1, 0]) == ([1, 0, 1, 0], [1, 1, 0, 0])\nassert unpacked([2, 2]) == ([0, 0], [1, 1])\nassert unpacked([1]) == ([1], [0])\nassert unpacked([]) == ([], [])\n\nassert unchanged(unpacked, [3, 2]) == ([1, 0], [1, 1])\n\nagainst(unpacked, lambda cells: ([c % 2 for c in cells], [c // 2 for c in cells]), lambda r: ([r.randint(0, 3) for _ in range(r.randint(0, 8))],))",
   "pythonic": "def unpacked(cells):\n    return [cell % 2 for cell in cells], [cell // 2 for cell in cells]",
   "notes": "The packed number is two digits in base 2: the old state is the ones digit and the new state is the twos digit. A 2 is a dead cell that will be live, so reading it as live because it isn't 0 gets the old state wrong. The Pythonic form reads the list twice, which costs nothing that matters here.",
-  "source": "dsa/arrays/12-two-states",
+  "source": "arrays/12-two-states, *Arrays 12: two states in one cell (the Game of Life)*, Bottom-Up Labs notebooks",
   "tags": [
    "dsa",
    "arrays",
    "two-states",
-   "atom::two-in-one-cell"
+   "atom::two-in-one-cell",
+   "nb::arrays/12",
+   "src::notebook::arrays-12",
+   "topic::arrays"
   ],
   "variants": [
    {
@@ -75,12 +81,15 @@
   "solution": "# all through the first loop, row[j] % 2 is cell j's old state, for every j, marked or not\n# i = the cell being marked: row[:i] has been marked and row[i:] has not\ndef step_majority(row):\n    n = len(row)\n    for i in range(n):\n        count = row[i]\n        if i - 1 >= 0:\n            count += row[i - 1] % 2\n        if i + 1 < n:\n            count += row[i + 1] % 2\n        if count >= 2:\n            row[i] += 2\n    for i in range(n):\n        row[i] //= 2",
   "tests": "row = [1, 0, 1, 0, 0]\nstep_majority(row)\nassert row == [0, 1, 0, 0, 0]\n\nrow = [1, 1, 0, 0]\nstep_majority(row)\nassert row == [1, 1, 0, 0]\n\nrow = [0, 1, 0]\nstep_majority(row)\nassert row == [0, 0, 0]\n\nrow = [1, 1, 1]\nstep_majority(row)\nassert row == [1, 1, 1]\n\nrow = [0, 0, 1]\nstep_majority(row)\nassert row == [0, 0, 0]\n\nrow = [1]\nstep_majority(row)\nassert row == [0]\n\nrow = []\nstep_majority(row)\nassert row == []\n\nassert step_majority([1, 1]) is None\n\nagainst(lambda row: (step_majority(row), row), lambda row: (None, (lambda row: [int(sum(row[j] for j in (i - 1, i, i + 1) if 0 <= j < len(row)) >= 2) for i in range(len(row))])(row)), lambda r: ([r.randint(0, 1) for _ in range(r.randint(0, 8))],))",
   "notes": "No clean Pythonic form: the list is changed in place, with no second list. `row[i]` is read before it is marked, so it needs no `% 2`. The left neighbor has been marked and does. `[1, 0, 1, 0, 0]` is the case that catches a left neighbor read without it: cell 1 is marked to 2, and cell 2 then counts a dead cell as two live ones.",
-  "source": "dsa/arrays/12-two-states",
+  "source": "arrays/12-two-states, *Arrays 12: two states in one cell (the Game of Life)*, Bottom-Up Labs notebooks",
   "tags": [
    "dsa",
    "arrays",
    "two-states",
-   "atom::row-in-place"
+   "atom::row-in-place",
+   "nb::arrays/12",
+   "src::notebook::arrays-12",
+   "topic::arrays"
   ],
   "variants": [
    {
@@ -113,12 +122,15 @@
   "tests": "g = [[1, 1, 1],\n     [1, 0, 1],\n     [1, 1, 1]]\nassert beside(g, 1, 1) == 4\nassert beside(g, 0, 0) == 2\nassert beside(g, 0, 1) == 2\nassert beside(g, 2, 2) == 2\n\ng = [[0, 0, 1],\n     [0, 0, 0],\n     [1, 0, 0]]\nassert beside(g, 0, 0) == 0\nassert beside(g, 2, 2) == 0\nassert beside(g, 1, 1) == 0\nassert beside(g, 1, 2) == 1\n\nassert beside([[1]], 0, 0) == 0\nassert beside([[1, 1, 0]], 0, 1) == 1\nassert beside([[1], [1], [1]], 1, 0) == 2\n\nassert unchanged(beside, [[1, 0], [1, 1]], 0, 1) == 2\n\nagainst(beside, lambda g, r, c: sum(g[rr][cc] for rr, cc in ((r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1)) if 0 <= rr < len(g) and 0 <= cc < len(g[0])), lambda r: (lambda g: (g, r.randrange(len(g)), r.randrange(len(g[0]))))((lambda rows, cols: [[r.randint(0, 1) for _ in range(cols)] for _ in range(rows)])(r.randint(1, 5), r.randint(1, 5))))",
   "pythonic": "def beside(grid, r, c):\n    return sum(grid[rr][cc] for rr, cc in ((r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1))\n               if 0 <= rr < len(grid) and 0 <= cc < len(grid[0]))",
   "notes": "Four named cells are shorter here than two loops over a 3-by-3 block with the corners and the center cut out. The bounds test is the same one in both directions. The grid with live cells in two opposite corners is the case that catches a missing test: row `-1` and column `-1` would wrap to the far side.",
-  "source": "dsa/arrays/12-two-states",
+  "source": "arrays/12-two-states, *Arrays 12: two states in one cell (the Game of Life)*, Bottom-Up Labs notebooks",
   "tags": [
    "dsa",
    "arrays",
    "two-states",
-   "atom::grid-neighbors"
+   "atom::grid-neighbors",
+   "nb::arrays/12",
+   "src::notebook::arrays-12",
+   "topic::arrays"
   ],
   "variants": [
    {
@@ -151,12 +163,15 @@
   "solution": "# all through the first pass, grid[r][c] % 2 is that cell's old state, for every cell, marked or not\n# (r, c) = the cell being marked: the rows above it and the cells to its left in its row are marked\ndef seeds_step(grid):\n    rows, cols = len(grid), len(grid[0])\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == 0 and around_old(grid, r, c) == 2:\n                grid[r][c] += 2\n    for r in range(rows):\n        for c in range(cols):\n            grid[r][c] //= 2",
   "tests": "g = [[1, 1],\n     [0, 0]]\nseeds_step(g)\nassert g == [[0, 0], [1, 1]]\n\ng = [[0, 1, 0],\n     [0, 0, 0],\n     [0, 1, 0]]\nseeds_step(g)\nassert g == [[0, 0, 0],\n             [1, 1, 1],\n             [0, 0, 0]]\n\ng = [[1, 1, 1]]\nseeds_step(g)\nassert g == [[0, 0, 0]]\n\ng = [[1, 0, 1]]\nseeds_step(g)\nassert g == [[0, 1, 0]]\n\ng = [[1]]\nseeds_step(g)\nassert g == [[0]]\n\nrows = [[0, 0], [0, 0]]\ng = rows\nseeds_step(g)\nassert g is rows and g == [[0, 0], [0, 0]]\n\nassert seeds_step([[1, 0]]) is None\n\nagainst(lambda g: (seeds_step(g), g), lambda g: (None, _want_seeds(g)), lambda r: (lambda rows, cols: ([[r.randint(0, 1) for _ in range(cols)] for _ in range(rows)],))(r.randint(1, 5), r.randint(1, 5)))",
   "notes": "No clean Pythonic form: the grid is changed in place, with no second grid. A live cell is never marked, so it holds 1 through the first pass and `// 2` makes it 0. `grid[r][c] == 0` is safe because the cell is read before it is marked. Two live cells side by side above two dead ones is the case that catches a count of new states: the first dead cell turns live and would be counted by the second.",
-  "source": "dsa/arrays/12-two-states",
+  "source": "arrays/12-two-states, *Arrays 12: two states in one cell (the Game of Life)*, Bottom-Up Labs notebooks",
   "tags": [
    "dsa",
    "arrays",
    "two-states",
-   "atom::life-in-place"
+   "atom::life-in-place",
+   "nb::arrays/12",
+   "src::notebook::arrays-12",
+   "topic::arrays"
   ],
   "variants": [
    {
@@ -190,12 +205,15 @@
   "solution": "# left = the old number of cell i - 1, or 0 when there is no such cell; starts at 0\n# i = the cell being written: row[:i] hold new numbers and row[i:] hold old ones\ndef differences_in_place(row):\n    left = 0\n    for i in range(len(row)):\n        old = row[i]\n        row[i] = old - left\n        left = old",
   "tests": "row = [5, 7, 10]\ndifferences_in_place(row)\nassert row == [5, 2, 3]\n\nrow = [3, 3, 3]\ndifferences_in_place(row)\nassert row == [3, 0, 0]\n\nrow = [4, -4]\ndifferences_in_place(row)\nassert row == [4, -8]\n\nrow = [1, 2, 4, 8]\ndifferences_in_place(row)\nassert row == [1, 1, 2, 4]\n\nrow = [7]\ndifferences_in_place(row)\nassert row == [7]\n\nrow = []\ndifferences_in_place(row)\nassert row == []\n\nassert differences_in_place([1, 2]) is None\n\nagainst(lambda row: (differences_in_place(row), row), lambda row: (None, (lambda row: [row[i] - (row[i - 1] if i >= 1 else 0) for i in range(len(row))])(row)), lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 8))],))",
   "notes": "A cell can hold any number here, so there is no spare room to pack a second one in. The only old number still needed after a write is the cell just written, and one carried value holds it. `[1, 2, 4, 8]` is the case that catches reading the left cell after it was overwritten. This rule only looks left, so walking from the right end also works, with nothing carried.",
-  "source": "dsa/arrays/12-two-states",
+  "source": "arrays/12-two-states, *Arrays 12: two states in one cell (the Game of Life)*, Bottom-Up Labs notebooks",
   "tags": [
    "dsa",
    "arrays",
    "two-states",
-   "atom::no-spare-room"
+   "atom::no-spare-room",
+   "nb::arrays/12",
+   "src::notebook::arrays-12",
+   "topic::arrays"
   ],
   "variants": [
    {

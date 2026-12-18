@@ -1,7 +1,7 @@
 [
  {
-  "front": "`x: (5, 1, 28, 28)` a batch of images. One row of 784 numbers per image, `(5, 784)`, without writing 5 or 784.",
-  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nx = t.arange(5 * 784.).reshape(5, 1, 28, 28)",
+  "front": "`x: (5, 28, 28)` a batch of images. One row of 784 numbers per image, `(5, 784)`, without writing 5 or 784.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nx = t.arange(5 * 784.).reshape(5, 28, 28)",
   "answer": "x.reshape(x.shape[0], -1)",
   "alts": [
    "x.flatten(1)",
@@ -12,7 +12,13 @@
   ],
   "compare": "",
   "notes": "Keep the batch dimension, and let `-1` work out the rest.",
-  "nb": "cnns/01"
+  "nb": "cnns/01",
+  "source": "cnns/01-modules-to-mlp, *CNNs 1: modules to a trained MLP*, Bottom-Up Labs notebooks",
+  "tags": [
+   "src::arena::0.2",
+   "topic::torch",
+   "topic::indexing"
+  ]
  },
  {
   "front": "`e: (4, 3)`, already exponentiated logits. Each row divided by its own total, so every row sums to 1.",
@@ -26,7 +32,13 @@
   ],
   "compare": "allclose",
   "notes": "`keepdim=True` leaves the totals as `(4, 1)`, which lines up with the rows; `(4,)` would line up with the columns.",
-  "nb": "cnns/01"
+  "nb": "cnns/01",
+  "source": "cnns/01-modules-to-mlp, *CNNs 1: modules to a trained MLP*, Bottom-Up Labs notebooks",
+  "tags": [
+   "src::arena::0.2",
+   "topic::torch",
+   "topic::indexing"
+  ]
  },
  {
   "front": "`probs: (4, 3)`, `y: (4,)` the correct classes. The probability each row gave its correct class, `(4,)`.",
@@ -41,7 +53,13 @@
   ],
   "compare": "allclose",
   "notes": "Two index tensors side by side are read in pairs: row 0 with `y[0]`, row 1 with `y[1]`, and so on.",
-  "nb": "cnns/01"
+  "nb": "cnns/01",
+  "source": "cnns/01-modules-to-mlp, *CNNs 1: modules to a trained MLP*, Bottom-Up Labs notebooks",
+  "tags": [
+   "src::arena::0.2",
+   "topic::torch",
+   "topic::indexing"
+  ]
  },
  {
   "front": "`x: (10, 3)`, `start = 8`, `size = 4`. The batch of up to `size` rows beginning at row `start`.",
@@ -53,6 +71,12 @@
   ],
   "compare": "",
   "notes": "A slice that runs past the end stops at the end: here it gives 2 rows, not an error.",
-  "nb": "cnns/01"
+  "nb": "cnns/01",
+  "source": "cnns/01-modules-to-mlp, *CNNs 1: modules to a trained MLP*, Bottom-Up Labs notebooks",
+  "tags": [
+   "src::arena::0.2",
+   "topic::torch",
+   "topic::indexing"
+  ]
  }
 ]

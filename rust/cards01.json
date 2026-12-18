@@ -5,11 +5,11 @@
     "solution": "fn main() {\n    let longest;\n    {\n        let words = vec![String::from(\"lamp\"), String::from(\"lantern\")];\n        longest = &words[1];\n        println!(\"{longest}\");\n    }\n}",
     "tests": "// stdout\nlantern\n// forbid: clone, to_string, to_owned",
     "notes": "A reference must be used before the value it points to is dropped: move the use in, or the value out.",
-    "source": "rust/01-a-reference-and-what-it-points-to",
+    "source": "rust/01-a-reference-and-what-it-points-to, *Rust 1: a reference and what it points to*, Bottom-Up Labs notebooks",
     "tags": [
       "topic::rust",
       "topic::lifetimes",
-      "src::notebook::rust-1"
+      "src::notebook::rust-01"
     ],
     "nb": "rust/01",
     "rating": 1,
@@ -28,11 +28,11 @@
     "solution": "fn label(n: u32) -> String {\n    format!(\"item {n}\")\n}",
     "tests": "// pass\nlet a = label(3);\nlet b = label(4);\nassert_eq!(a, \"item 3\");\nassert_eq!(b, \"item 4\");\n// forbid: 'static, leak",
     "notes": "A value made inside a function leaves by moving out; a reference to a local can't leave.",
-    "source": "rust/01-a-reference-and-what-it-points-to",
+    "source": "rust/01-a-reference-and-what-it-points-to, *Rust 1: a reference and what it points to*, Bottom-Up Labs notebooks",
     "tags": [
       "topic::rust",
       "topic::lifetimes",
-      "src::notebook::rust-1"
+      "src::notebook::rust-01"
     ],
     "nb": "rust/01",
     "rating": 1,
@@ -51,11 +51,11 @@
     "solution": "fn last_word(s: &str) -> &str {\n    match s.rfind(' ') {\n        Some(i) => &s[i + 1..],\n        None => s,\n    }\n}",
     "tests": "// pass\nassert_eq!(last_word(\"hello big world\"), \"world\");\nassert_eq!(last_word(\"solo\"), \"solo\");\nassert_eq!(last_word(\"ends \"), \"\");\n// fail: That would mean the result doesn't borrow from its argument: it lives on its own (an owned String or a 'static str).\nlet w;\n{\n    let line = String::from(\"a b\");\n    w = last_word(&line);\n}\nprintln!(\"{w}\");",
     "notes": "With one reference argument, the result points into it without any lifetime written.",
-    "source": "rust/01-a-reference-and-what-it-points-to",
+    "source": "rust/01-a-reference-and-what-it-points-to, *Rust 1: a reference and what it points to*, Bottom-Up Labs notebooks",
     "tags": [
       "topic::rust",
       "topic::lifetimes",
-      "src::notebook::rust-1"
+      "src::notebook::rust-01"
     ],
     "nb": "rust/01",
     "rating": 2,
@@ -74,11 +74,11 @@
     "solution": "fn after<'a>(prefix: &str, text: &'a str) -> &'a str {\n    text.strip_prefix(prefix).unwrap_or(text)\n}",
     "tests": "// pass\nassert_eq!(after(\"re\", \"rerun\"), \"run\");\nassert_eq!(after(\"un\", \"rerun\"), \"rerun\");\n// pass\nlet text = String::from(\"prefix:body\");\nlet r;\n{\n    let p = String::from(\"prefix:\");\n    r = after(&p, &text);\n}\nassert_eq!(r, \"body\");\n// fail: The result points into `text`, so it can't be used after `text` is gone.\nlet p = String::from(\"x\");\nlet r;\n{\n    let text = String::from(\"xy\");\n    r = after(&p, &text);\n}\nprintln!(\"{r}\");",
     "notes": "Give the lifetime name only to the argument the result points into.",
-    "source": "rust/01-a-reference-and-what-it-points-to",
+    "source": "rust/01-a-reference-and-what-it-points-to, *Rust 1: a reference and what it points to*, Bottom-Up Labs notebooks",
     "tags": [
       "topic::rust",
       "topic::lifetimes",
-      "src::notebook::rust-1"
+      "src::notebook::rust-01"
     ],
     "nb": "rust/01",
     "rating": 3,
@@ -97,11 +97,11 @@
     "solution": "fn shorter<'a>(x: &'a str, y: &'a str) -> &'a str {\n    if y.len() < x.len() { y } else { x }\n}",
     "tests": "// pass\nassert_eq!(shorter(\"ab\", \"abc\"), \"ab\");\nassert_eq!(shorter(\"abcd\", \"abc\"), \"abc\");\nassert_eq!(shorter(\"xy\", \"ab\"), \"xy\");",
     "notes": "When either argument may come back, both carry the result's lifetime name.",
-    "source": "rust/01-a-reference-and-what-it-points-to",
+    "source": "rust/01-a-reference-and-what-it-points-to, *Rust 1: a reference and what it points to*, Bottom-Up Labs notebooks",
     "tags": [
       "topic::rust",
       "topic::lifetimes",
-      "src::notebook::rust-1"
+      "src::notebook::rust-01"
     ],
     "nb": "rust/01",
     "rating": 2,
@@ -120,11 +120,11 @@
     "solution": "fn longest<'a>(x: &'a str, y: &'a str) -> &'a str {\n    if x.len() >= y.len() { x } else { y }\n}\n\nfn main() {\n    let title = String::from(\"The Rust Programming Language\");\n    let result;\n    {\n        let subtitle = String::from(\"2024 edition\");\n        result = longest(&title, &subtitle);\n        println!(\"{result}\");\n    }\n}",
     "tests": "// stdout\nThe Rust Programming Language\n// keep: fn longest<'a>(x: &'a str, y: &'a str) -> &'a str\n// forbid: clone, to_string, to_owned",
     "notes": "The compiler goes by the signature, not by which string comes back when it runs.",
-    "source": "rust/01-a-reference-and-what-it-points-to",
+    "source": "rust/01-a-reference-and-what-it-points-to, *Rust 1: a reference and what it points to*, Bottom-Up Labs notebooks",
     "tags": [
       "topic::rust",
       "topic::lifetimes",
-      "src::notebook::rust-1"
+      "src::notebook::rust-01"
     ],
     "nb": "rust/01",
     "rating": 2,
@@ -143,11 +143,11 @@
     "solution": "fn second<'a>(x: &str, y: &'a str) -> &'a str {\n    y\n}",
     "tests": "// keep: { y }\n// pass\nlet kept = String::from(\"kept\");\nlet r;\n{\n    let gone = String::from(\"gone\");\n    r = second(&gone, &kept);\n}\nassert_eq!(r, \"kept\");",
     "notes": "The body must keep the signature's promise: it may return only what carries the result's lifetime name.",
-    "source": "rust/01-a-reference-and-what-it-points-to",
+    "source": "rust/01-a-reference-and-what-it-points-to, *Rust 1: a reference and what it points to*, Bottom-Up Labs notebooks",
     "tags": [
       "topic::rust",
       "topic::lifetimes",
-      "src::notebook::rust-1"
+      "src::notebook::rust-01"
     ],
     "nb": "rust/01",
     "rating": 2,

@@ -5,14 +5,15 @@
   "solution": "def total(xs):\n    t = 0\n    i = 0\n    while i < len(xs):\n        t += xs[i]\n        i += 1\n    return t",
   "tests": "assert total([3, 1, 4]) == 8\n\nassert total([]) == 0\n\nassert total([5]) == 5\n\nagainst(total, sum, lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 12))],))",
   "notes": "The Pythonic form breaks this exercise's rule on purpose: in real code it's just sum(xs). These first reps are practice for the shape: set up, test, move.",
-  "source": "dsa/arrays/02-while-loops",
+  "source": "arrays/02-while-loops, *Arrays 2: while loops*, Bottom-Up Labs notebooks",
   "ex": "while-total",
   "tags": [
    "dsa",
    "arrays",
    "while-loops",
    "atom::while-loop",
-   "src::notebook-exercise"
+   "src::notebook-exercise",
+   "nb::arrays/02"
   ],
   "pythonic": "def total(xs):\n    return sum(xs)",
   "spec": {
@@ -30,14 +31,15 @@
   "solution": "def sum_every_third(xs):\n    t = 0\n    i = 0\n    while i < len(xs):\n        t += xs[i]\n        i += 3\n    return t",
   "tests": "assert sum_every_third([1, 2, 3, 4, 5, 6, 7]) == 12\n\nassert sum_every_third([]) == 0\n\nassert sum_every_third([5]) == 5\n\nassert sum_every_third([1, 2]) == 1\n\nagainst(sum_every_third, lambda xs: sum(xs[::3]), lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 12))],))",
   "notes": "The step is the only change. With for, it's range(0, len(xs), 3); with a slice, xs[::3].",
-  "source": "dsa/arrays/02-while-loops",
+  "source": "arrays/02-while-loops, *Arrays 2: while loops*, Bottom-Up Labs notebooks",
   "ex": "while-step",
   "tags": [
    "dsa",
    "arrays",
    "while-loops",
    "atom::while-loop",
-   "src::notebook-exercise"
+   "src::notebook-exercise",
+   "nb::arrays/02"
   ],
   "pythonic": "def sum_every_third(xs):\n    return sum(xs[::3])",
   "spec": {
@@ -55,14 +57,15 @@
   "solution": "def first_negative(xs):\n    i = 0\n    while i < len(xs) and xs[i] >= 0:\n        i += 1\n    return i if i < len(xs) else -1",
   "tests": "assert first_negative([3, -1, -2]) == 1\n\nassert first_negative([-5]) == 0\n\nassert first_negative([1, 2]) == -1\n\nassert first_negative([]) == -1\n\nagainst(first_negative, lambda xs: next((i for i, x in enumerate(xs) if x < 0), -1), lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 12))],))",
   "notes": "The bounds test comes first: `and` stops at the first False, so xs[i] is never read past the end.",
-  "source": "dsa/arrays/02-while-loops",
+  "source": "arrays/02-while-loops, *Arrays 2: while loops*, Bottom-Up Labs notebooks",
   "ex": "while-stop",
   "tags": [
    "dsa",
    "arrays",
    "while-loops",
    "atom::while-loop",
-   "src::notebook-exercise"
+   "src::notebook-exercise",
+   "nb::arrays/02"
   ],
   "pythonic": "def first_negative(xs):\n    return next((i for i, x in enumerate(xs) if x < 0), -1)",
   "spec": {
@@ -80,14 +83,15 @@
   "solution": "def matches(a, b):\n    n = 0\n    i = 0\n    while i < len(a) and i < len(b):\n        if a[i] == b[i]:\n            n += 1\n        i += 1\n    return n",
   "tests": "assert matches([1, 2, 3], [1, 0, 3, 4]) == 2\n\nassert matches([], [1]) == 0\n\nassert matches([7], [7]) == 1\n\nassert matches([1], []) == 0\n\nagainst(matches, lambda a, b: sum(x == y for x, y in zip(a, b)), lambda r: ([r.randint(0, 2) for _ in range(r.randint(0, 8))], [r.randint(0, 2) for _ in range(r.randint(0, 8))]))",
   "notes": "Two bounds, one condition. zip does the same: it stops at the shorter list.",
-  "source": "dsa/arrays/02-while-loops",
+  "source": "arrays/02-while-loops, *Arrays 2: while loops*, Bottom-Up Labs notebooks",
   "ex": "while-two-lists",
   "tags": [
    "dsa",
    "arrays",
    "while-loops",
    "atom::while-loop",
-   "src::notebook-exercise"
+   "src::notebook-exercise",
+   "nb::arrays/02"
   ],
   "pythonic": "def matches(a, b):\n    return sum(x == y for x, y in zip(a, b))",
   "spec": {
@@ -107,14 +111,15 @@
   "solution": "def next_word_start(s, i):\n    while i < len(s) and s[i] == \" \":\n        i += 1\n    return i",
   "tests": "assert next_word_start(\"  hi\", 0) == 2\n\nassert next_word_start(\"a b\", 1) == 2\n\nassert next_word_start(\"x\", 0) == 0\n\nassert next_word_start(\"   \", 0) == 3\n\nassert next_word_start(\"\", 0) == 0\n\nagainst(next_word_start, lambda s, i: next((j for j in range(i, len(s)) if s[j] != \" \"), len(s)), lambda r: (s := \"\".join(r.choice(\" ab\") for _ in range(r.randint(1, 10))), r.randrange(len(s))))",
   "notes": "The same atom on a string: the condition changes, the shape doesn't. Here i is a parameter, so the loop can move it directly.",
-  "source": "dsa/arrays/02-while-loops",
+  "source": "arrays/02-while-loops, *Arrays 2: while loops*, Bottom-Up Labs notebooks",
   "ex": "skip-spaces",
   "tags": [
    "dsa",
    "arrays",
    "while-loops",
    "atom::advance-while",
-   "src::notebook-exercise"
+   "src::notebook-exercise",
+   "nb::arrays/02"
   ],
   "spec": {
    "sig": "next_word_start(s: str, i: int) -> int",
@@ -135,14 +140,15 @@
   "solution": "def digits_end(s, i):\n    j = i\n    while j < len(s) and s[j].isdigit():\n        j += 1\n    return j",
   "tests": "assert digits_end(\"ab123c\", 2) == 5\n\nassert digits_end(\"123\", 0) == 3\n\nassert digits_end(\"a1\", 0) == 0\n\nassert digits_end(\"x9\", 1) == 2\n\nagainst(digits_end, lambda s, i: next((j for j in range(i, len(s)) if not s[j].isdigit()), len(s)), lambda r: (s := \"\".join(r.choice(\"a12\") for _ in range(r.randint(1, 10))), r.randrange(len(s))))",
   "notes": "The same atom with a different test: str.isdigit() checks one character.",
-  "source": "dsa/arrays/02-while-loops",
+  "source": "arrays/02-while-loops, *Arrays 2: while loops*, Bottom-Up Labs notebooks",
   "ex": "digits-end",
   "tags": [
    "dsa",
    "arrays",
    "while-loops",
    "atom::advance-while",
-   "src::notebook-exercise"
+   "src::notebook-exercise",
+   "nb::arrays/02"
   ],
   "spec": {
    "sig": "digits_end(s: str, i: int) -> int",
@@ -159,14 +165,15 @@
   "solution": "def last_nonspace(s):\n    j = len(s) - 1\n    while j >= 0 and s[j] == \" \":\n        j -= 1\n    return j",
   "tests": "assert last_nonspace(\"hi  \") == 1\n\nassert last_nonspace(\"a\") == 0\n\nassert last_nonspace(\"a   \") == 0\n\nassert last_nonspace(\"   \") == -1\n\nassert last_nonspace(\"\") == -1\n\nagainst(last_nonspace, lambda s: len(s.rstrip(\" \")) - 1, lambda r: (\"\".join(r.choice(\" ab\") for _ in range(r.randint(0, 10))),))",
   "notes": "When every character is a space, j walks off the front and stops at -1, which is exactly the answer.",
-  "source": "dsa/arrays/02-while-loops",
+  "source": "arrays/02-while-loops, *Arrays 2: while loops*, Bottom-Up Labs notebooks",
   "ex": "last-nonspace",
   "tags": [
    "dsa",
    "arrays",
    "while-loops",
    "atom::move-left-current",
-   "src::notebook-exercise"
+   "src::notebook-exercise",
+   "nb::arrays/02"
   ],
   "spec": {
    "sig": "last_nonspace(s: str) -> int",
@@ -186,14 +193,15 @@
   "solution": "def before_run(xs, i):\n    j = i\n    while j >= 0 and xs[j] == xs[i]:\n        j -= 1\n    return j",
   "tests": "assert before_run([1, 1, 2, 2, 2, 3], 4) == 1\n\nassert before_run([1, 1, 2, 2, 2, 3], 1) == -1\n\nassert before_run([1, 1, 2, 2, 2, 3], 5) == 4\n\nassert before_run([4], 0) == -1\n\nagainst(before_run, lambda xs, i: next((j for j in range(i - 1, -1, -1) if xs[j] != xs[i]), -1), lambda r: (xs := [r.randint(0, 2) for _ in range(r.randint(1, 12))], r.randrange(len(xs))))",
   "notes": "run_end walked left. The run itself is xs[j + 1:i + 1].",
-  "source": "dsa/arrays/02-while-loops",
+  "source": "arrays/02-while-loops, *Arrays 2: while loops*, Bottom-Up Labs notebooks",
   "ex": "before-run",
   "tags": [
    "dsa",
    "arrays",
    "while-loops",
    "atom::move-left-current",
-   "src::notebook-exercise"
+   "src::notebook-exercise",
+   "nb::arrays/02"
   ],
   "spec": {
    "sig": "before_run(xs: list[int], i: int) -> int",
@@ -214,14 +222,15 @@
   "solution": "def trailing_nines(digits):\n    j = len(digits) - 1\n    while j >= 0 and digits[j] == 9:\n        j -= 1\n    return len(digits) - 1 - j",
   "tests": "assert trailing_nines([1, 2, 9, 9]) == 2\n\nassert trailing_nines([9, 9, 9]) == 3\n\nassert trailing_nines([9, 1]) == 0\n\nassert trailing_nines([]) == 0\n\nagainst(trailing_nines, lambda d: len(d) - len(\"\".join(map(str, d)).rstrip(\"9\")), lambda r: ([r.choice([1, 9, 9]) for _ in range(r.randint(0, 8))],))",
   "notes": "The answer comes from where j stopped: everything after j is a 9. This loop is the heart of adding one to a number stored as digits.",
-  "source": "dsa/arrays/02-while-loops",
+  "source": "arrays/02-while-loops, *Arrays 2: while loops*, Bottom-Up Labs notebooks",
   "ex": "trailing-nines",
   "tags": [
    "dsa",
    "arrays",
    "while-loops",
    "atom::move-left-current",
-   "src::notebook-exercise"
+   "src::notebook-exercise",
+   "nb::arrays/02"
   ],
   "spec": {
    "sig": "trailing_nines(digits: list[int]) -> int",
@@ -238,14 +247,15 @@
   "solution": "def run_start(xs, i):\n    j = i\n    while j > 0 and xs[j - 1] == xs[i]:\n        j -= 1\n    return j",
   "tests": "assert run_start([1, 1, 2, 2, 2, 3], 4) == 2\n\nassert run_start([1, 1, 2, 2, 2, 3], 1) == 0\n\nassert run_start([1, 1, 2, 2, 2, 3], 5) == 5\n\nassert run_start([4], 0) == 0\n\nagainst(run_start, lambda xs, i: next((j + 1 for j in range(i - 1, -1, -1) if xs[j] != xs[i]), 0), lambda r: (xs := [r.randint(0, 2) for _ in range(r.randint(1, 12))], r.randrange(len(xs))))",
   "notes": "before_run plus one, without the + 1: peeking at xs[j - 1] stops j on the run's first index.",
-  "source": "dsa/arrays/02-while-loops",
+  "source": "arrays/02-while-loops, *Arrays 2: while loops*, Bottom-Up Labs notebooks",
   "ex": "run-start",
   "tags": [
    "dsa",
    "arrays",
    "while-loops",
    "atom::move-left-peek",
-   "src::notebook-exercise"
+   "src::notebook-exercise",
+   "nb::arrays/02"
   ],
   "spec": {
    "sig": "run_start(xs: list[int], i: int) -> int",
@@ -266,14 +276,15 @@
   "solution": "def word_start(s, i):\n    j = i\n    while j > 0 and s[j - 1] != \" \":\n        j -= 1\n    return j",
   "tests": "assert word_start(\"hello world\", 8) == 6\n\nassert word_start(\"hello world\", 0) == 0\n\nassert word_start(\"hi\", 1) == 0\n\nassert word_start(\"a b\", 2) == 2\n\nagainst(word_start, lambda s, i: next((j + 1 for j in range(i - 1, -1, -1) if s[j] == \" \"), 0), lambda r: (s := \"\".join(r.choice(\" ab\") for _ in range(r.randint(0, 10))) + \"a\", r.choice([k for k, c in enumerate(s) if c != \" \"])))",
   "notes": "The same shape; the test is now \"the character before isn't a space\" instead of \"equals s[i]\".",
-  "source": "dsa/arrays/02-while-loops",
+  "source": "arrays/02-while-loops, *Arrays 2: while loops*, Bottom-Up Labs notebooks",
   "ex": "word-start",
   "tags": [
    "dsa",
    "arrays",
    "while-loops",
    "atom::move-left-peek",
-   "src::notebook-exercise"
+   "src::notebook-exercise",
+   "nb::arrays/02"
   ],
   "spec": {
    "sig": "word_start(s: str, i: int) -> int",
@@ -298,14 +309,15 @@
   "solution": "def trimmed_length(s):\n    j = len(s)\n    while j > 0 and s[j - 1] == \" \":\n        j -= 1\n    return j",
   "tests": "assert trimmed_length(\"hi  \") == 2\n\nassert trimmed_length(\"hi\") == 2\n\nassert trimmed_length(\" a b \") == 4\n\nassert trimmed_length(\"   \") == 0\n\nassert trimmed_length(\"\") == 0\n\nagainst(trimmed_length, lambda s: len(s.rstrip(\" \")), lambda r: (\"\".join(r.choice(\" ab\") for _ in range(r.randint(0, 10))),))",
   "notes": "Start at len(s): the loop only ever reads s[j - 1], so that's safe. The Pythonic form breaks this exercise's rule on purpose: in real code it's len(s.rstrip(\" \")).",
-  "source": "dsa/arrays/02-while-loops",
+  "source": "arrays/02-while-loops, *Arrays 2: while loops*, Bottom-Up Labs notebooks",
   "ex": "trimmed-length",
   "tags": [
    "dsa",
    "arrays",
    "while-loops",
    "atom::move-left-peek",
-   "src::notebook-exercise"
+   "src::notebook-exercise",
+   "nb::arrays/02"
   ],
   "pythonic": "def trimmed_length(s):\n    return len(s.rstrip(\" \"))",
   "spec": {
@@ -326,14 +338,15 @@
   "solution": "def count_runs(xs):\n    n = 0\n    i = 0\n    while i < len(xs):\n        n += 1\n        i = run_end(xs, i)\n    return n",
   "tests": "assert count_runs([1, 1, 2, 1]) == 3\n\nassert count_runs([]) == 0\n\nassert count_runs([7]) == 1\n\nassert count_runs([2, 2, 2]) == 1\n\nagainst(count_runs, lambda xs: sum(1 for i in range(len(xs)) if i == 0 or xs[i] != xs[i - 1]), lambda r: ([r.randint(0, 2) for _ in range(r.randint(0, 12))],))",
   "notes": "Jumping i to run_end(xs, i) is the outer loop's whole step. Each index is visited once, so it's O(n), not O(n²). groupby yields one group per run.",
-  "source": "dsa/arrays/02-while-loops",
+  "source": "arrays/02-while-loops, *Arrays 2: while loops*, Bottom-Up Labs notebooks",
   "ex": "count-runs",
   "tags": [
    "dsa",
    "arrays",
    "while-loops",
    "atom::run-length",
-   "src::notebook-exercise"
+   "src::notebook-exercise",
+   "nb::arrays/02"
   ],
   "pythonic": "from itertools import groupby\n\ndef count_runs(xs):\n    return sum(1 for _ in groupby(xs))",
   "spec": {
@@ -346,19 +359,20 @@
   "rating": 3
  },
  {
-  "front": "`run_end(xs, i)` is given: the first index at or after `i` where the value differs from `xs[i]`, or `len(xs)` if the run goes to the end. Write `compress(xs)`: a list of `(value, count)` pairs, one per run, in order. For `[4, 4, 4, 9, 4]` that's `[(4, 3), (9, 1), (4, 1)]`.",
+  "front": "`run_end(xs, i)` is given: the first index at or after `i` where the value differs from `xs[i]`, or `len(xs)` if the run goes to the end. Write `compress(xs)`: a list of `(value, count)` pairs, one per run, in order. For `[4, 4, 4, 9, 4]` that's `[(4, 3), (9, 1), (4, 1)]`. Approach: jump `i` to `run_end(xs, i)`.",
   "setup": "def run_end(xs, i):\n    j = i\n    while j < len(xs) and xs[j] == xs[i]:\n        j += 1\n    return j",
   "solution": "def compress(xs):\n    out = []\n    i = 0\n    while i < len(xs):\n        j = run_end(xs, i)\n        out.append((xs[i], j - i))\n        i = j\n    return out",
   "tests": "assert compress([4, 4, 4, 9, 4]) == [(4, 3), (9, 1), (4, 1)]\n\nassert compress([]) == []\n\nassert compress([1]) == [(1, 1)]\n\nagainst(compress, lambda xs: [(k, len(list(g))) for k, g in __import__(\"itertools\").groupby(xs)], lambda r: ([r.randint(0, 2) for _ in range(r.randint(0, 12))],))",
   "notes": "The run is xs[i:j], so its length is j - i. This is run-length encoding.",
-  "source": "dsa/arrays/02-while-loops",
+  "source": "arrays/02-while-loops, *Arrays 2: while loops*, Bottom-Up Labs notebooks",
   "ex": "compress",
   "tags": [
    "dsa",
    "arrays",
    "while-loops",
    "atom::run-length",
-   "src::notebook-exercise"
+   "src::notebook-exercise",
+   "nb::arrays/02"
   ],
   "pythonic": "from itertools import groupby\n\ndef compress(xs):\n    return [(k, len(list(g))) for k, g in groupby(xs)]",
   "spec": {
@@ -376,14 +390,15 @@
   "solution": "def longest_run(xs):\n    best = 0\n    i = 0\n    while i < len(xs):\n        j = run_end(xs, i)\n        best = max(best, j - i)\n        i = j\n    return best",
   "tests": "assert longest_run([1, 1, 2, 2, 2, 3]) == 3\n\nassert longest_run([]) == 0\n\nassert longest_run([7]) == 1\n\nagainst(longest_run, lambda xs: max((len(list(g)) for _, g in __import__(\"itertools\").groupby(xs)), default=0), lambda r: ([r.randint(0, 2) for _ in range(r.randint(0, 12))],))",
   "notes": "Same jumping loop, different thing carried: a running max instead of a list. best starts at 0 so an empty list is right.",
-  "source": "dsa/arrays/02-while-loops",
+  "source": "arrays/02-while-loops, *Arrays 2: while loops*, Bottom-Up Labs notebooks",
   "ex": "longest-run",
   "tags": [
    "dsa",
    "arrays",
    "while-loops",
    "atom::run-length",
-   "src::notebook-exercise"
+   "src::notebook-exercise",
+   "nb::arrays/02"
   ],
   "pythonic": "from itertools import groupby\n\ndef longest_run(xs):\n    return max((len(list(g)) for _, g in groupby(xs)), default=0)",
   "spec": {
@@ -394,80 +409,5 @@
    ]
   },
   "rating": 3
- },
- {
-  "front": "Write `total_checked(xs)`: the sum of `xs` with a `while` loop, with its invariant as an `assert` at the top of the loop, `assert t == sum(xs[:i])`.",
-  "setup": "",
-  "solution": "def total_checked(xs):\n    t, i = 0, 0\n    while i < len(xs):\n        assert t == sum(xs[:i])\n        t += xs[i]\n        i += 1\n    return t",
-  "tests": "assert total_checked([3, 1, 4]) == 8\n\nassert total_checked([]) == 0\n\nagainst(total_checked, sum, lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 12))],))",
-  "notes": "The assert costs O(i) a pass, so this is O(n²). Keep it in here: the assert is the exercise. In real code, asserts like this check your reasoning while you write the loop, then come out once it's right.",
-  "source": "dsa/arrays/02-while-loops",
-  "ex": "invariant-total",
-  "tags": [
-   "dsa",
-   "arrays",
-   "while-loops",
-   "atom::invariants",
-   "src::notebook-exercise"
-  ],
-  "spec": {
-   "sig": "total_checked(xs: list[int]) -> int",
-   "where": [
-    "0 <= len(xs) <= 20",
-    "-10 <= xs[i] <= 10"
-   ]
-  },
-  "rating": 2
- },
- {
-  "front": "Write `max_so_far(xs)`: the largest value. Add the loop's invariant as an assert.",
-  "setup": "",
-  "solution": "def max_so_far(xs):\n    best = xs[0]\n    i = 1\n    while i < len(xs):\n        assert best == max(xs[:i])\n        if xs[i] > best:\n            best = xs[i]\n        i += 1\n    return best",
-  "tests": "assert max_so_far([3, 9, 2]) == 9\n\nassert max_so_far([5]) == 5\n\nassert max_so_far([-3, -1, -7]) == -1\n\nagainst(max_so_far, max, lambda r: ([r.randint(-9, 9) for _ in range(r.randint(1, 12))],))",
-  "notes": "Starting from xs[0], not 0, keeps all-negative lists right. Start from 0 and the invariant fires on the first pass.",
-  "source": "dsa/arrays/02-while-loops",
-  "ex": "invariant-max",
-  "tags": [
-   "dsa",
-   "arrays",
-   "while-loops",
-   "atom::invariants",
-   "src::notebook-exercise"
-  ],
-  "pythonic": "def max_so_far(xs):\n    return max(xs)",
-  "spec": {
-   "sig": "max_so_far(xs: list[int]) -> int",
-   "where": [
-    "1 <= len(xs) <= 20",
-    "-10 <= xs[i] <= 10"
-   ]
-  },
-  "rating": 2
- },
- {
-  "front": "Write `count_below(xs, t)`: how many values are below `t`, with a `while` loop and its invariant as an assert.",
-  "setup": "",
-  "solution": "def count_below(xs, t):\n    n, i = 0, 0\n    while i < len(xs):\n        assert n == sum(1 for x in xs[:i] if x < t)\n        if xs[i] < t:\n            n += 1\n        i += 1\n    return n",
-  "tests": "assert count_below([1, 5, 2], 3) == 2\n\nassert count_below([], 0) == 0\n\nassert count_below([3], 3) == 0\n\nagainst(count_below, lambda xs, t: sum(x < t for x in xs), lambda r: ([r.randint(-9, 9) for _ in range(r.randint(0, 12))], r.randint(-9, 9)))",
-  "notes": "The invariant names what n means: the count among xs[:i]. Write that first and the body follows.",
-  "source": "dsa/arrays/02-while-loops",
-  "ex": "invariant-count",
-  "tags": [
-   "dsa",
-   "arrays",
-   "while-loops",
-   "atom::invariants",
-   "src::notebook-exercise"
-  ],
-  "pythonic": "def count_below(xs, t):\n    return sum(x < t for x in xs)",
-  "spec": {
-   "sig": "count_below(xs: list[int], t: int) -> int",
-   "where": [
-    "0 <= len(xs) <= 20",
-    "-10 <= xs[i] <= 10",
-    "-10 <= t <= 10"
-   ]
-  },
-  "rating": 2
  }
 ]

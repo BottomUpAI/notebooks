@@ -6,12 +6,15 @@
   "pythonic": "from itertools import accumulate\n\ndef first_dip(xs):\n    return next((i for i, t in enumerate(accumulate(xs)) if t < 0), None)",
   "tests": "assert first_dip([3, -5, 4]) == 1\n\nassert first_dip([1, 2]) is None\n\nassert first_dip([-1]) == 0\n\nassert first_dip([2, -2, -1]) == 2\n\nassert first_dip([0, 0]) is None\n\nassert first_dip([]) is None\n\nassert first_dip([5, -9, 20]) == 1\n\nassert unchanged(first_dip, [1, -2]) == 1",
   "notes": "The add comes before the test: the total through index i has to include xs[i]. The empty prefix is not a candidate here, so an empty list gives None, unlike first_reach, where a count of 0 was a real answer.",
-  "source": "dsa/arrays/08-running-values",
+  "source": "arrays/08-running-values, *Arrays 8: running values*, Bottom-Up Labs notebooks",
   "tags": [
    "dsa",
    "arrays",
    "running-values",
-   "atom::running-sums"
+   "atom::running-sums",
+   "nb::arrays/08",
+   "src::notebook::arrays-08",
+   "topic::arrays"
   ],
   "variants": [
    {
@@ -48,12 +51,15 @@
   "pythonic": "def last_argmin(xs):\n    return max(range(len(xs)), key=lambda i: (-xs[i], i))",
   "tests": "assert last_argmin([2, 1, 3, 1]) == 3\n\nassert last_argmin([1, 2, 3]) == 0\n\nassert last_argmin([3, 2, 1]) == 2\n\nassert last_argmin([4, 4, 4]) == 2\n\nassert last_argmin([-1, -7, -7, 0]) == 2\n\nassert last_argmin([9]) == 0\n\nassert unchanged(last_argmin, [5, 5]) == 1",
   "notes": "`<=` lets an equal item replace best, so the last smallest wins; `<` would keep the first. Starting from index 0 and looping from 1 is the honest start for a list that can't be empty.",
-  "source": "dsa/arrays/08-running-values",
+  "source": "arrays/08-running-values, *Arrays 8: running values*, Bottom-Up Labs notebooks",
   "tags": [
    "dsa",
    "arrays",
    "running-values",
-   "atom::running-max-min"
+   "atom::running-max-min",
+   "nb::arrays/08",
+   "src::notebook::arrays-08",
+   "topic::arrays"
   ],
   "variants": [
    {
@@ -89,12 +95,15 @@
   "solution": "# high = largest reading read so far; -inf while there are none\n# best = largest drop between two readings read so far; starts at 0\ndef max_drop(levels):\n    high = float(\"-inf\")\n    best = 0\n    for x in levels:\n        if high - x > best:\n            best = high - x\n        if x > high:\n            high = x\n    return best",
   "tests": "assert max_drop([4, 9, 3, 8, 2]) == 7\n\nassert max_drop([1, 2, 3]) == 0\n\nassert max_drop([3, 1]) == 2\n\nassert max_drop([1, 3]) == 0\n\nassert max_drop([5, 1, 9, 8]) == 4\n\nassert max_drop([-2, -9]) == 7\n\nassert max_drop([6]) == 0\n\nassert max_drop([]) == 0\n\nassert unchanged(max_drop, [5, 2, 4]) == 3",
   "notes": "For a drop that ends today, the best earlier reading is the highest one so far, so that one number stands in for every earlier day. `[5, 1, 9, 8]` is the case to keep in mind: the highest reading comes after the biggest drop.",
-  "source": "dsa/arrays/08-running-values",
+  "source": "arrays/08-running-values, *Arrays 8: running values*, Bottom-Up Labs notebooks",
   "tags": [
    "dsa",
    "arrays",
    "running-values",
-   "atom::running-max-min"
+   "atom::running-max-min",
+   "nb::arrays/08",
+   "src::notebook::arrays-08",
+   "topic::arrays"
   ],
   "variants": [
    {
@@ -125,22 +134,25 @@
   }
  },
  {
-  "front": "Write `window_sums(xs, k)`: a new list with the sum of every `k` items in a row, in order. `window_sums([1, 5, 2, 6], 2)` gives `[6, 7, 8]`. Build the prefix sums (`prefix[i]` is the sum of `xs[:i]`), then each window is one subtraction.",
+  "front": "Write `window_sums(xs, k)`: a new list with the sum of every `k` items in a row, in order. `window_sums([1, 5, 2, 6], 2)` gives `[6, 7, 8]`. Approach: prefix sums (`prefix[i]` is the sum of `xs[:i]`), one subtraction per window.",
   "setup": "",
   "solution": "# prefix[j] = sum of xs[:j], for j from 0 to n\n# out = the sum of xs[j:j + k] for every j < lo; starts empty\ndef window_sums(xs, k):\n    n = len(xs)\n    prefix = [0] * (n + 1)\n    for i in range(n):\n        prefix[i + 1] = prefix[i] + xs[i]\n    out = []\n    for lo in range(n - k + 1):\n        out.append(prefix[lo + k] - prefix[lo])\n    return out",
   "pythonic": "def window_sums(xs, k):\n    return [sum(xs[lo:lo + k]) for lo in range(len(xs) - k + 1)]",
   "tests": "assert window_sums([1, 5, 2, 6], 2) == [6, 7, 8]\n\nassert window_sums([1, 2, 3], 3) == [6]\n\nassert window_sums([1, 2, 3], 1) == [1, 2, 3]\n\nassert window_sums([4], 1) == [4]\n\nassert window_sums([-1, 1, -1, 1], 2) == [0, 0, 0]\n\nassert window_sums([3, 0, 0, 3, 9], 4) == [6, 12]\n\nassert unchanged(window_sums, [1, 5, 2], 2) == [6, 7]",
   "notes": "The last window starts at n - k, because lo + k can be at most n; that makes n - k + 1 windows. prefix is indexed by boundaries, so the window xs[lo:lo + k] is prefix[lo + k] - prefix[lo] with no extra + 1 or - 1.",
-  "source": "dsa/arrays/08-running-values",
+  "source": "arrays/08-running-values, *Arrays 8: running values*, Bottom-Up Labs notebooks",
   "tags": [
    "dsa",
    "arrays",
    "running-values",
-   "atom::prefix-sums"
+   "atom::prefix-sums",
+   "nb::arrays/08",
+   "src::notebook::arrays-08",
+   "topic::arrays"
   ],
   "variants": [
    {
-    "front": "`rain` holds daily rainfall in millimeters. Write `window_sums(rain, k)`: a new list with the total for every stretch of `k` days in a row, in order. Use prefix sums so each stretch is one subtraction.",
+    "front": "`rain` holds daily rainfall in millimeters. Write `window_sums(rain, k)`: a new list with the total for every stretch of `k` days in a row, in order. Approach: prefix sums, one subtraction per stretch.",
     "setup": "rain = [0, 12, 3, 0, 0, 7, 20]",
     "tests": "assert window_sums(rain, 3) == [15, 15, 3, 7, 27]\n\nassert window_sums(rain, 7) == [42]\n\nassert window_sums(rain, 1) == rain\n\nassert window_sums([5, 5], 2) == [10]\n\nassert window_sums([4], 1) == [4]",
     "spec": {
@@ -153,7 +165,7 @@
     }
    },
    {
-    "front": "Write `window_sums(xs, k)`: the list whose item `lo` is `sum(xs[lo:lo + k])`, for every `lo` that leaves room for `k` items. Build a prefix-sum list once; no `sum()` inside the loop.",
+    "front": "Write `window_sums(xs, k)`: the list whose item `lo` is `sum(xs[lo:lo + k])`, for every `lo` that leaves room for `k` items. No `sum()` inside the loop. Approach: prefix sums, one subtraction per window.",
     "setup": "",
     "tests": "assert window_sums([2, 4, 6, 8, 10], 2) == [6, 10, 14, 18]\n\nassert window_sums([2, 4, 6, 8, 10], 5) == [30]\n\nassert window_sums([7, -7], 1) == [7, -7]\n\nassert window_sums([1, 1, 1, 1], 3) == [3, 3]\n\nassert window_sums([7], 1) == [7]"
    }
