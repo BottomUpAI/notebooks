@@ -38,7 +38,7 @@ S1, S2, S3, S4, S5, S6, S7 = (
 
 SECTIONS = {
     S1: """\
-Take `xs = [3, 4, -1, 1]`. Is 1 in it? Yes. Is 2 in it? No, so the answer is 2. The plain way asks about each candidate in turn, starting from 1:
+The smallest missing positive is the first of 1, 2, 3, ... that isn't in `xs`. The plain way asks about each candidate in turn, starting from 1:
 
 ```python
 # v = the candidate: every value from 1 to v - 1 is in xs; starts at 1
@@ -145,7 +145,7 @@ A loop inside a loop is not `n * n` work here. Section 4's count covers the whol
 
 **What is true afterward.** Slot `v - 1` holds `v` exactly when `v` was in the list. Any other slot holds a value with no home, or a spare copy of a value that is at home.
 
-For `[3, 4, -1, 1]` the list becomes `[1, -1, 3, 4]`. Slot 1 stands for 2 and holds -1, so the answer is 2. For the general form, scan for the first slot that is not at home:
+So the first slot that is not at home stands for the smallest missing value. Scan for it:
 
 ```python
 # i = the slot being checked: slots [0, i) are all at home; starts at 0
@@ -156,7 +156,7 @@ def first_away(xs):
     return len(xs)
 ```
 
-Slot `i` stands for the value `i + 1`, so the answer is `first_away(xs) + 1`. On `[1, -1, 3, 4]` that is 1 + 1 = 2, as expected. When every slot is at home the scan returns `n`, and the same line gives `n + 1`.""",
+Slot `i` stands for the value `i + 1`, so the answer is `first_away(xs) + 1`. When every slot is at home the scan returns `n`, and the same line gives `n + 1`.""",
     S6: """\
 After `settle_all`, the list answers more than one question. Which of the values 1 to `n` are missing? Every slot that is not at home names one:
 
@@ -685,10 +685,10 @@ def first_away(xs):
     ),
     "all-first": Exercise(
         spec={"sig": "first_missing(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 10", "-1000000000 <= xs[i] <= 1000000000"], "in_place": ["xs"]},
-        rating=4,
+        rating=3,
         section=S5,
         prompt="Write `first_missing(xs)`: the smallest positive integer that is not in `xs`, with no second list.",
-        how="Settle every slot, find the first one that is not at home, and return the value that slot stands for.\n\nOne thing changes: the two pieces are put together. First, one line saying what is true of `xs` after `settle_all`, and one saying which value slot `i` stands for.",
+        how="One thing changes: the two pieces are put together. Settle every slot, find the first one that is not at home, and return the value that slot stands for. First, one line saying what is true of `xs` after `settle_all`, and one saying which value slot `i` stands for.",
         setup=_REFS,
         requires=("all-settle", "all-away"),
         tests=f"""assert first_missing([3, 4, -1, 1]) == 2

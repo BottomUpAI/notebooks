@@ -37,7 +37,7 @@ S1, S2, S3, S4, S5, S6 = (
 
 SECTIONS = {
     S1: """\
-Take `heights = [3, 0, 2]` and position 1. The tallest wall at or left of it is 3, and the tallest at or right of it is 2. Water there rises to 2, the lower of the two, and would spill over the right wall if it went higher.
+The water above position `i` rises to the **level** of `i`: the lower of two walls, the tallest at or left of `i` and the tallest at or right of `i`. Any higher, and it would spill over the lower of the two.
 
 Each side *includes* position `i` itself. A wall can't hold water below its own top, so the level at `i` is never under `heights[i]`. Counting the position on both sides builds that in, and the water never comes out negative.
 
@@ -62,7 +62,7 @@ def water_at(heights, i):
     return level_at(heights, i) - heights[i]
 ```
 
-For `[3, 0, 2]` that is 0, 2 and 0: the two outer walls hold nothing above themselves. The total for the row is the sum over every position.
+The two end positions always hold nothing: each is the tallest wall on its own outer side, so its level is its own height. The total for the row is the sum over every position.
 
 **What this costs.** Each call to `level_at` reads the whole row once: the left stretch and the right stretch together cover it. Doing that for every position reads the row `n` times, which is `n * n` reads for `n` walls. The answers are right, and nearly all of that reading is repeated.""",
     S3: """\
@@ -82,7 +82,7 @@ def left_tallest(heights):
     return out
 ```
 
-`left_tallest([3, 0, 2])` is `[3, 3, 3]`. The same pass from the right end gives the other side, `[3, 2, 2]`, and that is 09's suffix maximum.
+The same pass from the right end gives the other side, and that is 09's suffix maximum.
 
 With both lists made, the level at `i` is the smaller of two lookups. That is three passes over the row in place of `n`, and the price is two lists as long as the row.""",
     S4: """\
@@ -545,7 +545,7 @@ def tallest_by_ends(heights):
         rating=3,
         section=S4,
         prompt="Write `levels_by_ends(heights)`: the list of levels that `levels` gives, made with the walk and no `left_tallest` or `right_tallest`. `levels_by_ends([4, 1, 0, 3])` is `[4, 3, 3, 3]`.",
-        how="Preallocate, and fill each slot at the moment its position is read.\n\nOne thing changes: each pass writes the level of the position it reads. First, the same four lines, and one for the new list.",
+        how="One thing changes: each pass writes the level of the position it reads. Preallocate, and fill each slot at the moment its position is read. First, the same four lines, and one for the new list.",
         setup=_REFS,
         tests=f"""assert levels_by_ends([3, 0, 2]) == [3, 2, 2]
 assert levels_by_ends([4, 1, 0, 3]) == [4, 3, 3, 3]

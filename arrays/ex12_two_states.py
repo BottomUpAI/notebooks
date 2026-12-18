@@ -203,7 +203,7 @@ _ROW_REF = "lambda row: [int(sum(row[j] for j in (i - 1, i + 1) if 0 <= j < len(
 EXERCISES = {
     # ---------- 1. The next row, in a new list ----------
     "row-neighbors": Exercise(
-        spec={"sig": "live_neighbors(row: list[int], i: int) -> int", "where": ["1 <= len(row) <= 10", {"text": "each item of row is 0 or 1", "check": "all(x in (0, 1) for x in row)"}, "0 <= i < len(row)"]},
+        spec={"sig": "live_neighbors(row: list[int], i: int) -> int", "where": ["1 <= len(row) <= 10", {"text": "0 <= row[j] <= 1", "check": "all(x in (0, 1) for x in row)"}, "0 <= i < len(row)"]},
         rating=2,
         section=S1,
         prompt="Write `live_neighbors(row, i)`: how many of cell `i`'s two neighbors are live. A neighbor that would be off the row counts as dead.",
@@ -240,7 +240,7 @@ def live_neighbors(row, i):
         rating=2,
         section=S1,
         prompt="Write `next_row(row)`: a *new* list where cell `i` is 1 when exactly one of its neighbors in `row` is live, and 0 otherwise. `next_row([0, 1, 0, 0])` is `[1, 0, 1, 0]`.",
-        how="Preallocate and fill by index.\n\nOne thing changes: the count is used for every cell, and the answers go into a new list. First, one line for the new list: what slot `i` holds, and which slots are filled so far.",
+        how="One thing changes: the count is used for every cell, and the answers go into a new list. Preallocate and fill by index. First, one line for the new list: what slot `i` holds, and which slots are filled so far.",
         setup="",
         requires=("row-neighbors",),
         tests=f"""assert next_row([0, 1, 0, 0]) == [1, 0, 1, 0]
