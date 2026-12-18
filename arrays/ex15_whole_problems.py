@@ -31,7 +31,9 @@ Problems 1, 2 and 4 are short. Problem 9 is the longest.
 
 **Before the code, say what each thing holds.** One comment line for each list, carried value or index your solution keeps: what it holds, which items it covers, and its starting value. Write them in your own words and your own convention. The Reference shows one convention, not the only one.
 
-Write each answer in its `%%try` cell and run it: ✅ means the checks passed. When a check fails, go back to those lines before you touch an index: either a line is wrong, or the code doesn't do what the line says."""
+Write each answer in its `%%try` cell and run it: ✅ means the checks passed. When a check fails, go back to those lines before you touch an index: either a line is wrong, or the code doesn't do what the line says.
+
+**Say how it went.** The first time a problem passes, add one word after its id: `%%try ridge alone` if you solved it alone, `hint` if a hint or a notebook got you there, `reference` if you needed the Reference. The word goes to a private log, so the ratings can be checked against how problems really go."""
 
 CLOSING = """\
 ## Before you stop
@@ -43,8 +45,6 @@ Pick one of these and argue it out with Claude for a few minutes:
 2. In the ring road, suppose the van starts at stop `s` and first runs dry on the leg out of stop `i`. Argue that no stop from `s` to `i` can be the answer. Then say what that does to the loop inside a loop.
 
 3. *Sold twice* said the list may be rearranged, and *One more* said the list must be left as it was. For each, say which tools that sentence rules in and which it rules out."""
-
-FIRST = "Before the code, one comment line for each list, carried value or index you keep: what it holds."
 
 RIDGE = ("lambda r: ((lambda a, b: (sorted(r.sample(range(9), a)) + sorted(r.sample(range(9), b), reverse=True),))"
          "(r.randint(0, 4), r.randint(0, 4)) if r.random() < 0.6 else ([r.randint(0, 3) for _ in range(r.randint(0, 6))],))")
@@ -133,7 +133,6 @@ EXERCISES = {
 Write `is_ridge(heights)`: `True` when the list climbs to one highest item and then descends to the end, and `False` otherwise. Every step on the way up is strictly higher, every step on the way down is strictly lower, and there is at least one step of each.
 
 `is_ridge([1, 3, 2])` is `True`. `[1, 2, 3]`, `[3, 2, 1]`, `[1, 2, 2, 1]` and `[1, 3, 2, 4]` are all `False`, and so is any list of fewer than three items.""",
-        how=FIRST,
         setup=_REFS,
         tests=f"""assert is_ridge([1, 3, 2]) is True
 assert is_ridge([0, 2, 5, 4, 1]) is True
@@ -174,7 +173,6 @@ def is_ridge(heights):
 `digits` is a whole number written as a list of its digits, most significant first: `[1, 2, 9]` is 129.
 
 Write `one_more(digits)`: a new list holding the digits of that number plus one. `one_more([1, 2, 9])` is `[1, 3, 0]`, and `one_more([9, 9])` is `[1, 0, 0]`. Work on the digits, with no conversion to an `int`.""",
-        how=FIRST,
         setup=_REFS,
         tests=f"""assert one_more([1, 2, 9]) == [1, 3, 0]
 assert one_more([9, 9]) == [1, 0, 0]
@@ -212,7 +210,6 @@ def one_more(digits):
 `changes` holds one number per day: how much an account went up or down that day. Write `best_stretch(changes)`: the largest total of any stretch of one or more days in a row.
 
 `best_stretch([2, -5, 3, 1, -1, 4])` is 7, from the last four days. `best_stretch([-3, -1, -2])` is -1, because a stretch has at least one day.""",
-        how=FIRST,
         setup=_REFS,
         tests=f"""assert best_stretch([2, -5, 3, 1, -1, 4]) == 7
 assert best_stretch([-3, -1, -2]) == -1
@@ -253,7 +250,6 @@ def best_stretch(changes):
 Write `spans(nums)`: a list of `(first, last)` pairs, one for each stretch of numbers that go up by exactly 1, in order. A number with no neighbor one above or one below it is a stretch on its own.
 
 `spans([1, 2, 3, 7, 9, 10])` is `[(1, 3), (7, 7), (9, 10)]`, and `spans([])` is `[]`.""",
-        how=FIRST,
         setup=_REFS,
         tests=f"""assert spans([1, 2, 3, 7, 9, 10]) == [(1, 3), (7, 7), (9, 10)]
 assert spans([4, 5, 6]) == [(4, 6)]
@@ -291,7 +287,6 @@ def spans(nums):
 `poles` is a list of pole heights, and the poles stand one step apart. A banner hangs between two different poles. Its width is the number of steps between them, and its height is the height of the shorter pole.
 
 Write `biggest_banner(poles)`: the largest area, width times height, of any banner. `biggest_banner([3, 1, 2, 4])` is 9, from the first and last poles. With fewer than two poles it is 0.""",
-        how=FIRST,
         setup=_REFS,
         tests=f"""assert biggest_banner([3, 1, 2, 4]) == 9
 assert biggest_banner([1, 5, 4, 1]) == 4
@@ -333,7 +328,6 @@ def biggest_banner(poles):
 `tickets` is a list of ticket numbers. Write `sold_twice(tickets)`: a list of the numbers that appear twice.
 
 `sold_twice([2, 5, 1, 2, 4, 5])` holds 2 and 5. The result can be in any order, and `tickets` may be rearranged.""",
-        how=FIRST,
         setup=_REFS,
         tests=f"""same_items(sold_twice([2, 5, 1, 2, 4, 5]), [2, 5])
 same_items(sold_twice([1, 1]), [1])
@@ -373,7 +367,6 @@ def sold_twice(tickets):
 The arrangements of `digits` can be put in dictionary order, comparing item by item from the left: `[1, 2, 3]`, then `[1, 3, 2]`, then `[2, 1, 3]`, and so on up to `[3, 2, 1]`. Write `next_arrangement(digits)`: rearrange the list into the next one in that order.
 
 `[2, 4, 3, 1]` becomes `[3, 1, 2, 4]`, and `[1, 5, 5]` becomes `[5, 1, 5]`. The last arrangement wraps around to the first, so `[3, 2, 1]` becomes `[1, 2, 3]`.""",
-        how=FIRST,
         setup=_REFS,
         tests=f"""xs = [2, 4, 3, 1]
 assert next_arrangement(xs) is None
@@ -455,7 +448,6 @@ def next_arrangement(digits):
 A delivery van drives a ring road with `n` stops, from stop 0 up to stop `n - 1` and then around to stop 0 again. At stop `i` there are `fuel[i]` liters waiting, and the leg from stop `i` to the next stop burns `need[i]`. The van starts with an empty tank, takes all the fuel at every stop it reaches, and can't drive a leg it doesn't have the fuel for.
 
 Write `first_start(fuel, need)`: the smallest stop from which the van can drive all the way around, back to where it started, or `None` when there is no such stop. `first_start([1, 4, 2], [3, 2, 2])` is 1. With no stops it is `None`.""",
-        how=FIRST,
         setup=_REFS,
         tests=f"""assert first_start([1, 4, 2], [3, 2, 2]) == 1
 assert first_start([3, 1, 1], [1, 2, 2]) == 0
@@ -498,7 +490,6 @@ def first_start(fuel, need):
 `scores` holds one score per person, for people sitting in a row. Everyone gets a bonus of at least 1. Anyone with a higher score than a person sitting next to them must get a bigger bonus than that person.
 
 Write `least_bonuses(scores)`: the smallest total of bonuses that keeps both rules. `least_bonuses([3, 5, 4, 2])` is 7, from the bonuses 1, 3, 2 and 1. Equal scores owe each other nothing, so `least_bonuses([2, 2, 2])` is 3, and an empty row is 0.""",
-        how=FIRST,
         setup=_REFS,
         tests=f"""assert least_bonuses([3, 5, 4, 2]) == 7
 assert least_bonuses([2, 2, 2]) == 3
