@@ -49,6 +49,7 @@ SUBJECTS = {
     "Atproto": ("atproto",),
     "Rust": ("rust",),
     "Math": ("math",),
+    "Ideonomy": ("ideonomy-and-diversity",),
 }
 
 NB_PREFIX = "nb::"
@@ -204,6 +205,7 @@ def collect(root: Path, dsa_anki: Counter | None, nb_anki: Counter | None,
         "Atproto": lambda d: check_rows("Atproto", d, False, nb_anki),   # owes no cards until there's a TS card kind
         "Rust": lambda d: check_rows("Rust", d, True, nb_anki),
         "Math": lambda d: check_rows("Math", d, True, nb_anki),
+        "Ideonomy": lambda d: check_rows("Ideonomy", d, True, nb_anki),
     }
     rows, problems = [], []
     for name, subjects in SUBJECTS.items():
