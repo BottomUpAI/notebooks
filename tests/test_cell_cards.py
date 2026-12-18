@@ -1120,3 +1120,47 @@ def test_what_is_left_today_then_meets_the_wip_limit(monkeypatch, capsys):
     assert asked == [2]       # 8 - 2 shown = 6 left, and 15 - 13 = 2 of room
     out = capsys.readouterr().out
     assert "DSA: 8 new today, 2 already shown, 6 left" in out and "DSA: 13 unsettled of 15, 2 new today instead of 6" in out
+
+
+# A rerun of start() or start_today() settles the session it replaces (engine review, Dec 18).
+
+
+@pytest.fixture
+def rerun(monkeypatch, recorder):
+    monkeypatch.setattr(cell_cards, "due_cell_cards", lambda new=0, deck=None: [card(), card(43)])
+    cell_cards.start()
+    monkeypatch.setattr(cell_cards, "due_cell_cards", lambda new=0, deck=None: [])
+    return recorder
+
+
+def test_a_rerun_sends_the_grade_held_from_the_last_pass(rerun):
+    cell_cards.SESSION.submit(RIGHT)         # card 42 passed: its Good is held while 43 is up
+    assert rerun.sent == []
+    cell_cards.start()
+    assert rerun.sent == [(42, 3)]
+
+
+def test_a_rerun_sends_the_again_owed_after_giving_up(rerun):
+    cell_cards.SESSION.give_up()
+    cell_cards.start()
+    assert rerun.sent == [(42, 1)]
+
+
+def test_a_rerun_with_anki_down_still_tries_the_held_grade_first(rerun, monkeypatch, capsys):
+    cell_cards.SESSION.submit(RIGHT)
+    def down(action, **params):
+        raise urllib.error.URLError("refused")
+    monkeypatch.setattr(exec_cards, "anki", down)
+    cell_cards.start()
+    assert "not recorded in Anki" in capsys.readouterr().out    # said, never silently dropped
+
+
+def test_a_rerun_interrupted_while_sending_keeps_the_old_session(rerun, monkeypatch):
+    old = cell_cards.SESSION
+    old.submit(RIGHT)
+    def stop(action, **params):
+        raise KeyboardInterrupt
+    monkeypatch.setattr(exec_cards, "anki", stop)
+    with pytest.raises(KeyboardInterrupt):
+        cell_cards.start()
+    assert cell_cards.SESSION is old and old._core.held is not None    # the grade is still there to send

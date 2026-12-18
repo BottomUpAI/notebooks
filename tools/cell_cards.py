@@ -393,6 +393,14 @@ class Session:
         elif r.pending is None:
             print("  (left due)")
 
+    def close(self) -> None:
+        """Send what this session still owes Anki before another replaces it: the held grade of the
+        card passed last, and the decided grade of the card in front of him (an Again after a give-up)."""
+        self._settle()
+        r = self.review
+        if r is not None and r.send():
+            self._sent(r)
+
     def _reference(self, open_: bool = True) -> None:
         """The card's answer and note. In Jupyter it sits under a disclosure triangle, open after a
         miss or a give-up and closed after a first-try pass, which he rarely reads and which pushed
@@ -647,6 +655,9 @@ def start(new=0, dry_run: bool = False, deck: str | None = None, kinds=None, mix
     if capped:
         print("\n".join(capped) + "\n")
     # A refused start has returned by now and left the running session, and any grade it holds, alone.
+    # Otherwise the session being replaced sends what it still owes first (a rerun dropped a held
+    # Good or an owed Again until Dec 18). Interrupted, it stays the session, its grades kept.
+    SESSION.close()
     queue, skipped, made = [], False, []
     try:
         for key, n in wanted:

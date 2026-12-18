@@ -309,7 +309,11 @@ class Session:
     def settle(self) -> Review | None:
         """Send the held grade, quietly. The review it belonged to, if a grade went out."""
         held, self.held = self.held, None
-        return held if held is not None and held.send(quiet=True) else None
+        try:
+            return held if held is not None and held.send(quiet=True) else None
+        except BaseException:     # interrupted mid-send: keep it, so the next settle sends it
+            self.held = held
+            raise
 
     def left(self) -> int:
         return len(self.queue)

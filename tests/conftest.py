@@ -89,3 +89,10 @@ def _anki_connect_local_only(monkeypatch):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr(anki_connect, "_current", None)
     monkeypatch.setattr(anki_connect, "_checked", 0.0)
+
+
+@pytest.fixture(autouse=True)
+def _fresh_cell_session(monkeypatch):
+    """start() settles the session it replaces; each test starts with none of an earlier test's grades."""
+    import cell_cards
+    monkeypatch.setattr(cell_cards, "SESSION", cell_cards.Session([]))
