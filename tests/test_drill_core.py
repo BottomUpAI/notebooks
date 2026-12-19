@@ -154,7 +154,7 @@ def test_session_walks_the_queue_and_tallies(sent):
     assert sent == [(1, GOOD)]
     second.answer("wrong")
     second.answer("right")
-    assert s.next() is None and sent == [(1, GOOD), (2, HARD)]
+    assert s.next() is None and sent == [(1, GOOD), (2, AGAIN)]
     assert s.next() is None and len(sent) == 2
     assert s.summary() == "Done: 1 good, 1 hard, 0 again."
 

@@ -222,12 +222,12 @@ def test_a_shader_card_drills_in_cells(anki, fake_gpu, capsys):
     assert row["kind"] == "shader" and row["misses"] == ["value"]
 
 
-def test_a_card_missed_only_by_a_shader_that_did_not_compile_is_hard(anki, fake_gpu):
+def test_a_card_missed_only_by_a_shader_that_did_not_compile_is_again(anki, fake_gpu):
     anki.cards = {1: ("is:due", stored())}
     cell_cards.start(kinds=["shader"])
     cell_cards.submit_cell("BROKEN\n")
     cell_cards.submit_cell("ORANGE\n")
-    assert anki.sent == [(1, 2)]
+    assert anki.sent == [(1, 1)]      # a compile error is a miss like any other (Dec 18)
 
 
 # --- the day file and the load report know the kind ---

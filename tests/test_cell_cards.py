@@ -171,7 +171,7 @@ def test_error_in_submission_is_a_miss(session, sent):
     session.submit("def total(xs) return 1")
     session.submit(RIGHT)
     session.finish()
-    assert sent == [(42, 2)]
+    assert sent == [(42, 1)]      # a SyntaxError is a miss like any other: Again (Dec 18)
 
 
 def test_pass_shows_the_reference(session, capsys):
