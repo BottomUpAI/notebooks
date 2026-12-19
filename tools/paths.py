@@ -28,6 +28,16 @@ def family_log() -> Path:
     return PRIVATE / "drill" / "family-reviews.jsonl"
 
 
+def skips_log() -> Path:
+    """Each card the drill skipped (left due, graded nothing), one line per skip."""
+    return PRIVATE / "drill" / "skips.jsonl"
+
+
+def check_runs_log() -> Path:
+    """Each run of a named exercise's check in a lesson notebook (tools/lesson.py), one line per run."""
+    return PRIVATE / "drill" / "check-runs.jsonl"
+
+
 def attempts_log() -> Path:
     """How each unseen whole problem went (alone, hint, reference), one line per first pass."""
     return PRIVATE / "drill" / "whole-problems.jsonl"

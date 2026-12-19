@@ -72,3 +72,34 @@ def test_a_clean_pass_writes_no_attempts(tmp_path):
     ct.shown(10, clock=ticking(0.0))
     ct.graded(Shown(10), 3, "cell", clock=ticking(3.0), path=path)
     assert "attempts" not in json.loads(path.read_text())
+
+
+def test_facts_noted_for_a_card_go_into_its_graded_row(tmp_path):
+    path = tmp_path / "t.jsonl"
+    ct.shown(9, clock=ticking(0.0))
+    ct.note(9, session="s1", position=2, outcome="passed")
+    ct.graded(Shown(9), 3, "code", clock=ticking(4.0), path=path)
+    row = ct.read(path)[0]
+    assert (row["session"], row["position"], row["outcome"]) == ("s1", 2, "passed")
+
+
+def test_noted_facts_never_overwrite_the_row_or_outlive_it(tmp_path):
+    path = tmp_path / "t.jsonl"
+    ct.shown(9, clock=ticking(0.0))
+    ct.note(9, grade="sneaky", attempts=["x"], session="s1")
+    ct.graded(Shown(9), 3, "code", clock=ticking(4.0), path=path)
+    ct.graded(Shown(9), 1, "code", clock=ticking(9.0), path=path)
+    first, second = ct.read(path)
+    assert first["grade"] == "good" and "attempts" not in first
+    assert "session" not in second
+
+
+def test_a_skip_is_its_own_line_in_its_own_log(tmp_path):
+    path = tmp_path / "skips.jsonl"
+    ct.shown(5, clock=ticking(10.0))
+    ct.miss(5, "raised NameError: nope", "y")
+    ct.skipped(Shown(5), "cell", clock=ticking(13.0), path=path, session="s1")
+    row = ct.read(path)[0]
+    assert row["card"] == 5 and row["kind"] == "cell" and row["outcome"] == "skipped"
+    assert row["seconds"] == 3.0 and row["misses"] == ["NameError"] and row["session"] == "s1"
+    assert "attempts" not in row

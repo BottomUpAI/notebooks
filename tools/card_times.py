@@ -11,6 +11,12 @@ try before the grade: the exception's name when your code didn't run (SyntaxErro
 NameError, ...) and "value" when it ran and gave the wrong thing. `attempts` holds the code of
 each of those failed tries, in the same order (since Dec 17, 2026), so a card that keeps missing
 can be read for what was actually typed. tools/card_load.py reads the log. A log that can't be written never stops a drill.
+
+Since Dec 19, 2026 a row also carries what the drill already knew about the review (`note`):
+the session, the card's place in the queue, the front end and host, the variant shown, how many
+answers were submitted, the outcome (passed, missed, gave-up, explained, interrupted) and the kind's
+work-in-progress limit. A skipped card is graded nothing, so it gets a line of its own in
+drill/skips.jsonl (`skipped`), without the code typed. Nothing new is asked of him.
 """
 
 from __future__ import annotations
@@ -24,14 +30,17 @@ from pathlib import Path
 import paths
 
 LOG = paths.drill_log()   # private: never inside a public repository (tools/paths.py)
+SKIPS = paths.skips_log()
 GRADES = {1: "again", 2: "hard", 3: "good"}
 SLIPS = {"SyntaxError", "IndentationError", "TabError", "NameError"}  # typed wrong, not recalled wrong
+ROW_KEYS = frozenset({"at", "card", "kind", "grade", "seconds", "misses", "attempts"})
 _ERROR = re.compile(r"\b([A-Z]\w*(?:Error|Exception))\b")
 
 _shown: dict[int, float] = {}
 _stopped: dict[int, float] = {}   # card -> when its grade was decided, if that was before it was sent
 _misses: dict[int, list[str]] = {}
 _attempts: dict[int, list[str]] = {}   # card -> the code of each failed try
+_facts: dict[int, dict] = {}   # card -> what the drill knew about this review (note)
 
 
 def shown(card_id: int, clock=time.monotonic) -> None:
@@ -40,12 +49,19 @@ def shown(card_id: int, clock=time.monotonic) -> None:
     _stopped.pop(card_id, None)
     _misses[card_id] = []
     _attempts[card_id] = []
+    _facts[card_id] = {}
 
 
 def label(failure: str) -> str:
     """A failed try as one word: the first exception named in the message, else "value"."""
     m = _ERROR.search(failure or "")
     return m.group(1) if m else "value"
+
+
+def note(card_id: int, **facts) -> None:
+    """Facts about this review for its row (session, position, outcome, ...). A fact never takes
+    the name of one of the row's own keys, so typed code can't come in this way."""
+    _facts.setdefault(card_id, {}).update((k, v) for k, v in facts.items() if k not in ROW_KEYS)
 
 
 def miss(card_id: int, failure: str, code: str | None = None) -> None:
@@ -66,6 +82,28 @@ def forget(card_id: int) -> None:
     _stopped.pop(card_id, None)
     _misses.pop(card_id, None)
     _attempts.pop(card_id, None)
+    _facts.pop(card_id, None)
+
+
+def skipped(card, kind: str, clock=time.monotonic, path: Path | None = None, **facts) -> None:
+    """Write the line for a skipped card to its own log, then forget the card as `forget` does."""
+    card_id = getattr(card, "card_id", None)
+    start = _shown.get(card_id)
+    row = {**_facts.get(card_id, {}), **facts,
+           "at": datetime.now().isoformat(timespec="seconds"), "card": card_id, "kind": kind,
+           "outcome": "skipped", "seconds": round(clock() - start, 1) if start is not None else None,
+           "misses": list(_misses.get(card_id, []))}
+    forget(card_id)
+    _append(row, path or SKIPS)
+
+
+def _append(row: dict, path: Path) -> None:
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a") as f:
+            f.write(json.dumps(row) + "\n")
+    except OSError as e:
+        print(f"  (time not logged: {e})")
 
 
 def graded(card, ease: int, kind: str, clock=time.monotonic, path: Path | None = None) -> None:
@@ -82,13 +120,8 @@ def graded(card, ease: int, kind: str, clock=time.monotonic, path: Path | None =
     attempts = _attempts.pop(card_id, [])
     if any(attempts):
         row["attempts"] = attempts
-    try:
-        path = path or LOG
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("a") as f:
-            f.write(json.dumps(row) + "\n")
-    except OSError as e:
-        print(f"  (time not logged: {e})")
+    row.update(_facts.pop(card_id, {}))
+    _append(row, path or LOG)
 
 
 def read(path: Path | None = None) -> list[dict]:

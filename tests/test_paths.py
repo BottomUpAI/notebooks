@@ -43,3 +43,9 @@ def test_notebook_roots_has_no_duplicates(fresh):
 def test_the_attempts_log_is_private(fresh, tmp_path):
     paths = fresh(BOOT_CAMP_HOME=tmp_path)
     assert paths.attempts_log() == tmp_path / "drill" / "whole-problems.jsonl"
+
+
+def test_the_skips_and_check_run_logs_are_private(fresh, tmp_path):
+    paths = fresh(BOOT_CAMP_HOME=tmp_path)
+    assert paths.skips_log() == tmp_path / "drill" / "skips.jsonl"
+    assert paths.check_runs_log() == tmp_path / "drill" / "check-runs.jsonl"

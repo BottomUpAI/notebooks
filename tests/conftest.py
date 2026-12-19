@@ -13,6 +13,7 @@ def _card_times_to_tmp(tmp_path, monkeypatch):
     """Drill tests grade cards; keep those lines out of the real drill/card-times.jsonl."""
     import card_times
     monkeypatch.setattr(card_times, "LOG", tmp_path / "card-times.jsonl")
+    monkeypatch.setattr(card_times, "SKIPS", tmp_path / "skips.jsonl")     # nor the private log of skips
     import card_ticks
     monkeypatch.setattr(card_ticks, "ROOT", tmp_path)     # and never tick a real day file
     import family_log
@@ -24,6 +25,7 @@ def _card_times_to_tmp(tmp_path, monkeypatch):
     ask._EARLIER.clear()
     card_times._shown.clear()
     card_times._misses.clear()
+    card_times._facts.clear()
 
 
 @pytest.fixture(autouse=True)
