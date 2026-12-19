@@ -202,7 +202,7 @@ def as_variant(card: Card, v: dict) -> Card:
 
 
 def released(new_ids: list, kind: str) -> list:
-    """The new cards that may be shown: those whose notebook is finished (tools/card_hold.py).
+    """The new cards that may be shown: those whose notebook is finished and not stale (tools/card_hold.py).
     Says in one line what is held back."""
     if not new_ids:
         return []
@@ -222,7 +222,7 @@ def hold(new_ids: list) -> tuple[list, "Counter"]:
     note_of = {c["cardId"]: c["note"] for c in anki("cardsInfo", cards=new_ids) if "note" in c}
     notes = sorted(set(note_of.values()))
     tags = {n["noteId"]: n["tags"] for n in (anki("notesInfo", notes=notes) if notes else [])}
-    return card_hold.split(new_ids, lambda cid: tags.get(note_of.get(cid), []), card_hold.finished)
+    return card_hold.split(new_ids, lambda cid: tags.get(note_of.get(cid), []), card_hold.released)
 
 
 # ---------- Running and checking ----------

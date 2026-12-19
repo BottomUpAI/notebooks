@@ -7,6 +7,10 @@ introduces it is finished. A card names its notebook with the tag the tracker al
 such tag has no notebook yet, and waits until it gets one.
 
 Cards already in review are never held: this is about first sight only.
+
+Since Dec 18, 2026 (rule 3 in tools/schedule.py): a finished notebook whose cards haven't started
+21 days after its latest pass was finished is "redo first", and its new cards wait too, until a
+second pass from blank is finished. `released` is the test the drill uses.
 """
 
 from __future__ import annotations
@@ -42,6 +46,18 @@ def finished(key: str, roots=paths.notebook_roots()) -> bool:
                 return False
             return total > 0 and done == total
     return False
+
+
+def released(key: str, roots=paths.notebook_roots(), cards_of=None, today=None) -> bool:
+    """Whether a new card of notebook `key` may be shown: the notebook is finished as it stands and
+    isn't stale (tools/schedule.py, rule 3). `cards_of(key)` gives its card counts (default: Anki)."""
+    if not finished(key, roots):
+        return False
+    import schedule
+
+    folder = key.rpartition("/")[0]
+    root = next((Path(r) for r in roots if (Path(r) / folder / "index.yaml").exists()), None)
+    return root is None or not schedule.stale(key, today, cards_of, root=root)
 
 
 def _dsa_finished(folder: str, nn: str, roots) -> bool:

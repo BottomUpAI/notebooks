@@ -3,13 +3,15 @@ notebooks:
   01-meet-mario:
     status: complete
     started: 2026-11-05
-    completed: 2026-11-06  # reset Dec 18 for a second pass
+    completed: 2026-11-06
+    reset: 2026-12-18
     by: nathan-and-claude
     description: Introduction to NES emulation and how data is represented
   02-one-neuron:
     status: complete
     started: 2026-11-12
-    completed: 2026-11-29  # finished late Nov (exact day unrecorded); reset Dec 18 for a second pass
+    completed: 2026-11-29  # finished late Nov (exact day unrecorded)
+    reset: 2026-12-18
     by: nathan-and-claude
   03-the-scroll-question:
     # Exercises not started yet. A draft is not published.

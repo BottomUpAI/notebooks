@@ -863,7 +863,7 @@ def _deck_of_new(sources):
 
 @pytest.fixture
 def all_finished(monkeypatch):
-    monkeypatch.setattr(card_hold, "finished", lambda key: True)
+    monkeypatch.setattr(card_hold, "released", lambda key: True)
 
 
 def test_new_cards_come_one_notebook_at_a_time_oldest_notebook_first(monkeypatch, all_finished):
@@ -879,7 +879,7 @@ def test_a_new_dsa_card_waits_until_its_notebook_is_finished_again(monkeypatch, 
     sources = {11: "dsa/arrays/10-triple", 12: "dsa/arrays/03-ranges", 13: "dsa/arrays/10-triple", 14: "dsa/arrays/09-prefix"}
     monkeypatch.setattr(exec_cards, "anki", _deck_of_new(sources))
     asked = []
-    monkeypatch.setattr(card_hold, "finished", lambda key: asked.append(key) or key != "arrays/10")
+    monkeypatch.setattr(card_hold, "released", lambda key: asked.append(key) or key != "arrays/10")
     assert [c.card_id for c in cell_cards.due_cell_cards(new=3)] == [12, 14]
     assert capsys.readouterr().out.strip() == "Held back: 2 new DSA card(s) waiting for their notebooks (2 on arrays/10)."
     assert sorted(set(asked)) == ["arrays/03", "arrays/09", "arrays/10"]
@@ -888,7 +888,7 @@ def test_a_new_dsa_card_waits_until_its_notebook_is_finished_again(monkeypatch, 
 def test_ml_cell_cards_are_held_the_same_way(monkeypatch, capsys):
     sources = {21: "cnns/01-modules", 22: "cnns/02-conv"}
     monkeypatch.setattr(exec_cards, "anki", _deck_of_new(sources))
-    monkeypatch.setattr(card_hold, "finished", lambda key: key == "cnns/01")
+    monkeypatch.setattr(card_hold, "released", lambda key: key == "cnns/01")
     assert [c.card_id for c in cell_cards.due_cell_cards(new=5, deck=cell_cards.ML_DECK)] == [21]
     assert "1 new ML card(s)" in capsys.readouterr().out
 
@@ -919,10 +919,10 @@ def test_waiting_line_lists_notebooks_in_the_order_their_cards_will_come(monkeyp
 def test_waiting_line_says_which_cards_wait_on_which_notebook(monkeypatch):
     sources = {11: "dsa/arrays/09-prefix", 12: "dsa/arrays/10-triple", 13: "dsa/arrays/11-dutch", 14: "dsa/arrays/10-triple"}
     monkeypatch.setattr(exec_cards, "anki", _deck_of_new(sources))
-    monkeypatch.setattr(card_hold, "finished", lambda key: key == "arrays/09")
+    monkeypatch.setattr(card_hold, "released", lambda key: key == "arrays/09")
     assert cell_cards.waiting_line() == ("New DSA cards come in this order: arrays 09 (1). "
                                          "Waiting for their notebook to be finished: arrays 10 (2) · arrays 11 (1)")
-    monkeypatch.setattr(card_hold, "finished", lambda key: False)
+    monkeypatch.setattr(card_hold, "released", lambda key: False)
     assert cell_cards.waiting_line() == ("No new DSA cards can come yet. "
                                          "Waiting for their notebook to be finished: arrays 09 (1) · arrays 10 (2) · arrays 11 (1)")
 

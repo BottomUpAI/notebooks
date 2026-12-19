@@ -109,3 +109,21 @@ def test_the_tracker_and_the_hold_agree_on_the_real_arrays_notebooks():
     for nb in dsa_coverage.notebooks():
         key = nb.key[:nb.key.index("/") + 3]
         assert card_hold.finished(key) == (nb.tries > 0 and nb.passed == nb.tries), key
+
+
+def test_released_means_finished_and_not_stale(tmp_path):
+    """Rule 3 (tools/schedule.py): a finished notebook whose cards haven't started 21 days on waits for a redo."""
+    from schedule import Cards
+
+    notebook(tmp_path / "x" / "01-old.ipynb", [(1, "Exercise 1: correct.")])
+    notebook(tmp_path / "x" / "02-new.ipynb", [(1, "Exercise 1: correct.")])
+    notebook(tmp_path / "x" / "03-open.ipynb", [(1, "Exercise 1: not yet")])
+    (tmp_path / "x" / "index.yaml").write_text("title: X\nnotebooks:\n  01-old:\n    completed: 2026-11-01\n"
+                                               "  02-new:\n    completed: 2026-12-15\n  03-open:\n    status: draft\n")
+    unshown = {"x/01": Cards(5, 0, 0), "x/02": Cards(5, 0, 0), "x/03": Cards(5, 0, 0)}.get
+    today = __import__("datetime").date(2026, 12, 18)
+    assert card_hold.released("x/01", roots=(tmp_path,), cards_of=unshown, today=today) is False
+    assert card_hold.released("x/02", roots=(tmp_path,), cards_of=unshown, today=today) is True
+    assert card_hold.released("x/03", roots=(tmp_path,), cards_of=unshown, today=today) is False
+    started = {"x/01": Cards(5, 1, 0)}.get
+    assert card_hold.released("x/01", roots=(tmp_path,), cards_of=started, today=today) is True
