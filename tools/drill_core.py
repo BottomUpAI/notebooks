@@ -74,6 +74,8 @@ class Verdict:
     message: str = ""        # failure text, why it is undecided, or what a partial answer leaves to do
     detail: object = None    # the kind's own account of a miss (code cards: the steps that ran)
     log: str | None = None   # what a miss is logged as; None means the message
+    matched: str | None = None   # on a pass, which accepted answer it was, where the kind can tell
+                                 # (code cards: "answer", "alt-N" or "other"); None for every other kind
 
     @property
     def passed(self) -> bool:
@@ -196,7 +198,8 @@ class Review:
     """One card being reviewed. `card` is as stored (its id is graded); `shown` is what he sees.
 
     `facts` is what the drill knows about the review without asking him anything (the session, the
-    card's place in the queue, the variant shown, the host); with the outcome and the number of
+    card's place in the queue, the variant shown, the host, which accepted answer a pass matched
+    where the kind can tell: Verdict.matched); with the outcome and the number of
     submits they go into the drill log's row when the grade is sent, or into the skip log."""
 
     def __init__(self, kind: Kind, card, shown=None, *, dry_run: bool = False, tally: dict | None = None):
@@ -214,7 +217,8 @@ class Review:
         self.submits = 0
         self.ended = ""           # "gave-up" or "explained" when one of those decided the grade
         self.left = False         # skipped or abandoned: its line is in the skip log
-        self.facts = {"variant": variant_shown(card, self.shown), "host": HOST, "wip_limit": _wip_limit(kind)}
+        self.facts = {"variant": variant_shown(card, self.shown), "host": HOST, "wip_limit": _wip_limit(kind),
+                      "matched": None}
         card_times.shown(card.card_id)
 
     def outcome(self) -> str:
@@ -238,6 +242,8 @@ class Review:
             if v.passed:
                 self.owed = False
             return v
+        if v.passed:
+            self.facts["matched"] = v.matched     # the pass that decides the grade
         if v.state == "failed":
             self.misses += 1
             logged = v.message if v.log is None else v.log

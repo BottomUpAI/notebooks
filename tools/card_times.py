@@ -15,7 +15,10 @@ can be read for what was actually typed. tools/card_load.py reads the log. A log
 Since Dec 19, 2026 a row also carries what the drill already knew about the review (`note`):
 the session, the card's place in the queue, the front end and host, the variant shown, how many
 answers were submitted, the outcome (passed, missed, gave-up or explained), `interrupted` when a
-send cut off by Stop turned out to have reached Anki, and the kind's work-in-progress limit. A
+send cut off by Stop turned out to have reached Anki, the kind's work-in-progress limit, and
+`matched`: which accepted answer a pass was ("answer", "alt-N" or "other" on code cards, the
+only kind with listed alternatives; null on every other kind, whose checks accept any answer
+that runs right: a proof, a picture, tests, an equal expression). A
 skipped card is graded nothing, so it gets a line of its own in drill/skips.jsonl (`skipped`),
 without the code typed, its time with the UTC offset. So does a card left with no grade when the
 drill ends under it (outcome "abandoned": 'q' in the input box, finish(), a rerun of start(), or

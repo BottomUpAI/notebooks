@@ -707,3 +707,21 @@ def test_quitting_with_a_card_up_logs_it_as_abandoned(monkeypatch):
 def test_quitting_once_the_grade_is_decided_abandons_nothing(monkeypatch):
     run_drill(monkeypatch, ["?", "q"])
     assert skip_lines() == []
+
+
+# ---------- Which accepted answer matched (Dec 19, the learning record) ----------
+
+def test_a_pass_says_which_accepted_answer_it_matched():
+    import random
+    kind = ec.CodeKind()
+    alt = 'repeat(img, "c h w -> c h (w repeat)", repeat=2)[..., __import__("numpy").r_[0:10:2, 1:10:2]]'
+    shown = kind.present(card(variants=[{"front": "Tile it.", "setup": ec.decode(SETUP), "answer": ec.decode(ANSWER),
+                                         "alts": ['einops.repeat(img, "c h w -> c h (repeat w)", repeat=2)', alt]}]),
+                         random.Random(0))
+    if shown.variant == 0:
+        shown = kind.present(card(variants=shown.variants), random.Random(1))
+    assert shown.variant == 1
+    assert kind.check(shown, '  repeat(img, "c h w -> c h (repeat w)",  repeat=2) ').matched == "answer"
+    assert kind.check(shown, alt).matched == "alt-2"
+    assert kind.check(shown, 'np.tile(img, 2)').matched == "other"       # right by value, in his own words
+    assert kind.check(shown, "img").matched is None                      # a miss matches nothing

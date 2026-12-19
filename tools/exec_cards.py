@@ -458,6 +458,21 @@ def show_pair(mine, target) -> None:
     plt.show()
 
 
+def matched(typed: str, card) -> str:
+    """Which accepted answer a passing expression is, by its text with the spaces taken out: "answer"
+    (the card's or the variant's own), "alt-N" (the variant's Nth alt, from 1) or "other" (right by
+    value, in his own words). The stored card keeps no alts (add_code_cards.py checks them and drops
+    them), so on the card as stored an alt counts as "other"."""
+    def bare(text: str) -> str:
+        return "".join(text.split())
+    if bare(typed) == bare(card.answer):
+        return "answer"
+    for i, alt in enumerate(card.alts, 1):
+        if bare(typed) == bare(alt):
+            return f"alt-{i}"
+    return "other"
+
+
 class CodeKind(Kind):
     """One-line Python expressions (einops, torch, numpy), compared by value."""
     key = log_name = rules = "code"
@@ -514,7 +529,7 @@ class CodeKind(Kind):
             return Outcome("failed", f"{type(e).__name__}: {e}", detail=Miss(steps=self._steps(card, answer)),
                            log=type(e).__name__)
         if same(mine, card.target, card.compare):
-            return Outcome("passed")
+            return Outcome("passed", matched=matched(answer, card))
         return Outcome("failed", diagnose(mine, card.target),
                        detail=Miss(mine, card.target, self._steps(card, answer), wrong=True), log="")
 

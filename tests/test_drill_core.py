@@ -372,3 +372,20 @@ def test_a_card_with_a_grade_or_skipped_is_not_abandoned(sent):
     skipped.skip()
     assert passed.abandon() is False and skipped.abandon() is False
     assert [l["outcome"] for l in card_times.read(card_times.SKIPS)] == ["skipped"]
+
+
+class Alternatives(Checked):
+    def check(self, card, answer):
+        return Verdict("passed", matched="alt-1") if answer == "alt" else super().check(card, answer)
+
+
+def test_the_drill_row_says_which_accepted_answer_matched(sent):
+    r = Review(Alternatives(), Card(1))
+    r.answer("wrong")
+    r.answer("alt")
+    r.answer("right")                     # a retry after the grade changes nothing
+    r.send()
+    other = Review(Checked(), Card(2))     # a kind that can't tell
+    other.answer("right")
+    other.send()
+    assert [(row["card"], row["matched"]) for row in rows()] == [(1, "alt-1"), (2, None)]
