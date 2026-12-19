@@ -656,6 +656,9 @@ class Session:
         if not self._core.queue and not self.dry_run:
             exec_cards.card_ticks.update(exhausted=self._kinds)
         print(self._core.summary())
+        if not self.dry_run and exec_cards.in_jupyter():
+            import drill_still
+            drill_still.show()      # the last 14 days of today's cards; shows nothing if it can't
 
 
 SESSION = Session([])
