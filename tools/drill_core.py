@@ -16,7 +16,7 @@ reads answers, hands them to the review and prints what comes back. To add a kin
 subclass Kind, add its key to REGISTRY, and give it a rule in explainer.KIND_RULES.
 
 Every kind is checked: a machine says pass or fail, and he may try again. First pass
-is Good, a pass after a miss is Hard, giving up is Again and a passing answer is owed.
+is Good, a pass after any miss is Again (slips too, since Dec 18), giving up is Again and a passing answer is owed.
 A kind may also say "partial": the answer runs as far as it goes and isn't finished (a
 Lean proof with goals left). That is neither a miss nor a grade; he goes on from it.
 """
@@ -216,10 +216,9 @@ class Review:
         elif self.misses == 0:
             self.pending = GOOD
         else:
-            # Right after a miss: Again when any miss was a real one, since he couldn't produce
-            # it first time and Hard would still lengthen the interval (his call, Dec 6).
-            # Hard is kept for a card missed only by typing slips (card_times.SLIPS).
-            self.pending = AGAIN if self.real_miss else HARD
+            # Right after any miss: Again, slips included (his call, Dec 18: "kein Mitleid für
+            # SyntaxError"). Slips are still logged and counted apart in card_load's report.
+            self.pending = AGAIN
         return v
 
     def give_up(self) -> None:

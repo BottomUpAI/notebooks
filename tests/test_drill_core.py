@@ -50,10 +50,10 @@ def test_first_pass_is_good(sent):
     assert r.answer("right").state == "passed" and r.pending == GOOD
 
 
-def test_pass_after_a_slip_is_hard(sent):
+def test_pass_after_a_slip_is_again(sent):
     r = Review(Checked(), Card())
     assert r.answer("wrong").state == "failed"
-    assert r.answer("right").passed and r.pending == HARD and r.misses == 1      # the fake kind's miss is a NameError: a slip
+    assert r.answer("right").passed and r.pending == AGAIN and r.misses == 1     # the fake kind's miss is a NameError: a slip, Again since Dec 18
     r.send()
     assert rows()[0]["misses"] == ["NameError"]
 
@@ -229,11 +229,11 @@ def test_right_after_a_real_miss_is_again(sent):
     assert r.answer("right").passed and r.pending == AGAIN and r.owed is False
 
 
-def test_right_after_only_typing_slips_is_hard(sent):
+def test_right_after_only_typing_slips_is_again(sent):
     r = Review(Checked(), Card())
     r.answer("typo")                     # the fake kind fails these with a NameError
     r.answer("tyop")
-    assert r.answer("right").passed and r.pending == HARD
+    assert r.answer("right").passed and r.pending == AGAIN
 
 
 def test_one_real_miss_among_slips_is_again(sent):

@@ -26,10 +26,10 @@ def test_registered_everywhere():
     assert "math" in drill_core.KEYS and drill_core.REGISTRY["math"] == ("math_cards", "MathKind")
     assert "math" in cell_cards.ALL and "math" in exec_cards.INPUT_KINDS and "math" in explainer.KIND_RULES
 
-def test_slip_then_pass_is_hard():
+def test_slip_then_pass_is_again():
     r = drill_core.Review(m.MathKind(), card(), dry_run=True)
     r.answer("sinn(x)"); r.answer("2")
-    assert r.pending == drill_core.HARD
+    assert r.pending == drill_core.AGAIN
 
 def test_misread_then_pass_is_again():
     r = drill_core.Review(m.MathKind(), card(solution="1/(2x)", tests='{"check": "identity"}'), dry_run=True)
