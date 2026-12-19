@@ -1,6 +1,6 @@
 """Plumbing for the NES notebooks: a random player, recorded sessions, pictures of any frame, and a viewer.
 
-Moved out of notebook 01 so the notebook holds only the lesson. Nothing here needs reading to follow it.
+Moved out of notebook 2 so the notebook holds only the lesson. Nothing here needs reading to follow it.
 """
 import hashlib
 from io import BytesIO

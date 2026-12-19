@@ -257,7 +257,7 @@ def test_the_load_report_has_a_shaders_row():
 
 def draft(**kw):
     d = dict(front="Every pixel orange, (1.0, 0.6, 0.1).", setup="", solution="ORANGE", tests="3 5",
-             notes="One color for every pixel.", source="Shaders 01", tags=["topic::shaders"], nb="shaders/01")
+             notes="One color for every pixel.", source="Shaders 2", tags=["topic::shaders"], nb="shaders/02")
     d.update(kw)
     return d
 
@@ -305,7 +305,7 @@ def test_the_adder_stores_wgsl_cards_in_the_graphics_deck(tmp_path, anki, fake_g
     assert run(tmp_path, [draft(setup="fn a() -> f32 { return 1.0 < 2.0; }", variants=[v], rating=2)]) == 0
     (note,) = anki.added
     assert note["modelName"] == "exec-cell-v1" and note["deckName"] == "Boot Camp::Graphics"
-    assert set(note["tags"]) == {"exec::wgsl", "nb::shaders/01", "topic::shaders", "rating::2"}
+    assert set(note["tags"]) == {"exec::wgsl", "nb::shaders/02", "topic::shaders", "rating::2"}
     assert "&lt;" in note["fields"]["Setup"] and note["fields"]["Tests"] == "3 5"
     assert json.loads(exec_cards.decode(note["fields"]["Variants"])) == [v]
     assert anki.decks == ["Boot Camp::Graphics"] and "Added 1 of 1" in capsys.readouterr().out
@@ -377,7 +377,7 @@ def shader_draft_files():
 def test_shader_drafts_are_told_from_cell_drafts():
     cell = [{"front": "Sum.", "setup": "", "solution": "def f(): pass", "tests": "assert f() is None"}]
     assert not sc.is_shader_drafts(cell) and sc.is_shader_drafts([draft()])
-    assert ROOT / "shaders" / "cards01.json" in shader_draft_files()
+    assert ROOT / "shaders" / "cards02.json" in shader_draft_files()
 
 
 @pytest.mark.parametrize("path", shader_draft_files(), ids=lambda p: f"{p.parent.name}/{p.name}")

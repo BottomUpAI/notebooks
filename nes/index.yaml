@@ -1,17 +1,17 @@
 title: NES and Interpretability
 notebooks:
-  00-meet-mario:
+  01-meet-mario:
     status: complete
     started: 2026-11-05
     completed: 2026-11-06
     by: nathan-and-claude
     description: Introduction to NES emulation and how data is represented
-  01-one-neuron:
+  02-one-neuron:
     status: complete
     started: 2026-11-12
     completed: 2026-11-29  # finished late Nov (exact day unrecorded); reset Dec 18 for a second pass
     by: nathan-and-claude
-  02-the-scroll-question:
+  03-the-scroll-question:
     # Exercises not started yet. A draft is not published.
     status: draft
     by: nathan-and-claude

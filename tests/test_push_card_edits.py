@@ -98,7 +98,7 @@ def test_kind_reads_lean_drafts_and_paths_outside_the_working_directory():
     lean = {"ask": "Prove it.", "kind": "proof", "goal": "a = a", "answer": "rfl", "after": "rfl"}
     assert pce.kind("lean/cards01.json", lean) == "lean"
     shader = {"front": "f", "solution": "s", "tests": "t"}
-    assert pce.kind(str(pce.paths.REPO / "shaders" / "cards00.json"), shader) == "shader"
+    assert pce.kind(str(pce.paths.REPO / "shaders" / "cards02.json"), shader) == "shader"
 
 
 def test_a_lean_card_gets_its_fields_from_the_lean_adder(monkeypatch):

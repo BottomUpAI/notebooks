@@ -1,6 +1,6 @@
-"""Checks for the exercises in 00-vendi-score.
+"""Checks for the exercises in 01-vendi-score.
 
-    import checks00 as check
+    import checks01 as check
     check.ex2(1.38)
 
 Each check works the answer out afresh, so it doesn't depend on what the notebook has run.

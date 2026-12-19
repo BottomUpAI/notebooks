@@ -12,8 +12,8 @@ One top-level folder per **subject**. A folder is a subject if it has an
 ```
 nes/
   index.yaml
-  00-meet-mario.ipynb          ->  /nes/00-meet-mario/
-  mario.py  checks00.py        helper modules sit beside the notebooks
+  01-meet-mario.ipynb          ->  /nes/01-meet-mario/
+  mario.py  checks01.py        helper modules sit beside the notebooks
 arena-preparation/
   index.yaml
   einops-basics/
@@ -31,7 +31,7 @@ and hyphens. A notebook is `<subject>/<name>.ipynb` or
 title: NES and Interpretability     # required
 description: …                      # optional
 notebooks:                          # in the order they appear on the site
-  00-meet-mario:
+  01-meet-mario:
     status: complete                # draft | in-progress | complete
     started: 2026-11-05             # optional; defaults to the first commit
     completed: 2026-11-06           # required when complete

@@ -24,7 +24,7 @@ DAY = """# Saturday
 
 ## Notes
 
-- `jupyter lab shaders/00-one-pixel-at-a-time.ipynb` was fun
+- `jupyter lab shaders/01-one-pixel-at-a-time.ipynb` was fun
 """
 
 
@@ -89,7 +89,7 @@ def test_the_page_lists_the_drill_then_todays_notebooks_then_what_is_started(tmp
     assert "- [x] [cnns/02-convolution-and-pooling.ipynb](cnns/02-convolution-and-pooling.ipynb)" in text    # a missing notebook keeps its path
     assert text.count("13-maxima-both-ends.ipynb") == 1          # on today's list, so not repeated under started
     assert "Not started yet (1)" in text and "- [New](nes/02-new.ipynb)" in text
-    assert "shaders/00" not in text and "nes/09" not in text     # only Givens and the zone sections are read
+    assert "shaders/01" not in text and "nes/09" not in text     # only Givens and the zone sections are read
 
 
 def test_build_writes_one_markdown_cell_and_copes_with_no_day_file(tmp_path, monkeypatch):
@@ -114,12 +114,12 @@ def test_a_notebook_is_named_with_its_series_unless_its_heading_is_in_house_styl
     (tmp_path / "arrays").mkdir()
     (tmp_path / "arrays" / "index.yaml").write_text("title: Arrays\nnotebooks:\n")
     _heading(tmp_path / "lean" / "01-tutorial-world.ipynb", "Tutorial World")
-    _heading(tmp_path / "nes" / "00-meet-mario.ipynb", "NES 0: meet Mario")
+    _heading(tmp_path / "nes" / "01-meet-mario.ipynb", "NES 1: meet Mario")
     (tmp_path / "nes" / "index.yaml").write_text("title: NES and Interpretability\nnotebooks:\n")
     _heading(tmp_path / "arrays" / "08-running-values.ipynb", "Arrays 8: running values")
     _heading(tmp_path / "loose" / "x.ipynb", "No index here")
     assert today.label(tmp_path, tmp_path / "lean" / "01-tutorial-world.ipynb") == "Lean · Tutorial World"
-    assert today.label(tmp_path, tmp_path / "nes" / "00-meet-mario.ipynb") == "NES 0: meet Mario"
+    assert today.label(tmp_path, tmp_path / "nes" / "01-meet-mario.ipynb") == "NES 1: meet Mario"
     assert today.label(tmp_path, tmp_path / "arrays" / "08-running-values.ipynb") == "Arrays 8: running values"
     assert today.label(tmp_path, tmp_path / "loose" / "x.ipynb") == "No index here"
 

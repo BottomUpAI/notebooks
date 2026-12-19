@@ -1,6 +1,6 @@
-"""The NumPy functions that notebook 00 builds, for the later notebooks to compare against.
+"""The NumPy functions that notebook 1 builds, for the later notebooks to compare against.
 
-    from shaders00 import grid, centered, rgb, step, mix, inside_circle
+    from shaders01 import grid, centered, rgb, step, mix, inside_circle
 """
 import numpy as np
 

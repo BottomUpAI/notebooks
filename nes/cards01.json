@@ -1,229 +1,410 @@
 [
  {
-  "front": "`height`: Mario's height on six frames, in pixels; `w`, `b`: the weight and bias of a neuron with one input. The neuron's guess for every frame, as True/False (True: in the air).",
-  "setup": "import numpy as np\nheight = np.array([32, 51, 103, 80, 26, 32])\nair = np.array([False, True, True, False, True, False])\nw, b = 1.0, -32.0",
-  "answer": "w * height + b > 0",
+  "front": "`nes`: a console just booted with `gs.boot(\"smb1\")`. The byte at address `0x000E`, where the game keeps what the player is doing.",
+  "setup": "import numpy as np\nimport greenstone as gs\nnes = gs.boot(\"smb1\")",
+  "answer": "nes.peek(0x000E)",
   "alts": [
-   "height * w + b > 0"
+   "nes.ram[0x000E]"
   ],
   "compare": "",
-  "notes": "A neuron adds the weighted input and the bias and says yes when the total is above zero. A total of exactly 0 is a no: frame one, height 32, gives 0 here.",
+  "notes": "`nes.peek(address)` reads one byte. `nes.ram` is a copy of all 2,048, so indexing it with the address reads the same byte.",
   "nb": "nes/01",
-  "source": "nes/01-one-neuron, *NES 1: one neuron draws a line*, Bottom-Up Labs notebooks",
+  "source": "nes/01-meet-mario, *NES 1: meet Mario*, Bottom-Up Labs notebooks",
   "tags": [
    "topic::nes",
-   "topic::linear-layer",
+   "topic::indexing",
    "src::notebook::nes-01",
-   "ex::neuron"
+   "ex::read-byte"
   ],
   "variants": [
    {
-    "front": "`height`: Mario's height on six frames, in pixels; `w`, `b`: the weight and bias of a neuron with one input. The neuron's guess for every frame, as True/False.",
-    "setup": "import numpy as np\nheight = np.array([32, 51, 103, 80, 26, 32])\nair = np.array([False, True, True, False, True, False])\nw, b = -1.0, 32.0",
-    "answer": "w * height + b > 0",
+    "front": "`nes`: a console just booted with `gs.boot(\"smb1\")`; `POSITION = 0x0755`. Mario's distance from the left edge of the screen, in pixels.",
+    "setup": "import numpy as np\nimport greenstone as gs\nnes = gs.boot(\"smb1\")\nPOSITION = 0x0755",
+    "answer": "nes.peek(POSITION)",
+    "alts": [
+     "nes.ram[POSITION]"
+    ],
+    "compare": ""
+   },
+   {
+    "front": "`nes`: a console just booted with `gs.boot(\"smb1\")`. The byte at address `0x00CE`, Mario's depth.",
+    "setup": "import numpy as np\nimport greenstone as gs\nnes = gs.boot(\"smb1\")",
+    "answer": "nes.peek(0x00CE)",
+    "alts": [
+     "nes.ram[0x00CE]"
+    ],
+    "compare": ""
+   }
+  ]
+ },
+ {
+  "front": "A run of 60 frames holding Left, for `nes.play`: one button value per frame, as a `uint8` array.",
+  "setup": "import numpy as np\nimport greenstone as gs\n",
+  "answer": "np.full(60, gs.LEFT, np.uint8)",
+  "alts": [
+   "np.full(60, gs.LEFT, dtype=np.uint8)"
+  ],
+  "compare": "dtype",
+  "notes": "A run is one entry per frame, and `np.full(n, value, dtype)` makes `n` copies of one value. The buttons are bytes, so the array is `uint8`.",
+  "nb": "nes/01",
+  "source": "nes/01-meet-mario, *NES 1: meet Mario*, Bottom-Up Labs notebooks",
+  "tags": [
+   "topic::nes",
+   "topic::indexing",
+   "src::notebook::nes-01",
+   "ex::left-wall"
+  ],
+  "variants": [
+   {
+    "front": "A run of 180 frames holding Right, for `nes.play`: one button value per frame, as a `uint8` array.",
+    "setup": "import numpy as np\nimport greenstone as gs\n",
+    "answer": "np.full(180, gs.RIGHT, np.uint8)",
+    "alts": [],
+    "compare": "dtype"
+   },
+   {
+    "front": "A run of 100 frames holding Right and B together, for `nes.play`, as a `uint8` array.",
+    "setup": "import numpy as np\nimport greenstone as gs\n",
+    "answer": "np.full(100, gs.RIGHT | gs.B, np.uint8)",
+    "alts": [],
+    "compare": "dtype"
+   },
+   {
+    "front": "A run of 70 frames with no button held, for `nes.play`, as a `uint8` array.",
+    "setup": "import numpy as np\nimport greenstone as gs\n",
+    "answer": "np.zeros(70, np.uint8)",
+    "alts": [
+     "np.full(70, 0, np.uint8)"
+    ],
+    "compare": "dtype"
+   }
+  ]
+ },
+ {
+  "front": "`left`: the memory after each frame of 60 frames of Left played from the start, one row per frame and one column per address; `POSITION = 0x0755`. Where Mario stopped: the position on the last row.",
+  "setup": "import numpy as np\nimport greenstone as gs\nPOSITION = 0x0755\nleft = gs.boot(\"smb1\").play(np.full(60, gs.LEFT, np.uint8))",
+  "answer": "left[-1, POSITION]",
+  "alts": [
+   "left[59, POSITION]",
+   "left[:, POSITION][-1]"
+  ],
+  "compare": "",
+  "notes": "Row `i` is the memory after frame `i + 1`, so the last row is where the run ended, and column `POSITION` is the position byte.",
+  "nb": "nes/01",
+  "source": "nes/01-meet-mario, *NES 1: meet Mario*, Bottom-Up Labs notebooks",
+  "tags": [
+   "topic::nes",
+   "topic::indexing",
+   "src::notebook::nes-01",
+   "ex::left-wall"
+  ],
+  "variants": [
+   {
+    "front": "`walk`: the memory after each frame of 180 frames of Right played from the start, one row per frame; `POSITION = 0x0755`. The position on the last row.",
+    "setup": "import numpy as np\nimport greenstone as gs\nPOSITION = 0x0755\nwalk = gs.boot(\"smb1\").play(np.full(180, gs.RIGHT, np.uint8))",
+    "answer": "walk[-1, POSITION]",
+    "alts": [
+     "walk[179, POSITION]"
+    ],
+    "compare": ""
+   },
+   {
+    "front": "`walk`: the memory after each frame of 180 frames of Right played from the start, one row per frame; `POSITION = 0x0755`. The position on every row, as one array.",
+    "setup": "import numpy as np\nimport greenstone as gs\nPOSITION = 0x0755\nwalk = gs.boot(\"smb1\").play(np.full(180, gs.RIGHT, np.uint8))",
+    "answer": "walk[:, POSITION]",
+    "alts": [],
+    "compare": ""
+   }
+  ]
+ },
+ {
+  "front": "`walk`: the memory after each frame of 180 frames of Right played from the start, one row per frame; `SPEED = 0x0057`. The first row where the speed byte is 24.",
+  "setup": "import numpy as np\nimport greenstone as gs\nSPEED = 0x0057\nwalk = gs.boot(\"smb1\").play(np.full(180, gs.RIGHT, np.uint8))",
+  "answer": "np.argmax(walk[:, SPEED] == 24)",
+  "alts": [
+   "np.flatnonzero(walk[:, SPEED] == 24)[0]"
+  ],
+  "compare": "",
+  "notes": "`walk[:, SPEED] == 24` is True on the rows where the byte is 24, and `np.argmax` of a True/False array is the first True, since True counts as 1.",
+  "nb": "nes/01",
+  "source": "nes/01-meet-mario, *NES 1: meet Mario*, Bottom-Up Labs notebooks",
+  "tags": [
+   "topic::nes",
+   "topic::indexing",
+   "src::notebook::nes-01",
+   "ex::walk-speed-row"
+  ],
+  "variants": [
+   {
+    "front": "`run`: the memory after each frame of 100 frames of Right and B played from the start, one row per frame; `SPEED = 0x0057`. The first row where the speed byte is 40.",
+    "setup": "import numpy as np\nimport greenstone as gs\nSPEED = 0x0057\nrun = gs.boot(\"smb1\").play(np.full(100, gs.RIGHT | gs.B, np.uint8))",
+    "answer": "np.argmax(run[:, SPEED] == 40)",
     "alts": [],
     "compare": ""
    },
    {
-    "front": "`height`: Mario's height on six frames, in pixels; `w`, `b`: the weight and bias of a neuron with one input. The neuron's guess for every frame, as True/False.",
-    "setup": "import numpy as np\nheight = np.array([32, 51, 103, 80, 26, 32])\nair = np.array([False, True, True, False, True, False])\nw, b = 0.5, -40.0",
-    "answer": "w * height + b > 0",
+    "front": "`walk`: the memory after each frame of 180 frames of Right played from the start, one row per frame; `SPEED = 0x0057`. The first row where the speed byte is 16 or more.",
+    "setup": "import numpy as np\nimport greenstone as gs\nSPEED = 0x0057\nwalk = gs.boot(\"smb1\").play(np.full(180, gs.RIGHT, np.uint8))",
+    "answer": "np.argmax(walk[:, SPEED] >= 16)",
     "alts": [],
     "compare": ""
    }
   ]
  },
  {
-  "front": "`w`, `b`: a neuron with one input and a positive weight. The cut it makes: the height above which it says yes.",
-  "setup": "w, b = 2.0, -64.0",
-  "answer": "-b / w",
+  "front": "`left`: the memory after each frame of 60 frames of Left played from the start, one row per frame; `SPEED = 0x0057`, a signed byte counting sixteenths of a pixel. Mario's speed in pixels a frame on every row, negative to the left.",
+  "setup": "import numpy as np\nimport greenstone as gs\nSPEED = 0x0057\nleft = gs.boot(\"smb1\").play(np.full(60, gs.LEFT, np.uint8))",
+  "answer": "left[:, SPEED].astype(np.int8) / 16",
   "alts": [],
   "compare": "allclose",
-  "notes": "w × height + b > 0 is height > −b ÷ w when w is positive. With a negative weight the inequality flips and the yes side is below the cut.",
+  "notes": "The byte is two's complement: 128 to 255 stand for −128 to −1, which `.astype(np.int8)` reads. Then ÷ 16 turns sixteenths into pixels. Dividing the raw byte gives 14.5 for −1.5.",
   "nb": "nes/01",
-  "source": "nes/01-one-neuron, *NES 1: one neuron draws a line*, Bottom-Up Labs notebooks",
+  "source": "nes/01-meet-mario, *NES 1: meet Mario*, Bottom-Up Labs notebooks",
   "tags": [
    "topic::nes",
-   "topic::linear-layer",
+   "topic::indexing",
    "src::notebook::nes-01",
-   "ex::neuron"
+   "ex::turnaround-row"
   ],
   "variants": [
    {
-    "front": "`w`, `b`: a neuron with one input and a positive weight. The cut it makes: the height above which it says yes.",
-    "setup": "w, b = 0.5, -20.0",
-    "answer": "-b / w",
+    "front": "`turn`: the memory after each frame of 120 frames of Right and then 60 of Left, one row per frame; `SPEED = 0x0057`, a signed byte counting sixteenths of a pixel. Mario's speed in pixels a frame on every row.",
+    "setup": "import numpy as np\nimport greenstone as gs\nSPEED = 0x0057\nturn = gs.boot(\"smb1\").play(np.concatenate([np.full(120, gs.RIGHT, np.uint8), np.full(60, gs.LEFT, np.uint8)]))",
+    "answer": "turn[:, SPEED].astype(np.int8) / 16",
     "alts": [],
     "compare": "allclose"
    }
   ]
  },
  {
-  "front": "`guess`, `answer`: True/False arrays, one entry per frame. The share of frames where the guess is right.",
-  "setup": "import numpy as np\nguess = np.array([False, True, True, True, False, False])\nanswer = np.array([False, True, True, False, True, False])",
-  "answer": "(guess == answer).mean()",
-  "alts": [
-   "np.mean(guess == answer)"
-  ],
-  "compare": "allclose",
-  "notes": "`guess == answer` is True where they match, and the mean of a True/False array is the share that are True.",
+  "front": "The buttons for 120 frames of Right and then 60 frames of Left, as one `uint8` array.",
+  "setup": "import numpy as np\nimport greenstone as gs\n",
+  "answer": "np.concatenate([np.full(120, gs.RIGHT, np.uint8), np.full(60, gs.LEFT, np.uint8)])",
+  "alts": [],
+  "compare": "dtype",
+  "notes": "`np.concatenate` joins two runs end to end, so frame 120 is the first of the Left frames.",
   "nb": "nes/01",
-  "source": "nes/01-one-neuron, *NES 1: one neuron draws a line*, Bottom-Up Labs notebooks",
+  "source": "nes/01-meet-mario, *NES 1: meet Mario*, Bottom-Up Labs notebooks",
   "tags": [
    "topic::nes",
-   "topic::linear-layer",
+   "topic::indexing",
    "src::notebook::nes-01",
-   "ex::best-cut"
+   "ex::turnaround-row"
   ],
   "variants": [
    {
-    "front": "`guess`, `answer`: True/False arrays, one entry per frame. The share of frames where the guess is right.",
-    "setup": "import numpy as np\nrng = np.random.default_rng(1)\nguess = rng.random(40) < 0.5\nanswer = rng.random(40) < 0.5",
-    "answer": "(guess == answer).mean()",
+    "front": "The buttons for 10 frames of A and then nothing for 60, as one `uint8` array.",
+    "setup": "import numpy as np\nimport greenstone as gs\n",
+    "answer": "np.concatenate([np.full(10, gs.A, np.uint8), np.zeros(60, np.uint8)])",
     "alts": [],
-    "compare": "allclose"
+    "compare": "dtype"
+   },
+   {
+    "front": "The buttons for 5 frames of A and then 65 of Right, as one `uint8` array.",
+    "setup": "import numpy as np\nimport greenstone as gs\n",
+    "answer": "np.concatenate([np.full(5, gs.A, np.uint8), np.full(65, gs.RIGHT, np.uint8)])",
+    "alts": [],
+    "compare": "dtype"
    }
   ]
  },
  {
-  "front": "`height`, `air`: heights and the answer key for six frames; `cuts`: every cut from 0 to 255. A cut guesses \"in the air\" where `height > cut`. The cut that gets the most frames right (the first, if several tie).",
-  "setup": "import numpy as np\nheight = np.array([32, 51, 103, 80, 26, 32])\nair = np.array([False, True, True, False, True, False])\ncuts = np.arange(256)",
-  "answer": "cuts[((height[:, None] > cuts[None, :]) == air[:, None]).mean(axis=0).argmax()]",
+  "front": "`turn`: the memory after each frame of 120 frames of Right and then 60 of Left, one row per frame; `SPEED = 0x0057`, a signed byte. The first row where Mario's speed is negative.",
+  "setup": "import numpy as np\nimport greenstone as gs\nSPEED = 0x0057\nturn = gs.boot(\"smb1\").play(np.concatenate([np.full(120, gs.RIGHT, np.uint8), np.full(60, gs.LEFT, np.uint8)]))",
+  "answer": "np.argmax(turn[:, SPEED].astype(np.int8) < 0)",
+  "alts": [],
+  "compare": "",
+  "notes": "Read the byte as signed first: as a raw byte nothing is ever below 0. Mario slows down before he turns, so the first negative row comes well after row 120.",
+  "nb": "nes/01",
+  "source": "nes/01-meet-mario, *NES 1: meet Mario*, Bottom-Up Labs notebooks",
+  "tags": [
+   "topic::nes",
+   "topic::indexing",
+   "src::notebook::nes-01",
+   "ex::turnaround-row"
+  ],
+  "variants": [
+   {
+    "front": "`left`: the memory after each frame of 60 frames of Left played from the start, one row per frame; `SPEED = 0x0057`, a signed byte. The first row where Mario's speed is −1.5 pixels a frame.",
+    "setup": "import numpy as np\nimport greenstone as gs\nSPEED = 0x0057\nleft = gs.boot(\"smb1\").play(np.full(60, gs.LEFT, np.uint8))",
+    "answer": "np.argmax(left[:, SPEED].astype(np.int8) / 16 == -1.5)",
+    "alts": [
+     "np.argmax(left[:, SPEED].astype(np.int8) == -24)"
+    ],
+    "compare": ""
+   }
+  ]
+ },
+ {
+  "front": "`run`: the memory after each frame of 100 frames of Right and B played from the start, one row per frame; `SCROLL = 0x0775`, how many pixels the screen moved on that frame. The first row where the screen moves.",
+  "setup": "import numpy as np\nimport greenstone as gs\nSCROLL = 0x0775\nrun = gs.boot(\"smb1\").play(np.full(100, gs.RIGHT | gs.B, np.uint8))",
+  "answer": "np.argmax(run[:, SCROLL] > 0)",
   "alts": [
-   "cuts[np.argmax([((height > c) == air).mean() for c in cuts])]"
+   "np.argmax(run[:, SCROLL] != 0)"
   ],
   "compare": "",
-  "notes": "One row per frame and one column per cut: the mean down each column is each cut's accuracy, and `argmax` picks the best column. Here cuts 32 to 50 all get 4 of 6, and the first is 32.",
+  "notes": "The screen moves when the scroll byte is above 0; `np.argmax` of that True/False column is the first such row.",
   "nb": "nes/01",
-  "source": "nes/01-one-neuron, *NES 1: one neuron draws a line*, Bottom-Up Labs notebooks",
+  "source": "nes/01-meet-mario, *NES 1: meet Mario*, Bottom-Up Labs notebooks",
   "tags": [
    "topic::nes",
-   "topic::linear-layer",
+   "topic::indexing",
    "src::notebook::nes-01",
-   "ex::best-cut"
+   "ex::first-scroll"
   ],
   "variants": [
    {
-    "front": "`height`, `air`: heights and the answer key for six frames; `cuts`: every cut from 0 to 255. A cut guesses \"in the air\" where `height > cut`. The cut that gets the most frames right (the first, if several tie).",
-    "setup": "import numpy as np\nheight = np.array([10, 40, 45, 70, 90, 30])\nair = np.array([False, False, True, True, True, False])\ncuts = np.arange(256)",
-    "answer": "cuts[((height[:, None] > cuts[None, :]) == air[:, None]).mean(axis=0).argmax()]",
+    "front": "`walk`: the memory after each frame of 180 frames of Right played from the start, one row per frame; `SCROLL = 0x0775`, how many pixels the screen moved on that frame. The first row where the screen moves.",
+    "setup": "import numpy as np\nimport greenstone as gs\nSCROLL = 0x0775\nwalk = gs.boot(\"smb1\").play(np.full(180, gs.RIGHT, np.uint8))",
+    "answer": "np.argmax(walk[:, SCROLL] > 0)",
+    "alts": [
+     "np.argmax(walk[:, SCROLL] != 0)"
+    ],
+    "compare": ""
+   }
+  ]
+ },
+ {
+  "front": "`run`: the memory after each frame of 100 frames of Right and B played from the start; `row`: the first row where the screen moves; `POSITION = 0x0755`. The position the game decided to scroll from on that row.",
+  "setup": "import numpy as np\nimport greenstone as gs\nPOSITION, SCROLL = 0x0755, 0x0775\nrun = gs.boot(\"smb1\").play(np.full(100, gs.RIGHT | gs.B, np.uint8))\nrow = int(np.argmax(run[:, SCROLL] > 0))",
+  "answer": "run[row - 1, POSITION]",
+  "alts": [],
+  "compare": "",
+  "notes": "The game decides whether to scroll from the position as the frame begins, which is the row before. So the scroll on row `i` answers to the position on row `i − 1`.",
+  "nb": "nes/01",
+  "source": "nes/01-meet-mario, *NES 1: meet Mario*, Bottom-Up Labs notebooks",
+  "tags": [
+   "topic::nes",
+   "topic::indexing",
+   "src::notebook::nes-01",
+   "ex::first-scroll"
+  ],
+  "variants": [
+   {
+    "front": "`walk`: the memory after each frame of 180 frames of Right played from the start; `row`: the first row where the screen moves; `POSITION = 0x0755`. The position the game decided to scroll from on that row.",
+    "setup": "import numpy as np\nimport greenstone as gs\nPOSITION, SCROLL = 0x0755, 0x0775\nwalk = gs.boot(\"smb1\").play(np.full(180, gs.RIGHT, np.uint8))\nrow = int(np.argmax(walk[:, SCROLL] > 0))",
+    "answer": "walk[row - 1, POSITION]",
+    "alts": [],
+    "compare": ""
+   }
+  ]
+ },
+ {
+  "front": "`jump`: the memory after each frame of 70 frames holding A from the start, one row per frame; `AIR = 0x001D`, 0 when Mario stands on something. For how many frames he is in the air.",
+  "setup": "import numpy as np\nimport greenstone as gs\nAIR = 0x001D\njump = gs.boot(\"smb1\").play(np.full(70, gs.A, np.uint8))",
+  "answer": "(jump[:, AIR] != 0).sum()",
+  "alts": [
+   "np.count_nonzero(jump[:, AIR])"
+  ],
+  "compare": "",
+  "notes": "`jump[:, AIR] != 0` is True on the rows in the air, and True counts as 1 in a sum. `len` would count every row.",
+  "nb": "nes/01",
+  "source": "nes/01-meet-mario, *NES 1: meet Mario*, Bottom-Up Labs notebooks",
+  "tags": [
+   "topic::nes",
+   "topic::indexing",
+   "src::notebook::nes-01",
+   "ex::air-frames"
+  ],
+  "variants": [
+   {
+    "front": "`leap`: the memory after each frame of 70 frames of Right and A together from the start, one row per frame; `AIR = 0x001D`, 0 when Mario stands on something. For how many frames he is in the air.",
+    "setup": "import numpy as np\nimport greenstone as gs\nAIR = 0x001D\nleap = gs.boot(\"smb1\").play(np.full(70, gs.RIGHT | gs.A, np.uint8))",
+    "answer": "(leap[:, AIR] != 0).sum()",
+    "alts": [
+     "np.count_nonzero(leap[:, AIR])"
+    ],
+    "compare": ""
+   }
+  ]
+ },
+ {
+  "front": "`hop`: the memory after each frame of 10 frames of A and then nothing for 60, from the start; `DEPTH = 0x00CE`, Mario's distance from the top of the screen, 176 on the floor. How high the jump goes above the floor, in pixels.",
+  "setup": "import numpy as np\nimport greenstone as gs\nDEPTH = 0x00CE\nhop = gs.boot(\"smb1\").play(np.concatenate([np.full(10, gs.A, np.uint8), np.full(60, 0, np.uint8)]))",
+  "answer": "176 - int(hop[:, DEPTH].min())",
+  "alts": [
+   "(176 - hop[:, DEPTH].astype(int)).max()"
+  ],
+  "compare": "",
+  "notes": "Depth is measured from the top, so up is smaller: the top of the jump is the smallest depth, and its height is 176 minus it.",
+  "nb": "nes/01",
+  "source": "nes/01-meet-mario, *NES 1: meet Mario*, Bottom-Up Labs notebooks",
+  "tags": [
+   "topic::nes",
+   "topic::indexing",
+   "src::notebook::nes-01",
+   "ex::jump-heights"
+  ],
+  "variants": [
+   {
+    "front": "`hop`: the memory after each frame of 1 frame of A and then nothing for 69, from the start; `DEPTH = 0x00CE`, Mario's distance from the top of the screen, 176 on the floor. How high the jump goes above the floor, in pixels.",
+    "setup": "import numpy as np\nimport greenstone as gs\nDEPTH = 0x00CE\nhop = gs.boot(\"smb1\").play(np.concatenate([np.full(1, gs.A, np.uint8), np.full(69, 0, np.uint8)]))",
+    "answer": "176 - int(hop[:, DEPTH].min())",
     "alts": [],
     "compare": ""
    },
    {
-    "front": "`height`, `air`: heights and the answer key for six frames; `cuts`: three cuts to try. A cut guesses \"in the air\" where `height > cut`. The cut that gets the most frames right.",
-    "setup": "import numpy as np\nheight = np.array([32, 51, 103, 80, 26, 32])\nair = np.array([False, True, True, False, True, False])\ncuts = np.array([20, 32, 60])",
-    "answer": "cuts[((height[:, None] > cuts[None, :]) == air[:, None]).mean(axis=0).argmax()]",
+    "front": "`hop`: the memory after each frame of 20 frames of A and then nothing for 50, from the start; `DEPTH = 0x00CE`, Mario's distance from the top of the screen, 176 on the floor. Mario's height above the floor on every row.",
+    "setup": "import numpy as np\nimport greenstone as gs\nDEPTH = 0x00CE\nhop = gs.boot(\"smb1\").play(np.concatenate([np.full(20, gs.A, np.uint8), np.full(50, 0, np.uint8)]))",
+    "answer": "176 - hop[:, DEPTH].astype(int)",
     "alts": [],
     "compare": ""
    }
   ]
  },
  {
-  "front": "`guess`, `air`: a neuron's guesses and the answer key, True for in the air, one entry per frame. How many frames the neuron says \"in the air\" while Mario is on the ground.",
-  "setup": "import numpy as np\nrng = np.random.default_rng(0)\nguess = rng.random(40) < 0.5\nair = rng.random(40) < 0.5",
-  "answer": "(guess & ~air).sum()",
+  "front": "`air`: True on the rows where Mario is in the air during a jump with Right and A; `takeoff`: the first of those rows. The first row after `takeoff` where he is back on the ground.",
+  "setup": "import numpy as np\nimport greenstone as gs\nAIR = 0x001D\nleap = gs.boot(\"smb1\").play(np.full(70, gs.RIGHT | gs.A, np.uint8))\nair = leap[:, AIR] != 0\ntakeoff = int(np.argmax(air))",
+  "answer": "takeoff + np.argmax(~air[takeoff:])",
   "alts": [
-   "np.sum(guess & ~air)",
-   "((guess == True) & (air == False)).sum()"
+   "takeoff + np.argmin(air[takeoff:])"
   ],
   "compare": "",
-  "notes": "`&` is \"and\" and `~` is \"not\", entry by entry, so `guess & ~air` is True on exactly those mistakes, and the sum counts them.",
+  "notes": "`np.argmax` on `~air[takeoff:]` finds the first ground row counted from `takeoff`, so `takeoff` is added back to make it a row of the whole run. Searching all of `~air` would find row 0, before the jump.",
   "nb": "nes/01",
-  "source": "nes/01-one-neuron, *NES 1: one neuron draws a line*, Bottom-Up Labs notebooks",
+  "source": "nes/01-meet-mario, *NES 1: meet Mario*, Bottom-Up Labs notebooks",
   "tags": [
    "topic::nes",
-   "topic::linear-layer",
+   "topic::indexing",
    "src::notebook::nes-01",
-   "ex::false-air-count"
+   "ex::landing-position"
   ],
   "variants": [
    {
-    "front": "`guess`, `air`: a neuron's guesses and the answer key, True for in the air, one entry per frame. How many frames the neuron says \"on the ground\" while Mario is in the air.",
-    "setup": "import numpy as np\nrng = np.random.default_rng(2)\nguess = rng.random(40) < 0.5\nair = rng.random(40) < 0.5",
-    "answer": "(~guess & air).sum()",
-    "alts": [],
+    "front": "`air`: True on the rows where Mario is in the air during a jump with A held; `takeoff`: the first of those rows. The first row after `takeoff` where he is back on the ground.",
+    "setup": "import numpy as np\nimport greenstone as gs\nAIR = 0x001D\njump = gs.boot(\"smb1\").play(np.full(70, gs.A, np.uint8))\nair = jump[:, AIR] != 0\ntakeoff = int(np.argmax(air))",
+    "answer": "takeoff + np.argmax(~air[takeoff:])",
+    "alts": [
+     "takeoff + np.argmin(air[takeoff:])"
+    ],
     "compare": ""
    }
   ]
  },
  {
-  "front": "`x`: one row per frame, depth in `x[:, 0]` and falling speed in `x[:, 1]`; `w1`, `w2`, `b`: the weights and bias of a neuron with two inputs. Its guess for every frame, as True/False (True: lands soon).",
-  "setup": "import numpy as np\nx = np.array([[141, -3], [105, 0], [114, 2], [144, 4], [165, 4]])\nw1, w2, b = 1.0, 5.0, -152.0",
-  "answer": "w1 * x[:, 0] + w2 * x[:, 1] + b > 0",
+  "front": "`turn`: the memory after each frame of 120 frames of Right and then 60 of Left, one row per frame; `SPEED = 0x0057`, a signed byte; `SCROLL = 0x0775`. How far the screen scrolled in all, over the rows where Mario's speed is positive.",
+  "setup": "import numpy as np\nimport greenstone as gs\nSPEED, SCROLL = 0x0057, 0x0775\nturn = gs.boot(\"smb1\").play(np.concatenate([np.full(120, gs.RIGHT, np.uint8), np.full(60, gs.LEFT, np.uint8)]))",
+  "answer": "turn[turn[:, SPEED].astype(np.int8) > 0, SCROLL].sum()",
   "alts": [
-   "x @ np.array([w1, w2]) + b > 0"
+   "turn[:, SCROLL][turn[:, SPEED].astype(np.int8) > 0].sum()"
   ],
   "compare": "",
-  "notes": "Each input gets its own weight; the neuron still adds the bias and says yes above zero. Return the comparison, not the total.",
+  "notes": "A True/False array as the row index keeps only the rows where it is True; then the sum of the scroll column over those rows. Read the speed as signed, or the Left rows count as positive too.",
   "nb": "nes/01",
-  "source": "nes/01-one-neuron, *NES 1: one neuron draws a line*, Bottom-Up Labs notebooks",
+  "source": "nes/01-meet-mario, *NES 1: meet Mario*, Bottom-Up Labs notebooks",
   "tags": [
    "topic::nes",
-   "topic::linear-layer",
+   "topic::indexing",
    "src::notebook::nes-01",
-   "ex::neuron2"
+   "ex::backward-scroll-total"
   ],
   "variants": [
    {
-    "front": "`x`: one row per frame, depth in `x[:, 0]` and falling speed in `x[:, 1]`; `w1`, `w2`, `b`: the weights and bias of a neuron with two inputs. Its guess for every frame, as True/False.",
-    "setup": "import numpy as np\nx = np.array([[141, -3], [105, 0], [114, 2], [144, 4], [165, 4]])\nw1, w2, b = 0.2, 1.0, -30.4",
-    "answer": "w1 * x[:, 0] + w2 * x[:, 1] + b > 0",
+    "front": "`walk`: the memory after each frame of 180 frames of Right from the start; `SPEED = 0x0057`; `SCROLL = 0x0775`. How far the screen scrolled in all, over the rows where the speed byte is 24.",
+    "setup": "import numpy as np\nimport greenstone as gs\nSPEED, SCROLL = 0x0057, 0x0775\nwalk = gs.boot(\"smb1\").play(np.full(180, gs.RIGHT, np.uint8))",
+    "answer": "walk[walk[:, SPEED] == 24, SCROLL].sum()",
     "alts": [],
     "compare": ""
-   }
-  ]
- },
- {
-  "front": "`angle`: a direction, in radians. The pair of weights `(w1, w2)` at that angle, as an array.",
-  "setup": "import numpy as np\nangle = np.radians(30)",
-  "answer": "np.array([np.cos(angle), np.sin(angle)])",
-  "alts": [],
-  "compare": "allclose",
-  "notes": "The direction at angle θ is (cos θ, sin θ): at 0 all the weight is on the first input, at 90° all of it on the second.",
-  "nb": "nes/01",
-  "source": "nes/01-one-neuron, *NES 1: one neuron draws a line*, Bottom-Up Labs notebooks",
-  "tags": [
-   "topic::nes",
-   "topic::linear-layer",
-   "src::notebook::nes-01",
-   "ex::line-by-hand"
-  ],
-  "variants": [
-   {
-    "front": "`angle`: a direction, in radians. The pair of weights `(w1, w2)` at that angle, as an array.",
-    "setup": "import numpy as np\nangle = np.radians(60)",
-    "answer": "np.array([np.cos(angle), np.sin(angle)])",
-    "alts": [],
-    "compare": "allclose"
-   }
-  ]
- },
- {
-  "front": "`x`: one row per frame, depth in `x[:, 0]` and falling speed in `x[:, 1]`; `w`: an array of two weights. Every frame's weighted sum, w₁ × depth + w₂ × speed, as one array.",
-  "setup": "import numpy as np\nx = np.array([[141, -3], [105, 0], [114, 2], [144, 4], [165, 4]])\nw = np.array([1, 5])",
-  "answer": "x @ w",
-  "alts": [
-   "(x * w).sum(axis=1)",
-   "w[0] * x[:, 0] + w[1] * x[:, 1]"
-  ],
-  "compare": "",
-  "notes": "`x @ w` multiplies each row by the weights and adds across, which is the weighted sum of every row at once.",
-  "nb": "nes/01",
-  "source": "nes/01-one-neuron, *NES 1: one neuron draws a line*, Bottom-Up Labs notebooks",
-  "tags": [
-   "topic::nes",
-   "topic::linear-layer",
-   "src::notebook::nes-01",
-   "ex::line-by-hand"
-  ],
-  "variants": [
-   {
-    "front": "`x`: one row per frame, depth in `x[:, 0]` and falling speed in `x[:, 1]`; `w`: an array of two weights. Every frame's weighted sum, as one array.",
-    "setup": "import numpy as np\nx = np.array([[141, -3], [105, 0], [114, 2], [144, 4], [165, 4]])\nw = np.array([np.cos(0.5), np.sin(0.5)])",
-    "answer": "x @ w",
-    "alts": [],
-    "compare": "allclose"
    }
   ]
  }

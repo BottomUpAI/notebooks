@@ -6,7 +6,7 @@ coming in). The table answers that per notebook: how far the notebook is, how ma
 are not yet shown, still being learned, settled, and due today. Above it, one line on DSA:
 which notebook's cards the drill brings in next and how many days they last at today's rate.
 
-A card's notebook comes from its Source field: `dsa/arrays/09-prefix-suffix`, `shaders/00-...`,
+A card's notebook comes from its Source field: `dsa/arrays/09-prefix-suffix`, `shaders/01-...`,
 `cnns/01-modules-to-mlp, *...*`, or a Natural Number Game world, which maps to its `lean/` notebook.
 Anything else (ARENA preparation, tutorials) is grouped as one row of other sources.
 

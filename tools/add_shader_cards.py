@@ -7,7 +7,7 @@ optional `rating` and optional `variants` ([{front, setup, solution, tests}], ot
 instances shown in place of the card's own, each with its own reference). `setup` is WGSL
 the card gives him; `solution` is the reference shader; `tests` names the renders to
 compare, one per line (`height width`, or `height width time`). `nb` is the notebook that
-introduces the card (`shaders/01`). Every reference is rendered on the GPU first
+introduces the card (`shaders/02`). Every reference is rendered on the GPU first
 (tools/shader_cards.py); if one doesn't render, or a variant draws the card's own picture,
 nothing is added. A card whose front is already in the deck is skipped, so a file can be
 run again.

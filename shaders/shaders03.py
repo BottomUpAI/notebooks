@@ -1,10 +1,10 @@
-"""The NumPy counterparts of what notebook 02 builds, for its checks and the later notebooks to compare against.
+"""The NumPy counterparts of what notebook 3 builds, for its checks and the later notebooks to compare against.
 
-    from shaders02 import upward, smoothstep, line, plot, graph, values
+    from shaders03 import upward, smoothstep, line, plot, graph, values
 """
 import numpy as np
 
-from shaders00 import grid, mix
+from shaders01 import grid, mix
 
 ORANGE = (1.0, 0.6, 0.1)
 

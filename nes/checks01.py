@@ -1,25 +1,37 @@
-"""Checks for the exercises in 01-one-neuron.
+"""Checks for the exercises in 01-meet-mario.
 
     import checks01 as check
-    check.ex1(neuron)
+    check.ex4(40)
 
-Each check works the answer out afresh from the recorded sessions (seeds 1, 2 and 3, loaded from data/).
+Each check works the answer out afresh on its own console, so it doesn't depend on what the notebook has run.
 A check prints one line and never raises, so "Run All" still gets to the end.
 """
 from functools import lru_cache
 
 import numpy as np
 
-from mario import AIR, DEPTH, STATE, VSPEED, died, record
+import greenstone as gs
 
 # A name for each exercise these checks cover, by number. A name never changes once chosen;
 # the notebook goes on calling checks by number.
 EXERCISES = {
-    1: "neuron", 2: "best-cut", 3: "cut-per-session", 4: "false-air-count", 5: "neuron2",
-    6: "line-by-hand",
+    1: "read-byte", 3: "left-wall", 4: "walk-speed-row", 5: "turnaround-row", 6: "run-speed-row",
+    7: "first-scroll", 9: "air-frames", 10: "jump-heights", 11: "landing-position",
+    12: "backward-scroll-total",
 }
 
-SOON = 10
+POSITION, SPEED, SCROLL, DEPTH, AIR = 0x0755, 0x0057, 0x0775, 0x00CE, 0x001D
+
+
+@lru_cache(maxsize=None)
+def _play(*parts):
+    """Memory after each frame of a run from the start: _play(gs.RIGHT, 120, gs.LEFT, 60)."""
+    buttons = np.concatenate([np.full(n, b, np.uint8) for b, n in zip(parts[::2], parts[1::2])])
+    return gs.boot("smb1").play(buttons)
+
+
+def _speed(ram):
+    return ram[:, SPEED].astype(np.int8).astype(int)
 
 
 def _blank(n, *answers):
@@ -29,207 +41,242 @@ def _blank(n, *answers):
     return False
 
 
-def _say(n, ok, hint, more=""):
-    print(f"Exercise {n}: correct.{more}" if ok else f"Exercise {n}: not yet. {hint}")
+def _say(n, ok, hint):
+    print(f"Exercise {n}: correct." if ok else f"Exercise {n}: not yet. {hint}")
 
 
-def _frames_of(session):
-    ram = session["ram"]
-    play = (ram[:, STATE] == 0x08) & ~died(ram)
-    return np.clip(208 - ram[play, DEPTH].astype(int), 0, None), np.isin(ram[play, AIR], (1, 2))
+def _same(a, b):
+    try:
+        return bool(np.array_equal(np.asarray(a).astype(int), np.asarray(b).astype(int)))
+    except (TypeError, ValueError):
+        return False
 
 
-def _landing(session):
-    ram = session["ram"]
-    air = np.isin(ram[:, AIR], (1, 2))
-    play = (ram[:, STATE] == 0x08) & ~died(ram)
-    crossed = np.zeros(len(ram), bool)
-    for r in session["restarts"]:
-        crossed[max(0, r - SOON + 1) : r + 1] = True
-    keep = np.array([t for t in range(len(ram) - SOON) if air[t] and play[t] and not crossed[t]])
-    lands = np.array([(~air[t + 1 : t + 1 + SOON]).any() for t in keep])
-    x = np.stack([ram[keep, DEPTH].astype(int), ram[keep, VSPEED].astype(np.int8).astype(int)], axis=1)
-    return x, lands
-
-
-@lru_cache(maxsize=None)
-def _height_data():
-    return [_frames_of(record(seed)) for seed in (1, 2, 3)]
-
-
-@lru_cache(maxsize=None)
-def _landing_data():
-    return [_landing(record(seed)) for seed in (1, 2, 3)]
-
-
-def _best_cut(h, air):
-    cuts = np.arange(256)
-    scores = ((h[:, None] > cuts[None, :]) == air[:, None]).mean(axis=0)
-    return int(cuts[scores.argmax()])
-
-
-def _is_bools(a, shape):
-    return isinstance(a, np.ndarray) and a.dtype == bool and a.shape == shape
-
-
-def ex1(neuron=...):
-    """neuron(height, w, b): True where w * height + b is above zero."""
-    if _blank(1, neuron):
+def ex1(value=...):
+    """The byte at 0x000E."""
+    if _blank(1, value):
         return
-    h = np.array([32, 51, 103, 80, 26, 32])
-    for w, b in ((1.0, -32.0), (-1.0, 50.0), (0.0, 1.0), (0.5, -40.0)):
-        out = neuron(h, w, b)
-        if not _is_bools(out, h.shape):
-            return _say(1, False, "It should return an array of True/False, one per height.")
-        if not np.array_equal(out, w * h + b > 0):
-            if np.array_equal(out, w * h + b >= 0):
-                return _say(1, False, "A total of exactly zero is not above zero.")
-            return _say(1, False, f"With w = {w} and b = {b} on heights {h.tolist()} it gives {out.tolist()}.")
-    _say(1, True, "")
+    _say(1, _same(value, gs.boot("smb1").peek(0x000E)), "Read address 0x000E with nes.peek, or index nes.ram with it.")
 
 
-def ex2(cut=..., score_on_3=...):
-    """The best cut on sessions 1 and 2, and that cut's score on session 3."""
-    if _blank(2, cut, score_on_3):
+def ex3(position=...):
+    """Where the position stops after 60 frames of Left."""
+    if _blank(3, position):
         return
-    (h1, a1), (h2, a2), (h3, a3) = _height_data()
-    best = _best_cut(np.concatenate([h1, h2]), np.concatenate([a1, a2]))
-    if int(cut) != best:
-        return _say(2, False, "Another cut gets more of sessions 1 and 2 right. Did you try every cut from 0 to 255?")
-    score = ((h3 > best) == a3).mean()
-    if abs(float(score_on_3) - score) < 0.0005 or abs(float(score_on_3) - 100 * score) < 0.05:
-        return _say(2, True, "")
-    if abs(float(score_on_3) - ((np.concatenate([h1, h2]) > best) == np.concatenate([a1, a2])).mean()) < 0.0005:
-        return _say(2, False, "The cut is right, but that score is from sessions 1 and 2. Score it on session 3.")
-    _say(2, False, "The cut is right, but the score on session 3 is not.")
+    _say(3, _same(position, _play(gs.LEFT, 60)[-1, POSITION]), "Look at the last rows of the position column.")
 
 
-def ex3(cuts=...):
-    """The best cut chosen on each session alone."""
-    if _blank(3, cuts):
+def ex4(row=...):
+    """The first row where the walking speed byte is 24."""
+    if _blank(4, row):
         return
-    answer = [_best_cut(h, a) for h, a in _height_data()]
-    if np.size(cuts) != 3:
-        return _say(3, False, "Give three cuts, one chosen on each session alone.")
-    _say(3, [int(c) for c in np.asarray(cuts).ravel()] == answer, "At least one session has a better cut than the one given.")
+    speed = _speed(_play(gs.RIGHT, 180))
+    answer = int(np.argmax(speed == 24))
+    if _same(row, answer + 1):
+        return _say(4, False, "One too many. Row i is the memory after frame i + 1; the question asks for the row.")
+    if np.isscalar(row) and answer < int(row) < len(speed) and speed[int(row)] == 24:
+        return _say(4, False, "The speed is 24 on that row, but it got there earlier.")
+    _say(4, _same(row, answer), "The speed byte is not yet 24 on that row.")
 
 
-def ex4(count=..., w=1.0, b=-32.0):
-    """On session 3, with the setting w, b (the notebook passes its W, B): mistakes where the neuron says
-    "in the air" and the answer key says "on the ground"."""
-    if _blank(4, count):
+def ex5(row=...):
+    """Right for 120 frames, then Left for 60: the first row with a negative speed."""
+    if _blank(5, row):
         return
-    h3, a3 = _height_data()[2]
-    guess = w * h3 + b > 0
-    answer = int((guess & ~a3).sum())
-    other = int((~guess & a3).sum())
-    if int(count) == other and other != answer:
-        return _say(4, False, 'That is the other kind: the neuron says "on the ground" and the answer key says "in the air".')
-    if int(count) == answer + other:
-        return _say(4, False, "That is every mistake. Keep only those where the neuron says air and the key says ground.")
-    _say(4, int(count) == answer, 'Count the frames where the guess is True and the answer is False.')
+    speed = _speed(_play(gs.RIGHT, 120, gs.LEFT, 60))
+    answer = int(np.argmax(speed < 0))
+    if np.isscalar(row) and 0 <= int(row) < len(speed) and speed[int(row)] >= 128:
+        return _say(5, False, "Did you read the speed as a signed byte (section 7)?")
+    if np.isscalar(row) and 0 <= int(row) < len(speed) and speed[int(row)] < 0 and int(row) != answer:
+        return _say(5, False, "The speed is negative on that row, but it went negative earlier.")
+    _say(5, _same(row, answer), "The speed is not negative on that row. Mario has to slow down before he turns round.")
 
 
-def ex5(neuron2=...):
-    """neuron2(x, w1, w2, b): True where w1 * x[:, 0] + w2 * x[:, 1] + b is above zero."""
-    if _blank(5, neuron2):
+def ex6(row=...):
+    """The first row where the running speed byte is 40."""
+    if _blank(6, row):
         return
-    x = np.array([[141, -3], [105, 0], [114, 2], [144, 4], [165, 4]])
-    for w1, w2, b in ((1.0, 5.0, -152.0), (1.0, 0.0, -140.0), (0.0, 1.0, -1.0), (-1.0, 2.0, 100.0)):
-        out = neuron2(x, w1, w2, b)
-        total = w1 * x[:, 0] + w2 * x[:, 1] + b
-        if isinstance(out, np.ndarray) and out.shape == (5,) and out.dtype != bool and np.allclose(out, total):
-            return _say(5, False, "It returns the totals. The neuron's answer is whether each total is above zero.")
-        if not _is_bools(out, (5,)):
-            return _say(5, False, "It should return an array of True/False, one per row of x.")
-        if not np.array_equal(out, total > 0):
-            return _say(5, False, f"With w1 = {w1}, w2 = {w2}, b = {b} on section 13's five frames it gives {out.tolist()}.")
-    _say(5, True, "")
+    speed = _speed(_play(gs.RIGHT | gs.B, 100))
+    _say(6, _same(row, int(np.argmax(speed == 40))), "Use the run from section 8 and the method of exercise 4.")
 
 
-def ex6(w1=..., w2=..., b=...):
-    """A line chosen on sessions 1 and 2 that is as good there as a search finds."""
-    if _blank(6, w1, w2, b):
+def ex7(row=..., position_before=..., position_two_before=...):
+    """Running: the first row with a scroll, and the positions on the two rows before it."""
+    if _blank(7, row, position_before, position_two_before):
         return
-    (x1, l1), (x2, l2), (x3, l3) = _landing_data()
-    x12, l12 = np.concatenate([x1, x2]), np.concatenate([l1, l2])
-    best = 0.0
-    for angle in np.linspace(0, np.pi / 2, 91):
-        t = x12 @ np.array([np.cos(angle), np.sin(angle)])
-        cuts = np.linspace(t.min(), t.max(), 200)
-        best = max(best, ((t[:, None] > cuts[None, :]) == l12[:, None]).mean(axis=0).max())
-    mine12 = ((w1 * x12[:, 0] + w2 * x12[:, 1] + b > 0) == l12).mean()
-    mine3 = ((w1 * x3[:, 0] + w2 * x3[:, 1] + b > 0) == l3).mean()
-    scores = f" Your line gets {mine12:.1%} of sessions 1 and 2 right and {mine3:.1%} of session 3."
-    _say(6, mine12 >= best - 0.005,
-         f"Your line gets {mine12:.1%} of sessions 1 and 2 right. A search over directions and cuts finds a better one.", scores)
+    run = _play(gs.RIGHT | gs.B, 100)
+    answer = int(np.argmax(run[:, SCROLL] > 0))
+    if _same(row, int(np.argmax(_play(gs.RIGHT, 180)[:, SCROLL] > 0))):
+        return _say(7, False, "That is the row for the walking run, `walk`. The exercise asks about `run`, from section 8.")
+    if not _same(row, answer):
+        return _say(7, False, "The row is not right. It is the first row of `run` where the SCROLL byte is above 0.")
+    ok = _same(position_before, run[answer - 1, POSITION]) and _same(position_two_before, run[answer - 2, POSITION])
+    _say(7, ok, "The row is right. The positions are those on the row before it and on the row before that.")
+
+
+def ex9(frames=...):
+    """How many frames Mario is in the air during section 10's jump."""
+    if _blank(9, frames):
+        return
+    jump = _play(gs.A, 70)
+    if _same(frames, len(jump)):
+        return _say(9, False, "That is every row of the run. len counts True and False alike; count only the True ones.")
+    _say(9, _same(frames, int((jump[:, AIR] != 0).sum())), "Count the rows where the AIR byte is not 0.")
+
+
+def ex10(heights=...):
+    """The peak height of a jump with A held for 1, 5, 10 and 20 frames."""
+    if _blank(10, heights):
+        return
+    answer = [176 - int(_play(gs.A, n, 0, 70 - n)[:, DEPTH].min()) for n in (1, 5, 10, 20)]
+    if np.size(heights) != 4:
+        return _say(10, False, "Give four heights, for 1, 5, 10 and 20 frames of A, in that order.")
+    right = [bool(a == int(b)) for a, b in zip(answer, np.asarray(heights).ravel())]
+    hint = "Right for " + ", ".join(f"{n} frames: {'yes' if r else 'no'}" for n, r in zip((1, 5, 10, 20), right))
+    _say(10, all(right), hint + ". Height is 176 minus the smallest depth.")
+
+
+def ex11(position=...):
+    """Right and A for 70 frames: the position on the row where Mario lands."""
+    if _blank(11, position):
+        return
+    ram = _play(gs.RIGHT | gs.A, 70)
+    air = ram[:, AIR] != 0
+    took_off = int(np.argmax(air))
+    landed = took_off + int(np.argmax(~air[took_off:]))
+    _say(11, _same(position, ram[landed, POSITION]),
+         "Find the first row after takeoff where AIR is back to 0, and read POSITION on that row.")
+
+
+def ex12(total=...):
+    """Right for 120 frames, then Left for 60: the scroll added up over the rows with a negative speed."""
+    if _blank(12, total):
+        return
+    ram = _play(gs.RIGHT, 120, gs.LEFT, 60)
+    answer = int(ram[_speed(ram) < 0, SCROLL].sum())
+    _say(12, _same(total, answer), "Make a True/False array for 'speed is negative' and use it to pick rows of SCROLL.")
 
 
 SOLUTIONS = {
     1: '''
-def neuron(height, w, b):
-    return w * height + b > 0
+nes.peek(0x000E)
 ''',
     2: '''
-cuts = np.arange(256)
-# Heights as a column, cuts as a row: one row per frame, one column per cut.
-guesses = h12[:, None] > cuts[None, :]
-scores = (guesses == air12[:, None]).mean(axis=0)     # average down each column: one score per cut
-best = cuts[scores.argmax()]
-print(f"cut at {best}: {scores.max():.1%} on sessions 1 and 2, "
-      f"{accuracy(neuron(h3, 1.0, -best), air3):.1%} on session 3")
+for _ in range(14):
+    nes.step(gs.LEFT)
+    print("frame", nes.frame, "position", nes.peek(POSITION))
 ''',
     3: '''
-cuts = np.arange(256)
-own_cuts = []
-for i, session in enumerate(sessions, 1):
-    h, air, _ = frames_of(session)
-    scores = ((h[:, None] > cuts[None, :]) == air[:, None]).mean(axis=0)
-    own_cuts.append(int(cuts[scores.argmax()]))
-    print(f"session {i}: cut at {own_cuts[-1]}, {scores.max():.1%} right")
+nes.load(start)
+left = nes.play(np.full(60, gs.LEFT, np.uint8))
+
+plt.figure(figsize=(7, 2.5))
+plt.plot(left[:, POSITION])
+plt.xlabel("row")
+plt.ylabel("position (px)")
+plt.show()
+
+left[-1, POSITION]        # the last row: where he stopped
 ''',
     4: '''
-guess = neuron(h3, W, B)
-says_air_is_ground = guess & ~air3      # & is "and", ~ is "not", entry by entry
-says_ground_is_air = ~guess & air3
-print("mistakes:", (guess != air3).sum())
-print("says air, is on the ground:", says_air_is_ground.sum())
-print("says ground, is in the air:", says_ground_is_air.sum())
+np.argmax(walk[:, SPEED] == 24)
 ''',
     5: '''
-def neuron2(x, w1, w2, b):
-    return w1 * x[:, 0] + w2 * x[:, 1] + b > 0
+nes.load(start)
+buttons = np.concatenate([np.full(120, gs.RIGHT, np.uint8), np.full(60, gs.LEFT, np.uint8)])
+turn = nes.play(buttons)
+speed = turn[:, SPEED].astype(np.int8) / 16        # signed first, then sixteenths
+
+plt.figure(figsize=(7, 2.5))
+plt.plot(speed)
+plt.xlabel("row")
+plt.ylabel("speed (px/frame)")
+plt.show()
+
+np.argmax(speed < 0)
 ''',
     6: '''
-best_score = 0
-for angle in np.linspace(0, np.pi / 2, 91):             # one direction per degree
-    w = np.array([np.cos(angle), np.sin(angle)])
-    totals = x12 @ w                                    # two numbers per frame become one
-    cuts = np.linspace(totals.min(), totals.max(), 200)
-    scores = ((totals[:, None] > cuts[None, :]) == land12[:, None]).mean(axis=0)
-    if angle == 0:
-        print(f"depth alone: {scores.max():.1%} on sessions 1 and 2")
-    if angle == np.pi / 2:
-        print(f"speed alone: {scores.max():.1%} on sessions 1 and 2")
-    if scores.max() > best_score:
-        best_score, best_w, best_cut = scores.max(), w, cuts[scores.argmax()]
-
-w1, w2, b = best_w[0], best_w[1], -best_cut             # total > cut is total - cut > 0
-print(f"both:        {best_score:.1%} on sessions 1 and 2, "
-      f"{accuracy(neuron2(x3, w1, w2, b), land3):.1%} on session 3")
-print(f"the line: depth + {w2 / w1:.2f} x speed > {-b / w1:.1f}")
+np.argmax(run[:, SPEED] == 40)
 ''',
     7: '''
-# Uses w1, w2, b from exercise 6.
-false_alarm = neuron2(x3, w1, w2, b) & ~land3           # says "lands soon", and he doesn't
-frames = keep3[false_alarm]                             # their frame numbers in session 3
-print(len(frames), "false alarms")
+row = np.argmax(run[:, SCROLL] > 0)
+row, run[row - 1, POSITION], run[row - 2, POSITION]
+''',
+    8: '''
+nes.load(start)
+still = nes.play(np.zeros(70, np.uint8))
+np.unique(still[:, DEPTH])        # every different value in the column: there is only one
+''',
+    9: '''
+(jump[:, AIR] != 0).sum()         # True counts as 1, so the sum is the number of rows in the air
+''',
+    10: '''
+heights = []
+for n in [1, 5, 10, 20]:
+    nes.load(start)
+    buttons = np.concatenate([np.full(n, gs.A, np.uint8), np.zeros(70 - n, np.uint8)])
+    hop = nes.play(buttons)
+    heights.append(176 - int(hop[:, DEPTH].min()))     # the smallest depth is the top of the jump
+heights
+''',
+    11: '''
+nes.load(start)
+leap = nes.play(np.full(70, gs.RIGHT | gs.A, np.uint8))
+leap_height = 176 - leap[:, DEPTH].astype(int)
 
-fig, ax = plt.subplots(1, 6, figsize=(15, 2.8))
-for a, f in zip(ax, frames[:: len(frames) // 6]):       # six, spread through the session
-    a.imshow(picture(sessions[2], f))
-    a.set_title(f"frame {f}", fontsize=9)
-    a.axis("off")
+fig, ax = plt.subplots(2, 1, figsize=(7, 4), sharex=True)
+ax[0].plot(leap[:, POSITION]); ax[0].set_ylabel("position (px)")
+ax[1].plot(leap_height); ax[1].set_ylabel("height (px)")
+ax[1].set_xlabel("row")
+plt.show()
+
+air = leap[:, AIR] != 0
+takeoff = np.argmax(air)                        # first row in the air
+landed = takeoff + np.argmax(~air[takeoff:])    # first row after that back on the ground
+leap[landed, POSITION]
+''',
+    12: '''
+nes.load(start)
+buttons = np.concatenate([np.full(120, gs.RIGHT, np.uint8), np.full(60, gs.LEFT, np.uint8)])
+turn = nes.play(buttons)
+speed = turn[:, SPEED].astype(np.int8)
+turn[speed < 0, SCROLL].sum()     # a True/False array picks the rows
+''',
+    13: '''
+nes.load(start)
+nes.step(gs.RIGHT, frames=2)
+nes.poke(SPEED, 40)
+after = nes.play(np.full(12, gs.RIGHT, np.uint8))
+print("speed   ", after[:, SPEED].astype(np.int8))
+print("position", after[:, POSITION])
+''',
+    14: '''
+nes.load(start)
+nes.poke(POSITION, 100)
+print("just after the poke:", nes.peek(POSITION))
+for _ in range(3):
+    nes.step()
+    print("frame", nes.frame, "position", nes.peek(POSITION))
+
+plt.imshow(nes.picture())
+plt.axvline(100, color="white")
+plt.show()
+''',
+    15: '''
+# The first row where each one differs from row 0.
+depth_changes = np.argmax(jump[:, DEPTH] != jump[0, DEPTH])
+picture_changes = np.argmax((pictures != pictures[0]).any(axis=(1, 2, 3)))    # any pixel different
+depth_changes, picture_changes
+''',
+    16: '''
+nes.load(start)
+buttons = np.where(np.arange(120) % 2 == 0, gs.RIGHT, gs.LEFT).astype(np.uint8)   # Right on even rows, Left on odd
+jitter = nes.play(buttons)
+
+plt.figure(figsize=(7, 2.5))
+plt.plot(jitter[:, SPEED].astype(np.int8) / 16)
+plt.xlabel("row")
+plt.ylabel("speed (px/frame)")
 plt.show()
 ''',
 }
@@ -238,7 +285,7 @@ plt.show()
 def solution(n):
     """Show one way to do exercise n, to compare with your own once you have an answer."""
     if n not in SOLUTIONS:
-        return print(f"Exercise {n}: there is no written solution. It is an open one.")
+        return print(f"Exercise {n}: there is no written solution.")
     text = SOLUTIONS[n].strip("\n")
     try:
         from IPython.display import Code, display

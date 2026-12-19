@@ -1,32 +1,29 @@
-"""Checks and written solutions for the exercises in 02-the-scroll-question.
+"""Checks for the exercises in 02-one-neuron.
 
     import checks02 as check
-    check.ex2(neuron)
-    check.solution(2)
+    check.ex1(neuron)
 
-Each check works the answer out afresh from the recorded sessions (seeds 1 to 6, loaded from data/).
+Each check works the answer out afresh from the recorded sessions (seeds 1, 2 and 3, loaded from data/).
 A check prints one line and never raises, so "Run All" still gets to the end.
 """
 from functools import lru_cache
 
 import numpy as np
 
-from mario import STATE, died, record
+from mario import AIR, DEPTH, STATE, VSPEED, died, record
 
 # A name for each exercise these checks cover, by number. A name never changes once chosen;
 # the notebook goes on calling checks by number.
 EXERCISES = {
-    1: "spots-and-ceiling", 2: "neuron-any-inputs", 3: "totals", 4: "chosen-line",
-    5: "line-as-rule", 6: "line-and-hidden-cost",
+    1: "neuron", 2: "best-cut", 3: "cut-per-session", 4: "false-air-count", 5: "neuron2",
+    6: "line-by-hand",
 }
 
-POSITION, SPEED, SCROLL = 0x0755, 0x0057, 0x0775
-LINE, SOON = 80, 30
-LEARN, SCORE = (1, 2, 4, 5), (3, 6)
+SOON = 10
 
 
 def _blank(n, *answers):
-    if any(a is ... or a is None or (isinstance(a, (list, tuple)) and any(x is ... for x in a)) for a in answers):
+    if any(a is ... or (isinstance(a, (list, tuple)) and any(x is ... for x in a)) for a in answers):
         print(f"Exercise {n}: put your answer in place of the ...")
         return True
     return False
@@ -36,225 +33,204 @@ def _say(n, ok, hint, more=""):
     print(f"Exercise {n}: correct.{more}" if ok else f"Exercise {n}: not yet. {hint}")
 
 
-def _moments(session):
+def _frames_of(session):
     ram = session["ram"]
-    n = len(ram)
     play = (ram[:, STATE] == 0x08) & ~died(ram)
-    moved = ram[:, SCROLL] != 0
-    restart = np.zeros(n, bool)
-    restart[session["restarts"]] = True
-    speed = ram[:, SPEED].astype(np.int8)
-    keep = np.array([i for i in range(n - SOON)
-                     if play[i] and ram[i, POSITION] < LINE and speed[i] >= 0
-                     and play[i + 1 : i + SOON + 1].all() and not restart[i + 1 : i + SOON + 1].any()])
-    soon = np.array([moved[i + 1 : i + SOON + 1].any() for i in keep])
-    return np.stack([ram[keep, POSITION] / 16, speed[keep] / 16], axis=1), soon
+    return np.clip(208 - ram[play, DEPTH].astype(int), 0, None), np.isin(ram[play, AIR], (1, 2))
+
+
+def _landing(session):
+    ram = session["ram"]
+    air = np.isin(ram[:, AIR], (1, 2))
+    play = (ram[:, STATE] == 0x08) & ~died(ram)
+    crossed = np.zeros(len(ram), bool)
+    for r in session["restarts"]:
+        crossed[max(0, r - SOON + 1) : r + 1] = True
+    keep = np.array([t for t in range(len(ram) - SOON) if air[t] and play[t] and not crossed[t]])
+    lands = np.array([(~air[t + 1 : t + 1 + SOON]).any() for t in keep])
+    x = np.stack([ram[keep, DEPTH].astype(int), ram[keep, VSPEED].astype(np.int8).astype(int)], axis=1)
+    return x, lands
 
 
 @lru_cache(maxsize=None)
-def _data():
-    d = {seed: _moments(record(seed)) for seed in LEARN + SCORE}
-    join = lambda seeds, k: np.concatenate([d[s][k] for s in seeds])
-    return join(LEARN, 0), join(LEARN, 1), join(SCORE, 0), join(SCORE, 1)
+def _height_data():
+    return [_frames_of(record(seed)) for seed in (1, 2, 3)]
 
 
 @lru_cache(maxsize=None)
-def _spots():
-    x, y, _, _ = _data()
-    spots, which = np.unique(x, axis=0, return_inverse=True)
-    which = which.ravel()
-    n_per = np.bincount(which)
-    yes_per = np.bincount(which, weights=y)
-    mixed = int(((yes_per > 0) & (yes_per < n_per)).sum())
-    return len(spots), mixed, float(np.maximum(yes_per, n_per - yes_per).sum() / len(x))
+def _landing_data():
+    return [_landing(record(seed)) for seed in (1, 2, 3)]
 
 
-@lru_cache(maxsize=None)
-def _best_learn_score():
-    x, y, _, _ = _data()
+def _best_cut(h, air):
+    cuts = np.arange(256)
+    scores = ((h[:, None] > cuts[None, :]) == air[:, None]).mean(axis=0)
+    return int(cuts[scores.argmax()])
+
+
+def _is_bools(a, shape):
+    return isinstance(a, np.ndarray) and a.dtype == bool and a.shape == shape
+
+
+def ex1(neuron=...):
+    """neuron(height, w, b): True where w * height + b is above zero."""
+    if _blank(1, neuron):
+        return
+    h = np.array([32, 51, 103, 80, 26, 32])
+    for w, b in ((1.0, -32.0), (-1.0, 50.0), (0.0, 1.0), (0.5, -40.0)):
+        out = neuron(h, w, b)
+        if not _is_bools(out, h.shape):
+            return _say(1, False, "It should return an array of True/False, one per height.")
+        if not np.array_equal(out, w * h + b > 0):
+            if np.array_equal(out, w * h + b >= 0):
+                return _say(1, False, "A total of exactly zero is not above zero.")
+            return _say(1, False, f"With w = {w} and b = {b} on heights {h.tolist()} it gives {out.tolist()}.")
+    _say(1, True, "")
+
+
+def ex2(cut=..., score_on_3=...):
+    """The best cut on sessions 1 and 2, and that cut's score on session 3."""
+    if _blank(2, cut, score_on_3):
+        return
+    (h1, a1), (h2, a2), (h3, a3) = _height_data()
+    best = _best_cut(np.concatenate([h1, h2]), np.concatenate([a1, a2]))
+    if int(cut) != best:
+        return _say(2, False, "Another cut gets more of sessions 1 and 2 right. Did you try every cut from 0 to 255?")
+    score = ((h3 > best) == a3).mean()
+    if abs(float(score_on_3) - score) < 0.0005 or abs(float(score_on_3) - 100 * score) < 0.05:
+        return _say(2, True, "")
+    if abs(float(score_on_3) - ((np.concatenate([h1, h2]) > best) == np.concatenate([a1, a2])).mean()) < 0.0005:
+        return _say(2, False, "The cut is right, but that score is from sessions 1 and 2. Score it on session 3.")
+    _say(2, False, "The cut is right, but the score on session 3 is not.")
+
+
+def ex3(cuts=...):
+    """The best cut chosen on each session alone."""
+    if _blank(3, cuts):
+        return
+    answer = [_best_cut(h, a) for h, a in _height_data()]
+    if np.size(cuts) != 3:
+        return _say(3, False, "Give three cuts, one chosen on each session alone.")
+    _say(3, [int(c) for c in np.asarray(cuts).ravel()] == answer, "At least one session has a better cut than the one given.")
+
+
+def ex4(count=..., w=1.0, b=-32.0):
+    """On session 3, with the setting w, b (the notebook passes its W, B): mistakes where the neuron says
+    "in the air" and the answer key says "on the ground"."""
+    if _blank(4, count):
+        return
+    h3, a3 = _height_data()[2]
+    guess = w * h3 + b > 0
+    answer = int((guess & ~a3).sum())
+    other = int((~guess & a3).sum())
+    if int(count) == other and other != answer:
+        return _say(4, False, 'That is the other kind: the neuron says "on the ground" and the answer key says "in the air".')
+    if int(count) == answer + other:
+        return _say(4, False, "That is every mistake. Keep only those where the neuron says air and the key says ground.")
+    _say(4, int(count) == answer, 'Count the frames where the guess is True and the answer is False.')
+
+
+def ex5(neuron2=...):
+    """neuron2(x, w1, w2, b): True where w1 * x[:, 0] + w2 * x[:, 1] + b is above zero."""
+    if _blank(5, neuron2):
+        return
+    x = np.array([[141, -3], [105, 0], [114, 2], [144, 4], [165, 4]])
+    for w1, w2, b in ((1.0, 5.0, -152.0), (1.0, 0.0, -140.0), (0.0, 1.0, -1.0), (-1.0, 2.0, 100.0)):
+        out = neuron2(x, w1, w2, b)
+        total = w1 * x[:, 0] + w2 * x[:, 1] + b
+        if isinstance(out, np.ndarray) and out.shape == (5,) and out.dtype != bool and np.allclose(out, total):
+            return _say(5, False, "It returns the totals. The neuron's answer is whether each total is above zero.")
+        if not _is_bools(out, (5,)):
+            return _say(5, False, "It should return an array of True/False, one per row of x.")
+        if not np.array_equal(out, total > 0):
+            return _say(5, False, f"With w1 = {w1}, w2 = {w2}, b = {b} on section 13's five frames it gives {out.tolist()}.")
+    _say(5, True, "")
+
+
+def ex6(w1=..., w2=..., b=...):
+    """A line chosen on sessions 1 and 2 that is as good there as a search finds."""
+    if _blank(6, w1, w2, b):
+        return
+    (x1, l1), (x2, l2), (x3, l3) = _landing_data()
+    x12, l12 = np.concatenate([x1, x2]), np.concatenate([l1, l2])
     best = 0.0
-    for angle in np.linspace(0, np.pi / 2, 181):
-        t = x @ np.array([np.cos(angle), np.sin(angle)])
+    for angle in np.linspace(0, np.pi / 2, 91):
+        t = x12 @ np.array([np.cos(angle), np.sin(angle)])
         cuts = np.linspace(t.min(), t.max(), 200)
-        best = max(best, ((t[:, None] > cuts[None, :]) == y[:, None]).mean(axis=0).max())
-    return float(best)
-
-
-def _score(x, y, W, B):
-    return float(((x @ np.asarray(W, float) + B > 0) == y).mean())
-
-
-def _share(a, b):
-    """Equal as shares, whether given as 0.94 or 94."""
-    return abs(float(a) - b) < 0.0005 or abs(float(a) - 100 * b) < 0.05
-
-
-def ex1(n_spots=..., n_mixed=..., ceiling=...):
-    """Spots the learning moments sit on, spots holding both answers, and the ceiling."""
-    if _blank(1, n_spots, n_mixed, ceiling):
-        return
-    spots, mixed, top = _spots()
-    if int(n_spots) != spots:
-        return _say(1, False, "The number of spots is not right. A spot is one different row of x_learn.")
-    if int(n_mixed) != mixed:
-        return _say(1, False, "The spots are right. The number holding both answers is not: "
-                              "a spot holds both if it has at least one yes and at least one no.")
-    _say(1, _share(ceiling, top), "The two counts are right. The ceiling is not: each spot gets right "
-                                  "the bigger of its yes count and its no count; add those up and divide by the moments.")
-
-
-def ex2(neuron=...):
-    """neuron(inputs, weights, bias): the total, for one moment, with any number of inputs."""
-    if _blank(2, neuron):
-        return
-    cases = (([4.5, 0.75], [1.0, 1.61], -3.98), ([2.0, 3.0, 4.0], [0.5, -1.0, 2.0], 1.0), ([7.0], [3.0], 0.0))
-    for inputs, weights, bias in cases:
-        want = bias + sum(x * w for x, w in zip(inputs, weights))
-        got = neuron(list(inputs), list(weights), bias)
-        if got is None:
-            return _say(2, False, "It returns nothing yet.")
-        if isinstance(got, (bool, np.bool_)):
-            return _say(2, False, "It should return the total, a number. Comparing with zero comes later.")
-        if not np.isclose(float(got), want):
-            if np.isclose(float(got), want - bias):
-                return _say(2, False, "The bias is missing from the total.")
-            if len(inputs) != 2:
-                return _say(2, False, f"It is right for two inputs but not for {len(inputs)}. Loop over however many there are.")
-            return _say(2, False, f"For inputs {inputs}, weights {weights} and bias {bias} it gives {float(got):.4f}.")
-    _say(2, True, "")
-
-
-def ex3(totals=...):
-    """totals(x, w, b): every moment's total at once."""
-    if _blank(3, totals):
-        return
-    x = np.array([[2.5, 0.0], [2.75, 0.625], [3.75, 1.1875], [4.5, 0.75], [4.9375, 0.25]])
-    w, b = np.array([1.0, 1.61]), -3.98
-    got = totals(x, w, b)
-    if got is None:
-        return _say(3, False, "It returns nothing yet.")
-    got = np.asarray(got)
-    if got.shape != (5,):
-        return _say(3, False, f"It should return one total per moment, shape (5,) here; it returns shape {got.shape}.")
-    if got.dtype == bool:
-        return _say(3, False, "It should return the totals, not whether they are above zero.")
-    if np.allclose(got, x @ w):
-        return _say(3, False, "The bias is missing from the totals.")
-    _say(3, np.allclose(got, x @ w + b), "The totals are not w1 * blocks + w2 * speed + b on section 2's five moments.")
-
-
-def ex4(W=..., B=...):
-    """A line chosen on the learning moments that is as good there as a search finds."""
-    if _blank(4, W, B):
-        return
-    x, y, xs, ys = _data()
-    if np.size(W) != 2:
-        return _say(4, False, "W should hold the two weights.")
-    mine, test = _score(x, y, W, B), _score(xs, ys, W, B)
-    _say(4, mine >= _best_learn_score() - 0.005,
-         f"Your line gets {mine:.1%} of the learning moments right. A search over directions and cuts finds a better one.",
-         f" Your line gets {mine:.1%} of the learning moments right and {test:.1%} of the scoring moments.")
-
-
-def ex5(k=..., c=..., W=..., B=...):
-    """The line W, B rewritten as blocks + k * speed > c."""
-    if _blank(5, k, c, W, B):
-        return
-    W = np.asarray(W, float)
-    if np.isclose(float(k), W[0] / W[1]):
-        return _say(5, False, "k is upside down. Divide everything by w1, so that the weight on blocks becomes 1.")
-    if np.isclose(float(c), B / W[0]):
-        return _say(5, False, "c has the wrong sign. Move the bias to the other side of the >.")
-    _say(5, np.isclose(float(k), W[1] / W[0], rtol=0.01) and np.isclose(float(c), -B / W[0], rtol=0.01),
-         "Divide w1 * blocks + w2 * speed + b > 0 through by w1, then move the bias across.")
-
-
-def ex6(line_cost=..., hidden_cost=..., W=..., B=...):
-    """What the straight line costs, and what no rule on these two numbers can get."""
-    if _blank(6, line_cost, hidden_cost, W, B):
-        return
-    x, y, _, _ = _data()
-    top = _spots()[2]
-    mine = _score(x, y, W, B)
-    if not _share(hidden_cost, 1 - top):
-        return _say(6, False, "hidden_cost is 1 minus the ceiling.")
-    _say(6, _share(line_cost, top - mine), "line_cost is the ceiling minus your line's accuracy on the learning moments.")
+        best = max(best, ((t[:, None] > cuts[None, :]) == l12[:, None]).mean(axis=0).max())
+    mine12 = ((w1 * x12[:, 0] + w2 * x12[:, 1] + b > 0) == l12).mean()
+    mine3 = ((w1 * x3[:, 0] + w2 * x3[:, 1] + b > 0) == l3).mean()
+    scores = f" Your line gets {mine12:.1%} of sessions 1 and 2 right and {mine3:.1%} of session 3."
+    _say(6, mine12 >= best - 0.005,
+         f"Your line gets {mine12:.1%} of sessions 1 and 2 right. A search over directions and cuts finds a better one.", scores)
 
 
 SOLUTIONS = {
     1: '''
-# Give every moment the number of its spot.
-spots, which = np.unique(x_learn, axis=0, return_inverse=True)
-which = which.ravel()
-n_spots = len(spots)
-
-# Count per spot: how many moments, and how many of them are "yes".
-n_per = np.bincount(which)
-yes_per = np.bincount(which, weights=y_learn)
-
-# A spot holds both answers if it has at least one yes and at least one no.
-n_mixed = ((yes_per > 0) & (yes_per < n_per)).sum()
-
-# Each spot gets right the bigger of its yes count and its no count.
-ceiling = np.maximum(yes_per, n_per - yes_per).sum() / len(x_learn)
-
-print(n_spots, "spots,", n_mixed, f"holding both answers, ceiling {ceiling:.1%}")
+def neuron(height, w, b):
+    return w * height + b > 0
 ''',
     2: '''
-def neuron(inputs, weights, bias):
-    total = bias
-    for x, w in zip(inputs, weights):
-        total += x * w
-    return total
+cuts = np.arange(256)
+# Heights as a column, cuts as a row: one row per frame, one column per cut.
+guesses = h12[:, None] > cuts[None, :]
+scores = (guesses == air12[:, None]).mean(axis=0)     # average down each column: one score per cut
+best = cuts[scores.argmax()]
+print(f"cut at {best}: {scores.max():.1%} on sessions 1 and 2, "
+      f"{accuracy(neuron(h3, 1.0, -best), air3):.1%} on session 3")
 ''',
     3: '''
-def totals(x, w, b):
-    return x @ w + b
+cuts = np.arange(256)
+own_cuts = []
+for i, session in enumerate(sessions, 1):
+    h, air, _ = frames_of(session)
+    scores = ((h[:, None] > cuts[None, :]) == air[:, None]).mean(axis=0)
+    own_cuts.append(int(cuts[scores.argmax()]))
+    print(f"session {i}: cut at {own_cuts[-1]}, {scores.max():.1%} right")
 ''',
     4: '''
-best_score = 0
-for angle in np.linspace(0, np.pi / 2, 181):            # a direction every half degree
-    w = np.array([np.cos(angle), np.sin(angle)])
-    sums = x_learn @ w                                  # two numbers per moment become one
-    cuts = np.linspace(sums.min(), sums.max(), 200)
-    scores = ((sums[:, None] > cuts[None, :]) == y_learn[:, None]).mean(axis=0)
-    if scores.max() > best_score:
-        best_score, W, B = scores.max(), w, -cuts[scores.argmax()]     # sum > cut is sum - cut > 0
-
-print(f"W = {W.round(3)}, B = {B:.3f}")
-print(f"{accuracy(x_learn, y_learn, W, B):.1%} on the learning moments, "
-      f"{accuracy(x_score, y_score, W, B):.1%} on the scoring moments")
+guess = neuron(h3, W, B)
+says_air_is_ground = guess & ~air3      # & is "and", ~ is "not", entry by entry
+says_ground_is_air = ~guess & air3
+print("mistakes:", (guess != air3).sum())
+print("says air, is on the ground:", says_air_is_ground.sum())
+print("says ground, is in the air:", says_ground_is_air.sum())
 ''',
     5: '''
-k = W[1] / W[0]
-c = -B / W[0]
-print(f"blocks + {k:.2f} x speed > {c:.2f}")
-print(f"standing still: yes from {c:.2f} blocks")
-print(f"walking at 1.5: yes from {c - k * 1.5:.2f} blocks")
+def neuron2(x, w1, w2, b):
+    return w1 * x[:, 0] + w2 * x[:, 1] + b > 0
 ''',
     6: '''
-always_no = (~y_learn).mean()
-line = accuracy(x_learn, y_learn, W, B)
-line_cost = ceiling - line          # what being straight costs
-hidden_cost = 1 - ceiling           # what no rule on these two numbers can get
-print(f"always no {always_no:.1%}, your line {line:.1%}, the ceiling {ceiling:.1%}")
-print(f"the line costs {line_cost:.1%}; out of reach for any rule: {hidden_cost:.1%}")
+best_score = 0
+for angle in np.linspace(0, np.pi / 2, 91):             # one direction per degree
+    w = np.array([np.cos(angle), np.sin(angle)])
+    totals = x12 @ w                                    # two numbers per frame become one
+    cuts = np.linspace(totals.min(), totals.max(), 200)
+    scores = ((totals[:, None] > cuts[None, :]) == land12[:, None]).mean(axis=0)
+    if angle == 0:
+        print(f"depth alone: {scores.max():.1%} on sessions 1 and 2")
+    if angle == np.pi / 2:
+        print(f"speed alone: {scores.max():.1%} on sessions 1 and 2")
+    if scores.max() > best_score:
+        best_score, best_w, best_cut = scores.max(), w, cuts[scores.argmax()]
+
+w1, w2, b = best_w[0], best_w[1], -best_cut             # total > cut is total - cut > 0
+print(f"both:        {best_score:.1%} on sessions 1 and 2, "
+      f"{accuracy(neuron2(x3, w1, w2, b), land3):.1%} on session 3")
+print(f"the line: depth + {w2 / w1:.2f} x speed > {-b / w1:.1f}")
 ''',
     7: '''
-w_002, b_002 = np.array([1.0, 1.61]), -3.98
-print(f"your line:  {accuracy(x_score, y_score, W, B):.1%} on the scoring moments")
-print(f"002's line: {accuracy(x_score, y_score, w_002, b_002):.1%}")
+# Uses w1, w2, b from exercise 6.
+false_alarm = neuron2(x3, w1, w2, b) & ~land3           # says "lands soon", and he doesn't
+frames = keep3[false_alarm]                             # their frame numbers in session 3
+print(len(frames), "false alarms")
 
-disagree = (totals(x_score, W, B) > 0) != (totals(x_score, w_002, b_002) > 0)
-print(disagree.sum(), "moments where the two lines disagree")
-
-# Which spots are they on, and how often is each one a "yes"?
-where, which = np.unique(x_score[disagree], axis=0, return_inverse=True)
-which = which.ravel()
-counts = np.bincount(which)
-yes = np.bincount(which, weights=y_score[disagree])
-for i in np.argsort(-counts)[:8]:
-    print(f"{where[i][0]:.4f} blocks, {where[i][1]:.4f} px/frame: {counts[i]} moments, {int(yes[i])} yes")
+fig, ax = plt.subplots(1, 6, figsize=(15, 2.8))
+for a, f in zip(ax, frames[:: len(frames) // 6]):       # six, spread through the session
+    a.imshow(picture(sessions[2], f))
+    a.set_title(f"frame {f}", fontsize=9)
+    a.axis("off")
+plt.show()
 ''',
 }
 

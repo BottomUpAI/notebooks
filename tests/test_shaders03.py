@@ -1,4 +1,4 @@
-"""Shaders 02, shaping functions: every shown solution passes its check on the GPU, each likely wrong answer
+"""Shaders 3, shaping functions: every shown solution passes its check on the GPU, each likely wrong answer
 gets a message that names it, no check raises, and the notebook is handed over with its exercise cells empty."""
 import importlib.util
 import json
@@ -10,8 +10,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 FOLDER = ROOT / "shaders"
-NOTEBOOK = FOLDER / "02-shaping-functions.ipynb"
-STARTED = set()   # add "02-shaping-functions" once he starts answering in it: its cells then hold his work
+NOTEBOOK = FOLDER / "03-shaping-functions.ipynb"
+STARTED = set()   # add "03-shaping-functions" once he starts answering in it: its cells then hold his work
 
 SOLUTION = re.compile(r"<summary>Solution to exercise (\d+)</summary>\s*```python\n(.*?)```", re.S)
 SHADER = re.compile(r'^\w+_wgsl = """\n(.*?)"""', re.S | re.M)
@@ -21,11 +21,11 @@ EXERCISE_CELL = re.compile(r"^# Exercise (\d+)")
 
 @pytest.fixture(scope="module")
 def check():
-    """checks02 as the notebook imports it, from its own folder. Skipped where there is no GPU to render on."""
+    """checks03 as the notebook imports it, from its own folder. Skipped where there is no GPU to render on."""
     pytest.importorskip("wgpu")
     sys.path.insert(0, str(FOLDER))
     try:
-        spec = importlib.util.spec_from_file_location("shaders_checks02", FOLDER / "checks02.py")   # cnns/ has a checks02 too
+        spec = importlib.util.spec_from_file_location("shaders_checks03", FOLDER / "checks03.py")   # cnns/ has a checks03 too
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         try:
@@ -130,20 +130,20 @@ def test_a_check_never_raises(check, capsys):
 
 
 def test_values_reads_only_a_graph_picture(check):
-    import shaders02
+    import shaders03
 
     code = _solutions()[8]
-    got = shaders02.values(code, 5)
+    got = shaders03.values(code, 5)
     assert got.shape == (5,) and abs(got[2] - 0.5**0.5) < 2 / 255
     with pytest.raises(ValueError, match="graph-picture"):
-        shaders02.values("fn shade(pos: vec2f) -> vec3f { return vec3f(0.0); }", 5)
+        shaders03.values("fn shade(pos: vec2f) -> vec3f { return vec3f(0.0); }", 5)
 
 
 def test_the_notebook_checks_every_exercise_the_checks_name():
-    spec = importlib.util.spec_from_file_location("shaders_checks02_names", ROOT / "tools" / "lesson.py")
+    spec = importlib.util.spec_from_file_location("shaders_checks03_names", ROOT / "tools" / "lesson.py")
     lesson = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(lesson)
-    named = [n for n, _ in lesson.exercises(FOLDER / "checks02.py")]
+    named = [n for n, _ in lesson.exercises(FOLDER / "checks03.py")]
     asked = [int(m.group(1)) for c in _cells() if c["cell_type"] == "code" and (m := CHECK_CELL.match("".join(c["source"])))]
     assert asked == named == sorted(named)
 

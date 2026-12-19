@@ -35,7 +35,7 @@ from drill_core import BrokenCard, Kind, Verdict
 MODEL = "exec-cell-v1"            # the cell cards' note type (tools/cell_cards.py)
 WGSL_TAG = "exec::wgsl"
 SHADER_DECK = "Boot Camp::Graphics"
-COLOR_STEP = 1.5 / 255            # two colors this close are the same color (shaders/checks01.py)
+COLOR_STEP = 1.5 / 255            # two colors this close are the same color (shaders/checks02.py)
 EDGE_SHARE = 1000                 # and one pixel in this many may differ: a hard edge lands a little differently
 SLIP = "SyntaxError"              # what a shader that doesn't compile is logged as (card_times.SLIPS)
 
@@ -299,7 +299,7 @@ def problems(drafts: list) -> list[str]:
             continue
         seen[front] = i
         if not d.get("nb"):
-            out.append(f"{name}: no nb (the notebook that introduces it, like shaders/01)")
+            out.append(f"{name}: no nb (the notebook that introduces it, like shaders/02)")
         if "\n" in (d.get("notes") or "").strip():
             out.append(f"{name}: notes must be one line")
         if not front or not (d.get("solution") or "").strip():
