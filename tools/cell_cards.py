@@ -337,7 +337,7 @@ class Session:
         kind = kind or dsa_kind()
         self.ratings = ratings     # show a rated card's rating above its question
         queue = [c if isinstance(c, tuple) else (kind, c) for c in cards]   # cards of one kind, or (kind, card) pairs
-        self._core = drill_core.Session(queue, dry_run)
+        self._core = drill_core.Session(queue, dry_run, front_end="notebook")
         self._kinds = {k.log_name for k, _ in queue}      # ticked in the day file if the queue runs out
         self.review: drill_core.Review | None = None
         self.relearning = False

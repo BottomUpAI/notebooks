@@ -1175,3 +1175,7 @@ def test_an_empty_or_comment_only_submit_is_no_answer(two, sent, cell, capsys):
     assert two.misses == 0
     two.submit(RIGHT)
     assert sent == [(42, 3), (43, 3)]
+
+
+def test_the_cell_drill_stamps_its_rows_as_the_notebook_front_end():
+    assert cell_cards.Session([])._core.front_end == "notebook"

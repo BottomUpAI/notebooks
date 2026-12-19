@@ -25,10 +25,14 @@ from __future__ import annotations
 
 import importlib
 import random
+import socket
 import time
+import uuid
 from dataclasses import dataclass
 
 import card_times
+
+HOST = socket.gethostname().split(".")[0]   # asked once, at import: the drill never waits on it
 
 GOOD, HARD, AGAIN = 3, 2, 1
 LABEL = {GOOD: "Good", HARD: "Hard", AGAIN: "Again"}
@@ -178,8 +182,25 @@ class Kind:
         return False
 
 
+def variant_shown(card, shown) -> int | None:
+    """Which of the card's variants is on screen: 0 for the card as stored, n for its nth variant,
+    None when it can't be told (a generated family instance). A variant is known by its setup and
+    its tests or answer, which the kinds copy as they are; fronts are reformatted on the way."""
+    if getattr(card, "family", None):
+        return None
+    for n, v in enumerate(getattr(card, "variants", None) or [], 1):
+        if getattr(shown, "setup", None) == v.get("setup") and \
+                all(getattr(shown, k, None) == v[k] for k in ("tests", "answer") if k in v):
+            return n
+    return 0
+
+
 class Review:
-    """One card being reviewed. `card` is as stored (its id is graded); `shown` is what he sees."""
+    """One card being reviewed. `card` is as stored (its id is graded); `shown` is what he sees.
+
+    `facts` is what the drill knows about the review without asking him anything (the session, the
+    card's place in the queue, the variant shown, the host); with the outcome and the number of
+    submits they go into the drill log's row when the grade is sent, or into the skip log."""
 
     def __init__(self, kind: Kind, card, shown=None, *, dry_run: bool = False, tally: dict | None = None):
         self.kind, self.card = kind, card
@@ -193,10 +214,21 @@ class Review:
         self.sent = False
         self.in_flight: float | None = None   # when a send began that was cut off (Stop), so its fate is unknown
         self.last = ""
+        self.submits = 0
+        self.ended = ""           # "gave-up" or "explained" when one of those decided the grade
+        self.facts = {"variant": variant_shown(card, self.shown), "host": HOST, "wip_limit": _wip_limit(kind)}
         card_times.shown(card.card_id)
+
+    def outcome(self) -> str:
+        """passed (first try), missed (passed after a miss), gave-up or explained."""
+        return self.ended or ("missed" if self.misses else "passed")
+
+    def _note(self, **more) -> None:
+        card_times.note(self.card.card_id, outcome=self.outcome(), submits=self.submits, **self.facts, **more)
 
     def answer(self, text: str) -> Verdict:
         self.last = text
+        self.submits += 1
         v = self.kind.check(self.shown, text)
         if v.state == "partial":          # unfinished, not wrong: no miss, no grade, nothing settled
             return v
@@ -222,6 +254,8 @@ class Review:
         return v
 
     def give_up(self) -> None:
+        if self.pending is None:
+            self.ended = "gave-up"
         self.pending = AGAIN
         self.owed = True
 
@@ -230,6 +264,7 @@ class Review:
         before = self.pending is None
         if before:
             self.pending = AGAIN
+            self.ended = "explained"
         return before
 
     def lower(self) -> bool:
@@ -242,7 +277,7 @@ class Review:
         """Leave the card due and log nothing. Refused once a grade is decided."""
         if self.pending is not None:
             return False
-        card_times.forget(self.card.card_id)
+        card_times.skipped(self.card, self.kind.log_name, submits=self.submits, **self.facts)
         return True
 
     def send(self, quiet: bool = False) -> bool:
@@ -257,10 +292,12 @@ class Review:
                 # Anki is asked before it goes again: a grade is never lost and never sent twice.
                 landed = exec_cards.landed(self.card, self.in_flight)
                 if landed is not False:
+                    self._note(interrupted=True)
                     exec_cards.settle_interrupted(self.card, self.pending, landed, self.tally, kind=self.kind.log_name)
                     self.sent, self.in_flight = True, None
                     return True
             self.in_flight = None if self.dry_run else time.time()     # the intent, recorded before it goes
+            self._note()
             exec_cards._grade(self.card, self.pending, self.dry_run, self.tally, kind=self.kind.log_name,
                               **({"quiet": True} if quiet else {}))
         except BaseException:     # interrupted mid-send: on the next send Anki is asked whether it arrived
@@ -268,6 +305,11 @@ class Review:
             raise
         self.sent, self.in_flight = True, None
         return True
+
+
+def _wip_limit(kind: Kind) -> int | None:
+    import wip
+    return wip.limit(SHOWN_AS.get(kind.key, kind.key)) if kind.key else None
 
 
 def _not_due(card) -> str:
@@ -279,8 +321,11 @@ def _not_due(card) -> str:
 
 
 class Session:
-    def __init__(self, queue: list, dry_run: bool = False, rng=None):
+    def __init__(self, queue: list, dry_run: bool = False, rng=None, front_end: str = ""):
         self.queue = list(queue)          # (kind, card) pairs
+        self.id = uuid.uuid4().hex[:12]   # one drill sitting, in the log rows of its reviews
+        self.size = len(self.queue)
+        self.front_end = front_end        # "notebook" (the %%submit cell) or "terminal"
         self.dry_run = dry_run
         self.rng = rng if rng is not None else random.Random()
         self.tally = {GOOD: 0, HARD: 0, AGAIN: 0}
@@ -314,6 +359,8 @@ class Session:
             return None
         shown = kind.present(card, self.rng)
         self.current = Review(kind, card, shown, dry_run=self.dry_run, tally=self.tally)
+        self.current.facts.update(session=self.id, position=self.size - len(self.queue), queue=self.size,
+                                  front_end=self.front_end)
         return self.current
 
     def settle(self) -> Review | None:

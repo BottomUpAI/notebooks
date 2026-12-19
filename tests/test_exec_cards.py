@@ -677,3 +677,10 @@ def test_interval_is_none_when_anki_cannot_say(monkeypatch):
     assert ec.interval_from_anki(card()) is None
     monkeypatch.setattr(ec, "anki", lambda action, **params: [-600] if action == "getIntervals" else 1 / 0)
     assert ec.interval_from_anki(card()) == -600
+
+
+def test_the_input_round_stamps_its_rows_as_the_terminal_front_end(monkeypatch):
+    import card_times
+    run_input_round(monkeypatch, ["right"])
+    row = card_times.read()[0]
+    assert row["front_end"] == "terminal" and row["position"] == 1 and row["queue"] == 1 and row["session"]

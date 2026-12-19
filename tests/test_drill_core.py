@@ -293,3 +293,62 @@ def test_a_partial_answer_leaves_a_passing_version_owed(sent):
     r.give_up()
     r.answer("so far")
     assert r.owed and r.pending == AGAIN
+
+
+# ----- What a review's row says about it (Dec 19: the learning record's review fields) -----
+
+def test_the_row_says_how_the_review_went(sent):
+    outcomes = []
+    for steps in (["right"], ["off", "right"], ["give_up"], ["explain"]):
+        r = Review(Checked(), Card())
+        for step in steps:
+            getattr(r, step)() if step in ("give_up", "explain") else r.answer(step)
+        r.send()
+        outcomes.append((rows()[-1]["outcome"], rows()[-1]["submits"]))
+    assert outcomes == [("passed", 1), ("missed", 2), ("gave-up", 0), ("explained", 0)]
+
+
+def test_the_row_names_the_variant_shown_and_the_host(sent):
+    class WithVariants(Card):
+        variants = [{"front": "Q1", "setup": "a = 1"}, {"front": "Q2", "setup": "a = 2"}]
+        setup = "a = 0"
+    card = WithVariants()
+    shown = Card(7, "Q2")
+    shown.setup = "a = 2"
+    for seen, variant in ((card, 0), (shown, 2)):
+        r = Review(Checked(), card, seen)
+        r.answer("right")
+        r.send()
+        assert rows()[-1]["variant"] == variant
+    assert rows()[-1]["host"] and rows()[-1]["wip_limit"] == 15
+
+
+def test_a_session_stamps_each_row_with_its_id_place_and_front_end(sent):
+    k = Checked()
+    s = Session([(k, Card(1)), (k, Card(2))], front_end="notebook")
+    for _ in range(2):
+        s.next().answer("right")
+    s.next()
+    first, second = rows()
+    assert first["session"] == second["session"] and len(first["session"]) >= 8
+    assert (first["position"], second["position"], first["queue"]) == (1, 2, 2)
+    assert first["front_end"] == "notebook"
+
+
+def test_a_skip_is_logged_apart_with_what_the_session_knew(sent):
+    s = Session([(Checked(), Card(1))], front_end="notebook")
+    r = s.next()
+    r.answer("wrong")
+    assert r.skip()
+    skip = card_times.read(card_times.SKIPS)[0]
+    assert skip["card"] == 1 and skip["outcome"] == "skipped" and skip["submits"] == 1
+    assert skip["position"] == 1 and skip["misses"] == ["NameError"] and rows() == []
+
+
+def test_a_send_cut_off_and_found_in_anki_is_marked_interrupted(sent, monkeypatch):
+    monkeypatch.setattr(ec, "landed", lambda card, since: True)
+    r = Review(Checked(), Card())
+    r.answer("right")
+    r.in_flight = 1.0
+    r.send()
+    assert rows()[0]["outcome"] == "passed" and rows()[0]["interrupted"] is True

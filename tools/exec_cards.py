@@ -56,6 +56,7 @@ import json
 import re
 import sys
 import time
+import uuid
 from dataclasses import dataclass, field, replace
 
 import random
@@ -642,6 +643,7 @@ def input_round(kind: Kind, cards: list, dry_run: bool, tally: dict, *, read=Non
     """
     read = read or (lambda prompt="": input(prompt))   # looked up now: tests replace builtins.input
     print(kind.intro(len(cards)) + "\n")
+    session = uuid.uuid4().hex[:12]
     for i, card in enumerate(cards, 1):
         head = f"[{i}/{len(cards)}]"
         try:
@@ -652,6 +654,7 @@ def input_round(kind: Kind, cards: list, dry_run: bool, tally: dict, *, read=Non
             continue
         kind.show(head, shown)
         review = Review(kind, card, shown, dry_run=dry_run, tally=tally)
+        review.facts.update(session=session, position=i, queue=len(cards), front_end="terminal")
         while True:
             typed = read_answer(kind, shown, read)
             if typed is None:
