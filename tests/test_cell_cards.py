@@ -1337,7 +1337,7 @@ def test_add_notes_keeps_one_id_per_note_and_adds_as_before_if_anki_cannot_say(m
     def fake(action, **params):
         calls.append(action)
         if action == "canAddNotesWithErrorDetail":
-            return [{"canAdd": True}, {"canAdd": False}, {"canAdd": True}]
+            return [{"canAdd": True}, {"canAdd": False, "error": "cannot create note because it is a duplicate"}, {"canAdd": True}]
         return [7, 9]
     monkeypatch.setattr(exec_cards, "anki", fake)
     notes = [{"fields": {"Front": f}} for f in "abc"]
@@ -1349,3 +1349,31 @@ def test_add_notes_keeps_one_id_per_note_and_adds_as_before_if_anki_cannot_say(m
         return [1, 2, 3]
     monkeypatch.setattr(exec_cards, "anki", old)
     assert exec_cards.add_notes(notes) == [1, 2, 3]
+
+
+def test_add_notes_skips_a_repeat_within_the_batch_and_refuses_a_batch_anki_rejects_for_another_reason(monkeypatch, capsys):
+    added = []
+
+    def fake(action, **params):
+        if action == "canAddNotesWithErrorDetail":
+            return [{"canAdd": True} for _ in params["notes"]]
+        added.extend(params["notes"])
+        return list(range(len(params["notes"])))
+    monkeypatch.setattr(exec_cards, "anki", fake)
+    notes = [{"modelName": "m", "fields": {"Front": f}} for f in ("a", "b", "a")]
+    assert exec_cards.add_notes(notes) == [0, 1, None]
+    assert "duplicate of a card earlier in this file: a" in capsys.readouterr().out
+
+    def refusing(action, **params):
+        if action == "canAddNotesWithErrorDetail":
+            return [{"canAdd": True}, {"canAdd": False, "error": "model was not found: m"}]
+        raise AssertionError("nothing may be added")
+    monkeypatch.setattr(exec_cards, "anki", refusing)
+    with pytest.raises(RuntimeError, match="model was not found"):
+        exec_cards.add_notes(notes[:2])
+
+    def down(action, **params):
+        raise OSError("connection refused")
+    monkeypatch.setattr(exec_cards, "anki", down)
+    with pytest.raises(OSError):
+        exec_cards.add_notes(notes)

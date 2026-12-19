@@ -135,20 +135,36 @@ def add_notes(notes: list[dict]) -> list:
     """Add notes the way the adders do, one id per note (None for one not added). Anki's `addNotes`
     refuses the whole batch if any note is a duplicate of one already in Anki anywhere (same note
     type and first field), so a rerun of an adder failed outright. Each note is asked about first
-    (`canAddNotesWithErrorDetail`); one Anki refuses is skipped with its reason and the rest are added.
-    If Anki can't answer that question, the batch goes in as before."""
+    (`canAddNotesWithErrorDetail`); a duplicate, in Anki or earlier in this batch, is skipped with a
+    line saying so, and the rest are added. Any other refusal (a missing note type, an empty first
+    field) adds nothing and raises, as `addNotes` did. If Anki can't answer the question (an older
+    AnkiConnect), the batch goes in as before; an unreachable Anki raises OSError as before."""
+    def first(note):
+        fields = note.get("fields", {})
+        return fields.get("Front") or next(iter(fields.values()), "")
+
     try:
         verdicts = anki("canAddNotesWithErrorDetail", notes=notes)
-        ok = [bool(v.get("canAdd")) for v in verdicts]
-        if len(ok) != len(notes):
+        if len(verdicts) != len(notes):
             raise ValueError("one verdict per note")
+    except OSError:
+        raise
     except Exception:          # an older AnkiConnect, or a fake: add as before
-        verdicts, ok = None, [True] * len(notes)
-    for note, v, can in zip(notes, verdicts or [{}] * len(notes), ok):
-        if not can:
-            fields = note["fields"]
-            front = decode(fields.get("Front") or next(iter(fields.values()), "")).splitlines()
-            print(f"Skipped, Anki says {v.get('error') or 'it cannot be added'}: {(front or [''])[0][:90]}")
+        verdicts = [{"canAdd": True}] * len(notes)
+    other = [(v.get("error") or "refused", first(n)) for n, v in zip(notes, verdicts)
+             if not v.get("canAdd") and "duplicate" not in str(v.get("error", ""))]
+    if other:
+        raise RuntimeError("Anki refuses these notes, so nothing was added: "
+                           + "; ".join(f"{why}: {decode(front)[:60]}" for why, front in other))
+    ok, seen = [], set()
+    for note, v in zip(notes, verdicts):
+        key = (note.get("modelName"), first(note))
+        why = (v.get("error") if not v.get("canAdd") else "it is a duplicate of a card earlier in this file" if key in seen else "")
+        seen.add(key)
+        ok.append(not why)
+        if why:
+            front = decode(first(note)).splitlines()
+            print(f"Skipped, Anki says {why}: {(front or [''])[0][:90]}")
     keep = [n for n, can in zip(notes, ok) if can]
     added = iter(anki("addNotes", notes=keep) if keep else [])
     return [next(added, None) if can else None for can in ok]
