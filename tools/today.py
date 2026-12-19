@@ -206,7 +206,12 @@ def by_notebook(root: Path, day: date, start: str, rows) -> str:
         return ""
     import schedule
 
-    plan = schedule.plan(root, day, notebook_cards.counts(found))   # the rules, in one place
+    try:   # the nb:: tags, as the drill's hold and card_load count them; else the Source fields kept here
+        import card_load
+        counts = schedule.read_counts(card_load.anki)
+    except (OSError, RuntimeError):
+        counts = notebook_cards.counts(found)
+    plan = schedule.plan(root, day, counts)   # the rules, in one place
     nbs = [nb for series in plan.values() for nb in series]
     status = {nb.name: schedule.status_text(nb) for nb in nbs}
     shown = [nb.name for nb in nbs if nb.status in (schedule.NEXT, schedule.REDO, schedule.NO_CARDS)]
