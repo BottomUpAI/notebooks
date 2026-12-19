@@ -10,10 +10,11 @@ that form without touching the notebooks:
 - NOTES rewords notes that name the old lines.
 
 tools/exercise_cards.py calls apply() on every card it generates, so regenerating
-keeps the wording. Run this file to apply it to arrays/cards0[2-8]*.json and to
-the notes already in Anki (Anki open):
-
-    uv run tools/card_rewrites.py [--dry-run]
+keeps the wording. The one-shot that applied it to arrays/cards0[2-8]*.json and to
+the notes in Anki ran on Nov 23 and is retired (git history keeps it): rerun, it
+rewrote those files from HEAD, losing uncommitted edits, and overwrote the notes'
+fields with no check against later edits. Card edits reach Anki through
+tools/push_card_edits.py.
 
 Keys are "<file stem after 'cards'>#<index>", with the function name checked.
 """
@@ -209,50 +210,9 @@ def leftovers(c: dict) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
-    import glob
-    import json
-    import subprocess
-
-    import exec_cards
-    from add_cell_cards import _solution, _variants_field
-    from cell_cards import CELL_TAG
-    from code_checks import check, encode
-
-    dry = "--dry-run" in argv
-    changes = []  # (old, new)
-    for path in sorted(glob.glob("arrays/cards0[2-8]*.json")):
-        stem = path.split("/cards")[-1][:-5]
-        old = json.loads(subprocess.run(["git", "show", f"HEAD:{path}"], capture_output=True, text=True, check=True).stdout)
-        new = [apply(c, f"{stem}#{n}") for n, c in enumerate(old)]
-        for c in new:
-            assert not leftovers(c), (path, leftovers(c))
-            for setup, tests in [(c["setup"], c["tests"])] + [(v["setup"], v["tests"]) for v in c.get("variants", [])]:
-                assert not check(setup, c["solution"], tests), (path, c["front"])
-        changes += [(o, n) for o, n in zip(old, new) if o != n]
-        if not dry:
-            with open(path, "w") as f:
-                json.dump(new, f, indent=1, ensure_ascii=False)
-    print(f"{len(changes)} cards reworded in the JSON files{' (dry run)' if dry else ''}.")
-
-    ids = exec_cards.anki("findNotes", query=f"tag:{CELL_TAG}")
-    by_front = {}
-    for info in exec_cards.anki("notesInfo", notes=ids):
-        by_front.setdefault(info["fields"]["Front"]["value"], []).append(info)
-    done = missing = 0
-    for o, n in changes:
-        hits = [i for i in by_front.get(encode(o["front"]), []) if i["fields"]["Source"]["value"] == encode(o.get("source", ""))]
-        if len(hits) != 1:
-            missing += 1
-            print(f"  not updated in Anki ({len(hits)} matches): {o['front'][:70]}")
-            continue
-        if not dry:
-            exec_cards.anki("updateNoteFields", note={"id": hits[0]["noteId"], "fields": {
-                "Front": encode(n["front"]), "Solution": encode(_solution(n)),
-                "Notes": encode(n.get("notes", "")), "Variants": _variants_field(n),
-            }})
-        done += 1
-    print(f"{done} notes {'would be ' if dry else ''}updated in Anki; {missing} not matched.")
-    return 0
+    print("This one-shot ran on Nov 23, 2026 and is retired: rerun, it would overwrite uncommitted card edits\n"
+          "and the notes in Anki. Card edits go to Anki through tools/push_card_edits.py.")
+    return 1
 
 
 if __name__ == "__main__":

@@ -1306,3 +1306,46 @@ def test_reviews_keyed_by_number_count_too(monkeypatch, all_finished):
         return {int(k): v for k, v in reply.items()} if action == "getReviewsOfCards" else reply
     monkeypatch.setattr(exec_cards, "anki", anki)
     assert [c.card_id for c in cell_cards.due_cell_cards(new=9)] == [11]
+def test_rerunning_the_adder_skips_what_anki_already_holds_and_adds_the_rest(tmp_path, monkeypatch, capsys):
+    """Dec 18 review: Anki's addNotes refuses a whole batch holding one duplicate, so a rerun failed outright."""
+    import add_cell_cards
+    added = []
+
+    def fake(action, **params):
+        if action == "canAddNotesWithErrorDetail":
+            return [{"canAdd": False, "error": "cannot create note because it is a duplicate"} if "Old" in n["fields"]["Front"]
+                    else {"canAdd": True} for n in params["notes"]]
+        if action == "addNotes":
+            assert all("Old" not in n["fields"]["Front"] for n in params["notes"]), "a duplicate reached addNotes"
+            added.extend(params["notes"])
+            return list(range(100, 100 + len(params["notes"])))
+        if action in ("createDeck", "modelFieldNames"):
+            return list(cell_cards.CELL_FIELDS) if action == "modelFieldNames" else 1
+        raise AssertionError(action)
+    monkeypatch.setattr(exec_cards, "anki", fake)
+    path = _cards_file(tmp_path, [_draft(front="Old card."), _draft(front="New card.")])
+    assert add_cell_cards.main([path]) == 0
+    out = capsys.readouterr().out
+    assert [n["fields"]["Front"] for n in added] == ["New card."]
+    assert "Skipped, Anki says cannot create note because it is a duplicate: Old card." in out
+    assert "Added 1 of 2 cards" in out
+
+
+def test_add_notes_keeps_one_id_per_note_and_adds_as_before_if_anki_cannot_say(monkeypatch):
+    calls = []
+
+    def fake(action, **params):
+        calls.append(action)
+        if action == "canAddNotesWithErrorDetail":
+            return [{"canAdd": True}, {"canAdd": False}, {"canAdd": True}]
+        return [7, 9]
+    monkeypatch.setattr(exec_cards, "anki", fake)
+    notes = [{"fields": {"Front": f}} for f in "abc"]
+    assert exec_cards.add_notes(notes) == [7, None, 9]
+
+    def old(action, **params):
+        if action == "canAddNotesWithErrorDetail":
+            raise RuntimeError("AnkiConnect canAddNotesWithErrorDetail: unsupported action")
+        return [1, 2, 3]
+    monkeypatch.setattr(exec_cards, "anki", old)
+    assert exec_cards.add_notes(notes) == [1, 2, 3]

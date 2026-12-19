@@ -131,6 +131,29 @@ def not_due_reason(card_id: int) -> str:
     return ""
 
 
+def add_notes(notes: list[dict]) -> list:
+    """Add notes the way the adders do, one id per note (None for one not added). Anki's `addNotes`
+    refuses the whole batch if any note is a duplicate of one already in Anki anywhere (same note
+    type and first field), so a rerun of an adder failed outright. Each note is asked about first
+    (`canAddNotesWithErrorDetail`); one Anki refuses is skipped with its reason and the rest are added.
+    If Anki can't answer that question, the batch goes in as before."""
+    try:
+        verdicts = anki("canAddNotesWithErrorDetail", notes=notes)
+        ok = [bool(v.get("canAdd")) for v in verdicts]
+        if len(ok) != len(notes):
+            raise ValueError("one verdict per note")
+    except Exception:          # an older AnkiConnect, or a fake: add as before
+        verdicts, ok = None, [True] * len(notes)
+    for note, v, can in zip(notes, verdicts or [{}] * len(notes), ok):
+        if not can:
+            fields = note["fields"]
+            front = decode(fields.get("Front") or next(iter(fields.values()), "")).splitlines()
+            print(f"Skipped, Anki says {v.get('error') or 'it cannot be added'}: {(front or [''])[0][:90]}")
+    keep = [n for n, can in zip(notes, ok) if can]
+    added = iter(anki("addNotes", notes=keep) if keep else [])
+    return [next(added, None) if can else None for can in ok]
+
+
 def decode(field: str) -> str:
     """Anki stores fields as HTML; turn one back into plain source code."""
     s = re.sub(r"<br\s*/?>|</div>|</p>", "\n", field)

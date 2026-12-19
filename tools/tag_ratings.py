@@ -4,7 +4,8 @@ Run: uv run tools/tag_ratings.py arrays/cards*.json [--dry-run]
 
 A card file's `rating` (tools/scale.py) becomes the tag rating::N when the card is
 added. This is for cards added before they were rated, and for a rating that has been
-changed since: each rated draft is matched to its note by its front, the note gets the
+changed since: each rated draft is matched to its note by the front the adder wrote (its
+spec block, then its prose: `dsa_spec.front`), the note gets the
 draft's rating tag, and a different rating tag it had is removed. Drafts with no
 rating, and notes already tagged right, are left alone.
 """
@@ -15,10 +16,16 @@ import argparse
 import json
 import sys
 
+import dsa_spec
 import exec_cards
 import scale
 from cell_cards import CELL_MODEL, CELL_TAG
 from code_checks import encode
+
+
+def _front(d: dict) -> str:
+    """The Front field add_cell_cards wrote for this draft (a spec block shows above the prose)."""
+    return encode(dsa_spec.front(d))
 
 
 def _by_front(notes: list[dict]) -> dict[str, dict]:
@@ -29,7 +36,7 @@ def plan(drafts: list[dict], notes: list[dict]) -> list[tuple[int, str, list[str
     """(note id, tag to add, rating tags to remove) for each note whose rating should change."""
     by_front, out = _by_front(notes), []
     for d in drafts:
-        note = by_front.get(encode(d["front"]))
+        note = by_front.get(_front(d))
         if note is None or d.get("rating") is None:
             continue
         want = scale.tag(d["rating"])
@@ -42,7 +49,7 @@ def plan(drafts: list[dict], notes: list[dict]) -> list[tuple[int, str, list[str
 def unmatched(drafts: list[dict], notes: list[dict]) -> list[str]:
     """Fronts of rated drafts with no note in Anki (never added, or reworded there since)."""
     by_front = _by_front(notes)
-    return [d["front"] for d in drafts if d.get("rating") is not None and encode(d["front"]) not in by_front]
+    return [d["front"] for d in drafts if d.get("rating") is not None and _front(d) not in by_front]
 
 
 def main(argv: list[str]) -> int:

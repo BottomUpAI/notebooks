@@ -43,7 +43,7 @@ def main(argv: list[str]) -> int:
         return 1
     notes = [lean_cards.to_note(d, a.deck) for d in drafts]
     exec_cards.anki("createDeck", deck=a.deck)  # does nothing if it already exists
-    ids = exec_cards.anki("addNotes", notes=notes)
+    ids = exec_cards.add_notes(notes)
     print(f"Added {sum(1 for i in ids if i)} of {len(drafts)} cards to {a.deck}.")
     return 0
 

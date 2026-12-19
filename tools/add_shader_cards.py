@@ -75,7 +75,7 @@ def main(argv: list[str]) -> int:
         if new:
             exec_cards.anki("createDeck", deck=a.deck)  # does nothing if it already exists
             notes = [{"deckName": a.deck, "modelName": shader_cards.MODEL, "fields": _fields(d), "tags": _tags(d)} for d in new]
-            added = sum(1 for i in exec_cards.anki("addNotes", notes=notes) if i)
+            added = sum(1 for i in exec_cards.add_notes(notes) if i)
     except OSError:
         print("Anki isn't reachable — is it open with AnkiConnect? Nothing added.")
         return 1

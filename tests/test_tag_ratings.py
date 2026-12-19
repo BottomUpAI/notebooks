@@ -25,3 +25,15 @@ def test_plan_matches_a_variant_free_card_by_its_own_front_only():
 def test_unmatched_lists_rated_drafts_with_no_note():
     drafts = [{"front": "A", "rating": 3}, {"front": "Gone", "rating": 1}]
     assert tag_ratings.unmatched(drafts, [note(1, "A", [])]) == ["Gone"]
+
+
+def test_a_card_with_a_spec_is_matched_by_the_front_the_adder_wrote():
+    """Dec 18 review: matching on the prose alone found 1 of 269 rated cards, since the adder writes
+    the spec block above the prose (dsa_spec.front)."""
+    import dsa_spec
+    d = {"front": "Count the temperatures above `t`.", "rating": 2,
+         "spec": {"sig": "count_above(temps: list[int], t: int) -> int", "where": ["0 <= len(temps) <= 10"]}}
+    shown = dsa_spec.front(d)
+    assert shown != d["front"]
+    assert tag_ratings.plan([d], [note(7, shown, [])]) == [(7, "rating::2", [])]
+    assert tag_ratings.unmatched([d], [note(7, shown, [])]) == []
