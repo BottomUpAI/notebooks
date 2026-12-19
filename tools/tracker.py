@@ -222,6 +222,15 @@ def collect(root: Path, dsa_anki: Counter | None, nb_anki: Counter | None,
 
 # --- the table ---
 
+def mark_locked(rows: list[Row], locked: set[str]) -> list[Row]:
+    """Say so on an unfinished notebook's row when its series hasn't unlocked it yet (tools/schedule.py):
+    standup doesn't schedule it."""
+    for r in rows:
+        if r.name in locked and not r.complete:
+            r.cards = "locked" + (f"; {r.cards}" if r.cards else "")
+    return rows
+
+
 def render(rows: list[Row], due: dict[str, int] | None, problems: list[str]) -> str:
     shown = [r for r in rows if not r.complete]
     lines = []
@@ -274,6 +283,14 @@ def main() -> int:
     nb_anki = anki_tags("", f"tag:{NB_PREFIX}* OR " + " OR ".join(f"tag:{tag}" for _, tag in elsewhere(ROOT).values()))
     lean_anki = anki_tags(LEAN_PREFIX, f"note:exec-lean-v1 tag:{LEAN_PREFIX}*")
     rows, problems = collect(ROOT, dsa_anki, nb_anki, lean_anki)
+    try:   # which notebooks their series hasn't unlocked (tools/schedule.py)
+        import card_load
+        import schedule
+        from datetime import date
+        found = schedule.plan(ROOT, date.today(), schedule.read_counts(card_load.anki))
+        mark_locked(rows, {nb.name for nbs in found.values() for nb in nbs if nb.status == schedule.LOCKED})
+    except (OSError, RuntimeError):
+        pass
     if None in (dsa_anki, nb_anki, lean_anki):
         problems.append("Anki isn't reachable: card columns show draft files only.")
     print(render(rows, cards_due(), problems))

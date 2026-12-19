@@ -443,3 +443,10 @@ def test_notebook_without_checks_beside_a_checks_file_is_not_listed(tmp_path):
     notebook(folder / "02-notes.ipynb", cell("print('notes')"))
     declared(folder, nn="02", names=("teal", "repaired"))
     assert [r.name for r in tracker.check_rows("NES", folder, False, Counter())] == ["nes/02-b"]
+
+
+def test_a_notebook_its_series_has_not_unlocked_says_locked():
+    rows = [tracker.Row("Shaders", "shaders/03-shaping", 0, 27), tracker.Row("Shaders", "shaders/01-pixel", 18, 18),
+            tracker.Row("NES", "nes/03-scroll", 1, 6, "owed: x")]
+    tracker.mark_locked(rows, {"shaders/03-shaping", "shaders/01-pixel", "nes/03-scroll"})
+    assert [r.cards for r in rows] == ["locked", "", "locked; owed: x"]
