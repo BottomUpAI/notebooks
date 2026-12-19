@@ -202,7 +202,18 @@ def by_notebook(root: Path, day: date, start: str, rows) -> str:
     def name(key):
         path = find(root, key)
         return label(root, path) if path else key
-    return notebook_cards.section(found, read_on, day, counted, notebook_cards.dsa_new_today(start), name)
+    if not found:
+        return ""
+    import schedule
+
+    plan = schedule.plan(root, day, notebook_cards.counts(found))   # the rules, in one place
+    nbs = [nb for series in plan.values() for nb in series]
+    status = {nb.name: schedule.status_text(nb) for nb in nbs}
+    shown = [nb.name for nb in nbs if nb.status in (schedule.NEXT, schedule.REDO, schedule.NO_CARDS)]
+    rows = notebook_cards.with_schedule_rows(found, shown)
+    unlock = "\n".join(f"- {line}" for line in schedule.view(plan))
+    return (notebook_cards.section(rows, read_on, day, counted, notebook_cards.dsa_new_today(start), name, status)
+            + "\n**What unlocks next, by series:**\n\n" + unlock + "\n")
 
 
 def write(path: Path, markdown: str, images: dict[str, bytes] | None = None) -> None:

@@ -141,23 +141,45 @@ def lead(rows: dict[str, Row], progress: dict[str, tuple[int, int]], a_day: int,
             f"{total} DSA cards wait in all{days}. {now}{after}")
 
 
+def with_schedule_rows(rows: dict[str, Row], names: list[str]) -> dict[str, Row]:
+    """The rows, plus an empty one for each notebook the schedule names that has no cards (a finished
+    notebook with none, or the next one in its series), so the table shows its status too."""
+    return {**{n: Row(n) for n in names}, **rows}
+
+
+def counts(rows: dict[str, Row]) -> dict:
+    """The rows as tools/schedule.py counts them: {"arrays/09": Cards(total, shown, settled)}."""
+    import schedule
+    out = {}
+    for key, r in rows.items():
+        if key != OTHER and "/" in key:
+            out[key[:key.index("/") + 3]] = schedule.Cards(r.cards, r.cards - r.new, r.settled)
+    return out
+
+
 def section(rows: dict[str, Row], read_on: date | None, today: date, progress: dict[str, tuple[int, int]],
-            a_day: int, name) -> str:
+            a_day: int, name, status: dict[str, str] | None = None) -> str:
     """The Markdown for the page. `progress` maps a notebook to (exercises done, exercises);
-    `name` turns a notebook key into its title."""
+    `name` turns a notebook key into its title; `status` gives each notebook's status in its series
+    (tools/schedule.py: settling, next in, redo first, locked, no cards). Every count is shown,
+    zeros included (his ask, Dec 18, 2026)."""
+    status = status or {}
     if not rows:
         return ""
     out = ["## Cards by notebook", "", lead(rows, progress, a_day, name), ""]
-    out += ["| Notebook | Exercises | Cards | Not yet shown | Learning | Settled | Due today |",
-            "|---|---|---|---|---|---|---|"]
+    out += ["| Notebook | Exercises | Cards | Not yet shown | Learning | Settled | Due today | Status |",
+            "|---|---|---|---|---|---|---|---|"]
     for key in sorted(rows, key=lambda k: (k == OTHER, not k.startswith("arrays/"), k)):
         r = rows[key]
         done, of = progress.get(key, (None, None))
         ex = f"{done} of {of}" if of else "—"
         label = "Other sources (ARENA preparation, tutorials)" if key == OTHER else name(key)
-        out.append(f"| {label} | {ex} | {r.cards} | {r.new or ''} | {r.learning or ''} | {r.settled or ''} | {r.due or ''} |")
+        out.append(f"| {label} | {ex} | {r.cards} | {r.new} | {r.learning} | {r.settled} | {r.due} | {status.get(key, '')} |")
     out.append("")
-    out.append(f"Learning means shown but not yet at a {SETTLED_DAYS}-day interval; settled means at {SETTLED_DAYS} days or more.")
+    out.append(f"Learning means shown but not yet at a {SETTLED_DAYS}-day interval; settled means at {SETTLED_DAYS} days or more. "
+               "Status is the notebook's place in its series (tools/schedule.py): the next notebook unlocks once every "
+               "card of the ones before it is shown and 80% are settled; a finished notebook whose cards haven't started "
+               "in 21 days is redone first.")
     if read_on and read_on != today:
         out.append(f"Counts are from {read_on:%b} {read_on.day}, the last time Anki was open when this page was built.")
     return "\n".join(out) + "\n"

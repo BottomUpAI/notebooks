@@ -71,3 +71,23 @@ def test_read_falls_back_to_the_kept_counts(tmp_path, monkeypatch):
         raise OSError("closed")
     rows, on = nc.read(date(2026, 12, 16), KEYS, fetch=closed)
     assert on == date(2026, 12, 15) and rows["arrays/09-prefix-suffix"].new == 1
+
+
+def test_every_count_is_shown_with_its_zeros_and_each_notebook_has_a_status():
+    """His ask (Dec 18): "the 0s in the rows of that table, just for clarity", and a status column."""
+    rows = {"arrays/09-prefix-suffix": nc.Row("arrays/09-prefix-suffix", 13, 13),
+            nc.OTHER: nc.Row(nc.OTHER, 5, 0, 5)}
+    status = {"arrays/09-prefix-suffix": "settling (0 of 13 settled)", "arrays/10-triple-reversal": "locked"}
+    text = nc.section(rows, date(2026, 12, 15), date(2026, 12, 15), {"arrays/09-prefix-suffix": (10, 10)}, 8, name, status)
+    lines = [l for l in text.splitlines() if l.startswith("| ")]
+    assert lines[0] == "| Notebook | Exercises | Cards | Not yet shown | Learning | Settled | Due today | Status |"
+    assert "| Arrays 9 | 10 of 10 | 13 | 13 | 0 | 0 | 0 | settling (0 of 13 settled) |" in lines
+    assert "| Other sources (ARENA preparation, tutorials) | — | 5 | 0 | 5 | 0 | 0 |  |" in lines
+    assert not any(l.startswith("| Arrays 10 ") for l in lines)    # a notebook with no row of cards is added by the caller
+
+
+def test_rows_for_notebooks_without_cards_come_from_the_schedule():
+    rows = nc.with_schedule_rows({"arrays/09-prefix-suffix": nc.Row("arrays/09-prefix-suffix", 13, 13)},
+                                 ["arrays/09-prefix-suffix", "atproto/01-handle-to-did"])
+    assert rows["atproto/01-handle-to-did"] == nc.Row("atproto/01-handle-to-did")
+    assert rows["arrays/09-prefix-suffix"].cards == 13
