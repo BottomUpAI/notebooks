@@ -156,7 +156,7 @@ def test_session_walks_the_queue_and_tallies(sent):
     second.answer("right")
     assert s.next() is None and sent == [(1, GOOD), (2, AGAIN)]
     assert s.next() is None and len(sent) == 2
-    assert s.summary() == "Done: 1 good, 1 hard, 0 again."
+    assert s.summary() == "Done: 1 good, 0 hard, 1 again."
 
 
 def test_a_broken_card_is_dropped_and_the_session_goes_on(sent):

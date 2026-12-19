@@ -673,7 +673,7 @@ def test_a_code_card_variant_shown_in_a_cell_is_the_one_checked(code, sent, caps
     assert "ys" in capsys.readouterr().out
     cell_cards.submit_cell("max(ys)")
     out = capsys.readouterr().out
-    assert sent == [(7, 2)] and "Card's version: ys.max()" in out and "The total." in out
+    assert sent == [(7, 1)] and "Card's version: ys.max()" in out and "The total." in out
 
 
 def test_giving_up_a_code_card_holds_it_until_it_is_typed(code, sent, capsys):
