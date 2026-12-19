@@ -375,14 +375,30 @@ def wip_cap(wanted: list, unsettled=None, shown_today=None) -> tuple[list, list[
                 shown = u = None
             if shown is not None:
                 left = wip.left_today(n, shown)
-                if shown:
-                    lines.append(f"{name}: {n} new today, {shown} already shown, {left} left")
-                said = wip.line(name, left, u)
+                final = wip.cap(name, left, u)
+                said = new_line(name, n, shown, final < left and u, final)
                 if said:
                     lines.append(said)
-                n = wip.cap(name, left, u)
+                n = final
         out.append((key, n))
     return out, lines
+
+
+def new_line(name: str, asked: int, shown: int, unsettled, final: int) -> str:
+    """One line per kind about today's new cards (his ask, Dec 18: two lines for one kind read as
+    a contradiction), or "" when nothing cut the number. `unsettled` is given only when the
+    work-in-progress limit is what cut it. For example:
+    DSA: no new to come today (4 of 5 already shown; 35 still settling, limit 15)"""
+    import wip
+    why = []
+    if shown:
+        why.append(f"{min(shown, asked)} of {asked} already shown")
+    if unsettled:
+        why.append(f"{unsettled} still settling, limit {wip.limit(name)}")
+    if not why:
+        return ""
+    head = f"{final} new to come today" if final else "no new to come today"
+    return f"{name}: {head} ({'; '.join(why)})"
 
 
 def kind(key: str) -> Kind:

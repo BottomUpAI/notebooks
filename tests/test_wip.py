@@ -32,7 +32,7 @@ def test_wip_cap_takes_off_todays_cards_then_applies_the_limit():
     shown = {"Tensors": 0, "DSA": 3, "Lean": 0}.__getitem__
     out, lines = drill_core.wip_cap([("code", 3), ("dsa", 8), ("lean", 2), ("ml", 0)], unsettled, shown)
     assert out == [("code", 0), ("dsa", 5), ("lean", 2), ("ml", 0)]
-    assert lines == ["Tensors: 22 unsettled of 15, no new today", "DSA: 8 new today, 3 already shown, 5 left"]
+    assert lines == ["Tensors: no new to come today (22 still settling, limit 15)", "DSA: 5 new to come today (3 of 8 already shown)"]
 
 
 def test_wip_cap_leaves_a_kind_alone_when_anki_cannot_say():

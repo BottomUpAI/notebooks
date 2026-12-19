@@ -937,7 +937,7 @@ def test_start_cuts_new_cards_to_the_wip_limit_and_says_so(monkeypatch, capsys):
     cell_cards.start(new={"dsa": 8, "ml": 5}, kinds=["dsa", "ml"])
     out = capsys.readouterr().out
     assert asked == {"dsa": 0, "ml": 3}
-    assert "DSA: 39 unsettled of 15, no new today" in out and "ML: 12 unsettled of 15, 3 new today instead of 5" in out
+    assert "DSA: no new to come today (39 still settling, limit 15)" in out and "ML: 3 new to come today (12 still settling, limit 15)" in out
 
 
 # A %%submit cell's output replaces what the cell showed before, and that is where the question was
@@ -1107,7 +1107,7 @@ def test_rerunning_start_brings_no_fresh_batch_of_new_cards(monkeypatch, capsys)
     cell_cards.start(new={"dsa": 5})
     out = capsys.readouterr().out
     assert asked == [5, 0, 2]
-    assert "DSA: 5 new today, 5 already shown, 0 left" in out and "DSA: 5 new today, 3 already shown, 2 left" in out
+    assert "DSA: no new to come today (5 of 5 already shown)" in out and "DSA: 2 new to come today (3 of 5 already shown)" in out
 
 
 def test_what_is_left_today_then_meets_the_wip_limit(monkeypatch, capsys):
@@ -1119,7 +1119,7 @@ def test_what_is_left_today_then_meets_the_wip_limit(monkeypatch, capsys):
     cell_cards.start(new={"dsa": 8})
     assert asked == [2]       # 8 - 2 shown = 6 left, and 15 - 13 = 2 of room
     out = capsys.readouterr().out
-    assert "DSA: 8 new today, 2 already shown, 6 left" in out and "DSA: 13 unsettled of 15, 2 new today instead of 6" in out
+    assert "DSA: 2 new to come today (2 of 8 already shown; 13 still settling, limit 15)" in out
 
 
 # A rerun of start() or start_today() settles the session it replaces (engine review, Dec 18).
