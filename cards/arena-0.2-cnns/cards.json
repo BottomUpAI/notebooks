@@ -101,15 +101,15 @@
   "nb": "cnns/01"
  },
  {
-  "front": "`logits: (4, 3)`, `y: (4,)` the correct classes. The fraction of predictions that are right, a float scalar.",
+  "front": "`logits: (4, 3)`, `y: (4,)` the correct classes. The fraction of predictions that are right, as a 0-dim tensor, not a Python float: the form to keep while more tensor arithmetic follows.",
   "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nlogits = t.tensor([[2., 0., 1.], [0., 3., 1.], [1., 0., 4.], [5., 1., 0.]])\ny = t.tensor([0, 1, 1, 0])",
   "answer": "(logits.argmax(-1) == y).float().mean()",
   "alts": [
    "(logits.argmax(1) == y).sum() / len(y)",
    "(logits.argmax(dim=-1) == y).sum() / y.numel()"
   ],
-  "compare": "allclose",
-  "notes": "Validation reports this, not the loss. The comparison gives bools, and `mean()` of bools is an error, hence `.float()`.",
+  "compare": "",
+  "notes": "`.mean()` gives a 0-dim tensor, and that is the answer here; `.item()` would take the number out as a Python float, which is what printing and logging want (cnns/01's `accuracy`). Validation reports this, not the loss. The comparison gives bools, and `mean()` of bools is an error, hence `.float()`.",
   "nb": "cnns/01"
  },
  {

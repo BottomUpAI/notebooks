@@ -93,11 +93,11 @@
     }
   },
   {
-    "front": "Write `accuracy(logits, labels)` for `logits: (batch, classes)` and `labels: (batch,)`: the fraction of rows whose largest logit is at the correct class, as a Python float.",
+    "front": "Write `accuracy(logits, labels)` for `logits: (batch, classes)` and `labels: (batch,)`: the fraction of rows whose largest logit is at the correct class, as a Python float, not a 0-dim tensor: the plain number you print or log.",
     "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nimport einops\nfrom einops import rearrange, reduce, repeat, einsum\ntorch.manual_seed(0)\n",
     "solution": "def accuracy(logits, labels):\n    return (logits.argmax(dim=-1) == labels).float().mean().item()",
     "tests": "logits = torch.tensor([[2.0, 1.0, 0.0], [0.0, 3.0, 1.0], [1.0, 0.0, 5.0], [4.0, 0.0, 1.0]])\na = accuracy(logits, torch.tensor([0, 1, 2, 2]))\nassert isinstance(a, float) and a == 0.75\n\nlogits = torch.tensor([[0.0, 1.0], [1.0, 0.0]])\nassert accuracy(logits, torch.tensor([0, 1])) == 0.0\nassert accuracy(logits, torch.tensor([1, 0])) == 1.0",
-    "notes": "A comparison gives booleans, and booleans have no mean; `.float()` turns them into ones and zeros first. `.item()` takes the number out of the tensor.",
+    "notes": "`.mean()` gives a 0-dim tensor; `.item()` takes its number out as a Python float, the form for printing and logging. Before that, a comparison gives booleans, and booleans have no mean; `.float()` turns them into ones and zeros first.",
     "source": "cnns/01-modules-to-mlp, *Modules to a trained MLP*: preparation for ARENA 0.2 (CNNs and ResNets). Every piece of a small digit classifier, built by hand and then assembled.",
     "ex": "accuracy",
     "tags": [

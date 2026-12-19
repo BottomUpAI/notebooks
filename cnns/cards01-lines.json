@@ -78,5 +78,85 @@
    "topic::torch",
    "topic::indexing"
   ]
+ },
+ {
+  "front": "`m = (guess == small_labels).float().mean()`, section 12's accuracy, 0.75, the mean of a `(4,)` float tensor. The shape of `m`, which says how many axes are left.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nsmall_logits = t.tensor([[2.0, 1.0, 0.1], [0.0, 3.0, 1.0], [1.0, 0.0, 0.5], [0.2, 0.1, 4.0]])\nsmall_labels = t.tensor([0, 1, 2, 2])\nguess = small_logits.argmax(dim=-1)\nm = (guess == small_labels).float().mean()",
+  "answer": "m.shape",
+  "alts": [
+   "()",
+   "t.Size([])",
+   "tuple(m.shape)"
+  ],
+  "compare": "",
+  "notes": "`()`: no axes left. `.mean()` with no `dim` reduces every axis, and what's left is a 0-dim tensor: one number, but still a tensor, with a dtype and a device. Getting a Python number out of it takes `.item()`.",
+  "nb": "cnns/01",
+  "source": "cnns/01-modules-to-mlp, *CNNs 1: modules to a trained MLP*, Bottom-Up Labs notebooks",
+  "tags": [
+   "src::arena::0.2",
+   "topic::torch"
+  ]
+ },
+ {
+  "front": "`small_logits: (4, 3)`, `small_labels: (4,)`. The fraction right as a Python float, not a tensor: the plain number `accuracy` returns, for printing and logging.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nsmall_logits = t.tensor([[2.0, 1.0, 0.1], [0.0, 3.0, 1.0], [1.0, 0.0, 0.5], [0.2, 0.1, 4.0]])\nsmall_labels = t.tensor([0, 1, 2, 2])\n",
+  "answer": "(small_logits.argmax(dim=-1) == small_labels).float().mean().item()",
+  "alts": [
+   "(small_logits.argmax(-1) == small_labels).float().mean().item()",
+   "float((small_logits.argmax(1) == small_labels).float().mean())",
+   "(small_logits.argmax(-1) == small_labels).sum().item() / len(small_labels)"
+  ],
+  "compare": "",
+  "notes": "`.mean()` gives a 0-dim tensor; `.item()` takes its number out as a Python float. Which one to hand back depends on what comes next: printing, logging or appending to a list wants the float; more tensor arithmetic wants the tensor.",
+  "variants": [
+   {
+    "front": "`small_logits: (4, 3)`, `small_labels: (4,)`. The fraction right as a 0-dim tensor, not a Python float: the form to keep while more tensor arithmetic follows.",
+    "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nsmall_logits = t.tensor([[2.0, 1.0, 0.1], [0.0, 3.0, 1.0], [1.0, 0.0, 0.5], [0.2, 0.1, 4.0]])\nsmall_labels = t.tensor([0, 1, 2, 2])\n",
+    "answer": "(small_logits.argmax(dim=-1) == small_labels).float().mean()",
+    "alts": [
+     "(small_logits.argmax(1) == small_labels).sum() / len(small_labels)"
+    ],
+    "compare": ""
+   }
+  ],
+  "nb": "cnns/01",
+  "source": "cnns/01-modules-to-mlp, *CNNs 1: modules to a trained MLP*, Bottom-Up Labs notebooks",
+  "tags": [
+   "src::arena::0.2",
+   "topic::torch"
+  ]
+ },
+ {
+  "front": "`w = (1, 2)`, created with `requires_grad=True`. Section 13's loss, (3·w₀ + 5·w₁)², kept as a 0-dim tensor that carries torch's record, so `loss.backward()` can run on it next.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nw = t.tensor([1.0, 2.0], requires_grad=True)",
+  "answer": "(3 * w[0] + 5 * w[1]) ** 2",
+  "alts": [
+   "(w @ t.tensor([3.0, 5.0])) ** 2",
+   "(w * t.tensor([3.0, 5.0])).sum() ** 2"
+  ],
+  "compare": "",
+  "notes": "169, as a tensor. `backward()` follows the tensor's record back to `w`; `.item()` would give 169.0 as a bare Python float, with no record and no `backward`. That is why `train_step` calls `loss.backward()` first and returns `loss.item()` last.",
+  "nb": "cnns/01",
+  "source": "cnns/01-modules-to-mlp, *CNNs 1: modules to a trained MLP*, Bottom-Up Labs notebooks",
+  "tags": [
+   "src::arena::0.2",
+   "topic::torch"
+  ]
+ },
+ {
+  "front": "`losses`: the Python floats `train_step` returned for one epoch's batches. Their mean as a Python float, the one number per epoch that `fit` appends to `history`.",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nlosses = [2.25, 1.5, 0.75]",
+  "answer": "sum(losses) / len(losses)",
+  "alts": [
+   "sum(losses) / 3"
+  ],
+  "compare": "",
+  "notes": "1.5. The losses are floats already, because `train_step` ended with `.item()`, so plain Python averages them and `history` stays a list of plain numbers to print, round and plot. `t.tensor(losses).mean()` gives the same number as a 0-dim tensor, which is not what `history` holds.",
+  "nb": "cnns/01",
+  "source": "cnns/01-modules-to-mlp, *CNNs 1: modules to a trained MLP*, Bottom-Up Labs notebooks",
+  "tags": [
+   "src::arena::0.2",
+   "topic::torch"
+  ]
  }
 ]
