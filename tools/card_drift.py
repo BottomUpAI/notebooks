@@ -12,7 +12,9 @@ file Dec 17 "and suspended" was never suspended, and came up as new the next day
   (`tools/push_card_edits.py --reconcile` pairs those by `ex::` tag or reference).
 
 The one-line code cards that were added with no notebook and are waiting for one are listed by note
-id in `docs/tensors.md` ("Coverage: every unlinked code card"); they are counted, not listed.
+id in `docs/tensors.md` ("Coverage: every unlinked code card"); one of those that still has no `nb::` tag
+is counted, not listed. (Most ids there have since got a notebook and a card file; once a note has
+an `nb::` tag, being in no file is a stray like any other.)
 
 A note is matched by the Front its adder writes (`push_card_edits.fields`). Lean notes are matched by
 their goal and answer instead, since their front is printed by Lean. Exit 1 when any active note is
@@ -44,6 +46,11 @@ def known_unlinked(doc: Path = paths.REPO / "docs" / "tensors.md") -> set[int]:
     return {int(m) for m in re.findall(r"\b(1\d{12})\b", text[start:end if end > 0 else None])}
 
 
+def unlinked_tags(note: dict) -> list[str]:
+    """The note's `nb::` tags: none on a card still waiting for a notebook."""
+    return [t for t in note.get("tags", []) if t.startswith("nb::")]
+
+
 def card_files(root: Path = paths.REPO) -> list[Path]:
     return sorted(root.glob("*/cards*.json")) + sorted(root.glob("cards/*/*.json"))
 
@@ -70,6 +77,8 @@ def drift(cards: list[tuple[str, dict]], notes: list[dict], suspended=frozenset(
     card_keys = {}
     for path, card in cards:
         for k in keys_of_card(path, card):
+            if k in card_keys and card_keys[k][1] is not card:
+                print(f"Two cards look alike to this check ({card_keys[k][0]} and {path}); the second is not compared.")
             card_keys.setdefault(k, (path, card))
     note_keys = set().union(*(keys_of_note(n) for n in notes)) if notes else set()
     active = [n for n in notes if not set(n.get("cards", [])) <= set(suspended)]
@@ -98,13 +107,14 @@ def main(argv: list[str]) -> int:
         ids = exec_cards.anki("findNotes", query=DECKS)
         notes = exec_cards.anki("notesInfo", notes=ids) if ids else []
         suspended = set(exec_cards.anki("findCards", query=f"{DECKS} is:suspended"))
-    except OSError:
-        print("Anki isn't reachable. Nothing compared.")
+    except (OSError, RuntimeError) as e:
+        print(f"Anki isn't reachable or refused ({e}). Nothing compared.")
         return 2
     orphans, missing = drift(cards, notes, suspended)
     known = known_unlinked()
-    waiting = [n for n in orphans if n["noteId"] in known]
-    orphans = [n for n in orphans if n["noteId"] not in known]
+    excused = {n["noteId"] for n in orphans if n["noteId"] in known and not unlinked_tags(n)}
+    waiting = [n for n in orphans if n["noteId"] in excused]
+    orphans = [n for n in orphans if n["noteId"] not in excused]
     for n in orphans:
         print(f"In Anki, active, in no card file: note {n['noteId']} ({n.get('modelName', '')}): {_label(n)}")
     for path, c in missing:

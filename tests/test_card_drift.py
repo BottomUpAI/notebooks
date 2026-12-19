@@ -41,3 +41,28 @@ def test_the_known_unlinked_cards_are_read_from_their_section_only(tmp_path):
 
 def test_the_real_known_list_is_not_empty():
     assert len(card_drift.known_unlinked()) > 30
+
+
+def test_a_known_unlinked_id_is_excused_only_while_it_has_no_notebook(monkeypatch, capsys):
+    import exec_cards
+    stray = {"noteId": 1793882457659, "cards": [1], "tags": ["exec::python"], "fields": {"Front": {"value": "Old one."}}}
+    linked = {"noteId": 1793882457660, "cards": [2], "tags": ["exec::python", "nb::tensors/01"],
+              "fields": {"Front": {"value": "Dropped from its file."}}}
+    replies = {"findNotes": [1, 2], "notesInfo": [stray, linked], "findCards": []}
+    monkeypatch.setattr(exec_cards, "anki", lambda action, **params: replies[action])
+    monkeypatch.setattr(card_drift, "card_files", lambda: [])
+    monkeypatch.setattr(card_drift, "known_unlinked", lambda: {1793882457659, 1793882457660})
+    assert card_drift.main([]) == 1
+    out = capsys.readouterr().out
+    assert "note 1793882457660" in out and "note 1793882457659" not in out
+    assert "1 unlinked code card(s)" in out
+
+
+def test_an_anki_error_is_a_clean_exit(monkeypatch, capsys):
+    import exec_cards
+
+    def refuse(action, **params):
+        raise RuntimeError("AnkiConnect findNotes: collection is not available")
+    monkeypatch.setattr(exec_cards, "anki", refuse)
+    assert card_drift.main([]) == 2
+    assert "Nothing compared" in capsys.readouterr().out
