@@ -42,6 +42,20 @@ def _say(n, ok, hint, more=""):
     lesson.table_run(__file__, EXERCISES, n, ok)
 
 
+_RAISED = object()
+
+
+def _call(n, f, *args):
+    """His function, run on the check's inputs. If it raises, say so (the error's name and message),
+    log a run that didn't pass with the error's name, and return _RAISED: the check stops there."""
+    try:
+        return f(*args)
+    except Exception as e:
+        print(f"Exercise {n}: not yet. It raised {type(e).__name__}: {e}")
+        lesson.table_run(__file__, EXERCISES, n, False, type(e).__name__)
+        return _RAISED
+
+
 def _moments(session):
     ram = session["ram"]
     n = len(ram)
@@ -116,11 +130,17 @@ def ex2(neuron=...):
     cases = (([4.5, 0.75], [1.0, 1.61], -3.98), ([2.0, 3.0, 4.0], [0.5, -1.0, 2.0], 1.0), ([7.0], [3.0], 0.0))
     for inputs, weights, bias in cases:
         want = bias + sum(x * w for x, w in zip(inputs, weights))
-        got = neuron(list(inputs), list(weights), bias)
+        got = _call(2, neuron, list(inputs), list(weights), bias)
+        if got is _RAISED:
+            return
         if got is None:
             return _say(2, False, "It returns nothing yet.")
         if isinstance(got, (bool, np.bool_)):
             return _say(2, False, "It should return the total, a number. Comparing with zero comes later.")
+        try:
+            got = float(got)
+        except (TypeError, ValueError):
+            return _say(2, False, f"It should return the total, a number; it returns {type(got).__name__}.")
         if not np.isclose(float(got), want):
             if np.isclose(float(got), want - bias):
                 return _say(2, False, "The bias is missing from the total.")
@@ -136,7 +156,9 @@ def ex3(totals=...):
         return
     x = np.array([[2.5, 0.0], [2.75, 0.625], [3.75, 1.1875], [4.5, 0.75], [4.9375, 0.25]])
     w, b = np.array([1.0, 1.61]), -3.98
-    got = totals(x, w, b)
+    got = _call(3, totals, x, w, b)
+    if got is _RAISED:
+        return
     if got is None:
         return _say(3, False, "It returns nothing yet.")
     got = np.asarray(got)

@@ -39,6 +39,20 @@ def _say(n, ok, hint, more=""):
     lesson.table_run(__file__, EXERCISES, n, ok)
 
 
+_RAISED = object()
+
+
+def _call(n, f, *args):
+    """His function, run on the check's inputs. If it raises, say so (the error's name and message),
+    log a run that didn't pass with the error's name, and return _RAISED: the check stops there."""
+    try:
+        return f(*args)
+    except Exception as e:
+        print(f"Exercise {n}: not yet. It raised {type(e).__name__}: {e}")
+        lesson.table_run(__file__, EXERCISES, n, False, type(e).__name__)
+        return _RAISED
+
+
 def _frames_of(session):
     ram = session["ram"]
     play = (ram[:, STATE] == 0x08) & ~died(ram)
@@ -84,7 +98,9 @@ def ex1(neuron=...):
         return
     h = np.array([32, 51, 103, 80, 26, 32])
     for w, b in ((1.0, -32.0), (-1.0, 50.0), (0.0, 1.0), (0.5, -40.0)):
-        out = neuron(h, w, b)
+        out = _call(1, neuron, h, w, b)
+        if out is _RAISED:
+            return
         if not _is_bools(out, h.shape):
             return _say(1, False, "It should return an array of True/False, one per height.")
         if not np.array_equal(out, w * h + b > 0):
@@ -142,7 +158,9 @@ def ex5(neuron2=...):
         return
     x = np.array([[141, -3], [105, 0], [114, 2], [144, 4], [165, 4]])
     for w1, w2, b in ((1.0, 5.0, -152.0), (1.0, 0.0, -140.0), (0.0, 1.0, -1.0), (-1.0, 2.0, 100.0)):
-        out = neuron2(x, w1, w2, b)
+        out = _call(5, neuron2, x, w1, w2, b)
+        if out is _RAISED:
+            return
         total = w1 * x[:, 0] + w2 * x[:, 1] + b
         if isinstance(out, np.ndarray) and out.shape == (5,) and out.dtype != bool and np.allclose(out, total):
             return _say(5, False, "It returns the totals. The neuron's answer is whether each total is above zero.")

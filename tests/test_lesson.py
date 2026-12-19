@@ -244,3 +244,43 @@ def test_lean_checks_log_each_proof_run_never_the_proof(monkeypatch, capsys):
         ("lean/01", "rfl", True, None), ("lean/01", "rw", False, None), ("lean/01", "rw", False, "LeanError"),
         ("lean/01", "two-hypotheses", False, "locked")]
     assert all(set(r) == {"at", "notebook", "exercise", "n", "passed", "error"} for r in runs())
+
+
+def nes_checks(monkeypatch, n):
+    import importlib.util
+    monkeypatch.syspath_prepend(str(ROOT / "nes"))
+    spec = importlib.util.spec_from_file_location(f"nes_checks0{n}", ROOT / "nes" / f"checks0{n}.py")
+    check = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(check)
+    return check
+
+
+def test_nes_checks_say_not_yet_when_his_function_raises_and_log_the_error_name(monkeypatch, capsys):
+    """Reviewer, Dec 19: checks 02 and 03 called his function unguarded, so code that raised stopped the cell."""
+    def boom(*a):
+        raise IndexError("index 2 is out of bounds")
+    c2, c3 = nes_checks(monkeypatch, 2), nes_checks(monkeypatch, 3)
+    c2.ex1(boom)
+    c2.ex5(boom)
+    c3.ex2(boom)
+    c3.ex3(boom)
+    c3.ex2(lambda inputs, weights, bias: "a total")
+    out = capsys.readouterr().out.splitlines()
+    assert out[:4] == ["Exercise 1: not yet. It raised IndexError: index 2 is out of bounds",
+                       "Exercise 5: not yet. It raised IndexError: index 2 is out of bounds",
+                       "Exercise 2: not yet. It raised IndexError: index 2 is out of bounds",
+                       "Exercise 3: not yet. It raised IndexError: index 2 is out of bounds"]
+    assert out[4] == "Exercise 2: not yet. It should return the total, a number; it returns str."
+    assert [(r["notebook"], r["exercise"], r["passed"], r["error"]) for r in runs()] == [
+        ("nes/02", "neuron", False, "IndexError"), ("nes/02", "neuron2", False, "IndexError"),
+        ("nes/03", c3.EXERCISES[2], False, "IndexError"), ("nes/03", c3.EXERCISES[3], False, "IndexError"),
+        ("nes/03", c3.EXERCISES[2], False, None)]
+
+
+def test_nes_checks_still_pass_a_right_answer(monkeypatch, capsys):
+    import numpy as np
+    c2, c3 = nes_checks(monkeypatch, 2), nes_checks(monkeypatch, 3)
+    c2.ex1(lambda h, w, b: w * h + b > 0)
+    c3.ex2(lambda inputs, weights, bias: bias + sum(x * w for x, w in zip(inputs, weights)))
+    c3.ex3(lambda x, w, b: np.asarray(x) @ w + b)
+    assert capsys.readouterr().out.splitlines() == ["Exercise 1: correct.", "Exercise 2: correct.", "Exercise 3: correct."]
