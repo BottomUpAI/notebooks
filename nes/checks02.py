@@ -6,9 +6,14 @@
 Each check works the answer out afresh from the recorded sessions (seeds 1, 2 and 3, loaded from data/).
 A check prints one line and never raises, so "Run All" still gets to the end.
 """
+import sys
 from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import lesson  # noqa: E402  (tools/lesson.py: each checked answer is one line in the private run log)
 
 from mario import AIR, DEPTH, STATE, VSPEED, died, record
 
@@ -31,6 +36,7 @@ def _blank(n, *answers):
 
 def _say(n, ok, hint, more=""):
     print(f"Exercise {n}: correct.{more}" if ok else f"Exercise {n}: not yet. {hint}")
+    lesson.table_run(__file__, EXERCISES, n, ok)
 
 
 def _frames_of(session):

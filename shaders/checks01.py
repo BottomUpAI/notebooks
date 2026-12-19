@@ -6,7 +6,13 @@
 Each check works the answer out afresh, so it doesn't depend on what the notebook has run.
 A check prints one line and never raises, so "Run All" still gets to the end.
 """
+import sys
+from pathlib import Path
+
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import lesson  # noqa: E402  (tools/lesson.py: each checked answer is one line in the private run log)
 
 # A name for each exercise these checks cover, by number. A name never changes once chosen;
 # the notebook goes on calling checks by number.
@@ -44,6 +50,7 @@ def _blank(n, *answers):
 
 def _say(n, ok, hint):
     print(f"Exercise {n}: correct." if ok else f"Exercise {n}: not yet. {hint}")
+    lesson.table_run(__file__, EXERCISES, n, ok)
 
 
 def _same(a, b):

@@ -3,7 +3,8 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
 
 import lesson  # noqa: E402
 
@@ -173,3 +174,73 @@ def test_a_machine_without_the_private_folder_logs_nothing(monkeypatch, tmp_path
     monkeypatch.setattr(lesson, "_runs_log", lambda: tmp_path / "nobody" / "drill" / "check-runs.jsonl")
     lesson.log_run("cnns/01", "relu", True, None)
     assert not (tmp_path / "nobody").exists()
+
+
+# --- families whose checks print their own lines: shaders, NES, Lean (Dec 19) ---
+
+TABLE = {1: "teal", 2: "repaired"}
+
+
+def test_a_table_family_logs_its_run_by_the_name_in_its_table():
+    lesson.table_run("/x/shaders/checks02.py", TABLE, 2, False)
+    lesson.table_run("/x/shaders/checks02.py", TABLE, 1, True)
+    lesson.table_run("/x/shaders/checks02.py", TABLE, 1, False, "ShaderError")
+    assert [(r["notebook"], r["exercise"], r["n"], r["passed"], r["error"]) for r in runs()] == [
+        ("shaders/02", "repaired", 2, False, None), ("shaders/02", "teal", 1, True, None),
+        ("shaders/02", "teal", 1, False, "ShaderError")]
+
+
+def test_a_table_run_outside_a_notebook_or_unnamed_logs_nothing_and_never_raises():
+    lesson.table_run("/x/tests/test_lesson.py", TABLE, 1, True)    # not a checks file
+    lesson.table_run("/x/shaders/checks02.py", TABLE, 9, True)      # no such exercise
+    lesson.table_run(None, None, 1, True)
+    assert runs() == []
+
+
+def test_shader_checks_log_each_answer_never_the_answer(capsys):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("shaders_checks01", ROOT / "shaders" / "checks01.py")
+    check = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(check)
+    check.ex3(0.5, 0.0025)
+    check.ex3((4 + 0.5) / 5, (0 + 0.5) / 200)
+    check.ex3(...)                               # a blank is not a run
+    assert [(r["notebook"], r["exercise"], r["passed"]) for r in runs()] == [
+        ("shaders/01", "u-of-column", False), ("shaders/01", "u-of-column", True)]
+    assert all(set(r) == {"at", "notebook", "exercise", "n", "passed", "error"} for r in runs())
+
+
+def lean_checks(monkeypatch, result, steps=(), failed=""):
+    """lean/checks01 with Lean replaced by a trace that gives `result`."""
+    import importlib.util
+    sys.path.insert(0, str(ROOT / "lean"))
+    import lean_check
+    monkeypatch.setattr(lean_check, "available", lambda: True)
+    monkeypatch.setattr(lean_check, "trace_proof", lambda *a, **k: lean_check.Trace(result, list(steps), failed, "⊢ x"))
+    spec = importlib.util.spec_from_file_location("lean_checks01", ROOT / "lean" / "checks01.py")
+    check = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(check)
+    return check, lean_check
+
+
+def test_lean_checks_log_each_proof_run_never_the_proof(monkeypatch, capsys):
+    import lean_check
+    check, lc = lean_checks(monkeypatch, lean_check.Result(True, ""))
+    check.ex1("rfl")
+    check.ex1(...)                                # a blank is not a run
+    monkeypatch.setattr(lc, "trace_proof", lambda *a, **k: lc.Trace(lc.Result(False, "⊢ a = a", partial=True), [lc.Step("rw [h]", "⊢ a = a")]))
+    check.ex2("rw [h]")
+    monkeypatch.setattr(lc, "trace_proof", lambda *a, **k: lc.Trace(lc.Result(False, "unknown tactic"), [], "foo"))
+    check.ex2("foo")
+    monkeypatch.setattr(lc, "trace_proof", lambda *a, **k: lc.Trace(lc.Result(False, "uses `induction`, not yet unlocked"), []))
+    check.ex3("induction a")
+    monkeypatch.setattr(lc, "trace_proof", lambda *a, **k: lc.Trace(lc.Result(False, "", timed_out=True), []))
+    check.ex3("rfl")                              # not checked, so not a run
+    def boom(*a, **k):
+        raise RuntimeError("no")
+    monkeypatch.setattr(lc, "trace_proof", boom)
+    check.ex4("rfl")
+    assert [(r["notebook"], r["exercise"], r["passed"], r["error"]) for r in runs()] == [
+        ("lean/01", "rfl", True, None), ("lean/01", "rw", False, None), ("lean/01", "rw", False, "LeanError"),
+        ("lean/01", "two-hypotheses", False, "locked"), ("lean/01", "two-is-succ-succ-zero", False, "RuntimeError")]
+    assert all(set(r) == {"at", "notebook", "exercise", "n", "passed", "error"} for r in runs())

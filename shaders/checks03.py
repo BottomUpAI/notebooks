@@ -6,7 +6,13 @@
 Each check runs your WGSL on the GPU, 120 tall and 200 wide, and compares the picture with one worked out in NumPy.
 A check prints one line and never raises, so "Run All" still gets to the end.
 """
+import sys
+from pathlib import Path
+
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import lesson  # noqa: E402  (tools/lesson.py: each checked answer is one line in the private run log)
 
 from gpu import render
 from shaders01 import centered, mix, rgb, step
@@ -36,6 +42,7 @@ def _blank(n, *answers):
 
 def _say(n, ok, hint):
     print(f"Exercise {n}: correct." if ok else f"Exercise {n}: not yet. {hint}")
+    lesson.table_run(__file__, EXERCISES, n, ok)
 
 
 def _picture(n, code, time=0.0):
@@ -50,6 +57,7 @@ def _picture(n, code, time=0.0):
         specific = [line_ for line_ in lines if "error" in line_.lower() and "validation error" not in line_.lower()]
         reason = (specific or lines or ["unknown error"])[0]
         print(f"Exercise {n}: the shader did not run. {reason.strip()}")
+        lesson.table_run(__file__, EXERCISES, n, False, type(error).__name__)
         return None
 
 

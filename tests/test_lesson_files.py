@@ -206,3 +206,24 @@ def test_the_network_checks_answer_from_the_recording(tmp_path):
     assert out[3].startswith('Exercise 6: not yet. resolveHttp("atproto.com") gave "<!DOCTYPE html>')
     assert "characters)" in out[3]                       # a 404 page is shown cut short
     assert out[4] == "function resolveDns fetch"         # the real ones are back after each check
+
+
+TABLE_FILES = sorted([*(ROOT / "shaders").glob("checks??.py"), *NES.glob("checks??.py")])
+
+
+@pytest.mark.parametrize("path", TABLE_FILES, ids=lambda p: f"{p.parent.name}/{p.name}")
+def test_table_families_log_every_line_they_print(path):
+    """A shader or NES check that prints its own verdict logs the run beside it (lesson.table_run)."""
+    text = path.read_text()
+    say = text[text.index("def _say("):].split("\ndef ", 1)[0]
+    assert "lesson.table_run(__file__, EXERCISES, n, ok)" in say, path
+    assert text.count('print(f"Exercise {n}: correct') == 1, path   # every verdict goes through _say
+
+
+def test_table_checks_import_from_their_own_folder():
+    """As a notebook does: from the subject folder, with tools/ not on the path."""
+    folder = ROOT / "shaders"
+    env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+    code = "import checks01 as check; import lesson; check.ex3(..., ...)"
+    done = subprocess.run([sys.executable, "-c", code], cwd=folder, env=env, capture_output=True, text=True)
+    assert done.returncode == 0 and "put your answer" in done.stdout, done.stderr[-600:]

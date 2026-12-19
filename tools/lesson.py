@@ -26,7 +26,8 @@ exported functions that print the same lines:
     export async function ex1(normalize) { ... }
 
 `exercise` is the one place that knows how a Python check reports: one printed line, never an
-exception. Each answer it checks is also one line in the private run log (drill/check-runs.jsonl
+exception. A table family prints its own line and calls `table_run` beside it. Each answer
+checked is also one line in the private run log (drill/check-runs.jsonl
 under $BOOT_CAMP_HOME, tools/paths.py): when, the notebook, the exercise, passed or not, and the
 exception's name if his code raised. Never the answer or the hint. `exercises(path)` lists a file's (number, name) pairs from its source, without
 importing it. Standard library only, so any notebook environment can import this file.
@@ -68,9 +69,21 @@ def _log_run(fn, n: int, name: str, passed: bool, error: str | None) -> None:
         log_run(notebook, name, passed, error, n)
 
 
+def table_run(checks: str | Path | None, table: dict | None, n: int, passed: bool, error: str | None = None) -> None:
+    """The run log for a family whose checks print their own lines (shaders, NES, Lean): `checks` is
+    the checks file (its `__file__`), `table` its EXERCISES. An exercise the table doesn't name, or
+    a file that isn't a notebook's checks, logs nothing. Never raises."""
+    try:
+        notebook = notebook_of(Path(checks))
+        if notebook is not None and n in table:
+            log_run(notebook, table[n], passed, error, n)
+    except Exception:
+        pass
+
+
 def log_run(notebook: str, exercise: str, passed: bool, error: str | None, n: int | None = None) -> None:
-    """One line per checked answer, from the families that check through here: the decorator above
-    and DSA's %%try (tools/teach.py). The shader, NES and Lean checks print their own lines and log no runs yet.
+    """One line per checked answer, from every family: the decorator above, DSA's %%try
+    (tools/teach.py), and through `table_run` the shader, NES and Lean checks.
     `error` is the exception's name when his code raised, "value" when it ran and gave the wrong
     thing (where the family can tell), else None. Anything that goes wrong here is dropped: the
     check has already printed."""

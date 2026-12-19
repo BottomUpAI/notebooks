@@ -6,7 +6,8 @@
     %%play (a : ℕ) : a + 0 = a      # any statement: run the lines under it and show the goals
 
 Everything is run by tools/lean_check.py, the checker the Lean cards use, against lean/NNG.lean.
-A check prints and never raises, so "Run All" still gets to the end. Nothing is written anywhere.
+A check prints and never raises, so "Run All" still gets to the end. Each proof checked is one
+line in the private run log (tools/lesson.py): passed or not, never the proof.
 """
 from __future__ import annotations
 
@@ -16,7 +17,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import lean_check  # noqa: E402  (tools/lean_check.py: the one way Lean is run here)
+import lesson  # noqa: E402  (tools/lesson.py: each checked proof is one line in the private run log)
 
+TIMED_OUT = "timed-out"   # _report's word for a proof Lean didn't finish checking: not a run
 NO_LEAN = "Lean isn't installed here, so this can't be checked. It comes from elan: https://github.com/leanprover/elan"
 
 
@@ -103,30 +106,36 @@ def _steps(trace: lean_check.Trace) -> str:
     return "\n".join(f"  {line:<{wide}}   {goal}" for line, goal in shown)
 
 
-def _report(trace: lean_check.Trace) -> tuple[str, str]:
-    """(verdict, the rest) for a proof that was run."""
+def _report(trace: lean_check.Trace) -> tuple[str, str, str | None]:
+    """(verdict, the rest, the run log's error) for a proof that was run. The error is None for a
+    pass or for goals left, "locked" for a tactic not yet unlocked, "LeanError" where Lean stopped
+    at a line, and TIMED_OUT when nothing was checked."""
     r, steps = trace.result, _steps(trace)
     if r.ok:
-        return "correct.", steps
+        return "correct.", steps, None
     if r.timed_out:
-        return "Lean took too long, so this wasn't checked. Run the cell again.", ""
+        return "Lean took too long, so this wasn't checked. Run the cell again.", "", TIMED_OUT
     if r.partial:
         n = r.message.count("⊢")
         left = "1 goal is left" if n == 1 else f"{n} goals are left"
-        return f"not yet. Every line ran, and {left}.", f"{steps}\n\nGoals now:\n{_indented(r.message)}"
+        return f"not yet. Every line ran, and {left}.", f"{steps}\n\nGoals now:\n{_indented(r.message)}", None
     if not trace.failed and not trace.steps:   # refused before Lean ran: a tactic the game hasn't given him yet
-        return f"not yet. {r.message}", ""
+        return f"not yet. {r.message}", "", "locked"
     before = trace.steps[-1].goals if trace.steps else trace.start
     parts = [steps] if steps else []
     parts.append(f"Lean says:\n{_indented(r.message)}")
     if before and "⊢" not in r.message:   # Lean's message for a failed rewrite already shows the goal
         parts.append(f"Goals before that line:\n{_indented(before)}")
     where = f"Lean stopped at `{' '.join(trace.failed.split())}`." if trace.failed else "Lean stopped."
-    return f"not yet. {where}", "\n\n".join(parts)
+    return f"not yet. {where}", "\n\n".join(parts), "LeanError"
 
 
 def check(n: int, level: Level, proof=...) -> None:
-    """Exercise n: run his proof of the level and print how it went, with the goal after each line."""
+    """Exercise n: run his proof of the level and print how it went, with the goal after each line.
+
+    Called from a checks file's exN, whose EXERCISES and file name say which exercise this is in
+    the private run log (tools/lesson.py): passed or not and the error's name, never the proof."""
+    caller = sys._getframe(1).f_globals
     try:
         if not lean_check.available():
             print(f"Exercise {n}: {NO_LEAN}")
@@ -135,10 +144,12 @@ def check(n: int, level: Level, proof=...) -> None:
             goal = lean_check.goal_text(level.context, level.goal, level.after, level.world)
             print(f"Exercise {n}: type your proof under the %%prove line, one tactic to a line.\n\nGoal:\n{_indented(goal)}")
             return
-        verdict, rest = _report(lean_check.trace_proof(level.context, level.goal, proof, level.after, level.forbid, level.world))
+        verdict, rest, error = _report(lean_check.trace_proof(level.context, level.goal, proof, level.after, level.forbid, level.world))
     except Exception as e:  # the notebook must keep running whatever he typed
-        verdict, rest = f"not yet. The check itself failed ({type(e).__name__}: {' '.join(str(e).split())[:160]}).", ""
+        verdict, rest, error = f"not yet. The check itself failed ({type(e).__name__}: {' '.join(str(e).split())[:160]}).", "", type(e).__name__
     print(f"Exercise {n}: {verdict}" + (f"\n\n{rest}" if rest else ""))
+    if error != TIMED_OUT:
+        lesson.table_run(caller.get("__file__"), caller.get("EXERCISES"), n, error is None and verdict == "correct.", error)
 
 
 def split_statement(text: str) -> tuple[str, str]:
@@ -165,7 +176,7 @@ def play(text: str, proof: str, after: str) -> None:
             print(f"Goal:\n{_indented(lean_check.goal_text(context, goal, after))}")
             return
         trace = lean_check.trace_proof(context, goal, proof, after)
-        verdict, rest = _report(trace)
+        verdict, rest, _ = _report(trace)
     except Exception as e:
         print(f"That didn't run ({type(e).__name__}: {' '.join(str(e).split())[:160]}).")
         return

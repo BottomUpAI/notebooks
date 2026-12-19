@@ -6,9 +6,14 @@
 Each check works the answer out afresh on its own console, so it doesn't depend on what the notebook has run.
 A check prints one line and never raises, so "Run All" still gets to the end.
 """
+import sys
 from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import lesson  # noqa: E402  (tools/lesson.py: each checked answer is one line in the private run log)
 
 import greenstone as gs
 
@@ -43,6 +48,7 @@ def _blank(n, *answers):
 
 def _say(n, ok, hint):
     print(f"Exercise {n}: correct." if ok else f"Exercise {n}: not yet. {hint}")
+    lesson.table_run(__file__, EXERCISES, n, ok)
 
 
 def _same(a, b):
