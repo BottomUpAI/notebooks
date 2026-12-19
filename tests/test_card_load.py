@@ -241,31 +241,12 @@ def test_waiting_by_notebook_counts_unseen_of_total_in_order():
     assert cl.waiting_by_notebook({1: "dsa/arrays/09-rotate"}, seen={1}) == ""
 
 
-def test_late_names_finished_notebooks_whose_cards_have_waited_past_the_limit():
-    source = {1: "dsa/arrays/09-rotate", 2: "dsa/arrays/09-rotate", 3: "dsa/arrays/13-maxima", 4: "dsa/arrays/14-new", 5: "dsa/arrays/03-old"}
-    done = {"arrays/09-rotate": date(2026, 11, 5), "arrays/13-maxima": date(2026, 11, 10),
-            "arrays/14-new": date(2026, 11, 12), "arrays/03-old": date(2026, 11, 1)}
-    line = cl.late(source, {2, 5}, done, TODAY)                     # TODAY is Nov 18; the limit is 7 days
-    assert line == ("LATE: cards still not shown more than 7 days after their notebook was finished: "
-                    "arrays 09 (13 days, 1 waiting) · arrays 13 (8 days, 1 waiting)")
 
 
-def test_late_is_silent_when_nothing_is_late_or_a_date_is_missing():
-    assert cl.late({1: "dsa/arrays/14-new", 2: "dsa/arrays/20-undated"}, set(), {"arrays/14-new": date(2026, 11, 12)}, TODAY) == ""
 
 
-def test_completed_dates_are_read_from_the_index_files(tmp_path):
-    (tmp_path / "arrays").mkdir()
-    (tmp_path / "arrays" / "index.yaml").write_text(
-        "notebooks:\n  09-rotate:\n    status: complete\n    completed: 2026-11-05\n  10-next:\n    status: in-progress\n    started: 2026-11-06\n")
-    assert cl.completed_dates(tmp_path) == {"arrays/09-rotate": date(2026, 11, 5)}
 
 
-def test_late_reads_every_kind_of_source():
-    source = {1: "cnns/01-modules-to-mlp, *Modules to a trained MLP*: preparation", 2: "shaders/00-one-pixel-at-a-time"}
-    done = {"cnns/01-modules-to-mlp": date(2026, 11, 5), "shaders/00-one-pixel-at-a-time": date(2026, 11, 6)}
-    assert cl.late(source, set(), done, TODAY) == ("LATE: cards still not shown more than 7 days after their notebook was finished: "
-                                                   "cnns 01 (13 days, 1 waiting) · shaders 00 (12 days, 1 waiting)")
 
 
 def test_math_reviews_are_read_as_the_math_kind():
@@ -281,13 +262,6 @@ def test_waiting_by_notebook_splits_off_the_notebooks_whose_cards_are_held():
         "DSA cards not yet seen, by notebook: held until the notebook is finished: 10 2 of 2 · 11 1 of 1")
 
 
-def test_late_skips_a_notebook_that_is_unfinished_now():
-    """Reset for a second pass (or given new rungs): its cards are held on purpose, so not late."""
-    source = {1: "dsa/arrays/09-rotate", 2: "dsa/arrays/10-triple"}
-    done = {"arrays/09-rotate": date(2026, 11, 5), "arrays/10-triple": date(2026, 11, 5)}
-    line = cl.late(source, set(), done, TODAY, is_finished=lambda key: key == "arrays/09")
-    assert line == "LATE: cards still not shown more than 7 days after their notebook was finished: arrays 09 (13 days, 1 waiting)"
-    assert cl.late(source, set(), done, TODAY, is_finished=lambda key: False) == ""
 
 
 def test_render_shows_unsettled_of_the_limit_and_suggests_within_it():
@@ -318,3 +292,23 @@ def test_waiting_goes_by_the_cards_state_so_a_reset_card_waits_again():
     first = {"DSA": {1: date(2026, 11, 12), 2: date(2026, 11, 12)}}
     assert cl.flow(made, first, TODAY)["DSA"][1] == 1
     assert cl.flow(made, first, TODAY, new_now={2, 3})["DSA"][1] == 2   # card 2 was reset to new
+
+
+def test_the_unlock_view_replaced_the_late_alarm(tmp_path):
+    """Rule 5 (tools/schedule.py): one line per series, read from the nb:: tags in Anki."""
+    import json
+    for nn in ("01", "02"):
+        (tmp_path / "shaders").mkdir(exist_ok=True)
+        (tmp_path / "shaders" / f"{nn}-x.ipynb").write_text(json.dumps({"cells": [
+            {"cell_type": "markdown", "source": [f"# Shaders {int(nn)}: x"]},
+            {"cell_type": "code", "source": ["check.ex1(f)"],
+             "outputs": [{"output_type": "stream", "text": ["Exercise 1: correct." if nn == "01" else "no"]}]}]}))
+    (tmp_path / "shaders" / "index.yaml").write_text("title: Shaders\nnotebooks:\n  01-x:\n    completed: 2026-11-15\n")
+
+    def anki(action, **params):
+        return {"findNotes": [1], "notesInfo": [{"noteId": 1, "tags": ["nb::shaders/01"], "cards": [7, 8]}],
+                "cardsInfo": [{"cardId": 7, "queue": 2, "type": 2, "interval": 9}, {"cardId": 8, "queue": 2, "type": 2, "interval": 2}]}[action]
+    assert cl.unlock_view(tmp_path, TODAY, anki) == [
+        "Notebooks, by series (the next one unlocks when the ones before it settle):",
+        "  Shaders 2 unlocks when Shaders 1 settles (1 of 2 settled)."]
+    assert not hasattr(cl, "late")

@@ -417,41 +417,12 @@ def waiting_by_notebook(source: dict[int, str], seen, held=lambda nn: False) -> 
     return line
 
 
-LAG_DAYS = 7     # a finished notebook's cards should all have been shown by now (the alarm he asked for, Dec 6)
-
-
-def completed_dates(root) -> dict[str, object]:
-    """{"arrays/09-prefix-suffix": the day it was finished}, from each subject's index.yaml."""
-    out = {}
-    for index in sorted(Path(root).glob("*/index.yaml")):
-        name = None
-        for line in index.read_text().splitlines():
-            m = re.match(r"  (\S+):\s*$", line)
-            if m:
-                name = m.group(1)
-            m = re.match(r"    completed:\s*(\d{4}-\d\d-\d\d)", line)
-            if m and name:
-                out[f"{index.parent.name}/{name}"] = date.fromisoformat(m.group(1))
-    return out
-
-
-def late(source: dict[int, str], seen, completed: dict, today, limit: int = LAG_DAYS,
-         is_finished=lambda key: True) -> str:
-    """The alarm line: finished notebooks with cards still not shown `limit` days on. "" when none.
-    Every kind: `source` maps a card to its Source field (tools/notebook_cards.py reads it).
-    A notebook that isn't finished as it stands now (reset for a second pass, or given new rungs;
-    `is_finished` takes "arrays/10") is skipped: the drill holds its cards on purpose (tools/card_hold.py)."""
-    import notebook_cards
-    waiting: dict[str, int] = {}
-    for card, src in source.items():
-        nb = notebook_cards.notebook_of(src or "", set(completed))
-        if card not in seen and nb in completed and (today - completed[nb]).days > limit \
-                and is_finished(nb[:nb.index("/") + 3]):
-            waiting[nb] = waiting.get(nb, 0) + 1
-    if not waiting:
-        return ""
-    parts = [f"{nb.split('/')[0]} {nb.split('/')[1][:2]} ({(today - completed[nb]).days} days, {n} waiting)" for nb, n in sorted(waiting.items())]
-    return f"LATE: cards still not shown more than {limit} days after their notebook was finished: " + " · ".join(parts)
+def unlock_view(root, today, anki_=None) -> list[str]:
+    """What unlocks the next notebook in each series (tools/schedule.py, rule 5; it replaced the LATE
+    alarm on Dec 18, 2026)."""
+    import schedule
+    found = schedule.plan(Path(root), today, schedule.read_counts(anki_ or anki))
+    return ["Notebooks, by series (the next one unlocks when the ones before it settle):"] + [f"  {line}" for line in schedule.view(found)]
 
 
 # --- AnkiConnect ---
@@ -527,17 +498,17 @@ def main(argv=None) -> int:
         shown = set(sources) - new_now
         import card_hold
         import cell_cards
-        done = functools.cache(card_hold.finished)
+        done = functools.cache(card_hold.released)
         by_nb = waiting_by_notebook({c: s for c, s in sources.items() if c in dsa_ids}, shown,
                                     held=lambda nn: not done(f"arrays/{nn}"))
-        alarm = late(sources, shown, completed_dates(Path(__file__).resolve().parent.parent), today,
-                     is_finished=done)   # every kind (Dec 15)
+        unlock = unlock_view(Path(__file__).resolve().parent.parent, today)
         groups, _ = cell_cards.released_by_notebook()
         released = f"DSA new cards the drill can show now: {sum(len(cs) for _, cs in groups)}"
     except (OSError, RuntimeError, KeyError):      # the report above stands without this part
         return 0
     if extra:
-        print("\n" + "\n".join(extra + ([by_nb] if by_nb else []) + [released] + ([alarm] if alarm else [])))
+        print("\n" + "\n".join(extra + ([by_nb] if by_nb else []) + [released]))
+    print("\n" + "\n".join(unlock))
     return 0
 
 
