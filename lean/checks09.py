@@ -47,67 +47,67 @@ LEVELS = {
 
 def ex1(proof=...):
     """mul_le_mul_right: a * t ≤ b * t."""
-    game.check(1, LEVELS[1], proof)
+    game.check(1, LEVELS[1], proof, __file__, EXERCISES)
 
 
 def ex2(proof=...):
     """mul_left_ne_zero: b ≠ 0."""
-    game.check(2, LEVELS[2], proof)
+    game.check(2, LEVELS[2], proof, __file__, EXERCISES)
 
 
 def ex3(proof=...):
     """b = 37."""
-    game.check(3, LEVELS[3], proof)
+    game.check(3, LEVELS[3], proof, __file__, EXERCISES)
 
 
 def ex4(proof=...):
     """eq_succ_of_ne_zero: ∃ n, a = succ n."""
-    game.check(4, LEVELS[4], proof)
+    game.check(4, LEVELS[4], proof, __file__, EXERCISES)
 
 
 def ex5(proof=...):
     """one_le_of_ne_zero: 1 ≤ a."""
-    game.check(5, LEVELS[5], proof)
+    game.check(5, LEVELS[5], proof, __file__, EXERCISES)
 
 
 def ex6(proof=...):
     """le_mul_right: a ≤ a * b."""
-    game.check(6, LEVELS[6], proof)
+    game.check(6, LEVELS[6], proof, __file__, EXERCISES)
 
 
 def ex7(proof=...):
     """x * y ≠ 0."""
-    game.check(7, LEVELS[7], proof)
+    game.check(7, LEVELS[7], proof, __file__, EXERCISES)
 
 
 def ex8(proof=...):
     """mul_right_eq_one: x = 1."""
-    game.check(8, LEVELS[8], proof)
+    game.check(8, LEVELS[8], proof, __file__, EXERCISES)
 
 
 def ex9(proof=...):
     """mul_ne_zero: a * b ≠ 0."""
-    game.check(9, LEVELS[9], proof)
+    game.check(9, LEVELS[9], proof, __file__, EXERCISES)
 
 
 def ex10(proof=...):
     """mul_eq_zero: a = 0 ∨ b = 0."""
-    game.check(10, LEVELS[10], proof)
+    game.check(10, LEVELS[10], proof, __file__, EXERCISES)
 
 
 def ex11(proof=...):
     """0 = c."""
-    game.check(11, LEVELS[11], proof)
+    game.check(11, LEVELS[11], proof, __file__, EXERCISES)
 
 
 def ex12(proof=...):
     """mul_left_cancel: b = c."""
-    game.check(12, LEVELS[12], proof)
+    game.check(12, LEVELS[12], proof, __file__, EXERCISES)
 
 
 def ex13(proof=...):
     """mul_right_eq_self: b = 1."""
-    game.check(13, LEVELS[13], proof)
+    game.check(13, LEVELS[13], proof, __file__, EXERCISES)
 
 
 # %%prove N and %%play; a %%play with no --after may use what the world starts with.

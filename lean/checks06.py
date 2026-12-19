@@ -43,47 +43,47 @@ LEVELS = {
 
 def ex1(proof=...):
     """add_left_comm: a + (b + c) = b + (a + c)."""
-    game.check(1, LEVELS[1], proof)
+    game.check(1, LEVELS[1], proof, __file__, EXERCISES)
 
 
 def ex2(proof=...):
     """a + b + (c + d) = a + c + d + b."""
-    game.check(2, LEVELS[2], proof)
+    game.check(2, LEVELS[2], proof, __file__, EXERCISES)
 
 
 def ex3(proof=...):
     """(d + f) + (h + (a + c)) + (g + e + b) = a + b + c + d + e + f + g + h."""
-    game.check(3, LEVELS[3], proof)
+    game.check(3, LEVELS[3], proof, __file__, EXERCISES)
 
 
 def ex4(proof=...):
     """(d + f) + (h + (a + c)) + (g + e + b) = a + b + c + d + e + f + g + h."""
-    game.check(4, LEVELS[4], proof)
+    game.check(4, LEVELS[4], proof, __file__, EXERCISES)
 
 
 def ex5(proof=...):
     """a = b."""
-    game.check(5, LEVELS[5], proof)
+    game.check(5, LEVELS[5], proof, __file__, EXERCISES)
 
 
 def ex6(proof=...):
     """succ_ne_zero: succ a ≠ 0."""
-    game.check(6, LEVELS[6], proof)
+    game.check(6, LEVELS[6], proof, __file__, EXERCISES)
 
 
 def ex7(proof=...):
     """succ_ne_succ: succ m ≠ succ n."""
-    game.check(7, LEVELS[7], proof)
+    game.check(7, LEVELS[7], proof, __file__, EXERCISES)
 
 
 def ex8(proof=...):
     """(20 : ℕ) + 20 = 40."""
-    game.check(8, LEVELS[8], proof)
+    game.check(8, LEVELS[8], proof, __file__, EXERCISES)
 
 
 def ex9(proof=...):
     """(2 : ℕ) + 2 ≠ 5."""
-    game.check(9, LEVELS[9], proof)
+    game.check(9, LEVELS[9], proof, __file__, EXERCISES)
 
 
 # %%prove N and %%play; a %%play with no --after may use what the world starts with.

@@ -39,47 +39,47 @@ LEVELS = {
 
 def ex1(proof=...):
     """mul_one: m * 1 = m."""
-    game.check(1, LEVELS[1], proof)
+    game.check(1, LEVELS[1], proof, __file__, EXERCISES)
 
 
 def ex2(proof=...):
     """zero_mul: 0 * m = 0."""
-    game.check(2, LEVELS[2], proof)
+    game.check(2, LEVELS[2], proof, __file__, EXERCISES)
 
 
 def ex3(proof=...):
     """succ_mul: succ a * b = a * b + b."""
-    game.check(3, LEVELS[3], proof)
+    game.check(3, LEVELS[3], proof, __file__, EXERCISES)
 
 
 def ex4(proof=...):
     """mul_comm: a * b = b * a."""
-    game.check(4, LEVELS[4], proof)
+    game.check(4, LEVELS[4], proof, __file__, EXERCISES)
 
 
 def ex5(proof=...):
     """one_mul: 1 * m = m."""
-    game.check(5, LEVELS[5], proof)
+    game.check(5, LEVELS[5], proof, __file__, EXERCISES)
 
 
 def ex6(proof=...):
     """two_mul: 2 * m = m + m."""
-    game.check(6, LEVELS[6], proof)
+    game.check(6, LEVELS[6], proof, __file__, EXERCISES)
 
 
 def ex7(proof=...):
     """mul_add: a * (b + c) = a * b + a * c."""
-    game.check(7, LEVELS[7], proof)
+    game.check(7, LEVELS[7], proof, __file__, EXERCISES)
 
 
 def ex8(proof=...):
     """add_mul: (a + b) * c = a * c + b * c."""
-    game.check(8, LEVELS[8], proof)
+    game.check(8, LEVELS[8], proof, __file__, EXERCISES)
 
 
 def ex9(proof=...):
     """mul_assoc: a * b * c = a * (b * c)."""
-    game.check(9, LEVELS[9], proof)
+    game.check(9, LEVELS[9], proof, __file__, EXERCISES)
 
 
 # %%prove N and %%play; a %%play with no --after may use what the world starts with.

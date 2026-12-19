@@ -38,37 +38,37 @@ LEVELS = {
 
 def ex1(proof=...):
     """add_right_cancel: a + n = b + n → a = b."""
-    game.check(1, LEVELS[1], proof)
+    game.check(1, LEVELS[1], proof, __file__, EXERCISES)
 
 
 def ex2(proof=...):
     """add_left_cancel: n + a = n + b → a = b."""
-    game.check(2, LEVELS[2], proof)
+    game.check(2, LEVELS[2], proof, __file__, EXERCISES)
 
 
 def ex3(proof=...):
     """add_left_eq_self: x + y = y → x = 0."""
-    game.check(3, LEVELS[3], proof)
+    game.check(3, LEVELS[3], proof, __file__, EXERCISES)
 
 
 def ex4(proof=...):
     """add_right_eq_self: x + y = x → y = 0."""
-    game.check(4, LEVELS[4], proof)
+    game.check(4, LEVELS[4], proof, __file__, EXERCISES)
 
 
 def ex5(proof=...):
     """a = b."""
-    game.check(5, LEVELS[5], proof)
+    game.check(5, LEVELS[5], proof, __file__, EXERCISES)
 
 
 def ex6(proof=...):
     """add_right_eq_zero: a + b = 0 → a = 0."""
-    game.check(6, LEVELS[6], proof)
+    game.check(6, LEVELS[6], proof, __file__, EXERCISES)
 
 
 def ex7(proof=...):
     """add_left_eq_zero: a + b = 0 → b = 0."""
-    game.check(7, LEVELS[7], proof)
+    game.check(7, LEVELS[7], proof, __file__, EXERCISES)
 
 
 # %%prove N and %%play; a %%play with no --after may use what the world starts with.

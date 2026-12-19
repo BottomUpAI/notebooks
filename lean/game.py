@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import lean_check  # noqa: E402  (tools/lean_check.py: the one way Lean is run here)
 import lesson  # noqa: E402  (tools/lesson.py: each checked proof is one line in the private run log)
 
-TIMED_OUT = "timed-out"   # _report's word for a proof Lean didn't finish checking: not a run
+NOT_CHECKED = "not-checked"   # Lean timed out, or the check itself failed: not a run of his
 NO_LEAN = "Lean isn't installed here, so this can't be checked. It comes from elan: https://github.com/leanprover/elan"
 
 
@@ -109,12 +109,12 @@ def _steps(trace: lean_check.Trace) -> str:
 def _report(trace: lean_check.Trace) -> tuple[str, str, str | None]:
     """(verdict, the rest, the run log's error) for a proof that was run. The error is None for a
     pass or for goals left, "locked" for a tactic not yet unlocked, "LeanError" where Lean stopped
-    at a line, and TIMED_OUT when nothing was checked."""
+    at a line, and NOT_CHECKED when nothing was checked."""
     r, steps = trace.result, _steps(trace)
     if r.ok:
         return "correct.", steps, None
     if r.timed_out:
-        return "Lean took too long, so this wasn't checked. Run the cell again.", "", TIMED_OUT
+        return "Lean took too long, so this wasn't checked. Run the cell again.", "", NOT_CHECKED
     if r.partial:
         n = r.message.count("⊢")
         left = "1 goal is left" if n == 1 else f"{n} goals are left"
@@ -130,12 +130,12 @@ def _report(trace: lean_check.Trace) -> tuple[str, str, str | None]:
     return f"not yet. {where}", "\n\n".join(parts), "LeanError"
 
 
-def check(n: int, level: Level, proof=...) -> None:
+def check(n: int, level: Level, proof=..., checks: str | None = None, table: dict | None = None) -> None:
     """Exercise n: run his proof of the level and print how it went, with the goal after each line.
 
-    Called from a checks file's exN, whose EXERCISES and file name say which exercise this is in
-    the private run log (tools/lesson.py): passed or not and the error's name, never the proof."""
-    caller = sys._getframe(1).f_globals
+    `checks` and `table` are the calling checks file's `__file__` and EXERCISES: with them the run
+    is one line in the private run log (tools/lesson.py), passed or not and the error's name, never
+    the proof. A timeout or a failure of the check itself is not his run and is not logged."""
     try:
         if not lean_check.available():
             print(f"Exercise {n}: {NO_LEAN}")
@@ -146,10 +146,10 @@ def check(n: int, level: Level, proof=...) -> None:
             return
         verdict, rest, error = _report(lean_check.trace_proof(level.context, level.goal, proof, level.after, level.forbid, level.world))
     except Exception as e:  # the notebook must keep running whatever he typed
-        verdict, rest, error = f"not yet. The check itself failed ({type(e).__name__}: {' '.join(str(e).split())[:160]}).", "", type(e).__name__
+        verdict, rest, error = f"not yet. The check itself failed ({type(e).__name__}: {' '.join(str(e).split())[:160]}).", "", NOT_CHECKED
     print(f"Exercise {n}: {verdict}" + (f"\n\n{rest}" if rest else ""))
-    if error != TIMED_OUT:
-        lesson.table_run(caller.get("__file__"), caller.get("EXERCISES"), n, error is None and verdict == "correct.", error)
+    if error != NOT_CHECKED:
+        lesson.table_run(checks, table, n, verdict == "correct.", error)
 
 
 def split_statement(text: str) -> tuple[str, str]:

@@ -42,47 +42,47 @@ LEVELS = {
 
 def ex1(proof=...):
     """zero_pow_zero: (0 : ℕ) ^ 0 = 1."""
-    game.check(1, LEVELS[1], proof)
+    game.check(1, LEVELS[1], proof, __file__, EXERCISES)
 
 
 def ex2(proof=...):
     """zero_pow_succ: (0 : ℕ) ^ succ m = 0."""
-    game.check(2, LEVELS[2], proof)
+    game.check(2, LEVELS[2], proof, __file__, EXERCISES)
 
 
 def ex3(proof=...):
     """pow_one: a ^ 1 = a."""
-    game.check(3, LEVELS[3], proof)
+    game.check(3, LEVELS[3], proof, __file__, EXERCISES)
 
 
 def ex4(proof=...):
     """one_pow: (1 : ℕ) ^ m = 1."""
-    game.check(4, LEVELS[4], proof)
+    game.check(4, LEVELS[4], proof, __file__, EXERCISES)
 
 
 def ex5(proof=...):
     """pow_two: a ^ 2 = a * a."""
-    game.check(5, LEVELS[5], proof)
+    game.check(5, LEVELS[5], proof, __file__, EXERCISES)
 
 
 def ex6(proof=...):
     """pow_add: a ^ (m + n) = a ^ m * a ^ n."""
-    game.check(6, LEVELS[6], proof)
+    game.check(6, LEVELS[6], proof, __file__, EXERCISES)
 
 
 def ex7(proof=...):
     """mul_pow: (a * b) ^ n = a ^ n * b ^ n."""
-    game.check(7, LEVELS[7], proof)
+    game.check(7, LEVELS[7], proof, __file__, EXERCISES)
 
 
 def ex8(proof=...):
     """pow_pow: (a ^ m) ^ n = a ^ (m * n)."""
-    game.check(8, LEVELS[8], proof)
+    game.check(8, LEVELS[8], proof, __file__, EXERCISES)
 
 
 def ex9(proof=...):
     """add_sq: (a + b) ^ 2 = a ^ 2 + b ^ 2 + 2 * a * b."""
-    game.check(9, LEVELS[9], proof)
+    game.check(9, LEVELS[9], proof, __file__, EXERCISES)
 
 
 # %%prove N and %%play; a %%play with no --after may use what the world starts with.

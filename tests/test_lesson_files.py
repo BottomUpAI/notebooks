@@ -220,10 +220,10 @@ def test_table_families_log_every_line_they_print(path):
     assert text.count('print(f"Exercise {n}: correct') == 1, path   # every verdict goes through _say
 
 
-def test_table_checks_import_from_their_own_folder():
+def test_table_checks_import_from_their_own_folder(tmp_path):
     """As a notebook does: from the subject folder, with tools/ not on the path."""
     folder = ROOT / "shaders"
-    env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+    env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"} | {"BOOT_CAMP_HOME": str(tmp_path)}
     code = "import checks01 as check; import lesson; check.ex3(..., ...)"
     done = subprocess.run([sys.executable, "-c", code], cwd=folder, env=env, capture_output=True, text=True)
     assert done.returncode == 0 and "put your answer" in done.stdout, done.stderr[-600:]

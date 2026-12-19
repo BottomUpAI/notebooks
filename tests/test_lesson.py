@@ -213,7 +213,7 @@ def test_shader_checks_log_each_answer_never_the_answer(capsys):
 def lean_checks(monkeypatch, result, steps=(), failed=""):
     """lean/checks01 with Lean replaced by a trace that gives `result`."""
     import importlib.util
-    sys.path.insert(0, str(ROOT / "lean"))
+    monkeypatch.syspath_prepend(str(ROOT / "lean"))
     import lean_check
     monkeypatch.setattr(lean_check, "available", lambda: True)
     monkeypatch.setattr(lean_check, "trace_proof", lambda *a, **k: lean_check.Trace(result, list(steps), failed, "⊢ x"))
@@ -239,8 +239,8 @@ def test_lean_checks_log_each_proof_run_never_the_proof(monkeypatch, capsys):
     def boom(*a, **k):
         raise RuntimeError("no")
     monkeypatch.setattr(lc, "trace_proof", boom)
-    check.ex4("rfl")
+    check.ex4("rfl")                              # the check itself failed: not his run either
     assert [(r["notebook"], r["exercise"], r["passed"], r["error"]) for r in runs()] == [
         ("lean/01", "rfl", True, None), ("lean/01", "rw", False, None), ("lean/01", "rw", False, "LeanError"),
-        ("lean/01", "two-hypotheses", False, "locked"), ("lean/01", "two-is-succ-succ-zero", False, "RuntimeError")]
+        ("lean/01", "two-hypotheses", False, "locked")]
     assert all(set(r) == {"at", "notebook", "exercise", "n", "passed", "error"} for r in runs())

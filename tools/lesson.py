@@ -84,8 +84,9 @@ def table_run(checks: str | Path | None, table: dict | None, n: int, passed: boo
 def log_run(notebook: str, exercise: str, passed: bool, error: str | None, n: int | None = None) -> None:
     """One line per checked answer, from every family: the decorator above, DSA's %%try
     (tools/teach.py), and through `table_run` the shader, NES and Lean checks.
-    `error` is the exception's name when his code raised, "value" when it ran and gave the wrong
-    thing (where the family can tell), else None. Anything that goes wrong here is dropped: the
+    `error` is the exception's name when his code raised (a shader that didn't compile included),
+    "value" when it ran and gave the wrong thing (where the family can tell), for a Lean proof
+    "LeanError" where Lean stopped at a line and "locked" for a tactic not yet unlocked, else None. Anything that goes wrong here is dropped: the
     check has already printed."""
     try:
         row = {"at": datetime.now().astimezone().isoformat(timespec="seconds"), "notebook": notebook,

@@ -290,7 +290,8 @@ class Review:
         if self.pending is not None or self.left:
             return False
         self.left = True
-        card_times.skipped(self.card, self.kind.log_name, outcome=outcome, submits=self.submits, **self.facts)
+        if not self.dry_run:      # a dry run records nothing, as it sends no grade
+            card_times.skipped(self.card, self.kind.log_name, outcome=outcome, submits=self.submits, **self.facts)
         return True
 
     def send(self, quiet: bool = False) -> bool:

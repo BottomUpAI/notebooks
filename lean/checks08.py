@@ -47,72 +47,72 @@ LEVELS = {
 
 def ex1(proof=...):
     """x ≤ x + 3."""
-    game.check(1, LEVELS[1], proof)
+    game.check(1, LEVELS[1], proof, __file__, EXERCISES)
 
 
 def ex2(proof=...):
     """le_refl: x ≤ x."""
-    game.check(2, LEVELS[2], proof)
+    game.check(2, LEVELS[2], proof, __file__, EXERCISES)
 
 
 def ex3(proof=...):
     """zero_le: 0 ≤ x."""
-    game.check(3, LEVELS[3], proof)
+    game.check(3, LEVELS[3], proof, __file__, EXERCISES)
 
 
 def ex4(proof=...):
     """le_succ_self: x ≤ succ x."""
-    game.check(4, LEVELS[4], proof)
+    game.check(4, LEVELS[4], proof, __file__, EXERCISES)
 
 
 def ex5(proof=...):
     """x ≤ succ y."""
-    game.check(5, LEVELS[5], proof)
+    game.check(5, LEVELS[5], proof, __file__, EXERCISES)
 
 
 def ex6(proof=...):
     """le_trans: x ≤ z."""
-    game.check(6, LEVELS[6], proof)
+    game.check(6, LEVELS[6], proof, __file__, EXERCISES)
 
 
 def ex7(proof=...):
     """le_zero: x = 0."""
-    game.check(7, LEVELS[7], proof)
+    game.check(7, LEVELS[7], proof, __file__, EXERCISES)
 
 
 def ex8(proof=...):
     """le_antisymm: x = y."""
-    game.check(8, LEVELS[8], proof)
+    game.check(8, LEVELS[8], proof, __file__, EXERCISES)
 
 
 def ex9(proof=...):
     """x = 1 ∨ x = 2."""
-    game.check(9, LEVELS[9], proof)
+    game.check(9, LEVELS[9], proof, __file__, EXERCISES)
 
 
 def ex10(proof=...):
     """y = 42 ∨ x = 37."""
-    game.check(10, LEVELS[10], proof)
+    game.check(10, LEVELS[10], proof, __file__, EXERCISES)
 
 
 def ex11(proof=...):
     """le_total: x ≤ y ∨ y ≤ x."""
-    game.check(11, LEVELS[11], proof)
+    game.check(11, LEVELS[11], proof, __file__, EXERCISES)
 
 
 def ex12(proof=...):
     """le_of_succ_le_succ: x ≤ y."""
-    game.check(12, LEVELS[12], proof)
+    game.check(12, LEVELS[12], proof, __file__, EXERCISES)
 
 
 def ex13(proof=...):
     """le_one: x = 0 ∨ x = 1."""
-    game.check(13, LEVELS[13], proof)
+    game.check(13, LEVELS[13], proof, __file__, EXERCISES)
 
 
 def ex14(proof=...):
     """le_two: x = 0 ∨ x = 1 ∨ x = 2."""
-    game.check(14, LEVELS[14], proof)
+    game.check(14, LEVELS[14], proof, __file__, EXERCISES)
 
 
 # %%prove N and %%play; a %%play with no --after may use what the world starts with.

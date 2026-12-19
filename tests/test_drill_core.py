@@ -389,3 +389,9 @@ def test_the_drill_row_says_which_accepted_answer_matched(sent):
     other.answer("right")
     other.send()
     assert [(row["card"], row["matched"]) for row in rows()] == [(1, "alt-1"), (2, None)]
+
+
+def test_a_dry_run_logs_no_skip_and_no_abandon(sent):
+    s = Session([(Checked(), Card(1)), (Checked(), Card(2))], dry_run=True)
+    assert s.next().skip() and s.next().abandon()
+    assert card_times.read(card_times.SKIPS) == []
