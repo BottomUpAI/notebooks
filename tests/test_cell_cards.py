@@ -1227,7 +1227,7 @@ def _deck_with_exercises(sources, exercise, reviews, suspended=()):
     base = _deck_of_new(sources)
 
     def anki(action, **params):
-        if action == "findCards" and "notebook-exercise" in params["query"]:
+        if action == "findCards" and params["query"].endswith(" -tag:src::notebook::*"):   # unquoted: Anki reads "-tag:..." as no match
             key = re.search(r'tag:nb::([\w/]+)', params["query"]).group(1)
             return [c for c in reviews if f"nb::{key}" in _tags(c) and c not in suspended]
         if action == "notesInfo":
@@ -1287,3 +1287,22 @@ def test_the_waiting_line_names_both_kinds_of_wait(monkeypatch):
     monkeypatch.setattr(card_hold, "released", lambda key: key == "arrays/09")
     assert cell_cards.waiting_line() == ("No new DSA cards can come yet. Waiting for their notebook to be finished: arrays 10 (1); "
                                          "Drafted cards waiting for each exercise card of their notebook to pass once: arrays 09 (1)")
+
+
+def test_drafted_cards_of_a_notebook_with_no_exercise_cards_in_play_come_at_once(monkeypatch, all_finished):
+    sources = {11: "dsa/arrays/09-prefix"}
+    fake = _deck_with_exercises(sources, exercise=set(), reviews={50: []}, suspended={50})
+    monkeypatch.setattr(exec_cards, "anki", fake)
+    assert [c.card_id for c in cell_cards.due_cell_cards(new=9)] == [11]
+    assert fake.asked == []                     # no exercise cards: no reviews to ask for
+
+
+def test_reviews_keyed_by_number_count_too(monkeypatch, all_finished):
+    sources = {11: "dsa/arrays/09-prefix"}
+    fake = _deck_with_exercises(sources, exercise=set(), reviews={50: [3]})
+
+    def anki(action, **params):
+        reply = fake(action, **params)
+        return {int(k): v for k, v in reply.items()} if action == "getReviewsOfCards" else reply
+    monkeypatch.setattr(exec_cards, "anki", anki)
+    assert [c.card_id for c in cell_cards.due_cell_cards(new=9)] == [11]

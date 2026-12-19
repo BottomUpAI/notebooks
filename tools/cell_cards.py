@@ -138,7 +138,7 @@ def exercises_first(groups: list, deck: str = CELL_DECK) -> tuple[list, Counter]
         def passed(key):
             ex = exec_cards.anki("findCards", query=f'"deck:{deck}" note:{CELL_MODEL} tag:{CELL_TAG} '
                                                     f'"tag:{card_hold.PREFIX}{key}" -is:suspended '
-                                                    f'(tag:ex::* OR tag:src::notebook-exercise)')
+                                                    f'-tag:{card_hold.DRAFTED_SOURCE}*')
             if not ex:
                 return True
             reviews = exec_cards.anki("getReviewsOfCards", cards=ex)

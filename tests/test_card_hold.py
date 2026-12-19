@@ -129,10 +129,11 @@ def test_released_means_finished_and_not_stale(tmp_path):
     assert card_hold.released("x/01", roots=(tmp_path,), cards_of=started, today=today) is True
 
 
-def test_a_card_is_an_exercise_card_by_its_ex_tag_or_the_dsa_source_tag():
+def test_a_card_is_drafted_by_its_source_tag_and_an_exercise_card_otherwise():
     assert card_hold.is_exercise(["nb::cnns/01", "ex::relu"])
     assert card_hold.is_exercise(["nb::arrays/09", "src::notebook-exercise"])
     assert not card_hold.is_exercise(["nb::arrays/09", "src::notebook::arrays-09"])
+    assert not card_hold.is_exercise(["nb::arrays/09", "src::notebook::arrays-09", "ex::prefix"])   # names what it builds on
 
 
 def test_exercise_cards_come_first_and_drafted_cards_wait_for_them_to_pass():
@@ -148,7 +149,7 @@ def test_exercise_cards_come_first_and_drafted_cards_wait_for_them_to_pass():
 
 
 def test_a_notebook_whose_every_card_waits_drops_out_of_the_order():
-    tags = {1: ["nb::a/09"], 2: ["nb::a/09"]}
+    tags = {1: ["nb::a/09", "src::notebook::a-09"], 2: ["nb::a/09", "src::notebook::a-09"]}
     out, held = card_hold.exercises_first([("a/09", [1, 2])], tags.__getitem__, lambda key: False)
     assert out == [] and held == Counter({card_hold.DRAFTED + "a/09": 2})
 

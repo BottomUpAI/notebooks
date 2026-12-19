@@ -29,10 +29,15 @@ NO_NOTEBOOK = "no notebook"
 DRAFTED = "drafted::"          # a held count's key: drafted cards waiting on this notebook's exercise cards
 
 
+DRAFTED_SOURCE = "src::notebook::"   # a card drafted from a notebook (docs/decks.md); its exercise cards carry src::notebook-exercise
+
+
 def is_exercise(tags) -> bool:
-    """Whether a card is one of its notebook's exercise cards (an `ex::` tag, or the DSA exercise
-    cards' `src::notebook-exercise`), rather than a card drafted from the notebook."""
-    return any(t.startswith("ex::") for t in tags) or "src::notebook-exercise" in tags
+    """Whether a card is one of its notebook's exercise cards rather than one drafted from it. Drafted
+    cards carry `src::notebook::<subject>-<NN>`; the rest (the DSA exercise cards' `src::notebook-exercise`,
+    the ML cards) are exercise cards. An `ex::` tag says nothing here: drafted cards may name the
+    exercise they build on with it (tools/card_links.py)."""
+    return not any(t.startswith(DRAFTED_SOURCE) for t in tags)
 
 
 def exercises_first(groups, tags_of, exercises_passed) -> tuple[list, Counter]:
