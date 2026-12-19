@@ -295,3 +295,24 @@ def test_a_problem_already_in_the_log_is_not_logged_again_by_a_new_kernel(whole_
     teach.use(whole_mod)                                  # a restart, then Run All
     teach.try_cell("double", RIGHT_DOUBLE, "alone")
     assert len(_lines(attempts)) == 1
+
+
+def test_each_try_of_a_dsa_exercise_is_a_line_in_the_check_run_log(fixture_mod, monkeypatch, capsys):
+    import json
+    import lesson
+    teach.use(fixture_mod)
+    monkeypatch.setattr(teach, "MODULE", "arrays.ex09_prefix_suffix")
+    teach.try_cell("double", "def double(xs):\n    return xs")
+    teach.try_cell("double", "def double(xs):\n    return xs[")
+    teach.try_cell("double", "def double(xs):\n    return [2*x for x in xs]")
+    runs = [json.loads(line) for line in lesson._runs_log().read_text().splitlines()]
+    assert [(r["notebook"], r["exercise"], r["passed"], r["error"]) for r in runs] == [
+        ("arrays/09", "double", False, "value"), ("arrays/09", "double", False, "SyntaxError"),
+        ("arrays/09", "double", True, None)]
+
+
+def test_a_module_outside_a_subject_logs_no_runs(fixture_mod, capsys):
+    import lesson
+    teach.use(fixture_mod)
+    teach.try_cell("double", "def double(xs):\n    return xs")
+    assert not lesson._runs_log().exists()

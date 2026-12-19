@@ -129,3 +129,47 @@ def test_file_that_does_not_parse_is_named(tmp_path):
     with pytest.raises(ValueError) as e:
         lesson.exercises(checks(tmp_path, '@exercise(1, "a")\ndef ex1(:\n'))
     assert str(e.value) == "checks01.py: doesn't parse (line 2)"
+
+
+# --- the run log (Dec 19: the learning record) ---
+
+def runs():
+    import json
+    path = lesson._runs_log()
+    return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+
+
+def test_each_checked_answer_is_one_line_in_the_private_run_log(monkeypatch, capsys):
+    monkeypatch.setattr(lesson, "notebook_of", lambda path: "cnns/01")
+    ex3(lambda x: x)
+    ex3(lambda x: 2 * x)
+    ex3(lambda x: 1 / 0)
+    ex3()                                      # a blank is not a run
+    assert [(r["exercise"], r["n"], r["passed"], r["error"]) for r in runs()] == [
+        ("double", 3, False, None), ("double", 3, True, None), ("double", 3, False, "ZeroDivisionError")]
+    assert all(r["at"] and r["notebook"] == "cnns/01" and "hint" not in r for r in runs())
+
+
+def test_a_check_outside_a_notebook_logs_nothing(capsys):
+    ex3(lambda x: 2 * x)
+    assert runs() == []
+
+
+def test_a_run_names_its_notebook_from_the_checks_file_beside_it():
+    assert lesson.notebook_of(Path("cnns/checks01.py")) == "cnns/01"
+    assert lesson.notebook_of(Path("/x/nes/02-sprites/checks02.py")) == "nes/02"
+    assert lesson.notebook_of(Path("/x/tests/test_lesson.py")) is None
+
+
+def test_a_run_log_that_cannot_be_written_never_stops_a_check(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(lesson, "notebook_of", lambda path: "cnns/01")
+    (tmp_path / "file").write_text("")
+    monkeypatch.setattr(lesson, "_runs_log", lambda: tmp_path / "file" / "runs.jsonl")
+    ex3(lambda x: 2 * x)
+    assert capsys.readouterr().out == "Exercise 3: correct.\n"
+
+
+def test_a_machine_without_the_private_folder_logs_nothing(monkeypatch, tmp_path):
+    monkeypatch.setattr(lesson, "_runs_log", lambda: tmp_path / "nobody" / "drill" / "check-runs.jsonl")
+    lesson.log_run("cnns/01", "relu", True, None)
+    assert not (tmp_path / "nobody").exists()

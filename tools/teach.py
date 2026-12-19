@@ -22,11 +22,14 @@ from __future__ import annotations
 import importlib
 import importlib.util
 import json
+import re
 import sys
 from datetime import datetime
 from pathlib import Path
 from dataclasses import dataclass
 
+import card_times
+import lesson
 import paths
 import scale
 from code_checks import check, mark
@@ -100,6 +103,16 @@ def _log_attempt(ex_id: str, ex: Exercise, how: str) -> None:
         print(f"(Couldn't note how that went: {e})")
 
 
+_DSA_MODULE = re.compile(r"([a-z0-9][a-z0-9-]*)\.ex(\d{2})_\w+")
+
+
+def _log_run(ex_id: str, fail: str) -> None:
+    """The try, in the check-run log every lesson family shares (tools/lesson.py)."""
+    m = _DSA_MODULE.fullmatch(MODULE)
+    if m:
+        lesson.log_run(f"{m.group(1)}/{m.group(2)}", ex_id, not fail, card_times.label(fail) if fail else None)
+
+
 def _load(module: str):
     importlib.invalidate_caches()
     if module in sys.modules:
@@ -159,6 +172,7 @@ def try_cell(ex_id: str, code: str, how: str = "") -> bool:
         return False
     prior = "\n\n".join(PASSED[r] for r in chain)
     fail = check(ex.setup, f"{prior}\n\n{code}" if prior else code, ex.tests, ex.timeout)
+    _log_run(ex_id, fail)
     if fail:
         print(f"{mark(False, ex_id)}\n{fail}")
         return False

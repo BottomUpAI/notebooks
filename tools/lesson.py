@@ -26,7 +26,9 @@ exported functions that print the same lines:
     export async function ex1(normalize) { ... }
 
 `exercise` is the one place that knows how a Python check reports: one printed line, never an
-exception. `exercises(path)` lists a file's (number, name) pairs from its source, without
+exception. Each answer it checks is also one line in the private run log (drill/check-runs.jsonl
+under $BOOT_CAMP_HOME, tools/paths.py): when, the notebook, the exercise, passed or not, and the
+exception's name if his code raised. Never the answer or the hint. `exercises(path)` lists a file's (number, name) pairs from its source, without
 importing it. Standard library only, so any notebook environment can import this file.
 """
 
@@ -34,11 +36,54 @@ from __future__ import annotations
 
 import ast
 import functools
+import json
 import re
+from datetime import datetime
 from pathlib import Path
 
 NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 _EX = re.compile(r"ex(\d+)")
+_CHECKS = re.compile(r"checks(\d{2})\.py")
+_NUMBERED = re.compile(r"\d{2}-")
+
+
+def _runs_log() -> Path:
+    import paths     # beside this file in tools/; looked up when a run is logged
+    return paths.check_runs_log()
+
+
+def notebook_of(checks: Path) -> str | None:
+    """The notebook a checks file belongs to, as cards tag it ("cnns/01"); None for any other file."""
+    m = _CHECKS.fullmatch(checks.name)
+    if not m:
+        return None
+    folder = checks.parent
+    subject = folder.parent.name if _NUMBERED.match(folder.name) else folder.name
+    return f"{subject}/{m.group(1)}"
+
+
+def _log_run(fn, n: int, name: str, passed: bool, error: str | None) -> None:
+    notebook = notebook_of(Path(fn.__code__.co_filename))
+    if notebook is not None:
+        log_run(notebook, name, passed, error, n)
+
+
+def log_run(notebook: str, exercise: str, passed: bool, error: str | None, n: int | None = None) -> None:
+    """One line per checked answer, for every family that checks (the decorator here, DSA's %%try).
+    `error` is the exception's name when his code raised, "value" when it ran and gave the wrong
+    thing (where the family can tell), else None. Anything that goes wrong here is dropped: the
+    check has already printed."""
+    try:
+        row = {"at": datetime.now().isoformat(timespec="seconds"), "notebook": notebook,
+               "exercise": exercise, "n": n, "passed": passed, "error": error}
+        path = _runs_log()
+        if not path.parent.parent.exists():      # not Nathan's machine: this is a public repository
+            return
+        path.parent.mkdir(exist_ok=True)
+        with path.open("a") as f:
+            f.write(json.dumps(row) + "\n")
+    except Exception:
+        pass
 
 
 def _raised(e: Exception) -> str:
@@ -57,11 +102,13 @@ def exercise(n: int, name: str, raised=None):
             if not given or any(a is ... or a is None for a in given):
                 print(f"Exercise {n}: put your answer in place of the ...")
                 return
+            error = None
             try:
                 hint = fn(*answers, **named)
             except Exception as e:  # his code may raise anything; the notebook must keep running
-                hint = (raised or _raised)(e)
+                hint, error = (raised or _raised)(e), type(e).__name__
             print(f"Exercise {n}: correct." if hint is None else f"Exercise {n}: not yet. {hint}")
+            _log_run(fn, n, name, hint is None, error)
         check.exercise = (n, name)
         return check
     return wrap

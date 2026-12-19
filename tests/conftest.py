@@ -23,6 +23,8 @@ def _card_times_to_tmp(tmp_path, monkeypatch):
     import ask
     monkeypatch.setattr(ask, "_log", lambda: tmp_path / "notebook-questions.jsonl")   # nor the private log of questions
     ask._EARLIER.clear()
+    import lesson
+    monkeypatch.setattr(lesson, "_runs_log", lambda: tmp_path / "check-runs.jsonl")   # nor the private log of check runs
     card_times._shown.clear()
     card_times._misses.clear()
     card_times._facts.clear()
