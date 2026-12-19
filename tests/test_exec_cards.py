@@ -692,3 +692,18 @@ def test_present_says_which_variant_it_chose():
     import random
     seen = {ec.CodeKind().present(c, random.Random(s)).variant for s in range(20)}
     assert seen == {0, 1}
+
+
+def skip_lines():
+    import card_times
+    return card_times.read(card_times.SKIPS)
+
+
+def test_quitting_with_a_card_up_logs_it_as_abandoned(monkeypatch):
+    assert run_drill(monkeypatch, ["q"]) == []
+    assert [(l["card"], l["outcome"], l["front_end"]) for l in skip_lines()] == [(42, "abandoned", "terminal")]
+
+
+def test_quitting_once_the_grade_is_decided_abandons_nothing(monkeypatch):
+    run_drill(monkeypatch, ["?", "q"])
+    assert skip_lines() == []

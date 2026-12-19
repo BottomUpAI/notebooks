@@ -659,6 +659,7 @@ def input_round(kind: Kind, cards: list, dry_run: bool, tally: dict, *, read=Non
         while True:
             typed = read_answer(kind, shown, read)
             if typed is None:
+                review.abandon()     # quit with no grade: one line in the skip log, "abandoned"
                 return True
             if typed == "s":
                 review.skip()

@@ -42,6 +42,7 @@ until you move on, so you can still lower it after seeing the reference.
 
 from __future__ import annotations
 
+import atexit
 import json
 import random
 import re
@@ -393,15 +394,19 @@ class Session:
         if r.send():
             self._sent(r)
         elif r.pending is None:
+            r.abandon()
             print("  (left due)")
 
     def close(self) -> None:
         """Send what this session still owes Anki before another replaces it: the held grade of the
-        card passed last, and the decided grade of the card in front of him (an Again after a give-up)."""
+        card passed last, and the decided grade of the card in front of him (an Again after a give-up).
+        A card in front of him with no grade is logged as abandoned (drill_core.Review.abandon)."""
         self._settle()
         r = self.review
         if r is not None and r.send():
             self._sent(r)
+        elif r is not None:
+            r.abandon()     # no grade: one line in the skip log, "abandoned"
 
     def _reference(self, open_: bool = True) -> None:
         """The card's answer and note. In Jupyter it sits under a disclosure triangle, open after a
@@ -620,6 +625,17 @@ class Session:
 
 
 SESSION = Session([])
+
+
+def _kernel_closing() -> None:
+    """The kernel is shutting down: a card still up with no grade is logged as abandoned."""
+    r = SESSION.review
+    if r is not None:
+        r.abandon()
+
+
+if exec_cards.in_jupyter():     # in the drill notebook only; tests and scripts close nothing here
+    atexit.register(_kernel_closing)
 
 COMMENT = re.compile(r"^\s*(#|--|//)")    # Python, Lean, Rust and WGSL comment lines
 

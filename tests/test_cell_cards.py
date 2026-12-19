@@ -6,6 +6,7 @@ from collections import Counter
 import pytest
 
 import card_hold
+import card_times
 import cell_cards
 import exec_cards
 import wip
@@ -1187,3 +1188,34 @@ def test_present_says_which_variant_it_chose():
     c.variants = [{"front": "Add them up.", "setup": SETUP, "tests": TESTS}]
     seen = {getattr(cell_cards.dsa_kind().present(c, random.Random(s)), "variant", 0) for s in range(20)}
     assert seen == {0, 1}
+
+
+# ---------- Leaving a card mid-way (Dec 19): one line in the skip log, nothing asked of him ----------
+
+def skip_lines():
+    return card_times.read(card_times.SKIPS)
+
+
+def test_finishing_with_a_card_up_logs_it_as_abandoned(two, sent):
+    two.submit(WRONG)
+    two.finish()
+    assert [(l["card"], l["outcome"], l["submits"]) for l in skip_lines()] == [(42, "abandoned", 1)] and sent == []
+
+
+def test_a_session_replaced_with_a_card_up_logs_it_as_abandoned(session, sent):
+    session.close()
+    assert [(l["card"], l["outcome"]) for l in skip_lines()] == [(42, "abandoned")]
+
+
+def test_a_card_given_up_or_passed_is_not_abandoned(two, sent):
+    two.submit(RIGHT)            # 42 passed and held; 43 is up
+    two.give_up()                # 43 graded Again
+    two.finish()
+    assert skip_lines() == [] and sorted(sent) == [(42, 3), (43, 1)]
+
+
+def test_a_kernel_closing_with_a_card_up_logs_it_as_abandoned(session, monkeypatch):
+    monkeypatch.setattr(cell_cards, "SESSION", session)
+    cell_cards._kernel_closing()
+    cell_cards._kernel_closing()
+    assert [(l["card"], l["outcome"]) for l in skip_lines()] == [(42, "abandoned")]

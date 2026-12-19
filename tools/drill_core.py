@@ -213,6 +213,7 @@ class Review:
         self.last = ""
         self.submits = 0
         self.ended = ""           # "gave-up" or "explained" when one of those decided the grade
+        self.left = False         # skipped or abandoned: its line is in the skip log
         self.facts = {"variant": variant_shown(card, self.shown), "host": HOST, "wip_limit": _wip_limit(kind)}
         card_times.shown(card.card_id)
 
@@ -271,10 +272,19 @@ class Review:
         return True
 
     def skip(self) -> bool:
-        """Leave the card due and log nothing. Refused once a grade is decided."""
-        if self.pending is not None:
+        """Leave the card due, with a line in the skip log and no grade. Refused once a grade is decided."""
+        return self._leave("skipped")
+
+    def abandon(self) -> bool:
+        """The drill ended with this card up and no grade decided: the skip log's line says
+        "abandoned". Called by the front ends as they close, never by him. False if there was nothing to log."""
+        return self._leave("abandoned")
+
+    def _leave(self, outcome: str) -> bool:
+        if self.pending is not None or self.left:
             return False
-        card_times.skipped(self.card, self.kind.log_name, submits=self.submits, **self.facts)
+        self.left = True
+        card_times.skipped(self.card, self.kind.log_name, outcome=outcome, submits=self.submits, **self.facts)
         return True
 
     def send(self, quiet: bool = False) -> bool:

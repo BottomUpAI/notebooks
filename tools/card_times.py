@@ -17,7 +17,9 @@ the session, the card's place in the queue, the front end and host, the variant 
 answers were submitted, the outcome (passed, missed, gave-up or explained), `interrupted` when a
 send cut off by Stop turned out to have reached Anki, and the kind's work-in-progress limit. A
 skipped card is graded nothing, so it gets a line of its own in drill/skips.jsonl (`skipped`),
-without the code typed, its time with the UTC offset. Nothing new is asked of him.
+without the code typed, its time with the UTC offset. So does a card left with no grade when the
+drill ends under it (outcome "abandoned": 'q' in the input box, finish(), a rerun of start(), or
+the kernel shutting down). Nothing new is asked of him.
 """
 
 from __future__ import annotations
@@ -86,13 +88,13 @@ def forget(card_id: int) -> None:
     _facts.pop(card_id, None)
 
 
-def skipped(card, kind: str, clock=time.monotonic, path: Path | None = None, **facts) -> None:
-    """Write the line for a skipped card to its own log, then forget the card as `forget` does."""
+def skipped(card, kind: str, clock=time.monotonic, path: Path | None = None, outcome: str = "skipped", **facts) -> None:
+    """Write the line for a skipped (or abandoned) card to its own log, then forget the card as `forget` does."""
     card_id = getattr(card, "card_id", None)
     start = _shown.get(card_id)
     row = {**_facts.get(card_id, {}), **facts,
            "at": datetime.now().astimezone().isoformat(timespec="seconds"), "card": card_id, "kind": kind,
-           "outcome": "skipped", "seconds": round(clock() - start, 1) if start is not None else None,
+           "outcome": outcome, "seconds": round(clock() - start, 1) if start is not None else None,
            "misses": list(_misses.get(card_id, []))}
     forget(card_id)
     _append(row, path or SKIPS)

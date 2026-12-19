@@ -349,3 +349,26 @@ def test_a_send_cut_off_and_found_in_anki_is_marked_interrupted(sent, monkeypatc
     r.in_flight = 1.0
     r.send()
     assert rows()[0]["outcome"] == "passed" and rows()[0]["interrupted"] is True
+
+
+# ---------- Leaving a card mid-way (Dec 19): a line in the skip log, nothing asked of him ----------
+
+def test_an_abandoned_card_is_logged_apart_as_abandoned(sent):
+    s = Session([(Checked(), Card(1))], front_end="notebook")
+    r = s.next()
+    r.answer("wrong")
+    assert r.abandon()
+    line = card_times.read(card_times.SKIPS)[0]
+    assert line["card"] == 1 and line["outcome"] == "abandoned" and line["submits"] == 1
+    assert line["misses"] == ["NameError"] and line["session"] == s.id and rows() == [] and sent == []
+    assert r.abandon() is False                   # once
+    assert len(card_times.read(card_times.SKIPS)) == 1
+
+
+def test_a_card_with_a_grade_or_skipped_is_not_abandoned(sent):
+    passed = Review(Checked(), Card())
+    passed.answer("right")
+    skipped = Review(Checked(), Card(2))
+    skipped.skip()
+    assert passed.abandon() is False and skipped.abandon() is False
+    assert [l["outcome"] for l in card_times.read(card_times.SKIPS)] == ["skipped"]
