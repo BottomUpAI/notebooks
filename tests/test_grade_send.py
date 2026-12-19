@@ -153,3 +153,14 @@ def test_a_timed_out_grade_is_not_resent_and_he_is_told_it_may_have_arrived(anki
     r.send()
     out = capsys.readouterr().out
     assert "may have reached Anki" in out and r.send() is False
+
+
+def test_a_grade_refused_by_a_halted_lefford_says_not_to_grade_it_elsewhere(monkeypatch, capsys):
+    """Grading by hand on the Mac during a halt makes reviews a full sync can drop (anki-io, Dec 18)."""
+    def halted(action, **params):
+        raise RuntimeError("AnkiConnect answerCards: Anki on lefford is paused until Nathan picks a "
+                           "full-sync direction (infra/anki/README.md)")
+    monkeypatch.setattr(ec, "anki", halted)
+    passed().send()
+    out = capsys.readouterr().out
+    assert "stays due" in out and "by hand" not in out

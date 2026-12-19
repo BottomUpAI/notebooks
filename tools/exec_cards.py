@@ -777,7 +777,10 @@ def _grade(card, ease: int, dry_run: bool, tally: dict, kind: str = "code", quie
         try:
             _send_answer(card, ease)
         except (RuntimeError, OSError) as e:  # OSError: Anki closed (URLError)
-            if _timed_out(e):
+            if "full-sync direction" in str(e):     # lefford halted: a grade made elsewhere now could be lost
+                print(f"  → {label}, not recorded: Anki on lefford is waiting for a full-sync decision. The card "
+                      "stays due and comes up again; please don't grade it on the Mac or the phone meanwhile.\n")
+            elif _timed_out(e):
                 print(f"  → {label}, but Anki didn't answer within {TIMEOUT} s, so it may have reached Anki. "
                       f"Check card {card.card_id} there before grading it by hand.\n")
             else:
