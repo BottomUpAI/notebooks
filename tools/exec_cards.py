@@ -250,9 +250,69 @@ def plain(x):
     return x
 
 
+def _kind_of(x) -> tuple:
+    """What sort of value x is, for comparing answers: a tensor (on its device), an ndarray, a number
+    (Python's or NumPy's), a bool, a tuple (a torch.Size is one), a list, or its type. A tensor's dtype
+    is left to the "dtype" compare mode: several cards take an int and a float answer alike."""
+    import numbers
+
+    import numpy as np
+
+    if hasattr(x, "detach") and hasattr(x, "dtype") and hasattr(x, "device"):
+        return ("tensor", x.device.type)
+    if isinstance(x, np.ndarray):
+        return ("ndarray",)
+    if isinstance(x, (bool, np.bool_)):
+        return ("bool",)
+    if isinstance(x, numbers.Number):
+        return ("number",)
+    if isinstance(x, tuple):
+        return ("tuple",)
+    if isinstance(x, list):
+        return ("list",)
+    return (type(x).__name__,)
+
+
+def same_kind(mine, target) -> bool:
+    """Whether two values are the same sort of thing, item by item inside tuples and lists. Without
+    this, a card asking for a NumPy array, a list, a float or a tuple of tensors passed with its
+    input handed back unchanged (8 cards until Dec 18, 2026)."""
+    if _kind_of(mine) != _kind_of(target):
+        return False
+    if isinstance(target, (tuple, list)):
+        return len(mine) == len(target) and all(same_kind(m, t) for m, t in zip(mine, target))
+    return True
+
+
+def _is_module(x) -> bool:
+    return hasattr(x, "state_dict") and hasattr(x, "training") and hasattr(x, "modules")
+
+
+def _same_module(mine, target) -> bool:
+    """Two modules are the same when they have the same type, the same train/eval mode in every
+    submodule, and the same parameters and buffers. They are never the same object: the card's
+    answer and his run in different namespaces (card 1795012527526, model.eval(), until Dec 18)."""
+    if not (_is_module(mine) and _is_module(target)) or type(mine) is not type(target):
+        return False
+    if [m.training for m in mine.modules()] != [m.training for m in target.modules()]:
+        return False
+    a, b = mine.state_dict(), target.state_dict()
+    return a.keys() == b.keys() and all(same(a[k], b[k]) for k in a)
+
+
 def same(mine, target, mode: str = "") -> bool:
     import numpy as np
 
+    if _is_module(mine) or _is_module(target):
+        return _same_module(mine, target)
+    if mode == "unpack":     # `a, b, c = ___`: whatever unpacks into the same items is right
+        try:
+            mine, target = list(mine), list(target)
+        except TypeError:
+            return False
+        return len(mine) == len(target) and all(same(m, t) for m, t in zip(mine, target))
+    if mode in ("", "dtype") and not same_kind(mine, target):   # allclose and shape compare numbers and shapes only
+        return False
     mine, target = plain(mine), plain(target)
     if mode == "shape":
         return np.shape(mine) == np.shape(target)
@@ -269,9 +329,35 @@ def same(mine, target, mode: str = "") -> bool:
     return bool(np.array_equal(a, b))
 
 
+def kind_name(x) -> str:
+    """A value's sort in words: "a torch.float32 tensor on cpu", "a NumPy array", "a tuple"."""
+    k = _kind_of(x)
+    if k[0] == "tensor":
+        return f"a {str(x.dtype).removeprefix('torch.')} tensor on {k[1]}"
+    return {"ndarray": "a NumPy array", "number": "a number", "bool": "a bool", "tuple": "a tuple",
+            "list": "a list"}.get(k[0], f"a {k[0]}")
+
+
+def _kind_line(mine, target) -> str:
+    """How two values' sorts differ, or "" when they are the same sort."""
+    if _kind_of(mine) != _kind_of(target):
+        return f"{kind_name(mine)}, want {kind_name(target)}"
+    if isinstance(target, (tuple, list)) and len(mine) == len(target):
+        for i, (m, t) in enumerate(zip(mine, target)):
+            if not same_kind(m, t):
+                return f"item {i} is {kind_name(m)}, want {kind_name(t)} (counting from 0)"
+    return ""
+
+
 def diagnose(mine, target) -> str:
     """One line on how a wrong value differs from the target."""
     import numpy as np
+
+    if _is_module(mine) and _is_module(target):
+        return "a different module (its type, its train/eval mode or its parameters)"
+    said = _kind_line(mine, target)
+    if said:
+        return said
 
     try:
         a, b = np.asarray(plain(mine)), np.asarray(plain(target))

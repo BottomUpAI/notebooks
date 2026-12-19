@@ -28,7 +28,7 @@
  },
  {
   "front": "`x: (2, 3)` lives on some device. `w: (3,)` was built on the CPU. `w`, moved to wherever `x` is.",
-  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nx = t.arange(6.).reshape(2, 3)\nw = t.tensor([1., 2., 3.])",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nx = t.arange(6.).reshape(2, 3).to(\"mps\" if t.backends.mps.is_available() else \"cpu\")\nw = t.tensor([1., 2., 3.])",
   "answer": "w.to(x.device)",
   "alts": [
    "w.to(x)"
@@ -424,7 +424,7 @@
  },
  {
   "front": "`model` holds a BatchNorm layer. Put it into evaluation behavior (the expression returns the `model`).",
-  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nmodel = nn.Sequential(nn.Conv2d(3, 5, 3), nn.BatchNorm2d(5), nn.ReLU())",
+  "setup": "import torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nt.manual_seed(0)\nmodel = nn.Sequential(nn.Conv2d(3, 5, 3), nn.BatchNorm2d(5), nn.ReLU())",
   "answer": "model.eval()",
   "alts": [
    "model.train(False)"

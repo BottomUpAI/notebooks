@@ -55,6 +55,13 @@ def _form_problems(form: dict) -> list[str]:
     except Exception as e:
         return [f"its setup or answer doesn't run ({e!r})"]
     out = []
+    try:   # the drill computes the target and his answer in two namespaces: the answer must match itself
+        again = exec_cards.evaluate(probe.answer, exec_cards.namespace(probe))
+        if not exec_cards.same(again, target, compare):
+            out.append("its answer doesn't match itself run on fresh inputs (an unseeded random setup, or a "
+                       f"value compared by identity: {exec_cards.diagnose(again, target)})")
+    except Exception as e:
+        out.append(f"its answer doesn't run a second time ({e!r})")
     for alt in form.get("alts") or []:
         try:
             mine = exec_cards.evaluate(alt, exec_cards.namespace(probe))   # fresh inputs, as in the drill

@@ -49,10 +49,11 @@ def test_diagnose_names_the_kind_of_miss():
 
 def test_diagnose_copes_with_answers_that_are_not_arrays():
     target = (3, (2, 4))                                   # the unbind card that crashed the drill, Nov 19
-    assert ec.diagnose((2, 4), target) == "right length, but item 0 and 1 is off (counting from 0)"
+    assert ec.diagnose((2, 4), target) == "item 1 is a number, want a tuple (counting from 0)"
+    assert ec.diagnose((2, (2, 3)), target) == "right length, but item 0 and 1 is off (counting from 0)"
     assert ec.diagnose((3, (2, 3)), target) == "right length, but item 1 is off (counting from 0)"
     assert ec.diagnose((3, 2, 4), target) == "3 items, want 2"
-    assert ec.diagnose(3, target) == "a int, want a tuple"
+    assert ec.diagnose(3, target) == "a number, want a tuple"
     assert ec.diagnose({"a": 1}, {"a": 2}) == "a different value"
     assert not ec.same((2, 4), target) and ec.same((3, (2, 4)), target)
 
@@ -64,11 +65,11 @@ def test_typed_answer_cannot_clobber_setup():
 
 
 def test_torch_answers_to_both_names():
-    pytest.importorskip("torch")
+    torch = pytest.importorskip("torch")
     short = ec.namespace(card(setup="import torch as t\na = t.arange(6).reshape(2, 3)"))
     assert ec.same(ec.evaluate("torch.einsum('ij->j', a)", short), ec.evaluate("t.einsum('ij->j', a)", short))
     full = ec.namespace(card(setup="import torch\na = torch.arange(3)"))
-    assert ec.same(ec.evaluate("t.flip(a, dims=(0,))", full), [2, 1, 0])
+    assert ec.same(ec.evaluate("t.flip(a, dims=(0,))", full), torch.tensor([2, 1, 0]))
 
 
 def test_a_setup_name_called_t_is_left_alone():
@@ -178,7 +179,8 @@ def test_torch_values_compare_like_arrays():
     assert ec.same(lin.weight * 1, lin.weight * 1)          # requires_grad tensors
     assert not ec.same(lin.weight, lin.weight + 1)
     assert ec.same(lin.weight.shape, (3, 4))                # torch.Size vs typed tuple
-    assert ec.same(torch.tensor(0.5), 0.5)
+    assert not ec.same(torch.tensor(0.5), 0.5)              # a 0-d tensor is not a number: loss.item() (Dec 18)
+    assert ec.same(torch.tensor(0.5), 0.5, "allclose")      # allclose compares numbers only
     assert ec.same(torch.tensor([1.0, 2.0]), torch.tensor([1.0, 2.0000001]), "allclose")
     assert "want (4, 3)" in ec.diagnose(lin.weight, lin.weight.T)
 

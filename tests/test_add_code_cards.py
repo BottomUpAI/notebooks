@@ -206,3 +206,11 @@ def test_there_are_code_card_drafts_to_check():
 def test_every_code_card_draft_passes_the_adders_validation(path):
     pytest.importorskip("torch")
     assert add_code_cards.problems(json.loads(path.read_text())) == []
+
+
+def test_an_answer_that_does_not_match_itself_on_fresh_inputs_is_refused():
+    """The drill builds the target and his answer in two namespaces (card 1795012527526, Dec 18)."""
+    import add_code_cards as acc
+    form = {"front": "f", "setup": "import random\nv = random.random()", "answer": "v", "compare": ""}
+    assert any("doesn't match itself" in p for p in acc._form_problems(form))
+    assert acc._form_problems({**form, "setup": "import random\nrandom.seed(0)\nv = random.random()"}) == []
