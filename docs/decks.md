@@ -95,11 +95,23 @@ To drill them: `tools/drill.ipynb` (with plots on a miss), or `uv run tools/exec
 
 All 230 seen code cards outside the 0.2 set stay in review as they are. The notebooks that go back and cover them should be quick, since the cards have taught the pieces; finishing each one is what lets its cards be linked.
 
-**Built Dec 18, 2026:** the hold for DSA and ML cell cards (`cell_cards.released_by_notebook`, through `exec_cards.hold`): new cards still come a notebook at a time, oldest first, but only from notebooks that are finished as they are saved now. A DSA notebook counts the tracker's DSA way (`dsa_coverage`: every `%%try` cell shows ✅), so one reset to blank for the second pass holds its cards until it is done again; cards already seen are not held. `unseen()` and the card-load report say which cards wait on which notebook, and the `LATE:` alarm skips a notebook that is unfinished now. Suspended new cards are never offered.
+**Built Dec 18, 2026:** the hold for DSA and ML cell cards (`cell_cards.released_by_notebook`, through `exec_cards.hold`): new cards still come a notebook at a time, oldest first, but only from notebooks that are finished as they are saved now. A DSA notebook counts the tracker's DSA way (`dsa_coverage`: every `%%try` cell shows ✅), so one reset to blank for the second pass holds its cards until it is done again; cards already seen are not held. `unseen()` and the card-load report say which cards wait on which notebook. Suspended new cards are never offered.
 
 **Built Dec 18, 2026:** the hold for Lean cards (`lean_cards.due_lean_cards`, through `exec_cards.released`), and every kind's new-card query and not-yet-seen count leave suspended cards out (`exec_cards.new_ids`). A rustc that runs out of time, or isn't there, leaves a Rust card due instead of grading it.
 
 **Not built yet:** the tracker's `orphan` line; the cell and Lean adders (`tools/add_cell_cards.py`, `tools/add_lean_cards.py`) refusing a card with no `nb::` tag. The code-card adder (`tools/add_code_cards.py`) does refuse one.
+
+## Which notebook next, and when its cards come (`tools/schedule.py`)
+
+His calls, Dec 18, 2026, kept in one module that the drill's hold (`tools/card_hold.py`), `tools/card_load.py`, the today page's cards table (`tools/notebook_cards.py` through `tools/today.py`), `tools/tracker.py` and the boot-camp standup all read.
+
+1. **Unlock by series.** Within a subject, notebook N+1 is unlocked only when every notebook before it has settled: finished, every card shown, and at least 80% of them settled (interval of 7 days or more, card_load's line). A finished notebook with no cards counts as settled. Standup schedules only unlocked notebooks; `uv run tools/schedule.py` ends with a `Locked:` line of the paths it must not put in a day file.
+2. **Cards right after their notebook**, within the WIP limit, oldest series first: the hold and the limit above, unchanged.
+3. **Stale redo.** A finished notebook whose cards haven't started 21 days after its latest pass was finished is *redo first*: its new cards are held (`card_hold.released`) until a second pass from blank is finished. A second pass is recorded as `reset: <date>` on the notebook's entry in its `index.yaml` when it is blanked; once it is finished again, its latest pass is its last commit (never before the reset).
+4. **No new notebook in a series while its finished notebooks have cards not yet shown:** part of rule 1, since all shown is part of settled.
+5. **The unlock view** replaced the LATE alarm: card_load ends with one line per series ("Shaders 3 unlocks when Shaders 1–2 settle (1 of 30 settled).", "Rays 1 is next.", "Rust 1: redo first, from blank."), and the today page shows the same lines under its cards table, whose Status column says where each notebook stands: settling (n of m settled), settled, next in, redo first, locked or no cards. The table shows every count, zeros included.
+
+Suspended cards are left out of every count: the drill never shows them.
 
 ## The drill
 
