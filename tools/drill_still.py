@@ -26,9 +26,13 @@ class Tick:
     ivl: int         # the interval after the review: days if positive, seconds if negative
 
 
+CRAM = 3          # a review in a filtered deck; types 4 and 5 (manual, rescheduled) carry ease 0
+
+
 def ticks_from(rows) -> list[Tick]:
-    """AnkiConnect's cardReviews rows: [time ms, card, usn, ease, new interval, last interval, factor, ms, type]."""
-    return [Tick(r[0] / 1000, r[1], r[3], r[4]) for r in rows]
+    """AnkiConnect's cardReviews rows: [time ms, card, usn, ease, new interval, last interval, factor, ms, type].
+    Only real answers: a forget, set-due-date or reset (ease 0) and a cram review are not reviews of his."""
+    return [Tick(r[0] / 1000, r[1], r[3], r[4]) for r in rows if r[3] >= 1 and r[8] != CRAM]
 
 
 def day_start(now: float, rollover_h: int) -> float:
@@ -71,7 +75,7 @@ def svg(card_rows, now: float, width: int = 560, row_h: int = 6) -> str:
     out.append(f'<text x="{width}" y="{height + 12}" font-size="10" fill="#666" text-anchor="end">now</text>')
     for i, (_, ts) in enumerate(card_rows):
         for t in ts:
-            x = round((t.at - since) / (DAYS * 86400) * width, 1)
+            x = round((t.at - since) / (DAYS * 86400) * (width - 2), 1)
             color = MISS if t.ease <= 2 else PASS
             out.append(f'<rect x="{x}" y="{i * row_h + 1}" width="2" height="{row_h - 2}" fill="{color}"/>')
     out.append("</svg>")
@@ -106,5 +110,5 @@ def show(now: float | None = None) -> None:
                        settled(ticks, now, card_load.SETTLED_DAYS), misses, len(shown) - misses)
         display(HTML(f'<div style="margin-top: 0.8em">{svg(card_rows, now)}<p style="max-width: 560px">'
                      f'{html.escape(text)}</p></div>'))
-    except Exception:      # a courtesy at the end of the drill, never an error in it
+    except (Exception, KeyboardInterrupt):      # a courtesy at the end of the drill, never an error in it
         return

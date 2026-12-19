@@ -51,3 +51,10 @@ def test_show_says_nothing_when_anki_fails(monkeypatch, capsys):
     monkeypatch.setattr(card_load, "anki", down)
     ds.show(NOW)
     assert capsys.readouterr().out == ""
+
+
+def test_only_real_answers_are_ticks():
+    rows = [[1000, 1, 0, 3, 5, 1, 2500, 9000, 1],      # a review
+            [2000, 1, 0, 0, 0, 5, 2500, 0, 4],         # a forget: ease 0
+            [3000, 2, 0, 1, -600, 0, 2500, 8000, 3]]   # a cram review
+    assert ds.ticks_from(rows) == [ds.Tick(1.0, 1, 3, 5)]
