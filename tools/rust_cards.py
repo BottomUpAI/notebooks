@@ -55,6 +55,8 @@ def check(card, answer: str) -> Verdict:
     except ValueError as e:
         return Verdict("undecided", f"Card {card.card_id}: {e}")
     r = rust_checks.check(spec, answer, card.setup)
+    if r.undecided:
+        return Verdict("undecided", r.undecided)
     if r.hint is None:
         return Verdict("passed")
     return Verdict("failed", r.hint, log=SLIP if r.slip else None)
@@ -67,6 +69,8 @@ def reference_problem(d: dict) -> str:
     except ValueError as e:
         return str(e)
     r = rust_checks.check(spec, d.get("solution") or "", d.get("setup") or "")
+    if r.undecided:
+        return f"the reference couldn't be checked ({r.undecided})"
     return "" if r.hint is None else f"the reference fails: {r.hint}"
 
 

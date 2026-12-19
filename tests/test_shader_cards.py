@@ -54,7 +54,8 @@ class Anki:
     def __call__(self, action, **params):
         if action == "findCards":
             self.queries.append(params["query"])
-            return [cid for cid, (query_end, _) in self.cards.items() if params["query"].endswith(query_end)]
+            query = params["query"].removesuffix(" -is:suspended")
+            return [cid for cid, (query_end, _) in self.cards.items() if query.endswith(query_end)]
         if action == "cardsInfo":
             return [{"cardId": cid, "note": cid + 1000, "fields": {k: {"value": v} for k, v in self.cards[cid][1].items()}}
                     for cid in params["cards"]]
@@ -185,7 +186,7 @@ def test_due_cards_come_from_the_graphics_deck_by_tag_and_new_ones_wait_for_thei
     monkeypatch.setattr(exec_cards, "released", released)
     cards = sc.ShaderKind().due(new=5)
     assert anki.queries[:2] == ['"deck:Boot Camp::Graphics" note:exec-cell-v1 tag:exec::wgsl is:due',
-                                '"deck:Boot Camp::Graphics" note:exec-cell-v1 tag:exec::wgsl is:new']
+                                '"deck:Boot Camp::Graphics" note:exec-cell-v1 tag:exec::wgsl is:new -is:suspended']
     assert asked == [([2, 3], "shader")]
     assert [c.card_id for c in cards] == [1, 2] and cards[1].front == "New one."
     assert [c.card_id for c in sc.ShaderKind().due(new=0)] == [1]

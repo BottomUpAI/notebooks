@@ -90,3 +90,29 @@ def test_a_card_is_shown_when_its_due_time_cannot_be_read(monkeypatch):
     class C:
         card_id = 7
     assert drill_core.Session([(kind, C())]).next().card.card_id == 7
+
+
+# New cards: suspended ones are never drawn or counted, and Lean's wait for their notebook (Dec 18).
+
+
+@pytest.mark.parametrize("call", [
+    lambda: exec_cards.due_cards(new=3), lambda: exec_cards.CodeKind().unseen(),
+    lambda: lean_cards.due_lean_cards(new=3), lambda: lean_cards.LeanKind().unseen(),
+    lambda: MATH_DUE(math_cards.MathKind(), new=3), lambda: math_cards.MathKind().unseen(),
+    lambda: rust_cards.RustKind().due(new=3), lambda: rust_cards.RustKind().unseen(),
+    lambda: shader_cards.ShaderKind().due(new=3), lambda: shader_cards.ShaderKind().unseen(),
+    lambda: cell_cards.dsa_kind().unseen(),
+], ids=["code", "code-unseen", "lean", "lean-unseen", "math", "math-unseen", "rust", "rust-unseen",
+        "shader", "shader-unseen", "dsa-unseen"])
+def test_new_card_queries_leave_suspended_cards_out(anki, monkeypatch, call):
+    monkeypatch.setattr(exec_cards, "released", lambda ids, kind: ids)
+    call()
+    new = [p["query"] for a, p in anki.calls if a == "findCards" and "is:new" in p["query"]]
+    assert new and all("-is:suspended" in q for q in new)
+
+
+def test_new_lean_cards_wait_for_their_notebook(anki, monkeypatch):
+    asked = []
+    monkeypatch.setattr(exec_cards, "released", lambda ids, kind: asked.append(kind) or [])
+    lean_cards.due_lean_cards(new=2)
+    assert asked == ["lean"]

@@ -204,7 +204,7 @@ def test_due_query_takes_a_deck(recorder):
 def test_start_passes_its_deck_to_the_query(recorder):
     cell_cards.start(deck=cell_cards.ML_DECK)
     assert recorder.queries == ['"deck:Boot Camp::ML" note:exec-cell-v1 tag:exec::cell is:due',
-                                '"deck:Boot Camp::ML" note:exec-cell-v1 tag:exec::cell is:new']       # the second is the not-yet-seen count
+                                '"deck:Boot Camp::ML" note:exec-cell-v1 tag:exec::cell is:new -is:suspended']       # the second is the not-yet-seen count
 
 
 def _cards_file(tmp_path, cards):

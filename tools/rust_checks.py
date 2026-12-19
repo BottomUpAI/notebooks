@@ -58,6 +58,7 @@ class Spec:
 class Result:
     hint: str | None          # None when right
     slip: bool = False        # the miss was a parse error or a name typed wrong
+    undecided: str = ""       # rustc couldn't finish (a timeout, or no rustc): no verdict either way
 
 
 def plain(code: str) -> str:
@@ -86,6 +87,8 @@ def check(spec: Spec, answer: str, setup: str = "") -> Result:
     given = f"\n\n{setup.strip()}\n" if setup.strip() else ""
     if spec.whole:
         built = rust_run.compile_and_run(answer + given)
+        if built.note:
+            return Result(None, undecided=built.note)
         if not built.compiled:
             return Result("It doesn't compile yet:\n\n" + rust_run.first_error(built), _slip(built))
         if not built.ok:
@@ -95,17 +98,26 @@ def check(spec: Spec, answer: str, setup: str = "") -> Result:
                           f"It should print:\n\n{_indent(spec.stdout)}")
         return Result(None)
     alone = rust_run.compile_only(f"{answer}{given}\n\nfn main() {{}}\n")
+    if alone.note:
+        return Result(None, undecided=alone.note)
     if not alone.compiled:
         return Result("It doesn't compile yet:\n\n" + rust_run.first_error(alone), _slip(alone))
     for case in spec.cases:
         program = f"{answer}{given}\n\nfn main() {{\n{case.code.strip()}\n}}\n"
         if isinstance(case, Pass):
             built = rust_run.compile_and_run(program)
+            if built.note:
+                return Result(None, undecided=built.note)
             if not built.compiled:
                 return Result(f"This caller should compile, and doesn't:\n\n{_indent(case.code)}\n\n" + rust_run.first_error(built))
             if not built.ok:
                 return Result(f"This caller compiles, but a check in it fails:\n\n{_indent(case.code)}\n\n" + rust_run.first_error(built))
-        elif rust_run.compile_only(program).compiled:
+        else:
+            rejected = rust_run.compile_only(program)
+            if rejected.note:        # a timeout is not a rejection
+                return Result(None, undecided=rejected.note)
+            if not rejected.compiled:
+                continue
             return Result(f"This caller should be rejected, and it compiles:\n\n{_indent(case.code)}\n\n{case.why}")
     return Result(None)
 

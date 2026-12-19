@@ -97,7 +97,9 @@ All 230 seen code cards outside the 0.2 set stay in review as they are. The note
 
 **Built Dec 18, 2026:** the hold for DSA and ML cell cards (`cell_cards.released_by_notebook`, through `exec_cards.hold`): new cards still come a notebook at a time, oldest first, but only from notebooks that are finished as they are saved now. A DSA notebook counts the tracker's DSA way (`dsa_coverage`: every `%%try` cell shows ✅), so one reset to blank for the second pass holds its cards until it is done again; cards already seen are not held. `unseen()` and the card-load report say which cards wait on which notebook, and the `LATE:` alarm skips a notebook that is unfinished now. Suspended new cards are never offered.
 
-**Not built yet:** the hold in the cell drill for Lean cards; the tracker's `orphan` line; the cell and Lean adders (`tools/add_cell_cards.py`, `tools/add_lean_cards.py`) refusing a card with no `nb::` tag. The code-card adder (`tools/add_code_cards.py`) does refuse one.
+**Built Dec 18, 2026:** the hold for Lean cards (`lean_cards.due_lean_cards`, through `exec_cards.released`), and every kind's new-card query and not-yet-seen count leave suspended cards out (`exec_cards.new_ids`). A rustc that runs out of time, or isn't there, leaves a Rust card due instead of grading it.
+
+**Not built yet:** the tracker's `orphan` line; the cell and Lean adders (`tools/add_cell_cards.py`, `tools/add_lean_cards.py`) refusing a card with no `nb::` tag. The code-card adder (`tools/add_code_cards.py`) does refuse one.
 
 ## The drill
 
@@ -171,7 +173,7 @@ Added Dec 16, 2026, with Math 1. Identities, rules, tables and exact values, fro
 
 ## Lean cards (`exec-lean-v1`)
 
-Each Lean card has a notebook since Dec 8, 2026: the Natural Number Game is nine notebooks, `lean/01-tutorial-world.ipynb` to `lean/09-advanced-multiplication-world.ipynb` (design and credits in [`lean-notebooks.md`](lean-notebooks.md)), and the cards carry `nb::lean/01` and `nb::lean/02` (`tools/tag_lean_notebooks.py`). The Lean drill does not hold a card by its notebook yet.
+Each Lean card has a notebook since Dec 8, 2026: the Natural Number Game is nine notebooks, `lean/01-tutorial-world.ipynb` to `lean/09-advanced-multiplication-world.ipynb` (design and credits in [`lean-notebooks.md`](lean-notebooks.md)), and the cards carry `nb::lean/01` and `nb::lean/02` (`tools/tag_lean_notebooks.py`). The Lean drill holds a new card until its notebook is finished (since Dec 18, 2026).
 
 Cards for the [Natural Number Game](https://adam.math.hhu.de/#/g/leanprover-community/nng4), added 2026-11-30 (design: `docs/superpowers/specs/2026-11-28-lean-cards-design.md` in the private boot-camp folder). The game is where Nathan learns; the cards keep what he has beaten. Every answer is run through `lean` (`tools/lean_check.py`) against `lean/NNG.lean`, a small plain-Lean copy of the game's numbers, lemma names and tactics. Deck `Boot Camp::Formal`; tag every one `exec::lean`, plus `src::nng::<world>`, `topic::lean` and `topic::proof`.
 

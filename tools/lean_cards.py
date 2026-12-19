@@ -47,7 +47,7 @@ def due_lean_cards(new: int = 0) -> list[LeanCard]:
     base = f"note:{LEAN_MODEL}"
     ids = ec.due_now(base)
     if new:
-        ids += ec.new_ids(base)[:new]
+        ids += ec.released(ec.new_ids(base), "lean")[:new]     # a new card waits for its notebook (tools/card_hold.py)
     if not ids:
         return []
     out = []

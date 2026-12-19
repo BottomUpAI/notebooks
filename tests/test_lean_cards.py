@@ -159,6 +159,7 @@ def test_due_cards_are_built_from_anki(monkeypatch):
         raise AssertionError(action)
 
     monkeypatch.setattr(exec_cards, "anki", fake)
+    monkeypatch.setattr(exec_cards, "released", lambda ids, kind: ids)     # every notebook finished
     cards = lean_cards.due_lean_cards(new=1)
     assert [c.card_id for c in cards] == [7, 8]
     assert cards[0].targets == ["succ a = succ a"] and cards[0].variants == [] and cards[0].kind == "step"

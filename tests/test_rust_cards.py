@@ -55,3 +55,24 @@ def test_every_drafted_rust_card_passes_its_own_checks():
 def test_the_kind_is_registered():
     import drill_core
     assert drill_core.kind("rust").key == "rust" and drill_core.SHOWN_AS["rust"] == "Rust"
+
+
+def test_a_rustc_timeout_leaves_the_card_undecided(monkeypatch):
+    """Not his miss (engine review, Dec 18): rustc ran out of time."""
+    import rust_run
+    slow = rust_run.Built(False, False, note="rustc took longer than 30 s.")
+    monkeypatch.setattr(rust_run, "compile_only", lambda src: slow)
+    monkeypatch.setattr(rust_run, "compile_and_run", lambda src: slow)
+    card = rust_cards.RustCard(1, "f", "", "fn f() {}", "// pass\nf();\n// fail: no\nf(1);", "", [])
+    v = rust_cards.check(card, "fn f() {}")
+    assert v.state == "undecided" and "rustc took longer" in v.message
+
+
+def test_a_rustc_timeout_on_a_fail_case_is_not_a_pass(monkeypatch):
+    import rust_run
+    ok = rust_run.Built(True, True)
+    slow = rust_run.Built(False, False, note="rustc took longer than 30 s.")
+    calls = iter([ok, slow])
+    monkeypatch.setattr(rust_run, "compile_only", lambda src: next(calls))
+    card = rust_cards.RustCard(1, "f", "", "fn f() {}", "// fail: no\nf(1);", "", [])
+    assert rust_cards.check(card, "fn f() {}").state == "undecided"

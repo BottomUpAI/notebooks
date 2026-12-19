@@ -103,8 +103,8 @@ def due_now(query: str) -> list:
 
 
 def new_ids(query: str) -> list:
-    """The never-shown cards matching `query`."""
-    return anki("findCards", query=f"{query} is:new")
+    """The never-shown cards matching `query`. Anki's `is:new` matches suspended cards too; those stay out."""
+    return anki("findCards", query=f"{query} is:new -is:suspended")
 
 
 def _learning_later(info: dict, now: float) -> bool:
