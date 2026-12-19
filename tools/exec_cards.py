@@ -220,10 +220,16 @@ def hold(new_ids: list) -> tuple[list, "Counter"]:
     cards' `nb::` tags (tools/card_hold.py). A card Anki says nothing about has no notebook, and waits."""
     import card_hold
 
-    note_of = {c["cardId"]: c["note"] for c in anki("cardsInfo", cards=new_ids) if "note" in c}
+    tags = tags_of(new_ids)
+    return card_hold.split(new_ids, lambda cid: tags.get(cid, []), card_hold.released)
+
+
+def tags_of(card_ids: list) -> dict:
+    """Each card's tags, by card id (tags live on notes). A card Anki says nothing about is left out."""
+    note_of = {c["cardId"]: c["note"] for c in anki("cardsInfo", cards=card_ids) if "note" in c}
     notes = sorted(set(note_of.values()))
-    tags = {n["noteId"]: n["tags"] for n in (anki("notesInfo", notes=notes) if notes else [])}
-    return card_hold.split(new_ids, lambda cid: tags.get(note_of.get(cid), []), card_hold.released)
+    tags = {n["noteId"]: n["tags"] for n in (anki("notesInfo", notes=notes) if notes else []) if n}
+    return {cid: tags[note] for cid, note in note_of.items() if note in tags}
 
 
 # ---------- Running and checking ----------

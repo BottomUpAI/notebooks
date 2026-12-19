@@ -127,3 +127,35 @@ def test_released_means_finished_and_not_stale(tmp_path):
     assert card_hold.released("x/03", roots=(tmp_path,), cards_of=unshown, today=today) is False
     started = {"x/01": Cards(5, 1, 0)}.get
     assert card_hold.released("x/01", roots=(tmp_path,), cards_of=started, today=today) is True
+
+
+def test_a_card_is_an_exercise_card_by_its_ex_tag_or_the_dsa_source_tag():
+    assert card_hold.is_exercise(["nb::cnns/01", "ex::relu"])
+    assert card_hold.is_exercise(["nb::arrays/09", "src::notebook-exercise"])
+    assert not card_hold.is_exercise(["nb::arrays/09", "src::notebook::arrays-09"])
+
+
+def test_exercise_cards_come_first_and_drafted_cards_wait_for_them_to_pass():
+    """Experiment 7 (Dec 19): a notebook's drafted cards come after its exercise cards have each passed once."""
+    ex, dr = "src::notebook-exercise", "src::notebook::arrays-09"
+    tags = {1: ["nb::a/09", dr], 2: ["nb::a/09", ex], 3: ["nb::a/10", dr], 4: ["nb::a/10", ex], 5: ["nb::a/10", dr], 6: [dr]}
+    asked = []
+    groups = [("a/09", [1, 2]), ("a/10", [3, 4, 5]), ("", [6])]
+    out, held = card_hold.exercises_first(groups, tags.__getitem__, lambda key: asked.append(key) or key == "a/10")
+    assert out == [("a/09", [2]), ("a/10", [4, 3, 5]), ("", [6])]      # a drafted card with no notebook isn't this rule's
+    assert held == Counter({card_hold.DRAFTED + "a/09": 1})
+    assert sorted(asked) == ["a/09", "a/10"]                           # each notebook is asked once
+
+
+def test_a_notebook_whose_every_card_waits_drops_out_of_the_order():
+    tags = {1: ["nb::a/09"], 2: ["nb::a/09"]}
+    out, held = card_hold.exercises_first([("a/09", [1, 2])], tags.__getitem__, lambda key: False)
+    assert out == [] and held == Counter({card_hold.DRAFTED + "a/09": 2})
+
+
+def test_held_line_names_drafted_cards_apart_from_cards_waiting_on_a_notebook():
+    held = Counter({"a/10": 2, card_hold.DRAFTED + "a/09": 4})
+    assert card_hold.held_line("DSA", held) == (
+        "Held back: 2 new DSA card(s) waiting for their notebooks (2 on a/10). "
+        "Held back: 4 drafted DSA card(s) until each exercise card of their notebook has passed once (4 on a/09).")
+    assert card_hold.split_held(held) == (Counter({"a/10": 2}), Counter({"a/09": 4}))

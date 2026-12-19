@@ -1219,3 +1219,71 @@ def test_a_kernel_closing_with_a_card_up_logs_it_as_abandoned(session, monkeypat
     cell_cards._kernel_closing()
     cell_cards._kernel_closing()
     assert [(l["card"], l["outcome"]) for l in skip_lines()] == [(42, "abandoned")]
+
+
+def _deck_with_exercises(sources, exercise, reviews, suspended=()):
+    """`_deck_of_new`, where the cards in `exercise` are exercise cards and `reviews` gives every
+    exercise card's review eases by id (cards not new and not in `sources` included)."""
+    base = _deck_of_new(sources)
+
+    def anki(action, **params):
+        if action == "findCards" and "notebook-exercise" in params["query"]:
+            key = re.search(r'tag:nb::([\w/]+)', params["query"]).group(1)
+            return [c for c in reviews if f"nb::{key}" in _tags(c) and c not in suspended]
+        if action == "notesInfo":
+            return [{"noteId": n, "tags": _tags(n)} for n in params["notes"]]
+        if action == "getReviewsOfCards":
+            anki.asked.append(sorted(params["cards"]))
+            return {str(c): [{"ease": e} for e in reviews[c]] for c in params["cards"] if reviews[c]}
+        return base(action, **params)
+
+    def _tags(c):
+        src = sources.get(c, "dsa/arrays/09-prefix" if c < 100 else "dsa/arrays/10-triple")
+        return ["exec::cell", *_nb_tags(src), "src::notebook-exercise" if c in exercise or c not in sources
+                else "src::notebook::" + _nb_tags(src)[0][4:].replace("/", "-")]
+    anki.asked = []
+    return anki
+
+
+def test_drafted_cards_come_after_their_notebooks_exercise_cards_have_each_passed(monkeypatch, capsys, all_finished):
+    """Experiment 7 (Dec 19): exercise cards first; drafted cards wait until each exercise card has passed once."""
+    # arrays/09: old exercise card 50 passed, new exercise card 12 never shown -> drafted 11 waits.
+    # arrays/10: exercise cards 150 and 151 each passed once (a Hard first, then Good) -> drafted 13 and 14 come.
+    sources = {11: "dsa/arrays/09-prefix", 12: "dsa/arrays/09-prefix", 13: "dsa/arrays/10-triple", 14: "dsa/arrays/10-triple"}
+    reviews = {50: [3], 12: [], 150: [2, 3], 151: [4]}
+    fake = _deck_with_exercises(sources, exercise={12}, reviews=reviews)
+    monkeypatch.setattr(exec_cards, "anki", fake)
+    assert [c.card_id for c in cell_cards.due_cell_cards(new=9)] == [12, 13, 14]
+    assert capsys.readouterr().out.strip() == (
+        "Held back: 1 drafted DSA card(s) until each exercise card of their notebook has passed once (1 on arrays/09).")
+    assert cell_cards.waiting_line() == ("New DSA cards come in this order: arrays 09 (1) · arrays 10 (2). "
+                                         "Drafted cards waiting for each exercise card of their notebook to pass once: arrays 09 (1)")
+
+
+def test_a_miss_is_not_a_pass_and_a_suspended_exercise_card_is_not_waited_for(monkeypatch, all_finished):
+    sources = {11: "dsa/arrays/09-prefix"}
+    monkeypatch.setattr(exec_cards, "anki", _deck_with_exercises(sources, exercise=set(), reviews={50: [1, 2], 51: [3]}))
+    assert [c.card_id for c in cell_cards.due_cell_cards(new=9)] == []
+    monkeypatch.setattr(exec_cards, "anki", _deck_with_exercises(sources, exercise=set(), reviews={50: [1, 2], 51: [3]},
+                                                                 suspended={50}))
+    assert [c.card_id for c in cell_cards.due_cell_cards(new=9)] == [11]
+
+
+def test_if_anki_cannot_give_the_reviews_new_cards_come_in_the_old_order(monkeypatch, all_finished):
+    sources = {11: "dsa/arrays/09-prefix", 12: "dsa/arrays/09-prefix"}
+    fake = _deck_with_exercises(sources, exercise={12}, reviews={12: []})
+
+    def anki(action, **params):
+        if action == "getReviewsOfCards":
+            raise RuntimeError("busy")
+        return fake(action, **params)
+    monkeypatch.setattr(exec_cards, "anki", anki)
+    assert [c.card_id for c in cell_cards.due_cell_cards(new=9)] == [11, 12]
+
+
+def test_the_waiting_line_names_both_kinds_of_wait(monkeypatch):
+    sources = {11: "dsa/arrays/09-prefix", 12: "dsa/arrays/10-triple"}
+    monkeypatch.setattr(exec_cards, "anki", _deck_with_exercises(sources, exercise=set(), reviews={50: []}))
+    monkeypatch.setattr(card_hold, "released", lambda key: key == "arrays/09")
+    assert cell_cards.waiting_line() == ("No new DSA cards can come yet. Waiting for their notebook to be finished: arrays 10 (1); "
+                                         "Drafted cards waiting for each exercise card of their notebook to pass once: arrays 09 (1)")

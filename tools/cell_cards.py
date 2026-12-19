@@ -90,7 +90,8 @@ def new_by_notebook(deck: str = CELL_DECK) -> list[tuple[str, list[int]]]:
     """The cards never shown, grouped by the notebook they come from (the Source field), in the
     order they are brought in: one notebook's cards are finished before the next one's start, the
     earliest notebook first, and cards that name no notebook last (his call, Dec 6: a notebook's
-    cards arrive together, in the order the notebooks were done). If the notebooks can't be
+    cards arrive together, in the order the notebooks were done). Within a notebook, exercise cards
+    come before drafted ones once `released_by_notebook` has applied `exercises_first`. If the notebooks can't be
     read, the cards come back as one group in Anki's own order. Suspended cards are left out.
     This is every new card; `released_by_notebook` keeps only those whose notebook is finished."""
     ids = exec_cards.anki("findCards", query=f'"deck:{deck}" note:{CELL_MODEL} tag:{CELL_TAG} is:new -is:suspended')
@@ -117,7 +118,35 @@ def released_by_notebook(deck: str = CELL_DECK) -> tuple[list[tuple[str, list[in
         return [], Counter()
     free, held = exec_cards.hold(ids)
     free = set(free)
-    return [(src, kept) for src, cs in groups if (kept := [c for c in cs if c in free])], held
+    groups = [(src, kept) for src, cs in groups if (kept := [c for c in cs if c in free])]
+    groups, drafted = exercises_first(groups, deck)
+    return groups, held + drafted
+
+
+def exercises_first(groups: list, deck: str = CELL_DECK) -> tuple[list, Counter]:
+    """The groups with each notebook's exercise cards first, and its drafted cards held until every
+    exercise card of that notebook (suspended ones aside) has passed once, Good or Easy, in Anki's
+    review log (tools/card_hold.py, Dec 19). If Anki can't say, the groups come back as they were."""
+    import card_hold
+
+    ids = [c for _, cs in groups for c in cs]
+    if not ids:
+        return groups, Counter()
+    try:
+        tags = exec_cards.tags_of(ids)
+
+        def passed(key):
+            ex = exec_cards.anki("findCards", query=f'"deck:{deck}" note:{CELL_MODEL} tag:{CELL_TAG} '
+                                                    f'"tag:{card_hold.PREFIX}{key}" -is:suspended '
+                                                    f'(tag:ex::* OR tag:src::notebook-exercise)')
+            if not ex:
+                return True
+            reviews = exec_cards.anki("getReviewsOfCards", cards=ex)
+            return all(any(r.get("ease", 0) >= GOOD for r in reviews.get(str(c), reviews.get(c, []))) for c in ex)
+
+        return card_hold.exercises_first(groups, lambda c: tags.get(c, []), passed)
+    except Exception:          # an order inside a notebook is never worth a drill that won't start
+        return groups, Counter()
 
 
 def _kind_name(deck: str) -> str:
@@ -133,13 +162,18 @@ def waiting_line(deck: str = CELL_DECK) -> str:
         m = re.search(r"([^/]+)/(\d\d)-[^/,]*?(?:,|$)", src) or re.search(r"([^/]+)/(\d\d)\b", src)
         return f"{m.group(1)} {m.group(2)}" if m else (src or "no notebook")
     groups, held = released_by_notebook(deck)
+    on_notebook, on_exercises = card_hold.split_held(held)
     kind = _kind_name(deck)
     waits = " · ".join(f"{'no notebook yet' if why == card_hold.NO_NOTEBOOK else why.replace('/', ' ')} ({n})"
-                       for why, n in sorted(held.items()))
+                       for why, n in sorted(on_notebook.items()))
+    drafted = " · ".join(f"{key.replace('/', ' ')} ({n})" for key, n in sorted(on_exercises.items()))
+    tail = ((f"Waiting for their notebook to be finished: {waits}" if waits else "")
+            + ("; " if waits and drafted else "")
+            + (f"Drafted cards waiting for each exercise card of their notebook to pass once: {drafted}" if drafted else ""))
     if groups:
         line = f"New {kind} cards come in this order: " + " · ".join(f"{name(s)} ({len(cs)})" for s, cs in groups)
-        return line + (f". Waiting for their notebook to be finished: {waits}" if waits else "")
-    return f"No new {kind} cards can come yet. Waiting for their notebook to be finished: {waits}" if waits else ""
+        return line + (f". {tail}" if tail else "")
+    return f"No new {kind} cards can come yet. {tail}" if tail else ""
 
 
 def due_cell_cards(new: int = 0, deck: str = CELL_DECK) -> list[CellCard]:

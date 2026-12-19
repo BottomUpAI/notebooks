@@ -11,6 +11,10 @@ Cards already in review are never held: this is about first sight only.
 Since Dec 18, 2026 (rule 3 in tools/schedule.py): a finished notebook whose cards haven't started
 21 days after its latest pass was finished is "redo first", and its new cards wait too, until a
 second pass from blank is finished. `released` is the test the drill uses.
+
+Since Dec 19, 2026 (boot-camp learning-experiments #7): within a notebook, its exercise cards come
+before its drafted cards, and a drafted card (a new task on the same atom) waits until each of the
+notebook's exercise cards has passed once. `exercises_first` is that rule.
 """
 
 from __future__ import annotations
@@ -22,6 +26,42 @@ import paths
 
 PREFIX = "nb::"
 NO_NOTEBOOK = "no notebook"
+DRAFTED = "drafted::"          # a held count's key: drafted cards waiting on this notebook's exercise cards
+
+
+def is_exercise(tags) -> bool:
+    """Whether a card is one of its notebook's exercise cards (an `ex::` tag, or the DSA exercise
+    cards' `src::notebook-exercise`), rather than a card drafted from the notebook."""
+    return any(t.startswith("ex::") for t in tags) or "src::notebook-exercise" in tags
+
+
+def exercises_first(groups, tags_of, exercises_passed) -> tuple[list, Counter]:
+    """(the groups with each one's exercise cards first and its drafted cards kept only where their
+    notebook's exercise cards have all passed once; how many drafted cards wait, keyed DRAFTED + notebook).
+    `groups` is [(name, cards)]; `exercises_passed(key)` says whether every exercise card of the
+    notebook `key` has passed at least once, and is asked once per notebook with drafted cards."""
+    cache: dict = {}
+
+    def passed(key):
+        if key not in cache:
+            cache[key] = exercises_passed(key)
+        return cache[key]
+
+    out, held = [], Counter()
+    for name, cards in groups:
+        exercises = [c for c in cards if is_exercise(tags_of(c))]
+        drafted = []
+        for c in cards:
+            if is_exercise(tags_of(c)):
+                continue
+            key = notebook_of(tags_of(c))
+            if key and not passed(key):
+                held[DRAFTED + key] += 1
+            else:
+                drafted.append(c)
+        if exercises or drafted:
+            out.append((name, exercises + drafted))
+    return out, held
 
 
 def notebook_of(tags) -> str:
@@ -101,10 +141,23 @@ def split(cards: list, tags_of, is_finished=finished) -> tuple[list, Counter]:
     return free, held
 
 
+def split_held(held: Counter) -> tuple[Counter, Counter]:
+    """(what waits on a notebook, what waits on a notebook's exercise cards, keyed by the notebook)."""
+    on_notebook = Counter({why: n for why, n in held.items() if not why.startswith(DRAFTED)})
+    on_exercises = Counter({why[len(DRAFTED):]: n for why, n in held.items() if why.startswith(DRAFTED)})
+    return on_notebook, on_exercises
+
+
 def held_line(kind: str, held: Counter) -> str:
     """One line saying what is held back, or "" when nothing is."""
-    if not held:
-        return ""
-    parts = ", ".join(f"{n} on {why}" if why != NO_NOTEBOOK else f"{n} with no notebook yet"
-                      for why, n in sorted(held.items()))
-    return f"Held back: {sum(held.values())} new {kind} card(s) waiting for their notebooks ({parts})."
+    on_notebook, on_exercises = split_held(held)
+    lines = []
+    if on_notebook:
+        parts = ", ".join(f"{n} on {why}" if why != NO_NOTEBOOK else f"{n} with no notebook yet"
+                          for why, n in sorted(on_notebook.items()))
+        lines.append(f"Held back: {sum(on_notebook.values())} new {kind} card(s) waiting for their notebooks ({parts}).")
+    if on_exercises:
+        parts = ", ".join(f"{n} on {key}" for key, n in sorted(on_exercises.items()))
+        lines.append(f"Held back: {sum(on_exercises.values())} drafted {kind} card(s) until each exercise card "
+                     f"of their notebook has passed once ({parts}).")
+    return " ".join(lines)
