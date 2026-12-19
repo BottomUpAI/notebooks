@@ -1179,3 +1179,11 @@ def test_an_empty_or_comment_only_submit_is_no_answer(two, sent, cell, capsys):
 
 def test_the_cell_drill_stamps_its_rows_as_the_notebook_front_end():
     assert cell_cards.Session([])._core.front_end == "notebook"
+
+
+def test_present_says_which_variant_it_chose():
+    import random
+    c = card()
+    c.variants = [{"front": "Add them up.", "setup": SETUP, "tests": TESTS}]
+    seen = {getattr(cell_cards.dsa_kind().present(c, random.Random(s)), "variant", 0) for s in range(20)}
+    assert seen == {0, 1}

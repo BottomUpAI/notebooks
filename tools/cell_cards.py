@@ -289,8 +289,10 @@ class CellKind(Kind):
         if v is None:
             return card
         names = param_renames(card.solution, v["front"])
-        return replace(card, front=v["front"], setup=v["setup"], tests=v["tests"],
-                       solution=rename(card.solution, names), notes=rename(card.notes, names))
+        shown = replace(card, front=v["front"], setup=v["setup"], tests=v["tests"],
+                        solution=rename(card.solution, names), notes=rename(card.notes, names))
+        shown.variant = card.variants.index(v) + 1    # for the drill log (drill_core.Review)
+        return shown
 
     def check(self, card, answer: str) -> Verdict:
         fail = check(card.setup, answer, card.tests)

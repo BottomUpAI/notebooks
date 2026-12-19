@@ -308,14 +308,11 @@ def test_the_row_says_how_the_review_went(sent):
     assert outcomes == [("passed", 1), ("missed", 2), ("gave-up", 0), ("explained", 0)]
 
 
-def test_the_row_names_the_variant_shown_and_the_host(sent):
-    class WithVariants(Card):
-        variants = [{"front": "Q1", "setup": "a = 1"}, {"front": "Q2", "setup": "a = 2"}]
-        setup = "a = 0"
-    card = WithVariants()
+def test_the_row_names_the_variant_the_kind_presented_and_the_host(sent):
+    card = Card()
     shown = Card(7, "Q2")
-    shown.setup = "a = 2"
-    for seen, variant in ((card, 0), (shown, 2)):
+    shown.variant = 2
+    for seen, variant in ((card, 0), (shown, 2), (Card(7, "generated"), None)):
         r = Review(Checked(), card, seen)
         r.answer("right")
         r.send()

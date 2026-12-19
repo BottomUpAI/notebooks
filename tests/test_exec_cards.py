@@ -684,3 +684,11 @@ def test_the_input_round_stamps_its_rows_as_the_terminal_front_end(monkeypatch):
     run_input_round(monkeypatch, ["right"])
     row = card_times.read()[0]
     assert row["front_end"] == "terminal" and row["position"] == 1 and row["queue"] == 1 and row["session"]
+
+
+def test_present_says_which_variant_it_chose():
+    c = card()
+    c.variants = [{"front": "V1", "setup": c.setup, "answer": c.answer}]
+    import random
+    seen = {ec.CodeKind().present(c, random.Random(s)).variant for s in range(20)}
+    assert seen == {0, 1}

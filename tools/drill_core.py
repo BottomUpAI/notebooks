@@ -94,7 +94,8 @@ class Kind:
         return None
 
     def present(self, card, rng):
-        """The card as shown this time (a variant, a generated instance). May raise BrokenCard."""
+        """The card as shown this time (a variant, a generated instance). May raise BrokenCard.
+        A kind with variants sets `variant` on what it returns (1 for the first), for the drill log."""
         return card
 
     def front(self, card) -> str:
@@ -183,16 +184,12 @@ class Kind:
 
 
 def variant_shown(card, shown) -> int | None:
-    """Which of the card's variants is on screen: 0 for the card as stored, n for its nth variant,
-    None when it can't be told (a generated family instance). A variant is known by its setup and
-    its tests or answer, which the kinds copy as they are; fronts are reformatted on the way."""
-    if getattr(card, "family", None):
-        return None
-    for n, v in enumerate(getattr(card, "variants", None) or [], 1):
-        if getattr(shown, "setup", None) == v.get("setup") and \
-                all(getattr(shown, k, None) == v[k] for k in ("tests", "answer") if k in v):
-            return n
-    return 0
+    """Which variant is on screen, as the kind's `present` recorded it (`shown.variant`, 1 for the
+    first variant): 0 for the card as stored, None when the kind doesn't say (a generated family
+    instance, a kind without variants)."""
+    if shown is card:
+        return 0
+    return getattr(shown, "variant", None)
 
 
 class Review:

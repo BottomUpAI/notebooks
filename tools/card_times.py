@@ -14,9 +14,10 @@ can be read for what was actually typed. tools/card_load.py reads the log. A log
 
 Since Dec 19, 2026 a row also carries what the drill already knew about the review (`note`):
 the session, the card's place in the queue, the front end and host, the variant shown, how many
-answers were submitted, the outcome (passed, missed, gave-up, explained, interrupted) and the kind's
-work-in-progress limit. A skipped card is graded nothing, so it gets a line of its own in
-drill/skips.jsonl (`skipped`), without the code typed. Nothing new is asked of him.
+answers were submitted, the outcome (passed, missed, gave-up or explained), `interrupted` when a
+send cut off by Stop turned out to have reached Anki, and the kind's work-in-progress limit. A
+skipped card is graded nothing, so it gets a line of its own in drill/skips.jsonl (`skipped`),
+without the code typed, its time with the UTC offset. Nothing new is asked of him.
 """
 
 from __future__ import annotations
@@ -90,7 +91,7 @@ def skipped(card, kind: str, clock=time.monotonic, path: Path | None = None, **f
     card_id = getattr(card, "card_id", None)
     start = _shown.get(card_id)
     row = {**_facts.get(card_id, {}), **facts,
-           "at": datetime.now().isoformat(timespec="seconds"), "card": card_id, "kind": kind,
+           "at": datetime.now().astimezone().isoformat(timespec="seconds"), "card": card_id, "kind": kind,
            "outcome": "skipped", "seconds": round(clock() - start, 1) if start is not None else None,
            "misses": list(_misses.get(card_id, []))}
     forget(card_id)

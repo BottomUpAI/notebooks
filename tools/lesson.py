@@ -69,12 +69,13 @@ def _log_run(fn, n: int, name: str, passed: bool, error: str | None) -> None:
 
 
 def log_run(notebook: str, exercise: str, passed: bool, error: str | None, n: int | None = None) -> None:
-    """One line per checked answer, for every family that checks (the decorator here, DSA's %%try).
+    """One line per checked answer, from the families that check through here: the decorator above
+    and DSA's %%try (tools/teach.py). The shader, NES and Lean checks print their own lines and log no runs yet.
     `error` is the exception's name when his code raised, "value" when it ran and gave the wrong
     thing (where the family can tell), else None. Anything that goes wrong here is dropped: the
     check has already printed."""
     try:
-        row = {"at": datetime.now().isoformat(timespec="seconds"), "notebook": notebook,
+        row = {"at": datetime.now().astimezone().isoformat(timespec="seconds"), "notebook": notebook,
                "exercise": exercise, "n": n, "passed": passed, "error": error}
         path = _runs_log()
         if not path.parent.parent.exists():      # not Nathan's machine: this is a public repository

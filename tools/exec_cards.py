@@ -492,6 +492,7 @@ class CodeKind(Kind):
         """The card or one of its variants, with the value its answer gives."""
         v = rng.choice([None, *card.variants]) if card.variants else None
         shown = replace(card) if v is None else as_variant(card, v)
+        shown.variant = 0 if v is None else card.variants.index(v) + 1    # for the drill log (drill_core.Review)
         try:
             target = evaluate(shown.answer, namespace(shown))
         except Exception as e:
