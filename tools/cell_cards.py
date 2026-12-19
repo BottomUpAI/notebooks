@@ -651,13 +651,19 @@ def start(new=0, dry_run: bool = False, deck: str | None = None, kinds=None, mix
     except ValueError as e:
         print(e)
         return
+    # A refused start has returned by now and left the running session, and any grade it holds, alone.
+    # Otherwise the session being replaced sends what it still owes first, to the Anki it came from
+    # (a rerun dropped a held Good or an owed Again until Dec 18). Interrupted, it stays the session.
+    SESSION.close()
+    try:
+        exec_cards.anki_connect.pin()             # this session's Anki, for its whole life
+    except OSError:
+        print("Anki isn't reachable — is it open with AnkiConnect?")
+        SESSION = Session([], dry_run, ratings=ratings)
+        return
     wanted, capped = drill_core.wip_cap(wanted)   # the work-in-progress limit (tools/wip.py)
     if capped:
         print("\n".join(capped) + "\n")
-    # A refused start has returned by now and left the running session, and any grade it holds, alone.
-    # Otherwise the session being replaced sends what it still owes first (a rerun dropped a held
-    # Good or an owed Again until Dec 18). Interrupted, it stays the session, its grades kept.
-    SESSION.close()
     queue, skipped, made = [], False, []
     try:
         for key, n in wanted:

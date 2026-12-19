@@ -11,6 +11,10 @@ The settings come from the shell or the private folder's .env (tools/paths.py), 
 repository. A quick read-only `version` call picks the first that answers, and it is used until it
 stops answering (refused, or a proxy saying it's down). A timeout is raised, not retried elsewhere, so
 a grade is never sent twice. While not on the first choice, the first is checked again each minute.
+
+A drill session pins its Anki (`pin()`, at each start): every request goes to the one it started on,
+for the session's whole life, with no recheck and no fallback. A queue read from one collection and
+graded in another loses grades (a card the other doesn't hold yet) or doubles reviews after a sync.
 """
 
 from __future__ import annotations
@@ -24,11 +28,13 @@ import urllib.request
 import claude_client
 
 LOCAL = "http://localhost:8765"
-PROBE_TIMEOUT = 2      # seconds, for the read-only check that picks an Anki
+PROBE_TIMEOUT = 15     # seconds, for the read-only check that picks an Anki: longer than lefford's AnkiWeb sync,
+                       # which holds AnkiConnect, so a sync doesn't send the drill elsewhere
 RECHECK = 60           # seconds between checks for this machine's Anki while on the fallback
 
 _current: tuple[str, str | None] | None = None
 _checked = 0.0
+_pinned: tuple[str, str | None] | None = None    # the drill session's Anki, see pin()
 
 
 def _load_env() -> None:
@@ -79,11 +85,36 @@ def _choose() -> tuple[str, str | None] | None:
     return next((e for e in endpoints() if _answers(*e)), None)
 
 
+def pin() -> str:
+    """Choose an Anki for a drill session and send every request there until the next pin().
+    Returns its URL; raises an OSError (URLError) when none answers."""
+    global _pinned, _current
+    _pinned = None
+    _current = _choose()
+    if _current is None:
+        raise urllib.error.URLError("no Anki answered: " + ", ".join(u for u, _ in endpoints()))
+    _pinned = _current
+    return _pinned[0]
+
+
+def unpin() -> None:
+    global _pinned
+    _pinned = None
+
+
 def request(action: str, params: dict | None = None, timeout: float | None = None) -> dict:
-    """AnkiConnect's reply ({"result": ..., "error": ...}) from the first Anki that answers.
-    Raises an OSError (URLError) when none does."""
+    """AnkiConnect's reply ({"result": ..., "error": ...}) from the first Anki that answers, or from the
+    pinned one. Raises an OSError (URLError) when none does."""
     global _current
     params = params or {}
+    if _pinned:
+        try:
+            return _post(*_pinned, action, params, timeout)
+        except OSError as e:
+            if not _unreachable(e):
+                raise
+            raise urllib.error.URLError(f"the Anki this drill started on stopped answering ({e}); "
+                                        "start the drill again once it is back") from e
     if _current and _current != endpoints()[0] and time.monotonic() - _checked > RECHECK:
         _current = None                         # not on the first choice: see whether it is back
     if _current:

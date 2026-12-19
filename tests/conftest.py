@@ -89,6 +89,8 @@ def _anki_connect_local_only(monkeypatch):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr(anki_connect, "_current", None)
     monkeypatch.setattr(anki_connect, "_checked", 0.0)
+    monkeypatch.setattr(anki_connect, "_pinned", None)
+    monkeypatch.setattr(anki_connect, "pin", lambda: "http://127.0.0.1:9")   # a drill's start pins nothing in tests
 
 
 @pytest.fixture(autouse=True)

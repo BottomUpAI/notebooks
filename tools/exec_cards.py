@@ -643,6 +643,11 @@ def drill(new=0, dry_run: bool = False, lean: bool = True, *, kinds=None) -> Non
     if elsewhere:
         print("\n".join(elsewhere))
         return
+    try:
+        anki_connect.pin()                        # one Anki for the whole drill
+    except OSError:
+        print("Anki isn't reachable — is it open with AnkiConnect?")
+        return
     wanted, capped = drill_core.wip_cap(wanted)   # the work-in-progress limit (tools/wip.py)
     if capped:
         print("\n".join(capped) + "\n")

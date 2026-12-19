@@ -7,6 +7,7 @@ import pytest
 import anki_connect
 
 FALLBACK = "https://anki.example.test"
+PIN = anki_connect.pin      # the real one: conftest makes a drill's start pin nothing
 
 
 class FakeAnkis:
@@ -147,3 +148,54 @@ def test_the_tools_go_through_it(monkeypatch):
     monkeypatch.setattr(anki_connect, "request", lambda a, p=None, timeout=None: seen.append(a) or {"result": 1, "error": None})
     assert exec_cards.anki("a") == card_load.anki("b") == missed_cards.anki("c") == 1
     assert seen == ["a", "b", "c"]
+
+
+# A drill session stays on the Anki it started on (card-code sweep, Dec 18).
+
+
+def test_a_pinned_session_never_moves_to_the_primary_when_it_comes_back(ankis, primary, monkeypatch):
+    fake = ankis(local="up", fallback="down")
+    assert PIN() == "http://127.0.0.1:9"     # this machine's, in tests
+    fake.state["fallback"] = "up"
+    monkeypatch.setattr(anki_connect, "_checked", anki_connect._checked - anki_connect.RECHECK - 1)
+    assert anki_connect.request("answerCards", {"answers": []})["result"] == "answerCards@local"
+
+
+def test_a_pinned_session_never_falls_back_when_its_anki_stops(ankis, primary):
+    fake = ankis(local="up", fallback="up")
+    assert PIN() == FALLBACK
+    fake.state["fallback"] = "down"
+    with pytest.raises(urllib.error.URLError, match="this drill started on"):
+        anki_connect.request("answerCards", {"answers": [1]})
+    assert fake.sent("answerCards") == [("fallback", "k")]
+
+
+def test_pinning_again_chooses_again(ankis, primary):
+    fake = ankis(local="up", fallback="down")
+    PIN()
+    fake.state["fallback"] = "up"
+    assert PIN() == FALLBACK
+
+
+def test_the_probe_waits_out_a_sync(ankis):
+    assert anki_connect.PROBE_TIMEOUT >= 15     # lefford's AnkiWeb sync holds AnkiConnect for seconds
+
+
+def test_start_pins_the_session(monkeypatch):
+    import cell_cards
+    pinned = []
+    monkeypatch.setattr(anki_connect, "pin", lambda: pinned.append(1) or "local")
+    monkeypatch.setattr(cell_cards, "due_cell_cards", lambda new=0, deck=None: [])
+    monkeypatch.setattr(cell_cards.exec_cards, "anki", lambda action, **p: [])
+    cell_cards.start()
+    assert pinned == [1]
+
+
+def test_the_terminal_drill_pins_too(monkeypatch):
+    import exec_cards
+    pinned = []
+    monkeypatch.setattr(anki_connect, "pin", lambda: pinned.append(1) or "local")
+    monkeypatch.setattr(exec_cards, "due_cards", lambda new=0: [])
+    monkeypatch.setattr(exec_cards, "anki", lambda action, **p: [])
+    exec_cards.drill(kinds=["code"])
+    assert pinned == [1]
