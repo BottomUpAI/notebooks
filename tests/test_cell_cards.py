@@ -1164,3 +1164,14 @@ def test_a_rerun_interrupted_while_sending_keeps_the_old_session(rerun, monkeypa
     with pytest.raises(KeyboardInterrupt):
         cell_cards.start()
     assert cell_cards.SESSION is old and old._core.held is not None    # the grade is still there to send
+
+
+@pytest.mark.parametrize("cell", ["", "\n\n", "# def total(xs):\n#     ...\n", "-- a Lean comment\n", "// a Rust comment\n"])
+def test_an_empty_or_comment_only_submit_is_no_answer(two, sent, cell, capsys):
+    """A double Shift-Enter after a pass runs the prefilled cell again (engine review, Dec 18)."""
+    two.submit(RIGHT)
+    assert two.submit(cell) is False
+    assert "Nothing to check yet" in capsys.readouterr().out
+    assert two.misses == 0
+    two.submit(RIGHT)
+    assert sent == [(42, 3), (43, 3)]

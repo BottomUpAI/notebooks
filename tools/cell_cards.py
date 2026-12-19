@@ -457,6 +457,11 @@ class Session:
     def submit(self, code: str) -> bool:
         if self._no_card():
             return False
+        if is_blank(code):
+            # The prefilled cell run again by accident (a double Shift-Enter after a pass): not an
+            # attempt, so not a miss, and the held grade stays held.
+            print("Nothing to check yet: write the answer under the comments, then %%submit.")
+            return False
         self._settle()
         self._passed = None
         r = self.review
@@ -613,6 +618,13 @@ class Session:
 
 
 SESSION = Session([])
+
+COMMENT = re.compile(r"^\s*(#|--|//)")    # Python, Lean, Rust and WGSL comment lines
+
+
+def is_blank(code: str) -> bool:
+    """Nothing but blank lines and comment lines."""
+    return all(not line.strip() or COMMENT.match(line) for line in code.splitlines())
 
 
 # The notebook-facing functions return None: Jupyter would display a return value.
