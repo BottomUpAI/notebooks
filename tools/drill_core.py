@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import importlib
 import random
+import time
 from dataclasses import dataclass
 
 import card_times
@@ -190,6 +191,7 @@ class Review:
         self.pending: int | None = None
         self.owed = False
         self.sent = False
+        self.in_flight: float | None = None   # when a send began that was cut off (Stop), so its fate is unknown
         self.last = ""
         card_times.shown(card.card_id)
 
@@ -251,12 +253,21 @@ class Review:
         import exec_cards   # looked up at call time: tests and front ends patch its Anki functions
         before = dict(self.tally)
         try:
+            if self.in_flight is not None and not self.dry_run:
+                # An earlier send was cut off (Stop pressed while Anki hung). It may have arrived, so
+                # Anki is asked before it goes again: a grade is never lost and never sent twice.
+                landed = exec_cards.landed(self.card, self.in_flight)
+                if landed is not False:
+                    exec_cards.settle_interrupted(self.card, self.pending, landed, self.tally, kind=self.kind.log_name)
+                    self.sent, self.in_flight = True, None
+                    return True
+            self.in_flight = None if self.dry_run else time.time()     # the intent, recorded before it goes
             exec_cards._grade(self.card, self.pending, self.dry_run, self.tally, kind=self.kind.log_name,
                               **({"quiet": True} if quiet else {}))
-        except BaseException:     # interrupted mid-send (Stop pressed while Anki hangs): it can be sent again
+        except BaseException:     # interrupted mid-send: on the next send Anki is asked whether it arrived
             self.tally.update(before)
             raise
-        self.sent = True
+        self.sent, self.in_flight = True, None
         return True
 
 

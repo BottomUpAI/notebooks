@@ -79,8 +79,11 @@ LEADING_RETURN = re.compile(r"^\s*return\s+(?=\S)")   # `return x @ W.T + b` on 
 # ---------- Anki ----------
 
 
+TIMEOUT = 30     # seconds: a hung Anki raises instead of needing Stop (a timed-out request is never resent)
+
+
 def anki(action: str, **params):
-    reply = anki_connect.request(action, params)
+    reply = anki_connect.request(action, params, timeout=TIMEOUT)
     if reply["error"]:
         raise RuntimeError(f"AnkiConnect {action}: {reply['error']}")
     return reply["result"]
@@ -683,14 +686,56 @@ def _grade(card, ease: int, dry_run: bool, tally: dict, kind: str = "code", quie
         try:
             _send_answer(card, ease)
         except (RuntimeError, OSError) as e:  # OSError: Anki closed (URLError)
-            print(f"  → {label}, but not recorded in Anki ({e}). Grade it there by hand.\n")
+            if _timed_out(e):
+                print(f"  → {label}, but Anki didn't answer within {TIMEOUT} s, so it may have reached Anki. "
+                      f"Check card {card.card_id} there before grading it by hand.\n")
+            else:
+                print(f"  → {label}, but not recorded in Anki ({e}). Grade it there by hand.\n")
             return
-        card_times.graded(card, ease, kind)
-        card_ticks.update()
+        _record(card, ease, kind)
     if quiet:
         return
     back = "" if dry_run else when(_interval(card))
     print(f"  → {label}{', back ' + back if back else ''}{' (dry run, not sent)' if dry_run else ''}\n")
+
+
+def _record(card, ease: int, kind: str) -> None:
+    """Log a grade Anki has taken and tick the day file. Never raises: the grade is in Anki, and an
+    error here must not make it look unsent (it would be sent again)."""
+    try:
+        card_times.graded(card, ease, kind)
+        card_ticks.update()
+    except Exception as e:
+        print(f"  (The grade is in Anki, but the drill log or the day file wasn't updated: {e!r}.)")
+
+
+def _timed_out(e: BaseException) -> bool:
+    return isinstance(e, TimeoutError) or isinstance(getattr(e, "reason", None), TimeoutError)
+
+
+def landed(card, since: float) -> bool | None:
+    """Whether Anki holds a review of the card made since `since` (epoch seconds, when an interrupted
+    send began): True, False, or None when Anki can't be asked. A few seconds' slack covers the two
+    machines' clocks; the card's review before this one is at least a learning step older (due_now)."""
+    try:
+        reviews = anki("getReviewsOfCards", cards=[card.card_id])
+        rows = reviews.get(str(card.card_id), reviews.get(card.card_id, []))
+        return any(r["id"] / 1000 >= since - 5 for r in rows)
+    except Exception:
+        return None
+
+
+def settle_interrupted(card, ease: int, landed: bool | None, tally: dict, kind: str = "code") -> None:
+    """An interrupted send that reached Anki is counted and logged as graded; one whose fate Anki
+    can't tell is never sent again, and he is told to look."""
+    label = {GOOD: "Good", HARD: "Hard", AGAIN: "Again"}[ease]
+    if landed:
+        tally[ease] += 1
+        _record(card, ease, kind)
+        print(f"  → {label} (it reached Anki before the Stop)\n")
+    else:
+        print(f"  → {label}: can't tell whether it reached Anki before the Stop, so it isn't sent again. "
+              f"Please check card {card.card_id} in Anki.\n")
 
 
 def when(interval) -> str:
@@ -748,7 +793,7 @@ next_due = next_due_from_anki      # tests replace this too
 def _send_answer(card: Card, ease: int) -> None:
     answer = [{"cardId": card.card_id, "ease": ease}]
     try:
-        anki("answerCards", answers=answer)
+        took = anki("answerCards", answers=answer)
     except RuntimeError as e:
         # While Anki's own review screen is open it holds the study queue and
         # refuses answers for any card but its current one. Leave the reviewer
@@ -756,7 +801,10 @@ def _send_answer(card: Card, ease: int) -> None:
         if "not at top of queue" not in str(e):
             raise
         anki("guiDeckBrowser")
-        anki("answerCards", answers=answer)
+        took = anki("answerCards", answers=answer)
+    # AnkiConnect answers [False], with no error, for a card this collection doesn't hold.
+    if not (isinstance(took, list) and took and all(took)):
+        raise RuntimeError(f"card {card.card_id} isn't in this Anki's collection")
 
 
 def _finish(tally: dict) -> None:

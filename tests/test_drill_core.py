@@ -192,7 +192,7 @@ def test_plan_refuses_an_unknown_key():
 
 # ---------- from the final review ----------
 
-def test_an_interrupted_send_can_be_sent_again(monkeypatch):
+def test_an_interrupted_send_that_never_arrived_is_sent_again(monkeypatch):
     calls = []
 
     def flaky(card, ease):
@@ -200,6 +200,7 @@ def test_an_interrupted_send_can_be_sent_again(monkeypatch):
         if len(calls) == 1:
             raise KeyboardInterrupt        # Stop pressed while AnkiConnect hangs
     monkeypatch.setattr(ec, "_send_answer", flaky)
+    monkeypatch.setattr(ec, "anki", lambda action, **p: {})     # Anki has no review of it: it never arrived
     r = Review(Checked(), Card())
     r.answer("right")
     with pytest.raises(KeyboardInterrupt):
