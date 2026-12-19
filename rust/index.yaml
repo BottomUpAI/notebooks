@@ -3,5 +3,5 @@ notebooks:
   01-a-reference-and-what-it-points-to:
     status: complete
     started: 2026-12-15
-    completed: 2026-12-15
+    completed: 2026-12-15  # reset Dec 18 for a second pass
     by: nathan-and-claude
