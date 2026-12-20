@@ -33,6 +33,7 @@ A short block at the top of a notebook: three to six multiple-choice questions, 
 - Each wrong option is a mistake someone would actually make: from the notebook's likely wrong moves, from what his cards and predictions have missed before (the private list, below), or from the common misreadings of the idea.
 - No joke options and none that are wrong on their face. No trick wording: the question is clear about what it asks (rule 8 in `docs/decks.md`); the difficulty is in the idea.
 - The options are the same kind of thing (four shapes, four expressions, four first moves).
+- The right letters are spread out (Dec 20, 2026: Rays 01's five answers were all (b), and Rays 02's were a, b, b, b, so the pattern gave them away). Across one notebook's questions, no letter is right more than half the time, rounded up. `tests/test_pretest_letters.py` checks it.
 
 ## The cell
 

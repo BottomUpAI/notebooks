@@ -25,10 +25,10 @@ pre1 = prediction(NB, "pre-1", "unknowns-left", answer="a",
                   why="Take u D to the left as it is, and take v (L2 - L1) across the equals sign, where it "
                       "changes sign; O goes the other way and changes sign too. (b) forgot that moving a term "
                       "changes its sign. Section 2, exercise 2.")
-pre2 = prediction(NB, "pre-2", "stack-columns", answer="b",
+pre2 = prediction(NB, "pre-2", "stack-columns", answer="d",
                   why="dim=-1 puts the new axis last, so a and b run down the columns. dim=0 (the default) "
                       "would make them the rows, (a). Section 4, exercise 4.")
-pre3 = prediction(NB, "pre-3", "parallel-det", answer="b",
+pre3 = prediction(NB, "pre-3", "parallel-det", answer="c",
                   why="Parallel lines never meet, so the system has no solution, and that is what a zero "
                       "determinant says: the two columns point the same way. Section 8, exercise 8.")
 pre4 = prediction(NB, "pre-4", "read-the-answer", answer="b",
