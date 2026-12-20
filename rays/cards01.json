@@ -1,0 +1,268 @@
+[
+ {
+  "front": "Write `along(O, D, u)`: the point at parameter `u` on the ray with origin `O` and direction `D`.",
+  "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nimport einops\nfrom einops import rearrange, reduce, repeat, einsum\ntorch.manual_seed(0)\n",
+  "solution": "def along(O, D, u):\n    return O + u * D",
+  "tests": "O = torch.tensor([1.0, 1.0])\nD = torch.tensor([2.0, 1.0])\nassert torch.allclose(along(O, D, 2.0), torch.tensor([5.0, 3.0]))\nassert torch.allclose(along(O, D, 0.5), torch.tensor([2.0, 1.5]))\n\nO = torch.tensor([1.0, 1.0])\nD = torch.tensor([2.0, 1.0])\nassert torch.allclose(along(O, D, 0.0), O)\n\nO = torch.tensor([0.0, 0.0, 0.0])\nD = torch.tensor([4.0, 2.0, 0.0])\nassert torch.allclose(along(O, D, 0.25), torch.tensor([1.0, 0.5, 0.0]))",
+  "notes": "The start plus `u` steps: `O + u * D`. At `u = 0` it is the origin itself, which `u * (O + D)` would get wrong.",
+  "source": "rays/01-a-line-from-a-parameter, *Rays 1: a line from a parameter*, Bottom-Up Labs notebooks",
+  "ex": "along",
+  "tags": [
+   "ml",
+   "nb::rays/01",
+   "src::notebook::rays-01",
+   "topic::ray-tracing"
+  ],
+  "spec": {
+   "sig": "along(O: (d,), D: (d,), u: float) -> (d,)"
+  }
+ },
+ {
+  "front": "Write `on_segment(L1, L2, v)`: the point at parameter `v` on the segment from `L1` to `L2`, which is `L1` at `v = 0` and `L2` at `v = 1`. Approach: start at `L1` and take `v` steps of the way from `L1` to `L2`.",
+  "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nimport einops\nfrom einops import rearrange, reduce, repeat, einsum\ntorch.manual_seed(0)\n",
+  "solution": "def on_segment(L1, L2, v):\n    return L1 + v * (L2 - L1)",
+  "tests": "L1 = torch.tensor([1.0, 3.0])\nL2 = torch.tensor([5.0, 1.0])\nassert torch.allclose(on_segment(L1, L2, 0.5), torch.tensor([3.0, 2.0]))\nassert torch.allclose(on_segment(L1, L2, 0.25), torch.tensor([2.0, 2.5]))\n\nL1 = torch.tensor([1.0, 3.0])\nL2 = torch.tensor([5.0, 1.0])\nassert torch.allclose(on_segment(L1, L2, 0.0), L1)\nassert torch.allclose(on_segment(L1, L2, 1.0), L2)\n\nL1 = torch.tensor([1.0, 3.0])\nL2 = torch.tensor([5.0, 1.0])\nassert torch.allclose(on_segment(L1, L2, 1.4), torch.tensor([6.6, 0.2]))\n\nL1 = torch.tensor([0.0, 0.0, 0.0])\nL2 = torch.tensor([4.0, 2.0, 0.0])\nassert torch.allclose(on_segment(L1, L2, 0.5), torch.tensor([2.0, 1.0, 0.0]))",
+  "notes": "The step from `L1` to `L2` is `L2 - L1`, so one whole step lands on `L2`. `L1 + v * L2` treats the endpoint as a step, and at `v = 1` it misses `L2`.",
+  "source": "rays/01-a-line-from-a-parameter, *Rays 1: a line from a parameter*, Bottom-Up Labs notebooks",
+  "ex": "on-segment",
+  "tags": [
+   "ml",
+   "nb::rays/01",
+   "src::notebook::rays-01",
+   "topic::ray-tracing"
+  ],
+  "spec": {
+   "sig": "on_segment(L1: (d,), L2: (d,), v: float) -> (d,)"
+  },
+  "variants": [
+   {
+    "front": "Write `on_segment(L1, L2, v)` for a segment with endpoints `L1` and `L2`: `v = 0` gives `L1`, `v = 1` gives `L2`, `v = 0.5` the midpoint, and other values the points along the same line. Approach: `L1` plus `v` times the step from `L1` to `L2`.",
+    "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nimport einops\nfrom einops import rearrange, reduce, repeat, einsum\ntorch.manual_seed(0)\n",
+    "tests": "L1 = torch.tensor([1.0, 3.0])\nL2 = torch.tensor([5.0, 1.0])\nassert torch.allclose(on_segment(L1, L2, 0.5), torch.tensor([3.0, 2.0]))\nassert torch.allclose(on_segment(L1, L2, 0.25), torch.tensor([2.0, 2.5]))\n\nL1 = torch.tensor([1.0, 3.0])\nL2 = torch.tensor([5.0, 1.0])\nassert torch.allclose(on_segment(L1, L2, 0.0), L1)\nassert torch.allclose(on_segment(L1, L2, 1.0), L2)\n\nL1 = torch.tensor([1.0, 3.0])\nL2 = torch.tensor([5.0, 1.0])\nassert torch.allclose(on_segment(L1, L2, 1.4), torch.tensor([6.6, 0.2]))\n\nL1 = torch.tensor([0.0, 0.0, 0.0])\nL2 = torch.tensor([4.0, 2.0, 0.0])\nassert torch.allclose(on_segment(L1, L2, 0.5), torch.tensor([2.0, 1.0, 0.0]))"
+   }
+  ]
+ },
+ {
+  "front": "Write `blend(L1, L2, v)`: the point at parameter `v` on the segment from `L1` to `L2`, which is `L1` at `v = 0` and `L2` at `v = 1`. Approach: a blend of the two endpoints, with weights that add to 1.",
+  "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nimport einops\nfrom einops import rearrange, reduce, repeat, einsum\ntorch.manual_seed(0)\n",
+  "solution": "def blend(L1, L2, v):\n    return (1 - v) * L1 + v * L2",
+  "tests": "L1 = torch.tensor([1.0, 3.0])\nL2 = torch.tensor([5.0, 1.0])\nassert torch.allclose(blend(L1, L2, 0.5), torch.tensor([3.0, 2.0]))\nassert torch.allclose(blend(L1, L2, 0.25), torch.tensor([2.0, 2.5]))\n\nL1 = torch.tensor([1.0, 3.0])\nL2 = torch.tensor([5.0, 1.0])\nassert torch.allclose(blend(L1, L2, 0.0), L1)\nassert torch.allclose(blend(L1, L2, 1.0), L2)\n\nL1 = torch.tensor([1.0, 3.0])\nL2 = torch.tensor([5.0, 1.0])\nassert torch.allclose(blend(L1, L2, 1.4), torch.tensor([6.6, 0.2]))\n\nL1 = torch.tensor([0.0, 0.0, 0.0])\nL2 = torch.tensor([4.0, 2.0, 0.0])\nassert torch.allclose(blend(L1, L2, 0.5), torch.tensor([2.0, 1.0, 0.0]))",
+  "notes": "Collect the `L1` terms of `L1 + v * (L2 - L1)` and it becomes `(1 - v) * L1 + v * L2`: the same point, as `1 - v` of `L1` and `v` of `L2`. The weights add to 1, and keeping `v` between 0 and 1 keeps both from going negative.",
+  "source": "rays/01-a-line-from-a-parameter, *Rays 1: a line from a parameter*, Bottom-Up Labs notebooks",
+  "ex": "blend",
+  "tags": [
+   "ml",
+   "nb::rays/01",
+   "src::notebook::rays-01",
+   "topic::ray-tracing"
+  ],
+  "spec": {
+   "sig": "blend(L1: (d,), L2: (d,), v: float) -> (d,)"
+  },
+  "variants": [
+   {
+    "front": "Write `blend(L1, L2, v)` for a segment with endpoints `L1` and `L2`: `v = 0` gives `L1`, `v = 1` gives `L2`, `v = 0.25` the point a quarter of the way along. Approach: a weight on each endpoint, the two weights adding to 1.",
+    "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nimport einops\nfrom einops import rearrange, reduce, repeat, einsum\ntorch.manual_seed(0)\n",
+    "tests": "L1 = torch.tensor([1.0, 3.0])\nL2 = torch.tensor([5.0, 1.0])\nassert torch.allclose(blend(L1, L2, 0.5), torch.tensor([3.0, 2.0]))\nassert torch.allclose(blend(L1, L2, 0.25), torch.tensor([2.0, 2.5]))\n\nL1 = torch.tensor([1.0, 3.0])\nL2 = torch.tensor([5.0, 1.0])\nassert torch.allclose(blend(L1, L2, 0.0), L1)\nassert torch.allclose(blend(L1, L2, 1.0), L2)\n\nL1 = torch.tensor([1.0, 3.0])\nL2 = torch.tensor([5.0, 1.0])\nassert torch.allclose(blend(L1, L2, 1.4), torch.tensor([6.6, 0.2]))\n\nL1 = torch.tensor([0.0, 0.0, 0.0])\nL2 = torch.tensor([4.0, 2.0, 0.0])\nassert torch.allclose(blend(L1, L2, 0.5), torch.tensor([2.0, 1.0, 0.0]))"
+   }
+  ]
+ },
+ {
+  "front": "Make `fan`: four rays as a `(4, 2, 3)` tensor of zeros (for each ray, its origin then its direction, each three coordinates), then set the `x` of every direction to 1.",
+  "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nimport einops\nfrom einops import rearrange, reduce, repeat, einsum\ntorch.manual_seed(0)\n",
+  "solution": "fan = torch.zeros((4, 2, 3))\nfan[:, 1, 0] = 1",
+  "tests": "assert fan.shape == (4, 2, 3)\nassert fan.dtype == torch.float32\n\nassert torch.equal(fan[:, 1, 0], torch.ones(4))\n\nassert torch.equal(fan[:, 0], torch.zeros(4, 3))\nassert torch.equal(fan[:, 1, 1:], torch.zeros(4, 2))",
+  "notes": "`torch.zeros` makes floats from a shape. An index on the left of `=` writes into those cells, because an index is a view, and one number fills every cell it names: every ray (`:`), the direction (1), `x` (0).",
+  "source": "rays/01-a-line-from-a-parameter, *Rays 1: a line from a parameter*, Bottom-Up Labs notebooks",
+  "ex": "set-x",
+  "tags": [
+   "ml",
+   "nb::rays/01",
+   "src::notebook::rays-01",
+   "topic::ray-tracing",
+   "topic::indexing"
+  ],
+  "spec": {
+   "leaves": [
+    "fan: (4, 2, 3)"
+   ]
+  },
+  "variants": [
+   {
+    "front": "Make `fan`, a float tensor of zeros with shape `(4, 2, 3)`: for each of 4 rays, two points (origin, then direction), each with three coordinates. Then give every direction an `x` of 1, leaving everything else 0.",
+    "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nimport einops\nfrom einops import rearrange, reduce, repeat, einsum\ntorch.manual_seed(0)\n",
+    "tests": "assert fan.shape == (4, 2, 3)\nassert fan.dtype == torch.float32\n\nassert torch.equal(fan[:, 1, 0], torch.ones(4))\n\nassert torch.equal(fan[:, 0], torch.zeros(4, 3))\nassert torch.equal(fan[:, 1, 1:], torch.zeros(4, 2))"
+   }
+  ]
+ },
+ {
+  "front": "`fan: (4, 2, 3)` holds four rays (origin, then direction), all zeros except a 1 in the `x` of every direction. Set the `y` of every direction to four evenly spaced numbers from −1 to 1, both ends included.",
+  "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nimport einops\nfrom einops import rearrange, reduce, repeat, einsum\ntorch.manual_seed(0)\nfan = torch.zeros((4, 2, 3))\nfan[:, 1, 0] = 1\n",
+  "solution": "fan[:, 1, 1] = torch.linspace(-1, 1, 4)",
+  "tests": "assert torch.allclose(fan[:, 1, 1], torch.tensor([-1.0, -1/3, 1/3, 1.0]))\n\nassert torch.equal(fan[:, 1, 0], torch.ones(4))\nassert torch.equal(fan[:, 0], torch.zeros(4, 3))\nassert torch.equal(fan[:, 1, 2], torch.zeros(4))\nassert fan.shape == (4, 2, 3)",
+  "notes": "`fan[:, 1, 1]` names four cells, one per ray, and a vector of four goes into them one for one. A vector of another length is an error, not a partial fill.",
+  "source": "rays/01-a-line-from-a-parameter, *Rays 1: a line from a parameter*, Bottom-Up Labs notebooks",
+  "ex": "fill-y",
+  "tags": [
+   "ml",
+   "nb::rays/01",
+   "src::notebook::rays-01",
+   "topic::ray-tracing",
+   "topic::indexing"
+  ],
+  "spec": {
+   "given": [
+    "fan: (4, 2, 3)"
+   ],
+   "in_place": [
+    "fan"
+   ],
+   "leaves": [
+    "fan: (4, 2, 3)"
+   ]
+  },
+  "variants": [
+   {
+    "front": "`fan: (4, 2, 3)`: for each of 4 rays, the origin then the direction. Every origin is zero and every direction is `(1, 0, 0)`. Spread the rays apart: give their directions the `y` values −1, −1/3, 1/3 and 1, in ray order.",
+    "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nimport einops\nfrom einops import rearrange, reduce, repeat, einsum\ntorch.manual_seed(0)\nfan = torch.zeros((4, 2, 3))\nfan[:, 1, 0] = 1\n",
+    "tests": "assert torch.allclose(fan[:, 1, 1], torch.tensor([-1.0, -1/3, 1/3, 1.0]))\n\nassert torch.equal(fan[:, 1, 0], torch.ones(4))\nassert torch.equal(fan[:, 0], torch.zeros(4, 3))\nassert torch.equal(fan[:, 1, 2], torch.zeros(4))\nassert fan.shape == (4, 2, 3)"
+   }
+  ]
+ },
+ {
+  "front": "Make `wide`: five rays as a `(5, 2, 3)` tensor (origin, then direction), all zeros except that the `x` of every direction is 1 and the `y` of the directions runs evenly from −3 to 3, ends included. Fill the `y` with `out=`.",
+  "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nimport einops\nfrom einops import rearrange, reduce, repeat, einsum\ntorch.manual_seed(0)\n",
+  "solution": "wide = torch.zeros((5, 2, 3))\nwide[:, 1, 0] = 1\ntorch.linspace(-3, 3, 5, out=wide[:, 1, 1])",
+  "tests": "assert wide.shape == (5, 2, 3)\nassert wide.dtype == torch.float32\n\nassert torch.allclose(wide[:, 1, 1], torch.tensor([-3.0, -1.5, 0.0, 1.5, 3.0]))\n\nassert torch.equal(wide[:, 1, 0], torch.ones(5))\nassert torch.equal(wide[:, 0], torch.zeros(5, 3))\nassert torch.equal(wide[:, 1, 2], torch.zeros(5))",
+  "notes": "`out=` hands `linspace` a tensor to write into instead of making a new one, and an indexed slot is a view, so it can be that tensor. The slot has to have the right number of cells already.",
+  "source": "rays/01-a-line-from-a-parameter, *Rays 1: a line from a parameter*, Bottom-Up Labs notebooks",
+  "ex": "linspace-out",
+  "tags": [
+   "ml",
+   "nb::rays/01",
+   "src::notebook::rays-01",
+   "topic::ray-tracing",
+   "topic::tensor-creation"
+  ],
+  "spec": {
+   "leaves": [
+    "wide: (5, 2, 3)"
+   ]
+  },
+  "variants": [
+   {
+    "front": "Make `wide`, five rays of shape `(5, 2, 3)`: zero origins, and directions with `x` 1, `z` 0 and `y` −3, −1.5, 0, 1.5, 3 in ray order. Write the `y` values by passing the slot to `linspace` as `out=`.",
+    "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nimport einops\nfrom einops import rearrange, reduce, repeat, einsum\ntorch.manual_seed(0)\n",
+    "tests": "assert wide.shape == (5, 2, 3)\nassert wide.dtype == torch.float32\n\nassert torch.allclose(wide[:, 1, 1], torch.tensor([-3.0, -1.5, 0.0, 1.5, 3.0]))\n\nassert torch.equal(wide[:, 1, 0], torch.ones(5))\nassert torch.equal(wide[:, 0], torch.zeros(5, 3))\nassert torch.equal(wide[:, 1, 2], torch.zeros(5))"
+   }
+  ]
+ },
+ {
+  "front": "Write `make_fan(num_pixels, y_limit)`: the rays of a camera at the origin whose screen is the plane `x = 1`, one ray through each of `num_pixels` pixels spread evenly along `y` from `-y_limit` (ray 0) to `y_limit`, with `z` 0. Each ray is its origin, then its direction, and the direction's `x` is 1, so the ray is on the screen after one step.",
+  "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nimport einops\nfrom einops import rearrange, reduce, repeat, einsum\ntorch.manual_seed(0)\n",
+  "solution": "def make_fan(num_pixels, y_limit):\n    rays = torch.zeros((num_pixels, 2, 3))\n    rays[:, 1, 0] = 1\n    torch.linspace(-y_limit, y_limit, num_pixels, out=rays[:, 1, 1])\n    return rays",
+  "tests": "r = make_fan(4, 1.0)\nassert r.shape == (4, 2, 3)\nassert torch.allclose(r, torch.tensor([[[0.0, 0, 0], [1, -1, 0]], [[0, 0, 0], [1, -1/3, 0]], [[0, 0, 0], [1, 1/3, 0]], [[0, 0, 0], [1, 1, 0]]]))\n\nr = make_fan(9, 0.4)\nassert r.shape == (9, 2, 3)\nassert torch.allclose(r[:, 1, 1], torch.linspace(-0.4, 0.4, 9))\nassert torch.equal(r[:, 1, 0], torch.ones(9))\nassert torch.equal(r[:, 0], torch.zeros(9, 3))\nassert torch.equal(r[:, 1, 2], torch.zeros(9))\n\nr = make_fan(2, 3.0)\nassert torch.allclose(r[:, 1], torch.tensor([[1.0, -3.0, 0.0], [1.0, 3.0, 0.0]]))",
+  "notes": "Zeros for the origins, a 1 in every direction's `x`, and a `linspace` across the screen in every direction's `y`: each piece is one line.",
+  "source": "rays/01-a-line-from-a-parameter, *Rays 1: a line from a parameter*, Bottom-Up Labs notebooks",
+  "ex": "make-fan",
+  "tags": [
+   "ml",
+   "nb::rays/01",
+   "src::notebook::rays-01",
+   "topic::ray-tracing",
+   "topic::tensor-creation"
+  ],
+  "spec": {
+   "sig": "make_fan(num_pixels: int, y_limit: float) -> (num_pixels, 2, 3)"
+  },
+  "variants": [
+   {
+    "front": "Write `make_fan(num_pixels, y_limit)`, shape `(num_pixels, 2, 3)`: for each pixel, a ray from `(0, 0, 0)` whose direction is `(1, y, 0)`, with the `y` values evenly spaced from `-y_limit` for ray 0 to `y_limit` for the last ray.",
+    "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nimport einops\nfrom einops import rearrange, reduce, repeat, einsum\ntorch.manual_seed(0)\n",
+    "tests": "r = make_fan(4, 1.0)\nassert r.shape == (4, 2, 3)\nassert torch.allclose(r, torch.tensor([[[0.0, 0, 0], [1, -1, 0]], [[0, 0, 0], [1, -1/3, 0]], [[0, 0, 0], [1, 1/3, 0]], [[0, 0, 0], [1, 1, 0]]]))\n\nr = make_fan(9, 0.4)\nassert r.shape == (9, 2, 3)\nassert torch.allclose(r[:, 1, 1], torch.linspace(-0.4, 0.4, 9))\nassert torch.equal(r[:, 1, 0], torch.ones(9))\nassert torch.equal(r[:, 0], torch.zeros(9, 3))\nassert torch.equal(r[:, 1, 2], torch.zeros(9))\n\nr = make_fan(2, 3.0)\nassert torch.allclose(r[:, 1], torch.tensor([[1.0, -3.0, 0.0], [1.0, 3.0, 0.0]]))"
+   }
+  ]
+ },
+ {
+  "front": "`make_fan(num_pixels, y_limit)` is given: a camera's rays from the origin `(0, 0, 0)`, shape `(num_pixels, 2, 3)`, origin then direction. Write `make_fan_from(eye, num_pixels, y_limit)`: the same fan with every ray's origin at the point `eye: (3,)`.",
+  "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nimport einops\nfrom einops import rearrange, reduce, repeat, einsum\ntorch.manual_seed(0)\ndef make_fan(num_pixels, y_limit):\n    rays = torch.zeros((num_pixels, 2, 3))\n    rays[:, 1, 0] = 1\n    torch.linspace(-y_limit, y_limit, num_pixels, out=rays[:, 1, 1])\n    return rays\n",
+  "solution": "def make_fan_from(eye, num_pixels, y_limit):\n    rays = make_fan(num_pixels, y_limit)\n    rays[:, 0] = eye\n    return rays",
+  "tests": "eye = torch.tensor([-2.0, 0.5, 0.0])\nr = make_fan_from(eye, 3, 1.0)\nassert r.shape == (3, 2, 3)\nassert torch.allclose(r[:, 0], torch.tensor([[-2.0, 0.5, 0.0]] * 3))\n\neye = torch.tensor([-2.0, 0.5, 0.0])\nr = make_fan_from(eye, 3, 1.0)\nassert torch.allclose(r[:, 1], torch.tensor([[1.0, -1.0, 0.0], [1.0, 0.0, 0.0], [1.0, 1.0, 0.0]]))\n\neye = torch.tensor([0.0, 0.0, 5.0])\nr = make_fan_from(eye, 5, 2.0)\nassert torch.allclose(r[:, 0], eye.expand(5, 3))\nassert torch.allclose(r[:, 1], make_fan(5, 2.0)[:, 1])",
+  "notes": "Moving the camera changes only the origins: a direction is a step, and a step doesn't depend on where it starts. `rays[:, 0]` is every origin, `(n, 3)`, and one point written to it goes into every row.",
+  "source": "rays/01-a-line-from-a-parameter, *Rays 1: a line from a parameter*, Bottom-Up Labs notebooks",
+  "ex": "make-fan-from",
+  "tags": [
+   "ml",
+   "nb::rays/01",
+   "src::notebook::rays-01",
+   "topic::ray-tracing",
+   "topic::indexing"
+  ],
+  "spec": {
+   "given": [
+    "make_fan(num_pixels: int, y_limit: float) -> (num_pixels, 2, 3)"
+   ],
+   "sig": "make_fan_from(eye: (3,), num_pixels: int, y_limit: float) -> (num_pixels, 2, 3)"
+  },
+  "variants": [
+   {
+    "front": "`make_fan(num_pixels, y_limit)` is given; it returns a camera's rays `(num_pixels, 2, 3)` with every origin at `(0, 0, 0)`. Write `make_fan_from(eye, num_pixels, y_limit)`: the camera moved so that every ray starts at `eye: (3,)`, its directions unchanged.",
+    "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nimport einops\nfrom einops import rearrange, reduce, repeat, einsum\ntorch.manual_seed(0)\ndef make_fan(num_pixels, y_limit):\n    rays = torch.zeros((num_pixels, 2, 3))\n    rays[:, 1, 0] = 1\n    torch.linspace(-y_limit, y_limit, num_pixels, out=rays[:, 1, 1])\n    return rays\n",
+    "tests": "eye = torch.tensor([-2.0, 0.5, 0.0])\nr = make_fan_from(eye, 3, 1.0)\nassert r.shape == (3, 2, 3)\nassert torch.allclose(r[:, 0], torch.tensor([[-2.0, 0.5, 0.0]] * 3))\n\neye = torch.tensor([-2.0, 0.5, 0.0])\nr = make_fan_from(eye, 3, 1.0)\nassert torch.allclose(r[:, 1], torch.tensor([[1.0, -1.0, 0.0], [1.0, 0.0, 0.0], [1.0, 1.0, 0.0]]))\n\neye = torch.tensor([0.0, 0.0, 5.0])\nr = make_fan_from(eye, 5, 2.0)\nassert torch.allclose(r[:, 0], eye.expand(5, 3))\nassert torch.allclose(r[:, 1], make_fan(5, 2.0)[:, 1])"
+   }
+  ]
+ },
+ {
+  "front": "Write `drop_z(x)`: `x` with the last coordinate of every point dropped, for a point `(3,)`, a ray `(2, 3)`, or a batch of rays of any depth, `(..., 3) -> (..., 2)`.",
+  "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nimport einops\nfrom einops import rearrange, reduce, repeat, einsum\ntorch.manual_seed(0)\n",
+  "solution": "def drop_z(x):\n    return x[..., :2]",
+  "tests": "p = torch.tensor([1.0, 2.0, 3.0])\nassert torch.equal(drop_z(p), torch.tensor([1.0, 2.0]))\n\nray = torch.tensor([[0.0, 1.0, 2.0], [10.0, 11.0, 12.0]])\nassert torch.equal(drop_z(ray), torch.tensor([[0.0, 1.0], [10.0, 11.0]]))\n\nrays = torch.arange(24.0).reshape(4, 2, 3)\nassert drop_z(rays).shape == (4, 2, 2)\nassert torch.equal(drop_z(rays), rays[:, :, :2])\n\nvideo = torch.arange(48.0).reshape(2, 4, 2, 3)\nassert drop_z(video).shape == (2, 4, 2, 2)\nassert torch.equal(drop_z(video)[1, 3, 1], torch.tensor([45.0, 46.0]))",
+  "notes": "`...` stands for as many colons as it takes to reach the positions after it, so `x[..., :2]` always cuts the last axis. `x[:, :, :2]` fails on a single ray: it names three axes and the ray has two.",
+  "source": "rays/01-a-line-from-a-parameter, *Rays 1: a line from a parameter*, Bottom-Up Labs notebooks",
+  "ex": "drop-z-any",
+  "tags": [
+   "ml",
+   "nb::rays/01",
+   "src::notebook::rays-01",
+   "topic::ray-tracing",
+   "topic::indexing"
+  ],
+  "spec": {
+   "sig": "drop_z(x: (*batch, 3)) -> (*batch, 2)"
+  },
+  "variants": [
+   {
+    "front": "Write `drop_z(x)`, which keeps only `x` and `y` of each point, whatever comes before the coordinate axis: `(3,)` gives `(2,)`, `(2, 3)` gives `(2, 2)`, and `(f, n, 2, 3)` gives `(f, n, 2, 2)`.",
+    "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nimport einops\nfrom einops import rearrange, reduce, repeat, einsum\ntorch.manual_seed(0)\n",
+    "tests": "p = torch.tensor([1.0, 2.0, 3.0])\nassert torch.equal(drop_z(p), torch.tensor([1.0, 2.0]))\n\nray = torch.tensor([[0.0, 1.0, 2.0], [10.0, 11.0, 12.0]])\nassert torch.equal(drop_z(ray), torch.tensor([[0.0, 1.0], [10.0, 11.0]]))\n\nrays = torch.arange(24.0).reshape(4, 2, 3)\nassert drop_z(rays).shape == (4, 2, 2)\nassert torch.equal(drop_z(rays), rays[:, :, :2])\n\nvideo = torch.arange(48.0).reshape(2, 4, 2, 3)\nassert drop_z(video).shape == (2, 4, 2, 2)\nassert torch.equal(drop_z(video)[1, 3, 1], torch.tensor([45.0, 46.0]))"
+   }
+  ]
+ },
+ {
+  "front": "A video is many frames, and each frame has its own batch of rays. Make `hint`, the jaxtyping shape string (as in `Float[Tensor, \"n 2 3\"]`) for: for each frame, for each ray, two points, each with three coordinates.",
+  "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nimport einops\nfrom einops import rearrange, reduce, repeat, einsum\ntorch.manual_seed(0)\n",
+  "solution": "hint = \"frames rays 2 3\"",
+  "tests": "parts = hint.split()\nassert len(parts) == 4, \"four axes: frame, ray, point, coordinate\"\n\nparts = hint.split()\nassert parts[2:] == [\"2\", \"3\"], \"two points, each with three coordinates: fixed lengths are numbers\"\n\nparts = hint.split()\nassert not parts[0].isdigit() and not parts[1].isdigit(), \"frames and rays can be any number: words\"\nassert parts[0] != parts[1], \"frames and rays are different axes, so different words\"",
+  "notes": "A shape hint is the shape sentence in the signature: a word for an axis that can be any length, a number for one that must be that length. Two different words, since frames and rays are counted separately.",
+  "source": "rays/01-a-line-from-a-parameter, *Rays 1: a line from a parameter*, Bottom-Up Labs notebooks",
+  "ex": "shape-hint",
+  "tags": [
+   "ml",
+   "nb::rays/01",
+   "src::notebook::rays-01",
+   "topic::ray-tracing"
+  ],
+  "spec": {
+   "leaves": [
+    "hint: str"
+   ]
+  },
+  "variants": [
+   {
+    "front": "Make `hint`, the jaxtyping shape string for a tensor holding, for each frame of a video, a batch of rays: each ray two points (origin, then direction), each point three coordinates. As in `Float[Tensor, \"n 2 3\"]`, which is one batch of rays.",
+    "setup": "import math\nimport numpy as np\nimport torch\nimport torch as t\nimport torch.nn as nn\nimport torch.nn.functional as F\nimport einops\nfrom einops import rearrange, reduce, repeat, einsum\ntorch.manual_seed(0)\n",
+    "tests": "parts = hint.split()\nassert len(parts) == 4, \"four axes: frame, ray, point, coordinate\"\n\nparts = hint.split()\nassert parts[2:] == [\"2\", \"3\"], \"two points, each with three coordinates: fixed lengths are numbers\"\n\nparts = hint.split()\nassert not parts[0].isdigit() and not parts[1].isdigit(), \"frames and rays can be any number: words\"\nassert parts[0] != parts[1], \"frames and rays are different axes, so different words\""
+   }
+  ]
+ }
+]

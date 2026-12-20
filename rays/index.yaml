@@ -1,6 +1,8 @@
 title: Rays
 notebooks:
-  # Exercises not started yet. A draft is not published.
   01-a-line-from-a-parameter:
-    status: draft
+    title: "Rays 1: a line from a parameter"
+    status: complete
     by: nathan-and-claude
+    started: 2026-12-19
+    completed: 2026-12-19

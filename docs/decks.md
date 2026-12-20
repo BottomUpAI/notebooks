@@ -43,7 +43,7 @@ Use as many as are useful. Every card gets at least `src::` and one `topic::`.
 
 (Add each new topic tag here the first time it's used.)
 
-- `topic::tai`, `topic::alignment-definitions`, `topic::multi-agent`, `topic::inner-outer-alignment`, `topic::evals`, `topic::spec-gaming`, `topic::data-filtering`, `topic::rlhf`, `topic::scalable-oversight`, `topic::governance`, `topic::misalignment`, `topic::situational-awareness`, `topic::einops`, `topic::torch`, `topic::interpretability`, `topic::arrays`, `topic::indexing`, `topic::tensor-creation`, `topic::linear-algebra`, `topic::debugging`, `topic::devices`, `topic::linear-layer`, `topic::loss`, `topic::convolution`, `topic::pooling`, `topic::batch-norm`, `topic::modules`, `topic::learning`, `topic::ideonomy`, `topic::lean`, `topic::proof`, `topic::shaders`, `topic::nes`
+- `topic::tai`, `topic::alignment-definitions`, `topic::multi-agent`, `topic::inner-outer-alignment`, `topic::evals`, `topic::spec-gaming`, `topic::data-filtering`, `topic::rlhf`, `topic::scalable-oversight`, `topic::governance`, `topic::misalignment`, `topic::situational-awareness`, `topic::einops`, `topic::torch`, `topic::interpretability`, `topic::arrays`, `topic::indexing`, `topic::tensor-creation`, `topic::linear-algebra`, `topic::debugging`, `topic::devices`, `topic::linear-layer`, `topic::loss`, `topic::convolution`, `topic::pooling`, `topic::batch-norm`, `topic::modules`, `topic::learning`, `topic::ideonomy`, `topic::lean`, `topic::proof`, `topic::shaders`, `topic::nes`, `topic::ray-tracing`
 
 ## Exec cards (`exec-python-v1`)
 
