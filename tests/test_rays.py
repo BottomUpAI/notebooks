@@ -161,3 +161,80 @@ def test_a_wrong_function_gets_its_named_message(n, answer, says, capsys):
 def test_out_and_plain_assignment_both_pass_exercise_12(capsys):
     """The check can't see how the slot was filled, so it accepts either way of filling it."""
     assert _verdict(_c01().ex12, _zeros(5, x=1, y=torch.linspace(-3, 3, 5)), capsys=capsys) == "Exercise 12: correct."
+
+
+# --- notebook 2: what each check says to the likely wrong answer ---
+
+def _c02():
+    return _checks(ROOT / "rays" / "02-where-two-lines-meet.ipynb")
+
+
+O2, D2 = torch.tensor([0.0, 0.0]), torch.tensor([2.0, 1.0])
+L1, L2 = torch.tensor([1.0, 3.0]), torch.tensor([3.0, -1.0])
+A2 = torch.stack([D2, L1 - L2], dim=-1)
+
+WRONG_VALUES_02 = [
+    (1, (O2 + 1.0 * D2) - (L1 + 0.5 * L2), "not L2"),
+    (1, (O2 + 0.5 * D2) - (L1 + 1.0 * (L2 - L1)), "swapped"),
+    (3, 1.0 * A2[0] + 0.5 * A2[1], "adds the rows"),
+    (4, A2.T, "rows of A"),
+    (4, torch.cat([D2, L1 - L2]), "torch.cat"),
+    (4, torch.stack([D2, L2 - L1], dim=-1), "L1 - L2"),
+    (5, torch.linalg.solve(A2.T, L1 - O2), "swapped"),
+    (5, torch.linalg.solve(torch.stack([D2, L2 - L1], dim=-1), L1 - O2), "L1 - L2"),
+]
+
+
+@pytest.mark.parametrize("n, answer, says", WRONG_VALUES_02, ids=[f"ex{n}: {says}" for n, _, says in WRONG_VALUES_02])
+def test_a_wrong_value_in_02_gets_its_named_message(n, answer, says, capsys):
+    out = _verdict(getattr(_c02(), f"ex{n}"), answer, capsys=capsys)
+    assert out.startswith(f"Exercise {n}: not yet.") and says in out, out
+
+
+def test_02_exercise_2_names_each_sign_slip(capsys):
+    ex2 = _c02().ex2
+    assert "changes its sign" in _verdict(ex2, L2 - L1, L1 - O2, capsys=capsys)
+    assert "O - L1" in _verdict(ex2, L1 - L2, O2 - L1, capsys=capsys)
+
+
+def _system_rows(O, D, L1, L2):
+    return torch.stack([D, L1 - L2]), L1 - O
+
+
+def _meets_unguarded(O, D, L1, L2):
+    """Right everywhere except that it calls solve on parallel lines."""
+    u, v = torch.linalg.solve(torch.stack([D, L1 - L2], dim=-1), L1 - O).tolist()
+    return u >= 0 and 0 <= v <= 1
+
+
+WRONG_FUNCTIONS_02 = [
+    (6, _system_rows, "rows of A"),
+    (6, lambda O, D, L1, L2: (torch.stack([D, L2 - L1], dim=-1), L1 - O), "L2 - L1"),
+    (6, lambda O, D, L1, L2: (torch.stack([D, L1 - L2], dim=-1), O - L1), "O - L1"),
+    (6, lambda O, D, L1, L2: torch.stack([D, L1 - L2], dim=-1), "two things"),
+    (7, lambda x: x[0] >= 0 and 0 <= x[1] <= 1, "tensor"),
+    (7, lambda x: x[0].item() >= 0 and x[1].item() >= 0, "past L2"),
+    (7, lambda x: x[0].item() > 0 and 0 < x[1].item() < 1, "The ends count"),
+    (8, lambda M: (M[0, 1] * M[1, 0] - M[0, 0] * M[1, 1]).item(), "wrong sign"),
+    (8, lambda M: (M[0, 0] * M[1, 1] + M[0, 1] * M[1, 0]).item(), "adds the two products"),
+    (9, lambda A: torch.linalg.det(A).item() == 0, "tolerance"),
+    (9, lambda A: torch.linalg.det(A).item() < 1e-6, "Compare the size"),
+    (9, lambda A: abs(torch.linalg.det(A)) < 1e-6, "tensor"),
+    (10, _meets_unguarded, "singular"),
+]
+
+
+@pytest.mark.parametrize("n, answer, says", WRONG_FUNCTIONS_02, ids=[f"ex{n}: {says}" for n, _, says in WRONG_FUNCTIONS_02])
+def test_a_wrong_function_in_02_gets_its_named_message(n, answer, says, capsys):
+    out = _verdict(getattr(_c02(), f"ex{n}"), answer, capsys=capsys)
+    assert out.startswith(f"Exercise {n}: not yet.") and says in out, out
+
+
+def test_02_exercise_10_catches_a_test_of_u_alone(capsys):
+    def meets(O, D, L1, L2):
+        A = torch.stack([D, L1 - L2], dim=-1)
+        if abs(torch.linalg.det(A).item()) < 1e-6:
+            return False
+        return torch.linalg.solve(A, L1 - O)[0].item() >= 0
+    out = _verdict(_c02().ex10, meets, capsys=capsys)
+    assert out.startswith("Exercise 10: not yet.") and "stops short" in out, out

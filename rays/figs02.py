@@ -33,6 +33,9 @@ def meet(O, D, L1, L2):
         ax.set_title("parallel: the lines never meet", fontsize=9, color=GRAY, loc="left")
     else:
         hit = u >= 0 and 0 <= v <= 1
-        _dot(ax, ray(u), f"u = {u:.3g}, v = {v:.3g}", color=INK if hit else GRAY, dy=-0.55)
+        at, color = ray(u), INK if hit else GRAY
+        _dot(ax, at, "", color=color)
+        ax.text(at[0] + 0.25, at[1] - 0.15, f"u = {u:.3g}, v = {v:.3g}", ha="left", va="top", fontsize=9, color=color,
+                zorder=6, bbox=dict(facecolor="white", edgecolor="none", pad=1.5))
         ax.set_title("a hit" if hit else "the lines meet, but not on both pieces", fontsize=9, color=GRAY, loc="left")
     plt.show()

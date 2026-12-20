@@ -243,7 +243,7 @@ def ex7(is_hit=...):
 
 @exercise(8, "det-by-hand")
 def ex8(det2=...):
-    """det2(M): a * d - c * b for M = [[a, c], [b, d]], checked against torch.linalg.det."""
+    """det2(M): a * d - b * c for M = [[a, b], [c, d]], checked against torch.linalg.det."""
     hint = _function(det2, "det2")
     if hint:
         return hint
@@ -259,7 +259,7 @@ def ex8(det2=...):
         if abs(got - want) < 1e-5:
             continue
         if abs(got + want) < 1e-5:
-            return f"{call} is {got:g}, the right size with the wrong sign: it is a * d - c * b, the diagonal from top left first."
+            return f"{call} is {got:g}, the right size with the wrong sign: it is a * d - b * c, the diagonal from top left first."
         if abs(got - (M[0, 0] * M[1, 1] + M[0, 1] * M[1, 0]).item()) < 1e-5:
             return f"{call} is {got:g}, which adds the two products. The second one is taken away."
         return f"{call} is {got:g}; the determinant is {want:g}."
