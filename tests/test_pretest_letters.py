@@ -10,8 +10,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 CALL = re.compile(r'prediction\(NB, "pre-\d+", "[^"]+", answer="([a-e])"')
 
-# Rays 01 was open in JupyterLab when this test was written; its options get reordered once it's closed.
-PENDING = {"rays/checks01.py"}
+PENDING: set[str] = set()
 
 FILES = sorted(p for p in ROOT.glob("*/checks*.py") if CALL.search(p.read_text()))
 
