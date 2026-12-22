@@ -67,7 +67,7 @@ KINDS = [  # (label, note type, how to drill)
 # Kinds that share a note type are told apart by deck; the rest cover all of DECK.
 KIND_DECK = {"DSA": "Boot Camp::Interview::Coding", "ML": "Boot Camp::ML", "Lean": "Boot Camp::Formal",
              "Shaders": "Boot Camp::Graphics", "Rust": "Boot Camp::Rust", "Math": "Boot Camp::Math"}
-BUDGET_MIN = None      # minutes a day for cards, all kinds together; None until Nathan picks one
+BUDGET_MIN = 120       # minutes a day for cards, all kinds together (his call, Dec 21; drill time includes multitasking)
 ROLLOVER_H = 4         # Anki's day starts at 4am
 AWAY_S = 300           # longer than this on one card means he was doing something else (his rule, Nov 18)
 LOG_KIND = {"code": "Tensors", "cell": "DSA", "ml-cell": "ML", "lean": "Lean", "shader": "Shaders", "rust": "Rust", "math": "Math"}
