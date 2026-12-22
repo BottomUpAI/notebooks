@@ -158,3 +158,53 @@ def test_card_counts_come_from_the_nb_tags_and_leave_suspended_cards_out():
     def anki(action, **params):
         return {"findNotes": [1, 2], "notesInfo": notes, "cardsInfo": cards}[action]
     assert schedule.read_counts(anki) == {"a/01": Cards(2, 1, 1)}
+
+
+# --- rule 6: one shared limit across every series (his call, Dec 21, 2026) ---
+
+STARTED = [(1, "Exercise 1: correct."), (2, "Exercise 2: not yet")]
+
+
+def backlog(tmp_path):
+    """Trees 1 finished with 71 cards not yet shown; Lean 1 not started; NES 1 started; Rust 1 reset for a redo."""
+    subject(tmp_path, "trees", [("01-a", "Trees 1: a", DONE, {"completed": "2026-12-15"}), ("02-b", "Trees 2: b", OPEN, {})])
+    subject(tmp_path, "lean", [("01-a", "Lean 1: a", OPEN, {})])
+    subject(tmp_path, "nes", [("01-a", "NES 1: a", STARTED, {})])
+    subject(tmp_path, "rust", [("01-a", "Rust 1: a", OPEN, {"completed": "2026-12-01", "reset": "2026-12-18"})])
+
+
+def test_waiting_counts_unshown_cards_of_finished_and_reset_notebooks_only(tmp_path):
+    backlog(tmp_path)
+    found = plan(tmp_path, {"trees/01": Cards(80, 9, 0), "rust/01": Cards(7, 0, 0), "lean/01": Cards(50, 0, 0)})
+    assert schedule.waiting(found) == 71 + 7          # Lean 1 was never finished: its cards don't count
+
+
+def test_over_the_shared_limit_no_notebook_opens_for_the_first_time_in_any_series(tmp_path):
+    backlog(tmp_path)
+    found = plan(tmp_path, {"trees/01": Cards(71, 0, 0)})
+    assert schedule.WAITING_LIMIT == 70 and schedule.NEW_PER_DAY_TARGET == 10
+    assert statuses(found) == {"trees/01": "settling", "trees/02": "locked", "lean/01": "locked",
+                               "nes/01": "next in", "rust/01": "redo first"}     # started and redo stay open
+    words = {nb.key: schedule.status_text(nb) for nbs in found.values() for nb in nbs}
+    assert words["lean/01"] == "locked (cards waiting 71 of 70)"
+    assert words["trees/02"] == "locked"                                       # its own series locks it first
+    assert schedule.locked(found) == ["lean/01-a.ipynb", "trees/02-b.ipynb"]
+    lines = schedule.view(found)
+    assert lines[0] == ("All series: new notebooks wait until waiting cards drop to 70 (71 now). "
+                        "Meanwhile: card catch-up in the drill; redo from blank: Rust 1; finish what's started: NES 1.")
+    assert "Lean 1 is next once waiting cards drop to 70." in lines
+    assert "NES 1 is next (started, so it stays open)." in lines
+    assert "Rust 1: redo first, from blank." in lines
+
+
+def test_at_or_under_the_shared_limit_notebooks_unlock_as_before(tmp_path):
+    backlog(tmp_path)
+    found = plan(tmp_path, {"trees/01": Cards(70, 0, 0)})
+    assert statuses(found)["lean/01"] == "next in"
+    assert not schedule.view(found)[0].startswith("All series") and "Lean 1 is next." in schedule.view(found)
+
+
+def test_an_in_progress_index_entry_counts_as_started(tmp_path):
+    backlog(tmp_path)
+    subject(tmp_path, "lean", [("01-a", "Lean 1: a", OPEN, {"status": "in-progress"})])
+    assert statuses(plan(tmp_path, {"trees/01": Cards(71, 0, 0)}))["lean/01"] == "next in"

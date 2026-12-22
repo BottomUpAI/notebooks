@@ -10,6 +10,9 @@ On a Mac with Chrome, JupyterLab opens in one bare Chrome window (no tabs, no ad
 The page is a list of links, in the order to take them: the drill, MathAcademy, then the notebooks today's
 day file names (the DSA given, then Deep, Medium and Light), then every notebook that is
 started and not finished, so nothing drops out of sight. A link opens in the same JupyterLab.
+Locked notebooks (tools/schedule.py) are never offered as next: a day item naming one says it is
+locked, the not-started list leaves them out, and while the shared limit holds (rule 6, his call,
+Dec 21, 2026) its line says what to do instead: card catch-up and the redo-first notebooks.
 Then the cards by notebook (tools/notebook_cards.py): each notebook's cards, not yet shown,
 learning, settled and due, and which notebook's cards the drill brings in next. Below that comes
 the progress section (tools/progress.py): charts of the cards, the
@@ -168,8 +171,12 @@ def unfinished(root: Path, rows=None) -> tuple[list, list]:
     return started, waiting
 
 
-def page(day: date, plan: dict, started: list, waiting: list, root: Path) -> str:
-    """The page, as Markdown."""
+def page(day: date, plan: dict, started: list, waiting: list, root: Path, sched=None) -> str:
+    """The page, as Markdown. `sched` is schedule.plan's result, or None when the card counts couldn't be read."""
+    import schedule
+
+    locked = set(schedule.locked(sched)) if sched else set()
+    shared = schedule.shared_line(sched) if sched else ""
     out = [f"# {day:%A}, {day:%B} {day.day}", "", "Take these in order. Each link opens here, in this JupyterLab.", ""]
     out += ["## 1. The drill", "", f"[Every card that is due, mixed]({DRILL})", ""]
     # The drill reads today's numbers itself (start_today(), Dec 16), so the call isn't shown to copy.
@@ -178,20 +185,44 @@ def page(day: date, plan: dict, started: list, waiting: list, root: Path) -> str
     out += ["## 3. Today's notebooks", ""]
     for path, said, done in plan["items"]:
         name = label(root, root / path) if (root / path).exists() else path
-        out.append(f"- [{'x' if done else ' '}] [{name}]({path})" + (f": {said}" if said else ""))
+        out.append(f"- [{'x' if done else ' '}] [{name}]({path})" + (f": {said}" if said else "")
+                   + (" (locked)" if path in locked and not done else ""))
     if not plan["items"]:
         out.append("None named in today's day file.")
+    if shared:
+        out += ["", f"**{shared}**"]
     today = {path for path, _, _ in plan["items"]}
     rest = [e for e in started if e[0] not in today]
     out += ["", "## Started, not finished", ""]
     out += [f"- [{name}]({path}): {far}" for path, name, far in rest] or ["Nothing: everything started is finished or on today's list."]
-    if waiting:
-        out += ["", f"<details><summary>Not started yet ({len(waiting)})</summary>", ""]
-        out += [f"- [{name}]({path})" for path, name, _ in waiting] + ["", "</details>"]
+    open_ = [e for e in waiting if e[0] not in locked]
+    if open_:
+        out += ["", f"<details><summary>Not started yet ({len(open_)})</summary>", ""]
+        out += [f"- [{name}]({path})" for path, name, _ in open_] + ["", "</details>"]
+    if len(open_) < len(waiting):
+        out += ["", f"Not started and locked: {len(waiting) - len(open_)} (what unlocks them is below)."]
     return "\n".join(out) + "\n"
 
 
-def by_notebook(root: Path, day: date, start: str, rows) -> str:
+def _counts() -> dict:
+    """The notebooks' card counts from Anki (schedule.read_counts); raises OSError or RuntimeError when closed."""
+    import card_load
+    import schedule
+    return schedule.read_counts(card_load.anki)
+
+
+def schedule_plan(root: Path, day: date):
+    """schedule.plan with Anki's card counts, or None when Anki can't be read."""
+    import schedule
+    if not schedule.subjects(root):
+        return None
+    try:
+        return schedule.plan(root, day, _counts())
+    except (OSError, RuntimeError):
+        return None
+
+
+def by_notebook(root: Path, day: date, start: str, rows, sched=None) -> str:
     """The cards-by-notebook table (tools/notebook_cards.py): which cards belong to which notebook."""
     import notebook_cards
 
@@ -206,12 +237,13 @@ def by_notebook(root: Path, day: date, start: str, rows) -> str:
         return ""
     import schedule
 
-    try:   # the nb:: tags, as the drill's hold and card_load count them; else the Source fields kept here
-        import card_load
-        counts = schedule.read_counts(card_load.anki)
-    except (OSError, RuntimeError):
-        counts = notebook_cards.counts(found)
-    plan = schedule.plan(root, day, counts)   # the rules, in one place
+    plan = sched
+    if plan is None:   # the nb:: tags, as the drill's hold and card_load count them; else the Source fields kept here
+        try:
+            counts = _counts()
+        except (OSError, RuntimeError):
+            counts = notebook_cards.counts(found)
+        plan = schedule.plan(root, day, counts)   # the rules, in one place
     nbs = [nb for series in plan.values() for nb in series]
     status = {nb.name: schedule.status_text(nb) for nb in nbs}
     shown = [nb.name for nb in nbs if nb.status in (schedule.NEXT, schedule.REDO, schedule.NO_CARDS)]
@@ -242,9 +274,10 @@ def build(day: date | None = None, root: Path | None = None) -> Path:
 
     rows, _ = tracker.collect(root, None, None, None)
     started, waiting = unfinished(root, rows)
+    sched = schedule_plan(root, day)
     charts, images = progress.section(root, day, plan["start"], rows)
-    cards = by_notebook(root, day, plan["start"], rows)
-    body = page(day, plan, started, waiting, root) + ("\n" + cards if cards else "")
+    cards = by_notebook(root, day, plan["start"], rows, sched)
+    body = page(day, plan, started, waiting, root, sched) + ("\n" + cards if cards else "")
     write(root / PAGE, body + ("\n" + charts + "\n" if charts else ""), images)
     return root / PAGE
 

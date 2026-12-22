@@ -102,3 +102,13 @@ def _fresh_cell_session(monkeypatch):
     """start() settles the session it replaces; each test starts with none of an earlier test's grades."""
     import cell_cards
     monkeypatch.setattr(cell_cards, "SESSION", cell_cards.Session([]))
+
+
+@pytest.fixture(autouse=True)
+def _no_schedule_counts_from_anki(monkeypatch):
+    """The today page asks Anki for the notebooks' card counts (tools/schedule.py); tests pass their own plan."""
+    import today
+
+    def closed():
+        raise OSError("Anki is not asked in tests")
+    monkeypatch.setattr(today, "_counts", closed)

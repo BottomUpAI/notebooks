@@ -33,6 +33,10 @@ kind of card and for all of them together:
 
 Then a verdict and a suggested number of new cards for today, from three signals:
 overdue cards, the settled rate, and the minutes against a budget once BUDGET_MIN is set.
+While more cards wait from finished notebooks than schedule.WAITING_LIMIT (the shared limit, his call,
+Dec 21, 2026), the suggestion is raised to schedule.NEW_PER_DAY_TARGET a day, shared by what each kind has
+waiting and capped by each kind's room under its WIP limit; overdue cards, a settled rate under
+CLEAN_SLOW and a budget that says hold all keep their own number.
 
 Run: python3 tools/card_load.py [--days 7] [--budget MINUTES]
 """
@@ -286,7 +290,36 @@ def split(n: int, weights: dict[str, float], caps: dict[str, int]) -> dict[str, 
     return out
 
 
-def render(counts: dict[str, Counts], acts: dict[str, Activity], total_act: Activity, budget: float | None) -> str:
+RAISE = ("Steady", "Room to add", "Too early to say")   # verdicts the backlog may raise to NEW_PER_DAY_TARGET
+
+
+def backlog_shares(verdict: str, n: int, left: dict[str, int], room: dict[str, int | None]) -> dict[str, int] | None:
+    """New cards per kind while the backlog is over the shared limit: at least NEW_PER_DAY_TARGET in all,
+    shared by what each kind has waiting, never past a kind's room under its WIP limit (a kind with no
+    WIP count is capped by what it has waiting). None when the verdict is a brake (overdue, slipping,
+    over budget): then the usual suggestion stands."""
+    import schedule
+    if verdict not in RAISE:
+        return None
+    caps = {k: left[k] if room.get(k) is None else min(left[k], room[k]) for k in left}
+    return split(max(n, schedule.NEW_PER_DAY_TARGET), left, caps)
+
+
+def waiting_line(waiting: int) -> str:
+    """The shared limit's count (tools/schedule.py, rule 6), the number standup and the unlock view use."""
+    import schedule
+    limit = schedule.WAITING_LIMIT
+    if waiting > limit:
+        return (f"Waiting from finished notebooks: {waiting} cards, over the limit of {limit}: no new notebook opens, "
+                f"and new cards aim for {schedule.NEW_PER_DAY_TARGET} a day where a kind has room.")
+    return f"Waiting from finished notebooks: {waiting} cards, within the limit of {limit}."
+
+
+def render(counts: dict[str, Counts], acts: dict[str, Activity], total_act: Activity, budget: float | None,
+           waiting: int | None = None) -> str:
+    """The report. `waiting` is schedule.waiting (cards not yet shown from finished notebooks), or None
+    when it couldn't be read."""
+    import schedule
     total = Counts()
     for c in counts.values():
         total = total + c
@@ -310,17 +343,23 @@ def render(counts: dict[str, Counts], acts: dict[str, Activity], total_act: Acti
     lines.append(row("All", total, total_act))
     verdict, n, why = suggest(total, total_act, budget)
     lines += ["", f"{verdict}: {why}"]
+    if waiting is not None:
+        lines.append(waiting_line(waiting))
     if total.new == 0:
         lines.append("No new cards are waiting.")
     else:
         n = min(n, total.new)
         left = {label: counts[label].new for label, _, _ in KINDS}
         pace = {label: acts[label].new_per_day for label, _, _ in KINDS}
-        # In the proportions you have been adding them; by what is waiting if there is no history yet.
-        shares = split(n, pace if any(pace[k] and left[k] for k in pace) else left, left)
-        # Then each kind is cut to its room under the WIP limit (tools/wip.py). What a full kind
-        # can't take is not handed to another: a kind's number never passes its own share.
-        shares = {k: v if counts[k].unsettled is None else min(v, wip.room(k, counts[k].unsettled)) for k, v in shares.items()}
+        room = {k: None if counts[k].unsettled is None else wip.room(k, counts[k].unsettled) for k in left}
+        shares = (backlog_shares(verdict, n, left, room)
+                  if waiting is not None and waiting > schedule.WAITING_LIMIT else None)
+        if shares is None:
+            # In the proportions you have been adding them; by what is waiting if there is no history yet.
+            shares = split(n, pace if any(pace[k] and left[k] for k in pace) else left, left)
+            # Then each kind is cut to its room under the WIP limit (tools/wip.py). What a full kind
+            # can't take is not handed to another: a kind's number never passes its own share.
+            shares = {k: v if room[k] is None else min(v, room[k]) for k, v in shares.items()}
         n = sum(shares.values())
         parts = ", ".join(f"{k} {v}" for k, v in shares.items() if v)
         lines.append(f"Suggested new today: {n}" + (f" ({parts})" if parts else ""))
@@ -333,7 +372,7 @@ def render(counts: dict[str, Counts], acts: dict[str, Activity], total_act: Acti
     if rooms:   # standup_prep caps each kind's new number with this line
         lines.append("Room under the WIP limit: " + " · ".join(rooms))
         if n:
-            lines.append(f"At {n} a day the {total.new} waiting cards last about {total.new / n:.0f} days.")
+            lines.append(f"At {n} a day the {total.new} new cards in Anki (held ones too) last about {total.new / n:.0f} days.")
     if total_act.answers_per_day:
         lines.append(f"Of about {total_act.answers_per_day:.0f} answers a day, {total_act.learning_share:.0%} were learning steps "
                      f"(new cards and misses repeated the same day) and {1 - total_act.learning_share:.0%} were reviews.")
@@ -417,11 +456,12 @@ def waiting_by_notebook(source: dict[int, str], seen, held=lambda nn: False) -> 
     return line
 
 
-def unlock_view(root, today, anki_=None) -> list[str]:
+def unlock_view(root, today, anki_=None, found=None) -> list[str]:
     """What unlocks the next notebook in each series (tools/schedule.py, rule 5; it replaced the LATE
-    alarm on Dec 18, 2026)."""
+    alarm on Dec 18, 2026), opening with the shared limit's line when it applies (rule 6)."""
     import schedule
-    found = schedule.plan(Path(root), today, schedule.read_counts(anki_ or anki))
+    if found is None:
+        found = schedule.plan(Path(root), today, schedule.read_counts(anki_ or anki))
     return ["Notebooks, by series (the next one unlocks when the ones before it settle):"] + [f"  {line}" for line in schedule.view(found)]
 
 
@@ -487,7 +527,13 @@ def main(argv=None) -> int:
     acts = {label: activity(reviews, today, args.days, label, times) for label, _, _ in KINDS}
     budget = f"budget {args.budget:.0f} min a day" if args.budget else "no budget set"
     print(f"Card load, last {args.days} days before today ({budget})")
-    print(render(counts, acts, activity(reviews, today, args.days, None, times), args.budget))
+    import schedule
+    try:   # the shared limit (tools/schedule.py, rule 6) needs the notebooks' card counts
+        found = schedule.plan(Path(__file__).resolve().parent.parent, today, schedule.read_counts(anki))
+    except (OSError, RuntimeError, KeyError):
+        found = None
+    print(render(counts, acts, activity(reviews, today, args.days, None, times), args.budget,
+                 schedule.waiting(found) if found is not None else None))
     try:
         made, first = fetch_made(), first_seen(reviews)
         # Waiting goes by the card's state in Anki, not its history: a card reset to new waits again.
@@ -501,7 +547,7 @@ def main(argv=None) -> int:
         done = functools.cache(card_hold.released)
         by_nb = waiting_by_notebook({c: s for c, s in sources.items() if c in dsa_ids}, shown,
                                     held=lambda nn: not done(f"arrays/{nn}"))
-        unlock = unlock_view(Path(__file__).resolve().parent.parent, today)
+        unlock = unlock_view(Path(__file__).resolve().parent.parent, today, found=found)
         groups, _ = cell_cards.released_by_notebook()
         released = f"DSA new cards the drill can show now: {sum(len(cs) for _, cs in groups)}"
     except (OSError, RuntimeError, KeyError):      # the report above stands without this part

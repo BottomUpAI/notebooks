@@ -139,3 +139,27 @@ def test_the_page_links_mathacademy_after_the_drill(tmp_path):
 def test_a_bare_anki_line_takes_its_numbers_from_the_card_lines():
     plan = today.day_plan("## Givens\n\n- [ ] Anki review:\n  - [ ] DSA: 27 + 5\n  - [ ] ML: 9 + 3\n")
     assert plan["start"] == 'start(new={"dsa": 5, "ml": 3}, kinds=ALL, mix=True)'
+
+
+def test_locked_notebooks_are_never_offered_as_next_and_the_shared_limit_says_what_to_do_instead(tmp_path):
+    """tools/schedule.py, rule 6 (his call, Dec 21, 2026): over the shared limit nothing new opens."""
+    import schedule
+    from schedule import Cards
+
+    def nb(folder, stem, heading, out):
+        notebook(tmp_path / folder / f"{stem}.ipynb", heading, out)
+    nb("trees", "01-a", "Trees 1: a", "Exercise 1: correct.\nExercise 2: correct.\n")
+    nb("lean", "01-a", "Lean 1: a", "")
+    nb("rust", "01-a", "Rust 1: a", "")
+    (tmp_path / "trees" / "index.yaml").write_text("title: Trees\nnotebooks:\n  01-a:\n    completed: 2026-12-15\n")
+    (tmp_path / "lean" / "index.yaml").write_text("title: Lean\nnotebooks:\n  01-a:\n    status: draft\n")
+    (tmp_path / "rust" / "index.yaml").write_text("title: Rust\nnotebooks:\n  01-a:\n    completed: 2026-12-01\n    reset: 2026-12-18\n")
+    sched = schedule.plan(tmp_path, date(2026, 12, 21), {"trees/01": Cards(80, 0, 0)}, committed=lambda p: None)
+    day = "## Deep\n\n- [ ] Lean 1: `jupyter lab lean/01-a.ipynb`\n"
+    waiting = [("lean/01-a.ipynb", "Lean 1: a", "not started"), ("rust/01-a.ipynb", "Rust 1: a", "not started")]
+    text = today.page(date(2026, 12, 21), today.day_plan(day), [], waiting, tmp_path, sched)
+    assert "- [ ] [Lean 1: a](lean/01-a.ipynb): Lean 1 (locked)" in text
+    assert ("**All series: new notebooks wait until waiting cards drop to 70 (80 now). "
+            "Meanwhile: card catch-up in the drill; redo from blank: Rust 1.**") in text
+    assert "Not started yet (1)" in text and "- [Rust 1: a](rust/01-a.ipynb)" in text
+    assert "- [Lean 1: a](lean/01-a.ipynb)\n" not in text and "Not started and locked: 1 (what unlocks them is below)." in text

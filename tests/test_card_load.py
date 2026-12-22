@@ -312,3 +312,32 @@ def test_the_unlock_view_replaced_the_late_alarm(tmp_path):
         "Notebooks, by series (the next one unlocks when the ones before it settle):",
         "  Shaders 2 unlocks when Shaders 1 settles (1 of 2 settled)."]
     assert not hasattr(cl, "late")
+
+
+# --- the shared limit (tools/schedule.py, rule 6; his call, Dec 21, 2026) ---
+
+def backlog_case():
+    c = {label: cl.Counts() for label, _, _ in cl.KINDS}
+    c["Tensors"], c["DSA"] = counts(new=80, unsettled=19), counts(new=110, unsettled=35)    # both full
+    c["ML"], c["Shaders"] = counts(new=12, unsettled=11), counts(new=10, unsettled=5)       # room 4 and 10
+    a = {label: cl.Activity() for label, _, _ in cl.KINDS}
+    a["ML"], a["Shaders"] = act(new_per_day=3), act(new_per_day=1)
+    return c, a
+
+
+def test_over_the_shared_limit_new_cards_rise_to_ten_a_day_within_each_kinds_room():
+    c, a = backlog_case()
+    out = cl.render(c, a, act(new_per_day=4, clean_settled=0.8), None, waiting=177)
+    assert "Waiting from finished notebooks: 177 cards, over the limit of 70" in out
+    assert "Suggested new today: 10 (ML 4, Shaders 6)" in out      # ML stops at its room; Shaders takes the rest
+    within = cl.render(c, a, act(new_per_day=4, clean_settled=0.8), None, waiting=70)
+    assert "within the limit of 70" in within and "Suggested new today: 4 (ML 3, Shaders 1)" in within
+
+
+def test_the_backlog_never_raises_past_a_brake():
+    c, a = backlog_case()
+    out = cl.render(c, a, act(new_per_day=4, clean_settled=0.6), None, waiting=177)     # settled rate under 70%
+    assert out.count("Slow down") and "Suggested new today: 2 (ML 2)" in out     # halved, not raised
+    assert cl.backlog_shares("Catch up", 0, {"ML": 5}, {"ML": 5}) is None
+    assert cl.backlog_shares("Hold", 3, {"ML": 5}, {"ML": 5}) is None
+    assert cl.backlog_shares("Steady", 3, {"ML": 50, "Lean": 0}, {"ML": 15, "Lean": 15}) == {"ML": 10, "Lean": 0}
