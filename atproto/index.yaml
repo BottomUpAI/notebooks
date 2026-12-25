@@ -3,3 +3,6 @@ notebooks:
   01-handle-to-did:
     status: draft
     by: nathan-and-claude
+  02-did-to-document:
+    status: draft
+    by: nathan-and-claude
