@@ -205,6 +205,11 @@ def run_case(ns: dict, case: str, timeout: float | None = None) -> str | None:
                         want = _eval(t.comparators[0], ns)
                         if not got == want:
                             return f"{head}\n  got {short(got)}, expected {short(want)}{_diff(got, want)}"
+                    elif isinstance(t, ast.Compare) and len(t.ops) == 1 and isinstance(t.ops[0], ast.Is):
+                        got = _eval(t.left, ns)                     # `is True`, `is None`, `is int`: say what came back
+                        want = _eval(t.comparators[0], ns)
+                        if got is not want:
+                            return f"{head}\n  got {short(got)}, expected {short(want)}"
                     elif not _eval(t, ns):
                         return f"{head}\n  assertion failed"
                 else:

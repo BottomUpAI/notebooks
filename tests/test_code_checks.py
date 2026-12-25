@@ -23,6 +23,13 @@ def test_other_failed_assert_says_so():
     assert msg == "assert total(nums) > 5\n  assertion failed"
 
 
+def test_a_failed_is_shows_what_came_back():
+    """`is True` and `is None` asserts say what the function gave, as `==` does (Dec 25)."""
+    assert cc.check("", "def f():\n    return 0", "assert f() is True") == "assert f() is True\n  got 0, expected True"
+    assert cc.check("", "def f():\n    return 3.0", "assert type(f()) is int") == "assert type(f()) is int\n  got <class 'float'>, expected <class 'int'>"
+    assert cc.check("", "def f():\n    return None", "assert f() is None") is None
+
+
 def test_error_in_code_is_a_miss_not_a_crash():
     assert cc.check(SETUP, "def total(xs) return 1", TESTS).startswith("your code raised SyntaxError")
     assert "raised NameError" in cc.check(SETUP, "def total(xs):\n    return nope", TESTS)
