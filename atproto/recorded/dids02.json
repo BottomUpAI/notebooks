@@ -1,0 +1,117 @@
+{
+  "about": "What plc.directory answered for the three DIDs in Atproto 1 and 2, recorded Dec 25, 2026 (curl -s https://plc.directory/<did>), and for one DID nobody registered. The checks answer from this file, so they never touch the network. https: the status, content type and JSON body at each URL. Each document holds only the account's public handle, public keys and PDS address.",
+  "recorded": "2026-12-25",
+  "https": {
+    "https://plc.directory/did:plc:cbiqaf3je5podxe65mwwbge2": {
+      "status": 200,
+      "contentType": "application/did+ld+json; charset=utf-8",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/did/v1",
+          "https://w3id.org/security/multikey/v1",
+          "https://w3id.org/security/suites/secp256k1-2019/v1",
+          "https://w3id.org/security/suites/ecdsa-2019/v1"
+        ],
+        "id": "did:plc:cbiqaf3je5podxe65mwwbge2",
+        "alsoKnownAs": [
+          "at://tenesm.us"
+        ],
+        "verificationMethod": [
+          {
+            "id": "did:plc:cbiqaf3je5podxe65mwwbge2#atproto",
+            "type": "Multikey",
+            "controller": "did:plc:cbiqaf3je5podxe65mwwbge2",
+            "publicKeyMultibase": "zQ3shfwDML7bGY9a6XedeooSSUVpRaCpGRnPnkiKyf5aV5T8N"
+          },
+          {
+            "id": "did:plc:cbiqaf3je5podxe65mwwbge2#atproto_kem",
+            "type": "Multikey",
+            "controller": "did:plc:cbiqaf3je5podxe65mwwbge2",
+            "publicKeyMultibase": "zDnaesRd7X9WDBfqLSeEuM2r5uar5L4Epzkx4t5fozx9EBdr8"
+          }
+        ],
+        "service": [
+          {
+            "id": "#atproto_pds",
+            "type": "AtprotoPersonalDataServer",
+            "serviceEndpoint": "https://ganoderma.us-west.host.bsky.network"
+          }
+        ]
+      }
+    },
+    "https://plc.directory/did:plc:l657ir3vx5fmze2ixxwkjbjm": {
+      "status": 200,
+      "contentType": "application/did+ld+json; charset=utf-8",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/did/v1",
+          "https://w3id.org/security/multikey/v1",
+          "https://w3id.org/security/suites/secp256k1-2019/v1"
+        ],
+        "id": "did:plc:l657ir3vx5fmze2ixxwkjbjm",
+        "alsoKnownAs": [
+          "at://newcombot.pds.goldentooth.net"
+        ],
+        "verificationMethod": [
+          {
+            "id": "did:plc:l657ir3vx5fmze2ixxwkjbjm#atproto",
+            "type": "Multikey",
+            "controller": "did:plc:l657ir3vx5fmze2ixxwkjbjm",
+            "publicKeyMultibase": "zQ3shTza7iSZPwLFLPuRtVckt5J5DhRAEXPMm2ZoHUXgecgZj"
+          }
+        ],
+        "service": [
+          {
+            "id": "#atproto_pds",
+            "type": "AtprotoPersonalDataServer",
+            "serviceEndpoint": "https://pds.goldentooth.net"
+          }
+        ]
+      }
+    },
+    "https://plc.directory/did:plc:ewvi7nxzyoun6zhxrhs64oiz": {
+      "status": 200,
+      "contentType": "application/did+ld+json; charset=utf-8",
+      "json": {
+        "@context": [
+          "https://www.w3.org/ns/did/v1",
+          "https://w3id.org/security/multikey/v1",
+          "https://w3id.org/security/suites/secp256k1-2019/v1",
+          "https://w3id.org/security/suites/ecdsa-2019/v1"
+        ],
+        "id": "did:plc:ewvi7nxzyoun6zhxrhs64oiz",
+        "alsoKnownAs": [
+          "at://atproto.com"
+        ],
+        "verificationMethod": [
+          {
+            "id": "did:plc:ewvi7nxzyoun6zhxrhs64oiz#atproto",
+            "type": "Multikey",
+            "controller": "did:plc:ewvi7nxzyoun6zhxrhs64oiz",
+            "publicKeyMultibase": "zQ3shunBKsXixLxKtC5qeSG9E4J5RkGN57im31pcTzbNQnm5w"
+          },
+          {
+            "id": "did:plc:ewvi7nxzyoun6zhxrhs64oiz#atproto_kem",
+            "type": "Multikey",
+            "controller": "did:plc:ewvi7nxzyoun6zhxrhs64oiz",
+            "publicKeyMultibase": "zDnaej28VnfLR54y1x1HgS3zLK2Q8YdbwcSuoYKxR3G8peE5L"
+          }
+        ],
+        "service": [
+          {
+            "id": "#atproto_pds",
+            "type": "AtprotoPersonalDataServer",
+            "serviceEndpoint": "https://enoki.us-east.host.bsky.network"
+          }
+        ]
+      }
+    },
+    "https://plc.directory/did:plc:aaaaaaaaaaaaaaaaaaaaaaaa": {
+      "status": 404,
+      "contentType": "application/json; charset=utf-8",
+      "json": {
+        "message": "DID not registered: did:plc:aaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    }
+  }
+}
