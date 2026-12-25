@@ -220,6 +220,10 @@ WRONG_04 = {  # boundary slips: a range that doesn't match its range line, the w
     "swap-pairs": "def swap_pairs(xs):\n    for i in range(0, len(xs), 2):\n        xs[i], xs[i + 1] = xs[i + 1], xs[i]",
     "swap-min-front": "def min_to_front(xs):\n    if xs:\n        m = min(xs)\n        xs[0], xs[xs.index(m)] = m, xs[0]",
     "swap-bubble-pass": "def bubble_pass(xs):\n    count = 0\n    for i in range(len(xs)):\n        if xs[i - 1] > xs[i]:\n            xs[i - 1], xs[i] = xs[i], xs[i - 1]\n            count += 1\n    return count",
+    "rung-climb-lengths": "def climb_lengths(xs):\n    out = []\n    for i in range(len(xs)):\n        out.append(out[i - 1] + 1 if i and xs[i] >= xs[i - 1] else 1)\n    return out",   # >= lets a flat step climb
+    "rung-climb-at-end": "def climb_at_end(xs):\n    run = 1\n    for i in range(1, len(xs)):\n        if xs[i] > xs[i - 1]:\n            run += 1\n    return run",   # never starts over
+    "rung-front-size": "def front_size(n):\n    return n // 2",   # the extra goes to the back
+    "rung-copy-range": "def copy_range(xs, lo, hi):\n    out = []\n    for i in range(lo, hi + 1):\n        out.append(xs[i])\n    return out",   # closed range
 }
 
 
@@ -230,6 +234,35 @@ def test_04_checks_reject_boundary_slips():
     for ex_id, code in WRONG_04.items():
         fail = check(EXERCISES[ex_id].setup, code, EXERCISES[ex_id].tests)
         assert fail is not None and "NameError" not in fail, (ex_id, fail)
+
+
+WRONG_RUNGS = {  # the slip each rung added Dec 25 is there to catch, in 06 and 07 (04's are in WRONG_04)
+    ("06", "rung-changes"): "def changes(xs):\n    return sum(xs[f] != xs[f - 1] for f in range(len(xs)))",       # xs[0] against xs[-1]
+    ("06", "rung-new-values"): "def new_values(xs):\n    return [xs[f] for f in range(1, len(xs)) if xs[f] != xs[f - 1]]",   # the first item is new too
+    ("06", "rung-end-of"): "def end_of(x, xs):\n    j = 0\n    while j < len(xs) and xs[j] != x:\n        j += 1\n    return j if j < len(xs) else None",   # the match's index, not one past it
+    ("06", "rung-end-of-pair"): "def end_of_pair(a, b, xs):\n    sub, i = [a, b], 0\n    for j in range(len(xs)):\n        if i < 2 and xs[j] == sub[i]:\n            i += 1\n    return len(xs) if i == 2 else None",   # reads on past the answer
+    ("06", "rung-in-sorted"): "def in_sorted(x, ys):\n    j = 0\n    while j < len(ys) and ys[j] < x:\n        j += 1\n    return j < len(ys)",   # stopped, but never asked if it's x
+    ("06", "rung-all-found"): "def all_found(xs, ys):\n    i = j = 0\n    while i < len(xs):\n        if j == len(ys) or ys[j] > xs[i]:\n            return False\n        if ys[j] == xs[i]:\n            i += 1\n        j += 1\n    return True",   # moves both on a match: repeats in xs
+    ("07", "rung-run-ends"): "def run_ends(xs):\n    return [i for i in range(len(xs) - 1) if xs[i + 1] != xs[i]]",   # the last run never ends
+    ("07", "rung-run-lengths"): "def run_lengths(xs):\n    out, n = [], 0\n    for i in range(len(xs)):\n        n += 1\n        if i + 1 == len(xs) or xs[i + 1] != xs[i]:\n            out.append(n)\n    return out",   # n is never reset
+}
+
+
+def test_rungs_say_not_yet_to_the_slip_each_is_for():
+    """Every rung (Exercise(rung=...)) has a wrong answer here, and its check turns it down with a failed
+    assert that shows what came back, not an error about the test itself."""
+    from code_checks import check
+    rungs = set()
+    for mod in _glob("ex*.py"):
+        for ex_id, ex in importlib.import_module(f"{mod.parent.name}.{mod.stem}").EXERCISES.items():
+            if ex.rung:
+                rungs.add((mod.stem[2:4], ex_id))
+    assert rungs == set(WRONG_RUNGS) | {("04", ex_id) for ex_id in WRONG_04 if ex_id.startswith("rung-")}
+    for (nn, ex_id), code in WRONG_RUNGS.items():
+        [mod] = _glob(f"ex{nn}_*.py")
+        ex = importlib.import_module(f"{mod.parent.name}.{mod.stem}").EXERCISES[ex_id]
+        fail = check(ex.setup, code, ex.tests)
+        assert fail is not None and fail.startswith("assert ") and "Error" not in fail, (ex_id, fail)
 
 
 WRONG_08 = {  # the slips this notebook is about: is the current item in yet, what the start is, which layout

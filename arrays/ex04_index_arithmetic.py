@@ -16,12 +16,13 @@ Every `range(...)` here gets a **range line** as a comment before the loop: the 
 
 Write each answer in its `%%try` cell and run it: ✅ means the checks passed, and the closed **Reference** below holds the loop form (and a Pythonic one where it fits)."""
 
-S1, S2, S3, S4, S5 = (
+S1, S2, S3, S4, S5, S6 = (
     "1. Neighbors by index",
     "2. The mirror index",
     "3. Midpoints",
     "4. Wraparound with %",
     "5. Swaps",
+    "6. Rungs, added 2026-12-25",
 )
 
 SECTIONS = {
@@ -75,6 +76,10 @@ xs[i], xs[j] = xs[j], xs[i]
 ```
 
 The right side is evaluated first, into a pair, then assigned left to right. Work out `i` and `j` *before* the swap line: if an index is computed inside it, it may be computed after the first assignment has already changed the list.""",
+    S6: """\
+A **rung** is a smaller step toward one of this notebook's cards: it does one piece of the card's work, and the next rung, or the card itself, adds one change. Two cards have ladders here, each under its own heading, smallest step first: `longest_climb` and `split_half`.
+
+They were added after the notebook was finished, and don't reopen it. Each one's Reference says which change takes it up to the next step.""",
 }
 
 CLOSING = """\
@@ -595,6 +600,124 @@ def bubble_pass(xs):
             count += 1
     return count""",
         notes="Neighbors by index plus a swap: the big item is carried right because each comparison sees the value the previous swap moved there.",
+    ),
+    # ---------- 6. Rungs, added 2026-12-25 ----------
+    "rung-climb-lengths": Exercise(
+        spec={"sig": "climb_lengths(xs: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
+        rating=2,
+        section=S6,
+        rung="longest_climb",
+        prompt="### Toward `longest_climb`\n\nA **climb** is a stretch of neighbors in which each item is bigger than the one before it; one item alone is a climb of 1. Write `climb_lengths(xs)`: a new list whose item `i` is the length of the longest climb ending at `xs[i]`. `[1, 2, 0, 3, 4]` gives `[1, 2, 1, 2, 3]`.",
+        how="Item 0 has no left neighbor, so its climb is 1. For the rest, range line first: each `i` either extends the climb that ends at `i - 1` or starts a new one.",
+        setup="",
+        tests=f"""assert climb_lengths([1, 2, 0, 3, 4]) == [1, 2, 1, 2, 3]
+
+assert climb_lengths([5, 4, 3]) == [1, 1, 1]
+
+assert climb_lengths([2, 2]) == [1, 1]
+
+assert climb_lengths([7]) == [1]
+
+assert climb_lengths([]) == []
+
+assert unchanged(climb_lengths, [-3, -1, 0, -5]) == [1, 2, 3, 1]
+
+against(climb_lengths, lambda xs: [next(k for k in range(i + 1, 0, -1) if all(xs[j] > xs[j - 1] for j in range(i - k + 2, i + 1))) for i in range(len(xs))], {INTS})""",
+        solution="""# range line: i runs over [1, n), so every i has a left neighbor, i - 1
+def climb_lengths(xs):
+    if not xs:
+        return []
+    out = [1]
+    for i in range(1, len(xs)):
+        if xs[i] > xs[i - 1]:
+            out.append(out[i - 1] + 1)
+        else:
+            out.append(1)
+    return out""",
+        notes="Each item looks only at its left neighbor and at the length just before its own: bigger extends that climb by one, anything else starts over at 1. `longest_climb` is the largest of these lengths.",
+    ),
+    "rung-climb-at-end": Exercise(
+        spec={"sig": "climb_at_end(xs: list[int]) -> int", "where": ["1 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
+        rating=2,
+        section=S6,
+        rung="longest_climb",
+        prompt="Write `climb_at_end(xs)`: the length of the longest climb that ends at the last item, carrying one number through the loop and building no list. `climb_at_end([1, 2, 0, 3, 4])` is 3.",
+        how="Carry `run`, the length of the climb ending at `xs[i]`: the newest item of `climb_lengths`, with the older ones dropped. Range line first.",
+        setup="",
+        tests=f"""assert climb_at_end([1, 2, 0, 3, 4]) == 3
+
+assert climb_at_end([1, 2, 3, 0]) == 1
+
+assert climb_at_end([2, 2]) == 1
+
+assert climb_at_end([7]) == 1
+
+assert climb_at_end([-3, -1, 0]) == 3
+
+against(climb_at_end, lambda xs: next(k for k in range(len(xs), 0, -1) if all(xs[j] > xs[j - 1] for j in range(len(xs) - k + 1, len(xs)))), {NONEMPTY})""",
+        solution="""# range line: i runs over [1, n), so every i has a left neighbor, i - 1
+def climb_at_end(xs):
+    run = 1
+    for i in range(1, len(xs)):
+        if xs[i] > xs[i - 1]:
+            run += 1
+        else:
+            run = 1
+    return run""",
+        notes="`run` is the newest entry of `climb_lengths`. `longest_climb` keeps one more number beside it, the largest `run` so far, and gives the empty list, which has no climb at all, its 0.",
+    ),
+    "rung-front-size": Exercise(
+        spec={"sig": "front_size(n: int) -> int", "where": ["0 <= n <= 10"]},
+        rating=1,
+        section=S6,
+        rung="split_half",
+        prompt="### Toward `split_half`\n\nWrite `front_size(n)`: how many items the front half of a list of length `n` holds, when the front takes the extra item for odd `n`. `front_size(5)` is 3 and `front_size(4)` is 2.",
+        how="The front is `[0, m)`, so `m` is one past the left middle of `[0, n - 1]`. Write that first, then simplify.",
+        setup="",
+        tests=f"""assert front_size(5) == 3
+
+assert front_size(4) == 2
+
+assert front_size(1) == 1
+
+assert front_size(0) == 0
+
+assert front_size(10) == 5
+
+against(front_size, lambda n: (n + 1) // 2, lambda r: (r.randint(0, 10),))""",
+        solution="""# front is [0, m), back is [m, n); m is one past the left middle: (n - 1) // 2 + 1
+def front_size(n):
+    return (n + 1) // 2""",
+        notes="Caution: `n // 2` gives the extra item to the back, 2 of 5. `(n + 1) // 2` rounds up instead, so an odd length puts its middle item in front; for an even `n` the two agree.",
+    ),
+    "rung-copy-range": Exercise(
+        spec={"sig": "copy_range(xs: list[int], lo: int, hi: int) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "0 <= lo <= hi <= len(xs)"]},
+        rating=2,
+        section=S6,
+        rung="split_half",
+        prompt="Write `copy_range(xs, lo, hi)`: a new list of the items at indices `[lo, hi)`, in order, built with a loop and no slicing. `copy_range([5, 6, 7, 8], 1, 3)` is `[6, 7]`.",
+        how="Range line first: which `i` the loop covers, and why it stops where it does.",
+        setup="",
+        tests=f"""assert copy_range([5, 6, 7, 8], 1, 3) == [6, 7]
+
+assert copy_range([5, 6, 7, 8], 0, 4) == [5, 6, 7, 8]
+
+assert copy_range([5, 6], 1, 1) == []
+
+assert copy_range([], 0, 0) == []
+
+assert unchanged(copy_range, [-1, 2, -3], 2, 3) == [-3]
+
+against(copy_range, lambda xs, lo, hi: xs[lo:hi], lambda r: (lambda xs: (lambda lo: (xs, lo, r.randint(lo, len(xs))))(r.randint(0, len(xs))))([r.randint(-5, 5) for _ in range(r.randint(0, 10))]))""",
+        solution="""# range line: i runs over [lo, hi): lo is the first index copied, hi the first one not
+def copy_range(xs, lo, hi):
+    out = []
+    for i in range(lo, hi):
+        out.append(xs[i])
+    return out""",
+        pythonic="""def copy_range(xs, lo, hi):
+    return xs[lo:hi]""",
+        notes="`split_half` is two of these meeting at `m = front_size(n)`: `[0, m)` and `[m, n)`. Two half-open ranges that share an end cover every index once, with nothing between them to lose.",
     ),
 }
 
