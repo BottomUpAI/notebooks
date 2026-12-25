@@ -16,7 +16,7 @@ The meaning line is now about the output: what `out` holds so far, and which par
 
 Write each answer in its `%%try` cell and run it: ✅ means the checks passed, and the closed **Reference** below holds the loop form (and a Pythonic one where it fits). When a check fails, go back to your meaning line, not the symptom."""
 
-S1, S2, S3 = ("1. Build by append", "2. Preallocate and fill by index", "3. Fill from both ends")
+S1, S2, S3, S4 = ("1. Build by append", "2. Preallocate and fill by index", "3. Fill from both ends", "4. Rungs, added 2026-12-25")
 
 SECTIONS = {
     S1: """\
@@ -91,6 +91,12 @@ The three questions:
 The test is `lo <= hi` here, not `lo < hi`. In 05 a middle item had no partner and needed nothing; here it still needs a slot.
 
 `w` isn't a free choice either. The items not yet read number `hi - lo + 1`, the slots not yet filled number `w + 1`, and the two are always equal. If `w` ever seems to need its own adjustment, that line is the one to recheck.""",
+    S4: """\
+A **rung** is a smaller step toward one of this notebook's cards: it does one piece of the card's work, and the next rung, or the card itself, adds one change. One card has a ladder here, smallest step first: `runs`.
+
+A **run** is a stretch of equal neighbors that can't be made longer. `[4, 4, 5, 4]` has three: `[4, 4]`, `[5]` and `[4]`.
+
+They were added after the notebook was finished, and don't reopen it. Each one's Reference says which change takes it up to the next step.""",
 }
 
 CLOSING = """\
@@ -108,6 +114,7 @@ SAME_LEN = "lambda r: (lambda n: ([r.randint(0, 9) for _ in range(n)], [r.randin
 PERM = "lambda r: (lambda n: ([r.randint(0, 9) for _ in range(n)], r.sample(range(n), n)))(r.randint(0, 7))"
 PAIRS = "lambda r: ([(r.choice('abc'), r.randint(0, 3)) for _ in range(r.randint(0, 5))],)"
 CHUNKS = "lambda r: ([r.randint(0, 9) for _ in range(r.randint(0, 10))], r.randint(1, 4))"
+RUNNY = "lambda r: ([r.choice([1, 1, 2]) for _ in range(r.randint(0, 9))],)"
 SLOTS = "lambda r: (lambda a, b: (a + [0] * len(b), len(a), b))(sorted(r.randint(-9, 9) for _ in range(r.randint(0, 6))), sorted(r.randint(-9, 9) for _ in range(r.randint(0, 6))))"
 
 EXERCISES = {
@@ -579,6 +586,83 @@ def merge_into(xs, m, ys):
             j -= 1
         w -= 1""",
         notes="The loop runs on `j` alone: once `ys` is used up, `w == i` and the rest of `xs` is already in place. This is the write pointer's safety argument turned around: there the write stayed behind the read, here it stays ahead of it. No clean Pythonic form that stays in place without a second list.",
+    ),
+    # ---------- 4. Rungs, added 2026-12-25 ----------
+    "rung-run-ends": Exercise(
+        spec={"sig": "run_ends(xs: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
+        rating=2,
+        section=S4,
+        rung="runs",
+        prompt="### Toward `runs`\n\nWrite `run_ends(xs)`: a new list of the indices where a run ends, in order. `[4, 4, 5, 4]` gives `[1, 2, 3]`: its runs are `[4, 4]`, `[5]` and `[4]`.",
+        how="Index `i` ends a run when nothing equal comes right after it: it's the last index, or `xs[i + 1]` differs. Meaning line and three answers first.",
+        setup="",
+        tests=f"""assert run_ends([4, 4, 5, 4]) == [1, 2, 3]
+
+assert run_ends([7, 7, 7]) == [2]
+
+assert run_ends([1, 2, 3]) == [0, 1, 2]
+
+assert run_ends([5]) == [0]
+
+assert run_ends([]) == []
+
+assert unchanged(run_ends, [-1, -1, 2]) == [1, 2]
+
+against(run_ends, lambda xs: [i for i in range(len(xs)) if i + 1 == len(xs) or xs[i + 1] != xs[i]], {RUNNY})""",
+        solution="""# meaning: out holds, in order, the indices in [0, i) where a run ends
+# start: i = 0, nothing read, out is empty
+# step: i ends a run if it's the last index or xs[i + 1] differs; if so, append i
+# exit: i == len(xs), so out holds every run's end
+def run_ends(xs):
+    out = []
+    for i in range(len(xs)):
+        if i + 1 == len(xs) or xs[i + 1] != xs[i]:
+            out.append(i)
+    return out""",
+        pythonic="""def run_ends(xs):
+    return [i for i in range(len(xs)) if i + 1 == len(xs) or xs[i + 1] != xs[i]]""",
+        notes="The last index always ends a run, so the test asks about it first, and `xs[i + 1]` is read only when it exists (`or` stops at the first true side). Watch out: `xs[i] != xs[i - 1]` finds where runs *start*, and a start comes before its run's count is known.",
+    ),
+    "rung-run-lengths": Exercise(
+        spec={"sig": "run_lengths(xs: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
+        rating=2,
+        section=S4,
+        rung="runs",
+        prompt="Write `run_lengths(xs)`: a new list of the lengths of its runs, in order. `[4, 4, 5, 4]` gives `[2, 1, 1]`.",
+        how="Carry `n`, the length so far of the run that hasn't ended, beside `out`; append where `run_ends` appends, then start the next run. A meaning line for each, then the three answers.",
+        setup="",
+        tests=f"""assert run_lengths([4, 4, 5, 4]) == [2, 1, 1]
+
+assert run_lengths([7, 7, 7]) == [3]
+
+assert run_lengths([1, 2, 3]) == [1, 1, 1]
+
+assert run_lengths([5]) == [1]
+
+assert run_lengths([]) == []
+
+assert unchanged(run_lengths, [-1, -1, 2]) == [2, 1]
+
+against(run_lengths, lambda xs: [len(list(g)) for _, g in __import__("itertools").groupby(xs)], {RUNNY})""",
+        solution="""# meaning (out): out holds the length of every run that ends inside xs[:i], in order
+# meaning (n): n is how much of the run that hasn't ended lies inside xs[:i]
+# start: i = 0, nothing read; out is empty and n = 0
+# step: n += 1 for xs[i]; if i ends a run, append n and start the next run at n = 0
+# exit: i == len(xs); the last index ended a run, so out is complete
+def run_lengths(xs):
+    out = []
+    n = 0
+    for i in range(len(xs)):
+        n += 1
+        if i + 1 == len(xs) or xs[i + 1] != xs[i]:
+            out.append(n)
+            n = 0
+    return out""",
+        pythonic="""from itertools import groupby
+
+def run_lengths(xs):
+    return [len(list(g)) for _, g in groupby(xs)]""",
+        notes="Appending where each run ends means the last run needs no code after the loop: the last index ends it. `runs` appends the pair `(xs[i], n)` in place of `n`.",
     ),
 }
 
