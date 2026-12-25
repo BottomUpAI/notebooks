@@ -20,7 +20,7 @@ NPM_IMPORT = re.compile(r'^import \{[^}]*\} from "npm:[^"]+";$', re.M)
 
 def _deno(tmp_path, body: str) -> list[str]:
     if not shutil.which("deno"):
-        pytest.skip("deno isn't installed")
+        pytest.skip("Deno isn't installed, so Atproto 2's TypeScript checks were not run (install it to run them)")
     script = tmp_path / "run.ts"
     script.write_text(f'import * as check from "{(ATPROTO / "checks02.ts").as_uri()}";\n'
                       f'import {{ todo }} from "{(ATPROTO / "checks02.ts").as_uri()}";\n' + body)
@@ -46,7 +46,13 @@ def _imports(path) -> str:
 
 
 CALLS = {1: "plcUrl", 2: "fetchDoc", 3: "handleFromDoc", 4: "handleMatches", 5: "signingKey", 6: "keyAlg",
-         7: "pdsEndpoint", 8: "identity", 9: "sdkData"}
+         7: "pdsEndpoint", 8: "identity", 9: "makeDidResolver"}
+
+
+def test_the_sdk_is_pinned_to_one_version():
+    """Exercise 9's check reads inside @atproto/identity 0.5.32's resolver, so the notebook imports exactly that."""
+    assert re.findall(r'npm:@atproto/identity@[^"]+', _imports(NB02)) == ["npm:@atproto/identity@0.5.32"]
+    assert 'import { DidResolver } from "npm:@atproto/identity@0.5.32";' in (ATPROTO / "checks02.ts").read_text()
 
 
 def test_every_exercise_has_a_solution():
@@ -56,7 +62,6 @@ def test_every_exercise_has_a_solution():
 def test_the_shown_solutions_pass_offline(tmp_path):
     sols = _solutions(NB02)
     body = _imports(NB02) + "\n".join(sols[n] for n in sorted(sols))
-    body += "\nasync function sdkData(did: string) { return await makeDidResolver().resolveAtprotoData(did); }\n"
     body += "".join(f"await check.ex{n}({CALLS[n]});\n" for n in sorted(CALLS))
     body += "console.log(typeof Deno.resolveDns, Deno.resolveDns.name, fetch.name);\n"
     out = _deno(tmp_path, body)
@@ -73,6 +78,12 @@ WRONG = [
      'handleFromDoc(a document with alsoKnownAs ["https://tenesm.us", "at://tenesm.us"]) gave "://tenesm.us"'),
     ("ex3", "(doc: check.DidDocument) => doc.alsoKnownAs?.find((u) => u.startsWith(\"at://\"))",
      "handleFromDoc(tenesm.us's document) gave \"at://tenesm.us\""),
+    ("ex3", "(doc: check.DidDocument) => doc.alsoKnownAs?.findLast((u) => u.startsWith(\"at://\"))?.slice(5)",
+     'handleFromDoc(a document with alsoKnownAs ["at://tenesm.us", "at://old.example"]) gave "old.example"'),
+    ("ex4", "(handle: string, doc: check.DidDocument) => handleFromDoc(doc)?.toLowerCase() === handle",
+     "handleMatches(\"Tenesm.US\", tenesm.us's document) gave false"),
+    ("ex4", "(handle: string, doc: check.DidDocument) => (doc.alsoKnownAs ?? []).some((u) => u.toLowerCase() === `at://${handle.toLowerCase()}`)",
+     'handleMatches("spoof.example", a document with alsoKnownAs ["at://tenesm.us", "at://spoof.example"]) gave true'),
     ("ex4", "(handle: string, doc: check.DidDocument) => true",
      "handleMatches(\"spoof.example\", atproto.com's document) gave true"),
     ("ex4", "(handle: string, doc: check.DidDocument) => handleFromDoc(doc) === handle",
@@ -85,6 +96,10 @@ WRONG = [
      "signingKey(atproto.com's DID and document) gave \"zQ3sh"),
     ("ex6", "(did: string, doc: check.DidDocument) => { const m = doc.verificationMethod?.[0]; return m && parseDidKey(`did:key:${m.publicKeyMultibase}`).jwtAlg; }",
      "keyAlg(atproto.com's DID, and its document with #atproto_kem listed first) gave \"ES256\""),
+    ("ex6", "(did: string, doc: check.DidDocument) => signingKey(did, doc) ? \"ES256K\" : undefined",
+     "keyAlg(atproto.com's DID, and its document with a P-256 key as #atproto) gave \"ES256K\""),
+    ("ex7", "(did: string, doc: check.DidDocument) => doc.service?.find((s) => s.type === \"AtprotoPersonalDataServer\")?.serviceEndpoint",
+     "pdsEndpoint(tenesm.us's DID, and its document with a #backup_pds service listed first) gave \"https://backup.example\""),
     ("ex7", "(did: string, doc: check.DidDocument) => doc.service?.[0]?.serviceEndpoint",
      "pdsEndpoint(atproto.com's DID, and its document with a labeler listed first) gave \"https://labeler.example\""),
     ("ex7", "(did: string, doc: check.DidDocument) => doc.service?.find((s) => s.id === \"#atproto_pds\" && s.type === \"AtprotoPersonalDataServer\")?.serviceEndpoint",
@@ -95,9 +110,30 @@ WRONG = [
      'identity("spoof.example").handle gave "spoof.example"; expected "handle.invalid".'),
     ("ex8", "async (input: string) => { const did = await check.resolveHandle(input); if (!did) return undefined; const doc = (await fetchDoc(did))!; return { did, handle: handleMatches(input, doc) ? input : \"handle.invalid\", signingKey: signingKey(did, doc), pds: pdsEndpoint(did, doc) }; }",
      'identity("@Tenesm.US").handle gave "handle.invalid"; expected "tenesm.us".'),
-    ("ex9", "(did: string) => new DidResolver({}).resolveAtprotoData(did)",
-     "It threw Error: Unicast SSRF protection"),
+    ("ex8", "async (input: string) => { const h = input.trim().replace(/^@/, \"\").toLowerCase(); const did = await check.resolveHandle(h); if (!did) return undefined; const doc = (await fetchDoc(did))!; return { did, handle: handleMatches(h, doc) ? h : \"handle.invalid\", signingKey: signingKey(did, doc), pds: pdsEndpoint(did, doc) }; }",
+     'identity("gone.example") threw TypeError'),
+    ("ex9", "(fetch: typeof globalThis.fetch) => new DidResolver({})",
+     "makeDidResolver(fetch) threw"),
+    ("ex9", "(fetch: typeof globalThis.fetch) => new DidResolver({ fetch: (u: string | URL | Request, i?: RequestInit) => fetch(u, i) })",
+     "The resolver doesn't use the fetch makeDidResolver was given"),
 ]
+
+
+# Hints that must end by teaching, whatever the thrown message said (the SDK's own words aren't pinned).
+TEACHES = {
+    'identity("gone.example") threw TypeError': "fetchDoc gives undefined, and so should identity.",
+    "makeDidResolver(fetch) threw": "give it the fetch makeDidResolver is passed, as { fetch }.",
+}
+
+
+def test_a_resolver_built_beforehand_is_refused_without_the_network(tmp_path):
+    """A resolver built once, outside the function, keeps the real fetch: the check refuses it before resolving.
+    The script has no --allow-net, so reaching the network would show as a thrown error instead."""
+    out = _deno(tmp_path, _imports(NB02) + "const early = new DidResolver({ fetch: globalThis.fetch });\n"
+                          "await check.ex9((fetch: typeof globalThis.fetch) => early);\n")
+    assert out == ["Exercise 9: not yet. The resolver doesn't use the fetch makeDidResolver was given: build a new "
+                   "DidResolver({ fetch }) inside the function, with that fetch, nothing wrapped around it. "
+                   "(Nothing was resolved, so nothing reached the network.)"]
 
 
 def test_each_likely_wrong_answer_gets_its_own_message(tmp_path):
@@ -108,6 +144,8 @@ def test_each_likely_wrong_answer_gets_its_own_message(tmp_path):
     assert len(out) == len(WRONG), out
     for line, (ex, _, hint) in zip(out, WRONG):
         assert line.startswith(f"Exercise {ex[2:]}: not yet. {hint}"), line
+        if hint in TEACHES:
+            assert line.endswith(TEACHES[hint]), line
 
 
 def test_a_blank_answer_and_a_non_function_get_the_house_lines(tmp_path):
