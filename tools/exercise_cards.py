@@ -14,6 +14,9 @@ It rewrites every cardsNN-exercises.json, so only add the files for new notebook
 `--force NN [NN ...]` writes only those notebooks' files, drafted or not.
 `--check NN [NN ...]` writes nothing: it builds those notebooks' cards in memory and prints
 what tools/dsa_spec.py finds wrong with each card's given block.
+
+Rung entries (`Exercise(rung=...)`, added to a notebook after it was finished) are left out: they
+owe no atom tag, and their cards are drafted when he has done them (docs/predictions.md).
 """
 import sys,glob,importlib.util,re,json,os
 sys.path.insert(0,'tools')
@@ -148,13 +151,14 @@ for f in sorted(glob.glob('arrays/ex*.py')):
     if unfinished(nb) and CHECK is None and nn not in FORCE: print(nn,'skipped: not finished'); continue
     topic=os.path.basename(nb)[3:]
     spec=importlib.util.spec_from_file_location('m',f); m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    rungs={k for k,e in m.EXERCISES.items() if getattr(e,'rung','')}   # rungs added after the notebook: no atom tag, no card here yet (tools/dsa_coverage.py)
     secs=[]
-    for e in m.EXERCISES.values():
-        if e.section not in secs: secs.append(e.section)
+    for k,e in m.EXERCISES.items():
+        if k not in rungs and e.section not in secs: secs.append(e.section)
     assert len(secs)==len(m.ATOMS),(f,len(secs),len(m.ATOMS))
     out=[]
     for k,e in m.EXERCISES.items():
-        if k in SKIP: continue
+        if k in SKIP or k in rungs: continue
         front=OVR.get(k) or clean(e.prompt)
         setup=e.setup or ""
         for r in e.requires:
