@@ -8,6 +8,8 @@
 
 import handles from "./recorded/handles01.json" with { type: "json" };
 import dids from "./recorded/dids02.json" with { type: "json" };
+// Pinned exactly: exercise 9's check looks inside the resolver (see ex9), and the notebook imports the same version.
+import { DidResolver } from "npm:@atproto/identity@0.5.32";
 
 export const EXERCISES = {
   1: "plc-url",
@@ -49,6 +51,8 @@ const txt: Record<string, string[][] | null> = {
   ...(handles.txt as Record<string, string[][] | null>),
   // Made up: a name whose TXT record points at atproto.com's DID, which atproto.com's document doesn't list.
   "_atproto.spoof.example": [["did=" + ATPROTO]],
+  // Made up: a name whose TXT record points at a DID nobody registered, so there is no document.
+  "_atproto.gone.example": [["did=" + UNREGISTERED]],
 };
 https["https://spoof.example/.well-known/atproto-did"] = { throws: "TypeError: fetch failed" };
 
@@ -147,6 +151,12 @@ function same(a: unknown, b: unknown): boolean {
   return JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
 }
 
+/** An exception as "Name: message", on one line and cut short. */
+function threw(e: unknown): string {
+  const err = e as Error;
+  return `${err?.name ?? "an error"}: ${String(err?.message ?? e).split(/\s+/).join(" ").slice(0, 160)}`;
+}
+
 async function report(n: number, answer: unknown, test: () => Hint | Promise<Hint>): Promise<void> {
   if (typeof answer !== "function") {
     console.log(`Exercise ${n}: pass your function to the check.`);
@@ -160,8 +170,7 @@ async function report(n: number, answer: unknown, test: () => Hint | Promise<Hin
       console.log(`Exercise ${n}: put your answer in place of the todo().`);
       return;
     }
-    const err = e as Error;
-    hint = `It threw ${err?.name ?? "an error"}: ${String(err?.message ?? e).split(/\s+/).join(" ").slice(0, 160)}`;
+    hint = `It threw ${threw(e)}`;
   }
   console.log(hint === undefined ? `Exercise ${n}: correct.` : `Exercise ${n}: not yet. ${hint}`);
 }
@@ -173,10 +182,16 @@ async function cases<A extends unknown[]>(
   table: [A, unknown, string?, string?][],
 ): Promise<Hint> {
   for (const [args, want, why, label] of table) {
-    const got = await fn(...args);
+    const call = `${name}(${label ?? args.map(show).join(", ")})`;
+    const tail = why ? " " + why : "";
+    let got: unknown;
+    try {
+      got = await fn(...args);
+    } catch (e) {
+      if (e instanceof Todo) throw e;
+      return `${call} threw ${threw(e)}.${tail}`;
+    }
     if (!same(got, want)) {
-      const call = `${name}(${label ?? args.map(show).join(", ")})`;
-      const tail = why ? " " + why : "";
       // Two objects: name the first field that differs, rather than two long lines that look alike.
       if (isRecord(got) && isRecord(want)) {
         const key = [...Object.keys(want), ...Object.keys(got)].find((k) => !same(got[k], want[k]))!;
@@ -236,6 +251,31 @@ function webPageFirst(): DidDocument {
   return doc;
 }
 
+/** tenesm.us's document listing a second handle after its own. */
+function secondHandle(other: string): DidDocument {
+  const doc = recordedDoc(TENESM);
+  doc.alsoKnownAs = [...doc.alsoKnownAs!, `at://${other}`];
+  return doc;
+}
+
+/** atproto.com's document whose #atproto key is a P-256 one (the key its #atproto_kem holds). */
+function p256Signing(): DidDocument {
+  const doc = recordedDoc(ATPROTO);
+  const kem = doc.verificationMethod!.find((m) => m.id.endsWith("#atproto_kem"))!;
+  doc.verificationMethod = [{ ...kem, id: ATPROTO + "#atproto" }];
+  return doc;
+}
+
+/** tenesm.us's document with a second PDS-typed service, under another id, listed first. */
+function otherPdsFirst(): DidDocument {
+  const doc = recordedDoc(TENESM);
+  doc.service = [
+    { id: "#backup_pds", type: "AtprotoPersonalDataServer", serviceEndpoint: "https://backup.example" },
+    ...doc.service!,
+  ];
+  return doc;
+}
+
 /** A document with no keys, no services and no alsoKnownAs. */
 function bare(): DidDocument {
   return { id: TENESM };
@@ -272,6 +312,8 @@ export function ex3(handleFromDoc: (doc: DidDocument) => string | undefined) {
       [[recordedDoc(NEWCOMBOT)], "newcombot.pds.goldentooth.net", undefined, "newcombot's document"],
       [[webPageFirst()], "tenesm.us", "alsoKnownAs can hold other URIs: take the first that starts with at://, not the first entry.",
         'a document with alsoKnownAs ["https://tenesm.us", "at://tenesm.us"]'],
+      [[secondHandle("old.example")], "tenesm.us", "The handle is the first at:// entry; a later one doesn't count.",
+        'a document with alsoKnownAs ["at://tenesm.us", "at://old.example"]'],
       [[bare()], undefined, "A document may have no alsoKnownAs at all: then there's no handle.", "a document with no alsoKnownAs"],
     ]));
 }
@@ -284,6 +326,11 @@ export function ex4(handleMatches: (handle: string, doc: DidDocument) => boolean
       [["spoof.example", recordedDoc(ATPROTO)], false,
         "Anyone can point a name at a DID; it counts only when the document lists the name back.", '"spoof.example", atproto.com\'s document'],
       [["tenesm.us", capitals()], true, "Handles compare without case: lowercase both sides.", '"tenesm.us", a document listing "at://Tenesm.US"'],
+      [["Tenesm.US", recordedDoc(TENESM)], true, 'Lowercase the handle you are given too: "Tenesm.US" is tenesm.us.',
+        '"Tenesm.US", tenesm.us\'s document'],
+      [["spoof.example", secondHandle("spoof.example")], false,
+        "Only the document's handle (its first at:// entry, exercise 3) counts; a name listed after it doesn't.",
+        '"spoof.example", a document with alsoKnownAs ["at://tenesm.us", "at://spoof.example"]'],
       [["tenesm.us", bare()], false, "No handle in the document means nothing matches.", '"tenesm.us", a document with no alsoKnownAs'],
     ]));
 }
@@ -310,6 +357,9 @@ export function ex6(keyAlg: (did: string, doc: DidDocument) => string | undefine
       [[ATPROTO, keysSwapped()], "ES256K",
         "ES256 is the curve of #atproto_kem, the other key. Use your signingKey from exercise 5.",
         "atproto.com's DID, and its document with #atproto_kem listed first"],
+      [[ATPROTO, p256Signing()], "ES256",
+        "A signing key can be on P-256 too: read the algorithm from the key with parseDidKey rather than assuming ES256K.",
+        "atproto.com's DID, and its document with a P-256 key as #atproto"],
       [[TENESM, bare()], undefined, "No signing key, no algorithm: undefined.", "tenesm.us's DID, and a document with no keys"],
     ]));
 }
@@ -326,6 +376,9 @@ export function ex7(pdsEndpoint: (did: string, doc: DidDocument) => string | und
       [[TENESM, fullIds()], "https://ganoderma.us-west.host.bsky.network",
         'An id can be written in full, "did:plc:...#atproto_pds", as well as "#atproto_pds": accept both.',
         'tenesm.us\'s DID, and its document with the id written "did:plc:...#atproto_pds"'],
+      [[TENESM, otherPdsFirst()], "https://ganoderma.us-west.host.bsky.network",
+        "Match the id #atproto_pds as well as the type: here another PDS-typed service, #backup_pds, comes first.",
+        "tenesm.us's DID, and its document with a #backup_pds service listed first"],
       [[NEWCOMBOT, wrongPdsType()], undefined,
         "An #atproto_pds entry counts only when its type is AtprotoPersonalDataServer.",
         "newcombot's DID, and its document with the PDS entry's type changed"],
@@ -353,24 +406,59 @@ export function ex8(identity: (input: string) => Promise<Identity | undefined>) 
         signingKey: "did:key:zQ3shunBKsXixLxKtC5qeSG9E4J5RkGN57im31pcTzbNQnm5w",
         pds: "https://enoki.us-east.host.bsky.network",
       }, "spoof.example (made up) points at atproto.com's DID, whose document doesn't list it: the handle is \"handle.invalid\"."],
+      [["gone.example"], undefined,
+        "gone.example (made up) points at a DID with no document (plc.directory answers 404): fetchDoc gives undefined, and so should identity."],
       [["nope.invalid"], undefined, "A handle that resolves to nothing gives no identity: undefined."],
     ])));
 }
 
-export function ex9(sdkData: (did: string) => Promise<unknown>) {
-  return report(9, sdkData, () =>
-    offline(() => cases("sdkData", sdkData, [
-      [[TENESM], {
-        did: TENESM, handle: "tenesm.us",
-        signingKey: "did:key:zQ3shfwDML7bGY9a6XedeooSSUVpRaCpGRnPnkiKyf5aV5T8N",
-        pds: "https://ganoderma.us-west.host.bsky.network",
-      }, "The resolver has to be given a fetch it can use: Deno's own."],
-      [[ATPROTO], {
-        did: ATPROTO, handle: "atproto.com",
-        signingKey: "did:key:zQ3shunBKsXixLxKtC5qeSG9E4J5RkGN57im31pcTzbNQnm5w",
-        pds: "https://enoki.us-east.host.bsky.network",
-      }],
-    ])));
+const SDK_DATA: [string, Identity][] = [
+  [TENESM, {
+    did: TENESM, handle: "tenesm.us",
+    signingKey: "did:key:zQ3shfwDML7bGY9a6XedeooSSUVpRaCpGRnPnkiKyf5aV5T8N",
+    pds: "https://ganoderma.us-west.host.bsky.network",
+  }],
+  [ATPROTO, {
+    did: ATPROTO, handle: "atproto.com",
+    signingKey: "did:key:zQ3shunBKsXixLxKtC5qeSG9E4J5RkGN57im31pcTzbNQnm5w",
+    pds: "https://enoki.us-east.host.bsky.network",
+  }],
+];
+
+/**
+ * Exercise 9 gives makeDidResolver a fetch of its own on every call, one that answers from the recording. Before
+ * resolving anything, it checks that the resolver it got back holds that fetch (the PLC method's `fetch`, in
+ * @atproto/identity 0.5.32), so a resolver built earlier with the real fetch is refused without touching the network.
+ */
+export function ex9(makeDidResolver: (fetch: typeof globalThis.fetch) => DidResolver) {
+  return report(9, makeDidResolver, async () => {
+    for (const [did, want] of SDK_DATA) {
+      const given = ((input: string | URL | Request, init?: RequestInit) => recordedFetch(input, init)) as typeof fetch;
+      let resolver: unknown;
+      try {
+        resolver = makeDidResolver(given);
+      } catch (e) {
+        if (e instanceof Todo) throw e;
+        return `makeDidResolver(fetch) threw ${threw(e)}. Built the default way, DidResolver wants a guarded fetch that needs Node: give it the fetch makeDidResolver is passed, as { fetch }.`;
+      }
+      if (!(resolver instanceof DidResolver)) {
+        return `makeDidResolver(fetch) gave ${show(resolver)}; expected a new DidResolver.`;
+      }
+      const plc = (resolver as unknown as { methods?: Map<string, { fetch?: unknown }> }).methods?.get?.("plc");
+      if (plc === undefined) throw new Error("This check reads @atproto/identity 0.5.32's resolver; import that version.");
+      if (plc.fetch !== given) {
+        return "The resolver doesn't use the fetch makeDidResolver was given: build a new DidResolver({ fetch }) inside the function, with that fetch, nothing wrapped around it. (Nothing was resolved, so nothing reached the network.)";
+      }
+      const got: unknown = await resolver.resolveAtprotoData(did);
+      if (!same(got, want)) {
+        const key = isRecord(got) ? Object.keys(want).find((k) => !same(got[k], (want as Record<string, unknown>)[k])) : undefined;
+        return key
+          ? `makeDidResolver(fetch).resolveAtprotoData(${show(did)}).${key} gave ${show((got as Record<string, unknown>)[key])}; expected ${show((want as Record<string, unknown>)[key])}.`
+          : `makeDidResolver(fetch).resolveAtprotoData(${show(did)}) gave ${show(got)}; expected ${show(want)}.`;
+      }
+    }
+    return undefined;
+  });
 }
 
 // The pretest: one letter, and how sure, for each question at the top of the notebook (docs/predictions.md).
