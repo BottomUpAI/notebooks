@@ -1,3 +1,4 @@
+import json
 from collections import Counter
 
 import dsa_coverage
@@ -54,6 +55,47 @@ def test_without_anki_it_checks_drafts_only():
     lines, gaps = dsa_coverage.report([_nb(drafted=Counter({"by-value": 1}))], None, "| T | a | — | `arrays/01-traversal` | — | drilled |")
     assert "?/2" in lines[0]
     assert len(gaps) == 1 and "2. By index" in gaps[0]
+
+
+def _module_with_rungs(folder, passes, rungs):
+    """ex06_x.py beside 06-x.ipynb: two sections of exercises, then a rungs section."""
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "ex06_x.py").write_text(
+        "class E:\n    def __init__(self, section, rung=''):\n        self.section, self.rung = section, rung\n"
+        "EXERCISES = {'a': E('1. A'), 'b': E('2. B'), 'r1': E('3. Rungs, added 2026-12-25', rung='b'),"
+        " 'r2': E('3. Rungs, added 2026-12-25', rung='b')}\nATOMS = ('atom-a', 'atom-b')\n")
+    cells = [{"cell_type": "code", "source": [f"%%try {ex_id} alone\n", "def f(): ..."],
+              "outputs": [{"output_type": "stream", "text": ["✅ passed" if ok else "❌ not yet"]}] if ok is not None else []}
+             for ex_id, ok in zip(["a", "b", "r1", "r2"], [*passes, *rungs])]
+    (folder / "06-x.ipynb").write_text(json.dumps({"cells": cells}))
+
+
+def test_rungs_are_counted_apart_from_the_notebook(tmp_path):
+    """A rung entry (Exercise(rung=...)) has no atom tag of its own and doesn't count toward finished."""
+    _module_with_rungs(tmp_path / "arrays", [True, True], [False, None])
+    [nb] = dsa_coverage.notebooks([tmp_path / "arrays"])
+    assert (nb.tries, nb.passed, nb.rungs, nb.rungs_passed) == (2, 2, 2, 0)
+    assert [h for h, _ in nb.sections] == ["1. A", "2. B"]       # no ATOMS tag owed for the rungs section
+    assert nb.finished and nb.status(None) == "done"
+    lines, _ = dsa_coverage.report([nb], None)
+    assert "2/2 cells pass" in lines[0] and "0/2 rungs" in lines[0]
+
+
+def test_a_passing_rung_does_not_finish_an_unfinished_notebook(tmp_path):
+    _module_with_rungs(tmp_path / "arrays", [True, None], [True, True])
+    [nb] = dsa_coverage.notebooks([tmp_path / "arrays"])
+    assert (nb.tries, nb.passed, nb.rungs_passed) == (2, 1, 2) and not nb.finished
+
+
+def test_real_rungs_come_last_and_name_their_card():
+    """In the real modules, rungs sit after the notebook's own exercises, each naming the card it climbs to."""
+    for path in sorted((dsa_coverage.ROOT / "arrays").glob("ex[0-9][0-9]_*.py")):
+        exercises = dsa_coverage._load(path).EXERCISES
+        flags = [bool(e.rung) for e in exercises.values()]
+        assert flags == sorted(flags), path.name                     # no exercise after a rung
+        for ex_id, e in exercises.items():
+            if e.rung:
+                assert "Rungs, added" in e.section, (path.name, ex_id)
 
 
 def test_family_log_round_trip_and_summary(tmp_path):

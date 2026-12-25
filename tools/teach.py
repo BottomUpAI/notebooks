@@ -50,6 +50,8 @@ class Exercise:
     timeout: float = 2.0
     rating: int | None = None   # difficulty, 0 up (tools/scale.py); None: not rated yet
     spec: dict | None = None    # the given block: sig, where, in_place (tools/dsa_spec.py)
+    rung: str = ""       # a rung added after the notebook, toward the card it names (docs/predictions.md):
+                         # left out of the notebook's finished test and its atom tags (tools/dsa_coverage.py)
 
 
 @dataclass

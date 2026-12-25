@@ -9,6 +9,11 @@ cards are drafted in cardsNN*.json and how many are in Anki. A notebook is
 passes) or `drilled` (done, and every section has a card in Anki). It flags
 finished sections with no card, drafted cards never added, and rows of
 docs/dsa-atoms.md whose Status disagrees. Exits 1 if it flagged anything.
+
+Rungs (Dec 25, 2026): an entry flagged `Exercise(rung=...)` is an easier step toward a card he keeps
+missing, added to a notebook after it was finished (docs/predictions.md). Its %%try cell is counted
+apart (`rungs`, `rungs_passed`), and its section owes no atom tag, so a notebook finished before its
+rungs stays finished: card_hold doesn't hold its cards again, and schedule's rule 3 doesn't see a redo.
 """
 
 from __future__ import annotations
@@ -33,11 +38,13 @@ class Notebook:
     tries: int
     passed: int
     drafted: Counter       # atom tag -> cards drafted
+    rungs: int = 0         # %%try cells of rung entries, counted apart from `tries`
+    rungs_passed: int = 0
 
     @property
     def finished(self) -> bool:
-        """Every %%try cell of the notebook as it is now passes. A notebook reset to blank for a second
-        pass is unfinished until it is done again."""
+        """Every %%try cell of the notebook as it is now passes, rungs left out. A notebook reset to
+        blank for a second pass is unfinished until it is done again."""
         return self.tries > 0 and self.passed == self.tries
 
     def status(self, in_anki: Counter | None) -> str:
@@ -57,11 +64,20 @@ def _load(path: Path):
     return mod
 
 
-def _passing(nb_path: Path) -> tuple[int, int]:
+def _passing(nb_path: Path, skip=(), only=None) -> tuple[int, int]:
+    """(how many %%try cells, how many pass as saved), leaving out the exercise ids in `skip`, or
+    counting only those in `only`."""
     if not nb_path.exists():
         return 0, 0
-    cells = [c for c in json.loads(nb_path.read_text())["cells"]
-             if c["cell_type"] == "code" and "".join(c["source"]).startswith("%%try")]
+    cells = []
+    for c in json.loads(nb_path.read_text())["cells"]:
+        src = "".join(c["source"])
+        if c["cell_type"] != "code" or not src.startswith("%%try"):
+            continue
+        ex_id = (src.split() + [""])[1]
+        if ex_id in skip or (only is not None and ex_id not in only):
+            continue
+        cells.append(c)
     return len(cells), sum("✅" in json.dumps(c.get("outputs", []), ensure_ascii=False) for c in cells)
 
 
@@ -75,7 +91,8 @@ def notebooks(folders=None, nn: str = "[0-9][0-9]") -> list[Notebook]:
     for path in sorted(p for folder in folders for p in Path(folder).glob(f"ex{nn}_*.py")):
         mod = _load(path)
         nn, name = path.stem[2:4], path.stem[5:].replace("_", "-")
-        headings = list(dict.fromkeys(e.section for e in mod.EXERCISES.values()))
+        rungs = {ex_id for ex_id, e in mod.EXERCISES.items() if getattr(e, "rung", "")}
+        headings = list(dict.fromkeys(e.section for ex_id, e in mod.EXERCISES.items() if ex_id not in rungs))
         atoms = list(getattr(mod, "ATOMS", ()))
         if len(atoms) != len(headings):
             raise SystemExit(f"{path.name}: ATOMS has {len(atoms)} tags for {len(headings)} sections.")
@@ -83,8 +100,11 @@ def notebooks(folders=None, nn: str = "[0-9][0-9]") -> list[Notebook]:
         for cards in sorted(path.parent.glob(f"cards{nn}*.json")):
             for d in json.loads(cards.read_text()):
                 drafted.update(t[len(PREFIX):] for t in d.get("tags", []) if t.startswith(PREFIX))
-        tries, passed = _passing(path.parent / f"{nn}-{name}.ipynb")
-        out.append(Notebook(f"{path.parent.name}/{nn}-{name}", list(zip(headings, atoms)), tries, passed, drafted))
+        nb_path = path.parent / f"{nn}-{name}.ipynb"
+        tries, passed = _passing(nb_path, skip=rungs)
+        n_rungs, rungs_passed = _passing(nb_path, only=rungs) if rungs else (0, 0)
+        out.append(Notebook(f"{path.parent.name}/{nn}-{name}", list(zip(headings, atoms)), tries, passed, drafted,
+                            n_rungs, rungs_passed))
     return out
 
 
@@ -109,7 +129,8 @@ def report(nbs: list[Notebook], in_anki: Counter | None, atoms_md: str = "") -> 
     for nb in nbs:
         st = status[nb.key] = nb.status(in_anki)
         carded = "?" if in_anki is None else sum(1 for _, a in nb.sections if in_anki[a])
-        lines.append(f"{nb.key:<28} {st:<8} {nb.passed}/{nb.tries} cells pass, {carded}/{len(nb.sections)} sections carded")
+        rungs = f", {nb.rungs_passed}/{nb.rungs} rungs" if nb.rungs else ""
+        lines.append(f"{nb.key:<28} {st:<8} {nb.passed}/{nb.tries} cells pass, {carded}/{len(nb.sections)} sections carded{rungs}")
         for heading, atom in nb.sections:
             have = None if in_anki is None else in_anki[atom]
             if have is not None and have < nb.drafted[atom]:

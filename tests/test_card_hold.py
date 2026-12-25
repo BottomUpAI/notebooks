@@ -70,17 +70,20 @@ def test_no_notebook_sits_deeper_than_one_level():
             assert slug.match(parts[-1]), path
 
 
-def dsa_notebook(folder, nn, name, passes):
+def dsa_notebook(folder, nn, name, passes, rungs=()):
     """A DSA notebook the dsa_coverage way: exNN_name.py beside NN-name.ipynb, one %%try cell per
-    exercise, passed when its saved output shows ✅."""
+    exercise, passed when its saved output shows ✅. `rungs` are the passes of rung entries added
+    after it (docs/predictions.md), in a section of their own at the end. None: never run."""
     folder.mkdir(parents=True, exist_ok=True)
-    exercises = ", ".join(f"{i}: E('1. One')" for i in range(len(passes)))
+    exercises = [f"'ex{i}': E('1. One')" for i in range(len(passes))]
+    exercises += [f"'rung{i}': E('2. Rungs, added 2026-12-25', rung='card')" for i in range(len(rungs))]
     (folder / f"ex{nn}_{name}.py").write_text(
-        "class E:\n    def __init__(self, section):\n        self.section = section\n"
-        f"EXERCISES = {{{exercises}}}\nATOMS = ('atom-{nn}',)\n")
-    cells = [{"cell_type": "code", "source": [f"%%try ex{i}\n", "def f(): ..."],
+        "class E:\n    def __init__(self, section, rung=''):\n        self.section, self.rung = section, rung\n"
+        f"EXERCISES = {{{', '.join(exercises)}}}\nATOMS = ('atom-{nn}',)\n")
+    ids = [f"ex{i}" for i in range(len(passes))] + [f"rung{i}" for i in range(len(rungs))]
+    cells = [{"cell_type": "code", "source": [f"%%try {ex_id}\n", "def f(): ..."],
               "outputs": [{"output_type": "stream", "text": ["✅ passed" if ok else "❌ not yet"]}] if ok is not None else []}
-             for i, ok in enumerate(passes)]
+             for ex_id, ok in zip(ids, [*passes, *rungs])]
     (folder / f"{nn}-{name}.ipynb").write_text(json.dumps({"cells": cells}))
 
 
@@ -95,6 +98,37 @@ def test_a_dsa_notebook_is_finished_when_every_try_cell_passes_as_it_is_now(tmp_
     assert card_hold.finished("arrays/10", roots=(tmp_path,)) is False
     assert card_hold.finished("arrays/11", roots=(tmp_path,)) is False
     assert card_hold.finished("arrays/12", roots=(tmp_path,)) is False   # no such notebook
+
+
+def test_rungs_added_after_a_finished_dsa_notebook_leave_it_finished(tmp_path):
+    """Rungs for its missed cards (docs/predictions.md) come after a notebook is finished. Its cards were
+    released on that pass, so the new %%try cells don't hold them back again, and a rung he hasn't
+    passed yet doesn't count against it. A notebook not finished stays unfinished, rungs or not."""
+    arrays = tmp_path / "arrays"
+    dsa_notebook(arrays, "04", "done-rungs-blank", [True, True], rungs=[None, None])
+    dsa_notebook(arrays, "06", "done-rung-failing", [True, True], rungs=[True, False])
+    dsa_notebook(arrays, "07", "open-rungs-pass", [True, False], rungs=[True, True])
+    dsa_notebook(arrays, "08", "blank-rungs-pass", [None, None], rungs=[True])
+    assert card_hold.finished("arrays/04", roots=(tmp_path,)) is True
+    assert card_hold.finished("arrays/06", roots=(tmp_path,)) is True
+    assert card_hold.finished("arrays/07", roots=(tmp_path,)) is False
+    assert card_hold.finished("arrays/08", roots=(tmp_path,)) is False
+
+
+def test_rungs_do_not_trigger_rule_3_or_the_hold(tmp_path):
+    """A finished notebook that gains rungs keeps its cards released: no hold, and no redo-first."""
+    from schedule import REDO, Cards, plan
+
+    arrays = tmp_path / "arrays"
+    dsa_notebook(arrays, "06", "write", [True, True], rungs=[None, False])
+    (arrays / "index.yaml").write_text("title: Arrays\nnotebooks:\n  06-write:\n    completed: 2026-12-15\n")
+    today = __import__("datetime").date(2026, 12, 25)
+    started = {"arrays/06": Cards(5, 2, 0)}.get
+    assert card_hold.released("arrays/06", roots=(tmp_path,), cards_of=started, today=today) is True
+    nb = plan(tmp_path, today, {"arrays/06": Cards(5, 2, 0)}, committed=lambda path: None)["arrays"][0]
+    assert nb.finished and nb.status != REDO
+    held = card_hold.split([1], lambda card: ["nb::arrays/06"], lambda key: card_hold.finished(key, roots=(tmp_path,)))
+    assert held == ([1], Counter())
 
 
 def test_a_broken_dsa_module_means_unfinished(tmp_path):

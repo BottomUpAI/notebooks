@@ -77,7 +77,8 @@ def notebook_of(tags) -> str:
 def finished(key: str, roots=paths.notebook_roots()) -> bool:
     """Whether the notebook `key` names exists and every one of its exercises has passed, as it is
     saved now: a notebook reset to blank for a second pass is unfinished until it is done again.
-    DSA notebooks are read the tracker's DSA way (dsa_coverage: every %%try cell passes)."""
+    DSA notebooks are read the tracker's DSA way (dsa_coverage: every %%try cell passes, rungs added
+    after the notebook left out, so a notebook finished before its rungs stays finished)."""
     import tracker
 
     folder, _, nn = key.rpartition("/")
