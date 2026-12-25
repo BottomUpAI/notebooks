@@ -392,38 +392,38 @@ def dedupe(xs):
         notes="The keep test reads `xs[w - 1]`, the last kept item, which the meaning line guarantees is the newest value. `w == 0` is the empty-kept case, not a patch: with nothing kept yet, anything is new. This is `count_distinct` with writing added. No clean Pythonic form keeps it in place.",
     ),
     # ---------- 3. Rungs, added 2026-12-25 ----------
-    "rung-changes": Exercise(
-        spec={"sig": "changes(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "xs[i] <= xs[i + 1]"]},
+    "rung-value-changes": Exercise(
+        spec={"sig": "value_changes(xs: list[int]) -> int", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "xs[i] <= xs[i + 1]"]},
         rating=2,
         section=S3,
         rung="count_distinct",
-        prompt="### Toward `count_distinct`\n\nWrite `changes(xs)`: how many items differ from the item just before them. `changes([1, 1, 2, 3, 3])` is 2: the value changes at the 2 and at the first 3.",
+        prompt="### Toward `count_distinct`\n\nWrite `value_changes(xs)`: how many items differ from the item just before them. `value_changes([1, 1, 2, 3, 3])` is 2: the value changes at the 2 and at the first 3.",
         how="This is `rises` from Arrays 4 with `!=` in place of `>`: compare `xs[f]` with `xs[f - 1]` for `f` in `range(1, len(xs))`. Meaning line and three answers first.",
         setup="",
-        tests=f"""assert changes([1, 1, 2, 3, 3]) == 2
+        tests=f"""assert value_changes([1, 1, 2, 3, 3]) == 2
 
-assert changes([4, 4, 4]) == 0
+assert value_changes([4, 4, 4]) == 0
 
-assert changes([1, 2, 3]) == 2
+assert value_changes([1, 2, 3]) == 2
 
-assert changes([7]) == 0
+assert value_changes([7]) == 0
 
-assert changes([]) == 0
+assert value_changes([]) == 0
 
-assert changes([-3, -3, 0]) == 1
+assert value_changes([-3, -3, 0]) == 1
 
-against(changes, lambda xs: sum(a != b for a, b in zip(xs, xs[1:])), {SORTED})""",
+against(value_changes, lambda xs: sum(a != b for a, b in zip(xs, xs[1:])), {SORTED})""",
         solution="""# meaning (f): xs[:f] has been read, and count is how many items of xs[1:f] differ from the one before
 # start: f = 1, count = 0; xs[1:1] is empty
 # step: if xs[f] != xs[f - 1], count += 1; then f += 1
 # exit: f == len(xs), so count covers every item after the first
-def changes(xs):
+def value_changes(xs):
     count = 0
     for f in range(1, len(xs)):
         if xs[f] != xs[f - 1]:
             count += 1
     return count""",
-        pythonic="""def changes(xs):
+        pythonic="""def value_changes(xs):
     return sum(a != b for a, b in zip(xs, xs[1:]))""",
         notes="In a sorted list equal values sit together, so each change is where a new value starts. The first item starts one too, with nothing before it to differ from: it's the one `new_values` adds.",
     ),
@@ -433,7 +433,7 @@ def changes(xs):
         section=S3,
         rung="count_distinct",
         prompt="Write `new_values(xs)`: a new list of the items that start a new value, in order: the first item, and each item that differs from the one before it. `new_values([1, 1, 2, 3, 3])` is `[1, 2, 3]`.",
-        how="The loop from `changes`, appending where it counted. The first item has nothing before it, so decide what it gets before the loop starts.",
+        how="The loop from `value_changes`, appending where it counted. The first item has nothing before it, so decide what it gets before the loop starts.",
         setup="",
         tests=f"""assert new_values([1, 1, 2, 3, 3]) == [1, 2, 3]
 
@@ -460,7 +460,7 @@ def new_values(xs):
         if xs[f] != xs[f - 1]:
             out.append(xs[f])
     return out""",
-        notes="`len(new_values(xs))` is the number of different values: `changes(xs) + 1`, except for the empty list, which has no first item. `count_distinct` counts where this appends, and gives the empty list its 0 first.",
+        notes="`len(new_values(xs))` is the number of different values: `value_changes(xs) + 1`, except for the empty list, which has no first item. `count_distinct` counts where this appends, and gives the empty list its 0 first.",
     ),
     "rung-end-of": Exercise(
         spec={"sig": "end_of(x: int, xs: list[int]) -> int | None", "where": ["-10 <= x <= 10", "0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
@@ -500,50 +500,46 @@ def end_of(x, xs):
     return xs.index(x) + 1 if x in xs else None""",
         notes="The step moves `j` past the match before the loop looks at `found` again, so at the exit `j` is already the answer, with no `+ 1` to add. Watch out: when `x` is the last item, `j` is `len(xs)` on both exits, so `found` has to say which one happened.",
     ),
-    "rung-end-of-pair": Exercise(
-        spec={"sig": "end_of_pair(a: int, b: int, xs: list[int]) -> int | None", "where": ["-10 <= a <= 10", "-10 <= b <= 10", "0 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
-        rating=3,
+    "rung-pair-end": Exercise(
+        spec={"sig": "pair_end(a: int, b: int, xs: list[int]) -> int", "where": ["-10 <= a <= 10", "-10 <= b <= 10", "2 <= len(xs) <= 10", "-10 <= xs[i] <= 10", {"text": "a appears in xs, and b somewhere after it", "check": "(lambda it: a in it and b in it)(iter(xs))"}]},
+        rating=2,
         section=S3,
         rung="match_end",
-        prompt="Write `end_of_pair(a, b, xs)`: the smallest `j` such that `a`, and after it `b`, both appear in `xs[:j]`, or `None` if they never do. `end_of_pair(1, 3, [1, 2, 3, 4])` is 3.",
-        how="Section 1's loop on `sub = [a, b]`, with `i` counting how much of it is found. The loop stops as soon as `i` reaches 2, and the return asks which exit happened, as in `end_of`.",
+        prompt="Write `pair_end(a, b, xs)`: the smallest `j` such that `a`, and after it `b`, both appear in `xs[:j]`. `pair_end(1, 3, [1, 2, 3, 4])` is 3, and `pair_end(2, 2, [2, 1, 2])` is 3.",
+        how="Find `a` the way `end_of` finds `x`, then go on from there for `b`: `j` keeps its meaning line the whole way. Both are there, so there's no `None` to give.",
         setup="",
-        tests=f"""assert end_of_pair(1, 3, [1, 2, 3, 4]) == 3
+        tests=f"""assert pair_end(1, 3, [1, 2, 3, 4]) == 3
 
-assert end_of_pair(3, 1, [1, 2, 3]) is None
+assert pair_end(2, 2, [2, 1, 2]) == 3
 
-assert end_of_pair(2, 2, [2, 1, 2]) == 3
+assert pair_end(1, 2, [1, 2]) == 2
 
-assert end_of_pair(2, 2, [2]) is None
+assert pair_end(3, 1, [3, 3, 1, 1]) == 3
 
-assert end_of_pair(1, 2, [1, 2]) == 2
+assert pair_end(-1, -2, [-1, 0, -2, 5]) == 3
 
-assert end_of_pair(1, 1, []) is None
-
-assert end_of_pair(-1, -2, [-1, 0, -2, 5]) == 3
-
-against(end_of_pair, lambda a, b, xs: next((j for j in range(len(xs) + 1) if (lambda it: a in it and b in it)(iter(xs[:j]))), None), lambda r: (r.randint(1, 3), r.randint(1, 3), [r.randint(1, 3) for _ in range(r.randint(0, 6))]))""",
+against(pair_end, lambda a, b, xs: next(j for j in range(len(xs) + 1) if (lambda it: a in it and b in it)(iter(xs[:j]))), lambda r: (lambda xs: (xs[0], xs[r.randint(1, len(xs) - 1)], xs))([r.randint(1, 3) for _ in range(r.randint(2, 7))]))""",
         solution="""# meaning (j): xs[:j] has been read
-# meaning (i): [a, b][:i] appears in xs[:j], in order, and no more of it does
-# start: i = j = 0; both stretches are empty
-# step: if xs[j] matches [a, b][i], i += 1; then j += 1
-# exit: i == 2 (both found, and j is just past b's match) or j == len(xs) (xs used up)
-def end_of_pair(a, b, xs):
-    sub = [a, b]
-    i = j = 0
-    while i < 2 and j < len(xs):
-        if xs[j] == sub[i]:
-            i += 1
+# start: j = 0; nothing read
+# first walk: j += 1 until xs[j - 1] is a; then a is in xs[:j], and only because of xs[j - 1]
+# second walk: from there, the same until xs[j - 1] is b
+# exit: b has been read after a, so xs[:j] is the shortest start holding both
+def pair_end(a, b, xs):
+    j = 0
+    while xs[j] != a:
         j += 1
-    return j if i == 2 else None""",
-        notes="Write `sub` for `[a, b]` and `len(sub)` for 2, and this is `match_end`. Caution: the loop has to stop the moment `i` reaches 2; read on and `j` moves past the answer.",
+    j += 1
+    while xs[j] != b:
+        j += 1
+    return j + 1""",
+        notes="Each walk is `end_of` started where the last one stopped, and the second starts after `a`'s match, so `b` can't be that same item. `match_end` does the walks in one loop for any `sub`, which needs `i`, and has to give `None` when `xs` runs out first.",
     ),
     "rung-in-sorted": Exercise(
         spec={"sig": "in_sorted(x: int, ys: list[int]) -> bool", "where": ["-10 <= x <= 10", "0 <= len(ys) <= 10", "-10 <= ys[i] <= 10", "ys[i] <= ys[i + 1]"]},
         rating=2,
         section=S3,
         rung="first_missing",
-        prompt="### Toward `first_missing`\n\nWrite `in_sorted(x, ys)`: whether `x` is in `ys`, reading `ys` from the front and stopping at the first item that isn't smaller than `x`. No `in`.",
+        prompt="### Toward `first_missing`\n\nWrite `in_sorted(x, ys)`: whether `x` is in `ys`, reading `ys` from the front and stopping at the first item that isn't smaller than `x`. No `in`. `in_sorted(3, [1, 2, 3, 4])` stops at the 3 and is `True`; `in_sorted(2, [1, 3])` stops at the 3 too, and is `False`.",
         how="Meaning line for `j` first: every value in `ys[:j]` is smaller than `x`. At the exit, one comparison says whether `x` is there, if `j` still points at an item.",
         setup="",
         tests=f"""assert in_sorted(3, [1, 2, 3, 4]) is True
@@ -571,12 +567,12 @@ def in_sorted(x, ys):
         notes="Sorted is what lets it stop early: once `ys[j]` is at least `x`, so is every item after it, and `ys[j]` is the only one left that could equal `x`. `first_missing` does this walk for each item of `xs` in turn, and never moves `j` back.",
     ),
     "rung-all-found": Exercise(
-        spec={"sig": "all_found(xs: list[int], ys: list[int]) -> bool", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "xs[i] <= xs[i + 1]", "0 <= len(ys) <= 10", "-10 <= ys[i] <= 10", "ys[i] <= ys[i + 1]"]},
-        rating=3,
+        spec={"sig": "all_found(xs: list[int], ys: list[int]) -> bool", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "xs[i] < xs[i + 1]", "0 <= len(ys) <= 10", "-10 <= ys[i] <= 10", "ys[i] <= ys[i + 1]"]},
+        rating=2,
         section=S3,
         rung="first_missing",
-        prompt="Write `all_found(xs, ys)`: `True` if every value in `xs` is somewhere in `ys`. Walk both with their own index, both forward, with no `in`.",
-        how="Two meaning lines: `i` as in `first_missing`'s section (every value in `xs[:i]` is in `ys`), and `j` as in `in_sorted`, against `xs[i]`. Then say which index moves when `ys[j]` is smaller, equal and bigger.",
+        prompt="Write `all_found(xs, ys)`: `True` if every value in `xs` is somewhere in `ys`. Walk both with their own index, both forward, with no `in`. `all_found([1, 3], [1, 2, 3, 4])` is `True`; `all_found([2, 4], [1, 2, 3])` is `False`, since nothing in `ys` is 4.",
+        how="Two meaning lines: `i` (every value in `xs[:i]` is in `ys`) and `j`, as in `in_sorted`, against `xs[i]`. Then say which index moves when `ys[j]` is smaller, equal and bigger.",
         setup="",
         tests=f"""assert all_found([1, 3], [1, 2, 3, 4]) is True
 
@@ -584,7 +580,7 @@ assert all_found([1, 5], [1, 2, 3]) is False
 
 assert all_found([2, 4], [1, 2, 3]) is False
 
-assert all_found([2, 2], [2]) is True
+assert all_found([2, 3], [2, 2, 3]) is True
 
 assert all_found([], [1]) is True
 
@@ -594,7 +590,7 @@ assert all_found([-4, -2], [-4, -3]) is False
 
 assert all_found([-4], [-4, 0]) is True
 
-against(all_found, lambda xs, ys: all(x in ys for x in xs), lambda r: (sorted(r.randint(1, 6) for _ in range(r.randint(0, 6))), sorted(r.randint(1, 6) for _ in range(r.randint(0, 6)))))""",
+against(all_found, lambda xs, ys: all(x in ys for x in xs), lambda r: (sorted(set(r.randint(1, 6) for _ in range(r.randint(0, 6)))), sorted(r.randint(1, 6) for _ in range(r.randint(0, 6)))))""",
         solution="""# meaning (i): every value in xs[:i] is in ys
 # meaning (j): every value in ys[:j] is smaller than xs[i]
 # start: i = j = 0; both stretches are empty
@@ -610,7 +606,7 @@ def all_found(xs, ys):
         else:
             j += 1
     return True""",
-        notes="When `xs[i]` equals `ys[j]`, only `i` moves, so a repeat in `xs` can match the same item of `ys` again. `first_missing` is this loop returning the value that wasn't found in place of `False`, and `None` in place of `True`.",
+        notes="`xs` has no repeats here, so moving `j` on a match too would also pass. `first_missing` allows repeats in `xs`, where only `i` may move on a match, and it gives back the value that wasn't found rather than `False`.",
     ),
 }
 

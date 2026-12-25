@@ -676,6 +676,8 @@ def climb_at_end(xs):
         setup="",
         tests=f"""assert front_size(5) == 3
 
+assert type(front_size(5)) is int
+
 assert front_size(4) == 2
 
 assert front_size(1) == 1

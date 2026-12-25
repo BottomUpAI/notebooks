@@ -220,31 +220,32 @@ WRONG_04 = {  # boundary slips: a range that doesn't match its range line, the w
     "swap-pairs": "def swap_pairs(xs):\n    for i in range(0, len(xs), 2):\n        xs[i], xs[i + 1] = xs[i + 1], xs[i]",
     "swap-min-front": "def min_to_front(xs):\n    if xs:\n        m = min(xs)\n        xs[0], xs[xs.index(m)] = m, xs[0]",
     "swap-bubble-pass": "def bubble_pass(xs):\n    count = 0\n    for i in range(len(xs)):\n        if xs[i - 1] > xs[i]:\n            xs[i - 1], xs[i] = xs[i], xs[i - 1]\n            count += 1\n    return count",
-    "rung-climb-lengths": "def climb_lengths(xs):\n    out = []\n    for i in range(len(xs)):\n        out.append(out[i - 1] + 1 if i and xs[i] >= xs[i - 1] else 1)\n    return out",   # >= lets a flat step climb
-    "rung-climb-at-end": "def climb_at_end(xs):\n    run = 1\n    for i in range(1, len(xs)):\n        if xs[i] > xs[i - 1]:\n            run += 1\n    return run",   # never starts over
-    "rung-front-size": "def front_size(n):\n    return n // 2",   # the extra goes to the back
-    "rung-copy-range": "def copy_range(xs, lo, hi):\n    out = []\n    for i in range(lo, hi + 1):\n        out.append(xs[i])\n    return out",   # closed range
 }
 
 
 def test_04_checks_reject_boundary_slips():
     from arrays.ex04_index_arithmetic import EXERCISES
     from code_checks import check
-    assert set(WRONG_04) == set(EXERCISES)
+    assert set(WRONG_04) == {ex_id for ex_id, ex in EXERCISES.items() if not ex.rung}   # rungs: WRONG_RUNGS
     for ex_id, code in WRONG_04.items():
         fail = check(EXERCISES[ex_id].setup, code, EXERCISES[ex_id].tests)
         assert fail is not None and "NameError" not in fail, (ex_id, fail)
 
 
-WRONG_RUNGS = {  # the slip each rung added Dec 25 is there to catch, in 06 and 07 (04's are in WRONG_04)
-    ("06", "rung-changes"): "def changes(xs):\n    return sum(xs[f] != xs[f - 1] for f in range(len(xs)))",       # xs[0] against xs[-1]
+WRONG_RUNGS = {  # the slip each rung added Dec 25 is there to catch, in 04, 06 and 07
+    ("04", "rung-climb-lengths"): "def climb_lengths(xs):\n    out = []\n    for i in range(len(xs)):\n        out.append(out[i - 1] + 1 if i and xs[i] >= xs[i - 1] else 1)\n    return out",   # >= lets a flat step climb
+    ("04", "rung-climb-at-end"): "def climb_at_end(xs):\n    run = 1\n    for i in range(1, len(xs)):\n        if xs[i] > xs[i - 1]:\n            run += 1\n    return run",   # never starts over
+    ("04", "rung-front-size"): "def front_size(n):\n    return n // 2",   # the extra goes to the back
+    ("04", "rung-front-size-float"): "def front_size(n):\n    return (n + 1) // 2 * 1.0",   # the right size, as a float
+    ("04", "rung-copy-range"): "def copy_range(xs, lo, hi):\n    out = []\n    for i in range(lo, hi + 1):\n        out.append(xs[i])\n    return out",   # closed range
+    ("06", "rung-value-changes"): "def value_changes(xs):\n    return sum(xs[f] != xs[f - 1] for f in range(len(xs)))",   # xs[0] against xs[-1]
     ("06", "rung-new-values"): "def new_values(xs):\n    return [xs[f] for f in range(1, len(xs)) if xs[f] != xs[f - 1]]",   # the first item is new too
     ("06", "rung-end-of"): "def end_of(x, xs):\n    j = 0\n    while j < len(xs) and xs[j] != x:\n        j += 1\n    return j if j < len(xs) else None",   # the match's index, not one past it
-    ("06", "rung-end-of-pair"): "def end_of_pair(a, b, xs):\n    sub, i = [a, b], 0\n    for j in range(len(xs)):\n        if i < 2 and xs[j] == sub[i]:\n            i += 1\n    return len(xs) if i == 2 else None",   # reads on past the answer
+    ("06", "rung-pair-end"): "def pair_end(a, b, xs):\n    return max(xs.index(a), xs.index(b)) + 1",   # b may come before a, or be a's own item
     ("06", "rung-in-sorted"): "def in_sorted(x, ys):\n    j = 0\n    while j < len(ys) and ys[j] < x:\n        j += 1\n    return j < len(ys)",   # stopped, but never asked if it's x
-    ("06", "rung-all-found"): "def all_found(xs, ys):\n    i = j = 0\n    while i < len(xs):\n        if j == len(ys) or ys[j] > xs[i]:\n            return False\n        if ys[j] == xs[i]:\n            i += 1\n        j += 1\n    return True",   # moves both on a match: repeats in xs
-    ("07", "rung-run-ends"): "def run_ends(xs):\n    return [i for i in range(len(xs) - 1) if xs[i + 1] != xs[i]]",   # the last run never ends
-    ("07", "rung-run-lengths"): "def run_lengths(xs):\n    out, n = [], 0\n    for i in range(len(xs)):\n        n += 1\n        if i + 1 == len(xs) or xs[i + 1] != xs[i]:\n            out.append(n)\n    return out",   # n is never reset
+    ("06", "rung-all-found"): "def all_found(xs, ys):\n    i = j = 0\n    while i < len(xs) and j < len(ys):\n        if ys[j] < xs[i]:\n            i += 1\n        elif ys[j] == xs[i]:\n            i += 1\n            j += 1\n        else:\n            j += 1\n    return i == len(xs)",   # moves the wrong index when ys[j] is smaller
+    ("07", "rung-run-last-indices"): "def run_last_indices(xs):\n    return [i for i in range(len(xs) - 1) if xs[i + 1] != xs[i]]",   # the last run never ends
+    ("07", "rung-first-run"): "def first_run(xs):\n    for i in range(len(xs)):\n        if i + 1 == len(xs) or xs[i + 1] != xs[i]:\n            return (xs[i], i)",   # the last index, not the count
 }
 
 
@@ -257,10 +258,10 @@ def test_rungs_say_not_yet_to_the_slip_each_is_for():
         for ex_id, ex in importlib.import_module(f"{mod.parent.name}.{mod.stem}").EXERCISES.items():
             if ex.rung:
                 rungs.add((mod.stem[2:4], ex_id))
-    assert rungs == set(WRONG_RUNGS) | {("04", ex_id) for ex_id in WRONG_04 if ex_id.startswith("rung-")}
+    assert rungs == {(nn, ex_id.removesuffix("-float")) for nn, ex_id in WRONG_RUNGS}
     for (nn, ex_id), code in WRONG_RUNGS.items():
         [mod] = _glob(f"ex{nn}_*.py")
-        ex = importlib.import_module(f"{mod.parent.name}.{mod.stem}").EXERCISES[ex_id]
+        ex = importlib.import_module(f"{mod.parent.name}.{mod.stem}").EXERCISES[ex_id.removesuffix("-float")]
         fail = check(ex.setup, code, ex.tests)
         assert fail is not None and fail.startswith("assert ") and "Error" not in fail, (ex_id, fail)
 
