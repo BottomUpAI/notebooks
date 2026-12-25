@@ -425,7 +425,7 @@ def changes(xs):
     return count""",
         pythonic="""def changes(xs):
     return sum(a != b for a, b in zip(xs, xs[1:]))""",
-        notes="In a sorted list equal values sit together, so each change is where a new value starts. The first item starts one too, with nothing before it to differ from: it's the one `count_distinct` adds.",
+        notes="In a sorted list equal values sit together, so each change is where a new value starts. The first item starts one too, with nothing before it to differ from: it's the one `new_values` adds.",
     ),
     "rung-new-values": Exercise(
         spec={"sig": "new_values(xs: list[int]) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "xs[i] <= xs[i + 1]"]},
