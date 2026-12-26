@@ -844,7 +844,6 @@ def drill(new=0, dry_run: bool = False, lean: bool = True, *, kinds=None) -> Non
 def _grade(card, ease: int, dry_run: bool, tally: dict, kind: str = "code", quiet: bool = False) -> None:
     """quiet: say nothing when it works (the cell drill sends a held grade while the next card is up;
     it said when the card comes back at the pass, from next_due)."""
-    tally[ease] += 1
     label = {GOOD: "Good", HARD: "Hard", AGAIN: "Again"}[ease]
     if not dry_run:
         try:
@@ -860,6 +859,7 @@ def _grade(card, ease: int, dry_run: bool, tally: dict, kind: str = "code", quie
                 print(f"  → {label}, but not recorded in Anki ({e}). Grade it there by hand.\n")
             return
         _record(card, ease, kind)
+    tally[ease] += 1        # only a grade that landed (a dry run counts: nothing was to be sent)
     if quiet:
         return
     back = "" if dry_run else when(_interval(card))

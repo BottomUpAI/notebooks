@@ -866,8 +866,8 @@ def test_a_grade_anki_refuses_is_not_logged(wire, capsys):
     assert capsys.readouterr().out == (
         q(0) + f"{OK} → Good\n" + REFERENCE + RULE + NEXT
         + q(1) + refused.format(C1) + f"{OK} → Good\n" + REFERENCE + RULE + refused.format(C2)
-        # PINNED BUG: the tally counts both refused grades as Good.
-        + "Done: 2 good, 0 hard, 0 again.\n")
+        # Changed: a grade Anki refused is not counted (it used to say "Done: 2 good").
+        + "Done: 0 good, 0 hard, 0 again.\n")
     assert wire.revlog == [] and graded_rows() == []
 
 
@@ -876,7 +876,7 @@ def test_a_grade_anki_refuses_in_the_terminal(wire, capsys):
     _, tally, _ = code_round(wire, ["xs.reshape(2, 3)"])
     assert capsys.readouterr().out == CODE_HEAD + (
         f"  Right.\n  → Good, but not recorded in Anki (card {C1} isn't in this Anki's collection). Grade it there by hand.\n\n")
-    assert tally == {3: 1, 2: 0, 1: 0}     # PINNED BUG: counted though Anki refused it
+    assert tally == {3: 0, 2: 0, 1: 0}     # changed: a grade Anki refused is not counted
     assert graded_rows() == []
 
 
