@@ -182,7 +182,7 @@ def test_the_definitions_side_by_side(world, capsys):
     c = card_load.fetch_counts("exec-cell-v1", DSA_DECK)
     by_tag = {k: schedule.counts_for(k, exec_cards.anki) for k in ("arrays/01", "arrays/02", "cnns/01")}
     read = schedule.read_counts(card_load.anki)
-    rows = REAL_NOTEBOOK_FETCH(set())
+    rows = REAL_NOTEBOOK_FETCH({"arrays/01-walk"})
     by_source = notebook_cards.counts(rows)
     print("definition                     arrays/01 (total, shown, settled)   DSA unsettled")
     print(f"wip.unsettled (deck, ivl<7)    {'':35} {unsettled_wip}")
@@ -206,16 +206,12 @@ def test_the_definitions_side_by_side(world, capsys):
     # cnns/01 by tag mixes kinds: the two Tensors cards tagged nb::cnns/01 count with the three ML cards.
     assert by_tag["cnns/01"] == schedule.Cards(5, 2, 1)
     assert by_tag["arrays/02"] == schedule.Cards(2, 1, 0)
-    # By Source, notebook_cards finds what the tags don't: arrays/06 (the card with no nb:: tag), cnns/02
-    # (an ML card tagged nb::cnns/01 whose Source names cnns/02), and cnns/01 shrinks to its one card
-    # whose Source names it; Tensors cards with no Source and the ARENA card go to "other".
-    # PINNED BUG: Source and nb:: tag disagree on cnns/01: 1 card (by Source) against 5 (by tag).
-    assert by_source == {"arrays/01": schedule.Cards(11, 8, 2), "arrays/02": schedule.Cards(2, 1, 0),
-                         "arrays/03": schedule.Cards(1, 0, 0), "arrays/04": schedule.Cards(1, 0, 0),
-                         "arrays/05": schedule.Cards(2, 0, 0), "arrays/06": schedule.Cards(1, 0, 0),
-                         "graphs/03": schedule.Cards(1, 0, 0), "cnns/02": schedule.Cards(1, 0, 0),
-                         "cnns/01": schedule.Cards(1, 1, 1)}
-    assert rows["other"] == notebook_cards.Row("other", 3, 2, 1, 0, 0)
+    # notebook_cards keys by the nb:: tag too (a card with no tag falls back to its Source): it finds arrays/06
+    # (the card with no nb:: tag) as well, and cnns/01 is the 5 tagged cards, as in read_counts. Its Cards
+    # (by cardsInfo) are read_counts's, not counts_for's; nothing is left for "other".
+    # (changed from: Source and nb:: tag disagreed on cnns/01, 1 card by Source against 5 by tag.)
+    assert by_source == {**read, "arrays/06": schedule.Cards(1, 0, 0)}
+    assert "other" not in rows
     assert rows["arrays/01-walk"] == notebook_cards.Row("arrays/01-walk", 11, 3, 6, 2, 5)
 
 
@@ -236,8 +232,9 @@ def test_notebook_cards_fetch_on_the_wire_and_its_cache(world):
     assert queries(w.fake) == [q for label, nt, _ in card_load.KINDS
                                for q in (f'deck:"{card_load.KIND_DECK.get(label, card_load.DECK)}" note:{nt}',
                                          f'deck:"{card_load.KIND_DECK.get(label, card_load.DECK)}" note:{nt} is:due')]
+    assert [a for a, _ in w.fake.calls][-2:] == ["cardsInfo", "notesInfo"]   # the notes' nb:: tags, for the Cards column
     kept = (w.private / "drill" / "cards-by-notebook.json").read_text()
-    assert kept.startswith('{"on": "2026-12-23", "rows": {"arrays/01-walk": [11, 3, 6, 2, 5], ')
+    assert kept.startswith('{"on": "2026-12-23", "rows": {"arrays/01": [11, 3, 6, 2, 5], ')   # no known keys given: the tag's own
     # Anki closed: the kept rows come back with the day they were read.
     again, on = notebook_cards.read(date(2026, 12, 24), set())
     assert on == TODAY and again == rows
@@ -839,8 +836,8 @@ def test_today_cards_by_notebook_with_anki_counts(world):
     text = today.by_notebook(w.root, TODAY, day_cards.as_call({"dsa": 4}), rows, None)
     assert text == "\n".join([
         *TABLE_HEAD,
-        "New DSA cards come next from Arrays 1: walking an array (3 waiting). 9 DSA cards wait in all, about 3 days at 4 "
-        "new a day. Arrays 1: walking an array is done, so its cards are ready. Then Arrays 2: pairs (1).",
+        "New DSA cards come next from Arrays 1: walking an array (3 waiting). 9 DSA cards are not yet shown, some held until "
+        "their notebooks are finished. Arrays 1: walking an array is done, so its cards are ready. Then Arrays 2: pairs (1).",
         "",
         "| Notebook | Exercises | Cards | Not yet shown | Learning | Settled | Due today | Status |",
         "|---|---|---|---|---|---|---|---|",
@@ -850,11 +847,9 @@ def test_today_cards_by_notebook_with_anki_counts(world):
         "| Arrays 4: spirals | 0 of 2 | 1 | 1 | 0 | 0 | 0 | locked |",
         "| Arrays 5: stacks | 1 of 1 | 2 | 2 | 0 | 0 | 0 | redo first |",
         "| arrays/06-reverse | — | 1 | 1 | 0 | 0 | 0 |  |",
-        # PINNED BUG: one row, two definitions: the Cards column counts by Source (1), the Status by nb:: tag (5).
-        "| CNNs 1: layers | 2 of 2 | 1 | 0 | 0 | 1 | 0 | settling (1 of 5 settled) |",
-        "| CNNs 2: pooling | 1 of 3 | 1 | 1 | 0 | 0 | 0 | locked |",
+        # The Cards column counts by nb:: tag, as the Status does (was 1 by Source against 5 by tag).
+        "| CNNs 1: layers | 2 of 2 | 5 | 3 | 1 | 1 | 0 | settling (1 of 5 settled) |",
         "| Graphs 3: breadth first | — | 1 | 1 | 0 | 0 | 0 | settling (0 of 1 settled) |",
-        "| Other sources (ARENA preparation, tutorials) | — | 3 | 2 | 1 | 0 | 0 |  |",
         "",
         FOOT,
         "",
@@ -864,27 +859,26 @@ def test_today_cards_by_notebook_with_anki_counts(world):
         "- CNNs 2 unlocks when CNNs 1 settles (1 of 5 settled).",
         "- Graphs: every notebook finished; 0 of 1 cards settled.",
         ""])
-    # The lead's "9 DSA cards wait" (Source arrays/*, held ones too) is a fifth count: unseen says DSA 10,
+    # The lead's "9 DSA cards are not yet shown" (Source arrays/*, held ones too) is a fifth count: unseen says DSA 10,
     # card_load's waiting column 10, and the drill can bring in 4.
 
 
-def test_today_cards_by_notebook_when_the_schedule_falls_back_to_sources(world):
-    """Anki read for the table (notebook_cards) but not for the schedule: the schedule then runs on the
-    Source counts, and the statuses change with it."""
+def test_today_cards_by_notebook_when_the_schedule_cannot_read_anki(world):
+    """Anki read for the table (notebook_cards) but not for the schedule: no status is made up from the
+    cached Source counts; the Status column is blank and one line says why."""
     w = world
     w.mp.setattr(notebook_cards, "_fetch", REAL_NOTEBOOK_FETCH)
     rows, _ = tracker.collect(w.root, None, None, None)
     text = today.by_notebook(w.root, TODAY, "", rows, None)
     lines = text.splitlines()
-    assert lines[2] == ("New DSA cards come next from Arrays 1: walking an array (3 waiting). 9 DSA cards wait in all. "
-                        "Arrays 1: walking an array is done, so its cards are ready. Then Arrays 2: pairs (1).")
-    # PINNED BUG: by Source cnns/01 is settled (1 of 1), so CNNs 2 is "next in" here and "locked" when Anki
-    # answers the schedule's own read (the test above): the same page flips with which read failed.
+    assert lines[2] == ("New DSA cards come next from Arrays 1: walking an array (3 waiting). 9 DSA cards are not yet shown, some held until "
+                        "their notebooks are finished. Arrays 1: walking an array is done, so its cards are ready. Then Arrays 2: pairs (1).")
+    # The statuses used to come from the schedule run on the Source counts ("settled (1 of 1)", "next in"),
+    # which flipped CNNs 2 from locked; now none is shown (and CNNs 2, whose one card was by Source only, has no row).
     assert [l for l in lines if l.startswith("| CNNs")] == [
-        "| CNNs 1: layers | 2 of 2 | 1 | 0 | 0 | 1 | 0 | settled (1 of 1) |",
-        "| CNNs 2: pooling | 1 of 3 | 1 | 1 | 0 | 0 | 0 | next in |"]
-    assert lines[-3:] == ["- Arrays 3 unlocks when Arrays 1–2 settle (2 of 13 settled).", "- CNNs 2 is next.",
-                          "- Graphs: every notebook finished; 0 of 1 cards settled."]
+        "| CNNs 1: layers | 2 of 2 | 5 | 3 | 1 | 1 | 0 |  |"]
+    assert lines[-2:] == ["", "Unlock status needs Anki open."]
+    assert "next in" not in text and "settled (" not in text
 
 
 def test_today_page_marks_locked_notebooks(world):

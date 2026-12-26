@@ -374,7 +374,11 @@ def main(argv: list[str] | None = None) -> int:
         by_front.setdefault(n["fields"]["Front"]["value"], []).append(n)
     total_u = total_s = bad = 0
     for path in a.paths:
-        new = json.loads(Path(path).read_text()) if Path(path).exists() else []
+        if not Path(path).exists():
+            print(f"{path}: not pushed, there is no such file; nothing was changed in Anki.")
+            bad += 1
+            continue
+        new = json.loads(Path(path).read_text())
         if a.reconcile:
             result = reconcile(path, new, notes, held_values(path, history(path)), suspended)
         else:

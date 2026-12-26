@@ -2,8 +2,12 @@
 
 Dec 26, 2026. Line numbers are those of the tree before the refactor (c1d19ba). Each item below was seen while pinning today's behavior for the card-code refactor
 (`docs/card-code-design.md`) and is pinned by a characterization test (`tests/test_characterization_*.py`),
-mostly with a `PINNED BUG` comment. **None was fixed**: each would change a number, a message, a tag or a
+mostly with a `PINNED BUG` comment. **None was fixed by the refactor** (the fixes are listed in the next section): each would change a number, a message, a tag or a
 log row, and the refactor changes none. Decide each one separately, with its own commit.
+
+## Sorted and fixed (citadel/card-found, Dec 26)
+
+Fixed, each in its own commit with its pinned test changed: the drill's "Done" count (drill item 1); `drill(kinds=["rust"])` (drill item 3, now a plain line); `push_card_edits` on a missing card file (adders, "deleted card file", now refused, nothing sent); the Today page's unlock status when the schedule can't read Anki (counts item 4); its "waiting ... days" lead (item 15); its Cards column by tag (items 3). Everything else below is untidy or not a fault, left as listed. The 115 cards "whose setups don't import" are file copies only: 102 are live in his Anki and he reviews them (see the report).
 
 ## The drill (`drill_core`, `exec_cards`, `cell_cards`, the kinds)
 
@@ -59,7 +63,6 @@ log row, and the refactor changes none. Decide each one separately, with its own
 - tools/push_card_edits.py:88: fields() replaces lean_check.goal_text, process-wide, with an lru_cache wrapper the first time it meets a Lean card. This is a global side effect that outlives the call.
 - tools/push_card_edits.py:132: the cell refusal reads "not pushed, the reference fails its own tests: <first line of the failure>: <front>". The cell adder says "❌ reference fails its own tests: <front>" plus the full failure. These are two wordings for one check.
 - tools/push_card_edits.py:391: "N left alone" counts every problem, including "edited in Anki; kept Anki's" on a note whose other fields were updated. Any such line makes the exit code 1.
-- tools/push_card_edits.py:385: a deleted card file reads as empty, so every committed card in it counts as dropped and every note is suspended.
 - Rerun messages differ by adder:
   - cell and lean have no front check of their own. exec_cards.add_notes prints "Skipped, Anki says cannot create note because it is a duplicate: <first line>".
   - code prints "Skipped, already in <deck>: <front>".

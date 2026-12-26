@@ -798,7 +798,9 @@ def drill(new=0, dry_run: bool = False, lean: bool = True, *, kinds=None) -> Non
     except ValueError as e:
         print(e)
         return
-    elsewhere = [f"{key} cards run in {CELL_NOTEBOOKS[key]}." for key, _ in wanted if key in CELL_NOTEBOOKS]
+    elsewhere = [f"{key} cards run in {CELL_NOTEBOOKS[key]}." if key in CELL_NOTEBOOKS
+                 else f"{key} cards aren't drilled in the input box; use the notebook drill."
+                 for key, _ in wanted if key not in INPUT_KINDS]
     if elsewhere:
         print("\n".join(elsewhere))
         return
@@ -844,7 +846,6 @@ def drill(new=0, dry_run: bool = False, lean: bool = True, *, kinds=None) -> Non
 def _grade(card, ease: int, dry_run: bool, tally: dict, kind: str = "code", quiet: bool = False) -> None:
     """quiet: say nothing when it works (the cell drill sends a held grade while the next card is up;
     it said when the card comes back at the pass, from next_due)."""
-    tally[ease] += 1
     label = {GOOD: "Good", HARD: "Hard", AGAIN: "Again"}[ease]
     if not dry_run:
         try:
@@ -860,6 +861,7 @@ def _grade(card, ease: int, dry_run: bool, tally: dict, kind: str = "code", quie
                 print(f"  → {label}, but not recorded in Anki ({e}). Grade it there by hand.\n")
             return
         _record(card, ease, kind)
+    tally[ease] += 1        # only a grade that landed (a dry run counts: nothing was to be sent)
     if quiet:
         return
     back = "" if dry_run else when(_interval(card))

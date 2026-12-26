@@ -386,11 +386,21 @@ def test_terminal_drill_refusals_and_nothing_due(wire, capsys):
     assert wire.calls == [("findCards", {"query": "note:exec-python-v1 tag:exec::python is:due"})]
 
 
-def test_terminal_drill_of_a_cell_only_kind_crashes(wire):
-    # PINNED BUG: plan() takes every kind, only dsa and ml are sent to the notebook, and sorting by
-    # INPUT_KINDS raises for rust or shader: a traceback instead of a line.
-    with pytest.raises(ValueError, match=r"tuple.index\(x\): x not in tuple"):
-        exec_cards.drill(kinds=["rust"])
+def test_terminal_drill_of_a_cell_only_kind_says_where_it_runs(wire, capsys):
+    # Changed: rust and shader used to raise ValueError from INPUT_KINDS.index; now one plain line.
+    exec_cards.drill(kinds=["rust"])
+    exec_cards.drill(kinds=["shader"])
+    assert capsys.readouterr().out == (
+        "rust cards aren't drilled in the input box; use the notebook drill.\n"
+        "shader cards aren't drilled in the input box; use the notebook drill.\n")
+    assert wire.calls == []     # nothing fetched, nothing pinned
+
+
+def test_terminal_drill_of_a_mix_with_a_cell_only_kind_runs_nothing(wire, capsys):
+    # Like dsa and ml today: any kind that runs elsewhere stops the whole drill, the code cards too.
+    exec_cards.drill(kinds=["code", "rust"])
+    assert capsys.readouterr().out == "rust cards aren't drilled in the input box; use the notebook drill.\n"
+    assert wire.calls == []
 
 
 def test_terminal_drill_with_new_cards_asks_the_limits_first(wire, capsys, monkeypatch):
@@ -866,8 +876,8 @@ def test_a_grade_anki_refuses_is_not_logged(wire, capsys):
     assert capsys.readouterr().out == (
         q(0) + f"{OK} → Good\n" + REFERENCE + RULE + NEXT
         + q(1) + refused.format(C1) + f"{OK} → Good\n" + REFERENCE + RULE + refused.format(C2)
-        # PINNED BUG: the tally counts both refused grades as Good.
-        + "Done: 2 good, 0 hard, 0 again.\n")
+        # Changed: a grade Anki refused is not counted (it used to say "Done: 2 good").
+        + "Done: 0 good, 0 hard, 0 again.\n")
     assert wire.revlog == [] and graded_rows() == []
 
 
@@ -876,7 +886,7 @@ def test_a_grade_anki_refuses_in_the_terminal(wire, capsys):
     _, tally, _ = code_round(wire, ["xs.reshape(2, 3)"])
     assert capsys.readouterr().out == CODE_HEAD + (
         f"  Right.\n  → Good, but not recorded in Anki (card {C1} isn't in this Anki's collection). Grade it there by hand.\n\n")
-    assert tally == {3: 1, 2: 0, 1: 0}     # PINNED BUG: counted though Anki refused it
+    assert tally == {3: 0, 2: 0, 1: 0}     # changed: a grade Anki refused is not counted
     assert graded_rows() == []
 
 
