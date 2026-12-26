@@ -104,7 +104,7 @@ def _fetch(keys: set[str]) -> dict[str, Row]:
     ids = sorted(set(ids))
     cards = card_load.anki("cardsInfo", cards=ids) if ids else []
     notes = card_load.anki("notesInfo", notes=sorted({c["note"] for c in cards})) if cards else []
-    return tally(cards, due, keys, {n["noteId"]: card_hold.notebook_of(n["tags"]) for n in notes})
+    return tally(cards, due, keys, {n["noteId"]: card_hold.notebook_of(n.get("tags", [])) for n in notes if "noteId" in n})
 
 
 def read(today: date, keys: set[str], fetch=None) -> tuple[dict[str, Row], date | None]:

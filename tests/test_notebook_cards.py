@@ -2,6 +2,8 @@ from datetime import date
 
 import notebook_cards as nc
 
+REAL_FETCH = nc._fetch   # conftest replaces nc._fetch with a stub that raises
+
 KEYS = {"arrays/09-prefix-suffix", "arrays/10-triple-reversal", "lean/02-addition-world", "cnns/01-modules-to-mlp"}
 
 
@@ -100,3 +102,10 @@ def test_rows_for_notebooks_without_cards_come_from_the_schedule():
                                  ["arrays/09-prefix-suffix", "atproto/01-handle-to-did"])
     assert rows["atproto/01-handle-to-did"] == nc.Row("atproto/01-handle-to-did")
     assert rows["arrays/09-prefix-suffix"].cards == 13
+
+
+def test_fetch_survives_a_note_that_vanished_between_the_two_reads(monkeypatch):
+    import card_load
+    calls = {"findCards": [3], "cardsInfo": [dict(card(3, "dsa/arrays/09-prefix-suffix"), note=9)], "notesInfo": [{}]}
+    monkeypatch.setattr(card_load, "anki", lambda action, **kw: calls[action])
+    assert REAL_FETCH(KEYS)["arrays/09-prefix-suffix"].cards == 1

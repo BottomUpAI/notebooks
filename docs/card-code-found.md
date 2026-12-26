@@ -5,6 +5,10 @@ Dec 26, 2026. Line numbers are those of the tree before the refactor (c1d19ba). 
 mostly with a `PINNED BUG` comment. **None was fixed**: each would change a number, a message, a tag or a
 log row, and the refactor changes none. Decide each one separately, with its own commit.
 
+## Sorted and fixed (citadel/card-found, Dec 26)
+
+Fixed, each in its own commit with its pinned test changed: the drill's "Done" count (drill item 1); `drill(kinds=["rust"])` (drill item 3, now a plain line); `push_card_edits` on a missing card file (adders, "deleted card file", now refused, nothing sent); the Today page's unlock status when the schedule can't read Anki (counts item 4); its "waiting ... days" lead (item 15); its Cards column by tag (items 3). Everything else below is untidy or not a fault, left as listed. The 115 cards "whose setups don't import" are file copies only: 102 are live in his Anki and he reviews them (see the report).
+
 ## The drill (`drill_core`, `exec_cards`, `cell_cards`, the kinds)
 
 - tools/exec_cards.py:854 `_grade` adds to the tally before sending. A grade Anki refuses (answerCards [False]) or that fails to send is still counted: "Done: 2 good" with nothing recorded (notebook and terminal).
