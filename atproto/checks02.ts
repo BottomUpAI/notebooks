@@ -312,7 +312,7 @@ export function ex3(handleFromDoc: (doc: DidDocument) => string | undefined) {
       [[recordedDoc(NEWCOMBOT)], "newcombot.pds.goldentooth.net", undefined, "newcombot's document"],
       [[webPageFirst()], "tenesm.us", "alsoKnownAs can hold other URIs: take the first that starts with at://, not the first entry.",
         'a document with alsoKnownAs ["https://tenesm.us", "at://tenesm.us"]'],
-      [[secondHandle("old.example")], "tenesm.us", "The handle is the first at:// entry; a later one doesn't count.",
+      [[secondHandle("old.example")], "tenesm.us", "The handle is the first at:// entry, as the SDK takes it; a later one doesn't count.",
         'a document with alsoKnownAs ["at://tenesm.us", "at://old.example"]'],
       [[bare()], undefined, "A document may have no alsoKnownAs at all: then there's no handle.", "a document with no alsoKnownAs"],
     ]));
@@ -331,6 +331,10 @@ export function ex4(handleMatches: (handle: string, doc: DidDocument) => boolean
       [["spoof.example", secondHandle("spoof.example")], false,
         "Only the document's handle (its first at:// entry, exercise 3) counts; a name listed after it doesn't.",
         '"spoof.example", a document with alsoKnownAs ["at://tenesm.us", "at://spoof.example"]'],
+      [["us", recordedDoc(TENESM)], false, 'Compare the whole handle: "us" is only the end of tenesm.us.',
+        '"us", tenesm.us\'s document'],
+      [["tenesm", recordedDoc(TENESM)], false, 'Compare the whole handle: "tenesm" is only part of tenesm.us.',
+        '"tenesm", tenesm.us\'s document'],
       [["tenesm.us", bare()], false, "No handle in the document means nothing matches.", '"tenesm.us", a document with no alsoKnownAs'],
     ]));
 }
@@ -401,6 +405,11 @@ export function ex8(identity: (input: string) => Promise<Identity | undefined>) 
         signingKey: "did:key:zQ3shTza7iSZPwLFLPuRtVckt5J5DhRAEXPMm2ZoHUXgecgZj",
         pds: "https://pds.goldentooth.net",
       }],
+      [["  newcombot.pds.goldentooth.net "], {
+        did: NEWCOMBOT, handle: "newcombot.pds.goldentooth.net",
+        signingKey: "did:key:zQ3shTza7iSZPwLFLPuRtVckt5J5DhRAEXPMm2ZoHUXgecgZj",
+        pds: "https://pds.goldentooth.net",
+      }, "Trim the spaces too, as in Atproto 1, exercise 1, before comparing."],
       [["spoof.example"], {
         did: ATPROTO, handle: "handle.invalid",
         signingKey: "did:key:zQ3shunBKsXixLxKtC5qeSG9E4J5RkGN57im31pcTzbNQnm5w",
