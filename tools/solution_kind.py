@@ -20,6 +20,8 @@ class SolutionKind(Kind):
     """A kind whose cards are notes of the cell cards' note type with a Solution and Tests (math, rust, shader).
     A subclass names `base` (the Anki search for its cards) and builds a card from a note's decoded fields."""
 
+    base: str   # the Anki search for this kind's cards; every subclass sets it
+
     def build(self, info: dict, fields: dict, ratings: dict):
         """One card from its cardsInfo reply, its decoded fields (name -> text) and the notes' ratings."""
         raise NotImplementedError

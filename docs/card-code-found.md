@@ -1,6 +1,6 @@
 # Card code: found, not fixed
 
-Dec 26, 2026. Each item below was seen while pinning today's behavior for the card-code refactor
+Dec 26, 2026. Line numbers are those of the tree before the refactor (c1d19ba). Each item below was seen while pinning today's behavior for the card-code refactor
 (`docs/card-code-design.md`) and is pinned by a characterization test (`tests/test_characterization_*.py`),
 mostly with a `PINNED BUG` comment. **None was fixed**: each would change a number, a message, a tag or a
 log row, and the refactor changes none. Decide each one separately, with its own commit.
@@ -76,3 +76,7 @@ log row, and the refactor changes none. Decide each one separately, with its own
 - `wip.line` is tested but nothing in this repo calls it; boot-camp's standup may, so it stays.
 - `exec_cards.drill` has a `make()` that falls through to Lean for any key but code and math; the keys it could get are already refused, so the fall-through is unreachable. The kinds that `plan()` accepts but the terminal can't run (`rust`, `shader`) crash the drill earlier (see "The drill").
 - `card_load.LOG_KIND` and `progress.LOG_KIND` repeat the day-file names that `drill_core.KIND_TABLE` now holds; they map log kinds, a different key, so they were left.
+- `card_fields.variants_of(warn_dropped=...)`: shader and cell cards say "skipping variants without ..." when a stored variant lacks a key; math and rust drop it without a word. An accident of copying, kept as an argument.
+- `anki_connect.gateway(timeout, prefix)`: the `prefix` exists only because `exec_cards.anki` words its errors "AnkiConnect <action>: ..." and the other two "<action>: ..."; one wording would change what he reads.
+- Still spelled out once per module: `exercise_cards.py` types `nb::`, `missed_cards.py` types `atom::`; `day_cards.KEYS` and `progress.START_KEY` are the same dict. Next slice: derive them from `KIND_TABLE` (and make its rows a NamedTuple).
+- Seams that moved (no code or test uses them): `exec_cards.TIMEOUT` is read when the module loads; the gateway looks up `anki_connect.request` itself, so swapping a module's `anki_connect` attribute no longer reroutes it; `SolutionKind.base` is read when the class is made.
