@@ -20,6 +20,7 @@ import threading
 from dataclasses import dataclass, field, replace
 
 import card_fields
+import solution_kind
 import math_check
 from drill_core import BrokenCard, Verdict
 
@@ -86,7 +87,7 @@ def check(card, answer: str) -> Verdict:
     return Verdict("typo", message, log=SLIP) if r.slip else Verdict("failed", message)
 
 
-class MathKind(card_fields.SolutionKind):
+class MathKind(solution_kind.SolutionKind):
     """Math cards, checked by tools/math_check.py."""
     key = log_name = rules = "math"
 

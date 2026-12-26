@@ -23,6 +23,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 import card_fields
+import solution_kind
 import rust_checks
 import rust_run
 from drill_core import BrokenCard, Verdict
@@ -71,7 +72,7 @@ def reference_problem(d: dict) -> str:
     return "" if r.hint is None else f"the reference fails: {r.hint}"
 
 
-class RustKind(card_fields.SolutionKind):
+class RustKind(solution_kind.SolutionKind):
     """Rust cards, checked by rustc."""
     key = log_name = rules = "rust"
 
@@ -86,7 +87,7 @@ class RustKind(card_fields.SolutionKind):
         return "" if rust_run.rustc() else "rustc isn't installed or can't be found"
 
     def present(self, card, rng):
-        shown = card_fields.with_variant(card, rng.choice([None, *card.variants]))
+        shown = solution_kind.with_variant(card, rng.choice([None, *card.variants]))
         try:
             rust_checks.parse(shown.tests)
         except ValueError as e:

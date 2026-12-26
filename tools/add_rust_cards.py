@@ -18,6 +18,7 @@ import json
 import sys
 
 import card_fields
+import card_tags
 import exec_cards
 import rust_cards
 import rust_run
@@ -77,7 +78,7 @@ def main(argv: list[str]) -> int:
         if new:
             exec_cards.anki("createDeck", deck=a.deck)
             notes = [{"deckName": a.deck, "modelName": rust_cards.MODEL, "fields": card_fields.solution_fields(d),
-                      "tags": card_fields.solution_tags(rust_cards.RUST_TAG, d)} for d in new]
+                      "tags": card_tags.solution_tags(rust_cards.RUST_TAG, d)} for d in new]
             added = sum(1 for i in exec_cards.add_notes(notes) if i)
     except OSError:
         print("Anki isn't reachable — is it open with AnkiConnect? Nothing added.")

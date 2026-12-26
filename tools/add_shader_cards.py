@@ -20,6 +20,7 @@ import json
 import sys
 
 import card_fields
+import card_tags
 import exec_cards
 import shader_cards
 
@@ -57,7 +58,7 @@ def main(argv: list[str]) -> int:
         if new:
             exec_cards.anki("createDeck", deck=a.deck)  # does nothing if it already exists
             notes = [{"deckName": a.deck, "modelName": shader_cards.MODEL, "fields": card_fields.solution_fields(d),
-                      "tags": card_fields.solution_tags(shader_cards.WGSL_TAG, d)} for d in new]
+                      "tags": card_tags.solution_tags(shader_cards.WGSL_TAG, d)} for d in new]
             added = sum(1 for i in exec_cards.add_notes(notes) if i)
     except OSError:
         print("Anki isn't reachable — is it open with AnkiConnect? Nothing added.")

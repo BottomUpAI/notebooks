@@ -19,6 +19,7 @@ import json
 import sys
 
 import card_fields
+import card_tags
 import exec_cards
 import math_cards
 import math_check
@@ -116,7 +117,7 @@ def main(argv: list[str]) -> int:
         added = 0
         if new:
             exec_cards.anki("createDeck", deck=a.deck)
-            notes = [{"deckName": a.deck, "modelName": math_cards.MODEL, "fields": _fields(d), "tags": card_fields.solution_tags(math_cards.MATH_TAG, d)} for d in new]
+            notes = [{"deckName": a.deck, "modelName": math_cards.MODEL, "fields": _fields(d), "tags": card_tags.solution_tags(math_cards.MATH_TAG, d)} for d in new]
             added = sum(1 for i in exec_cards.add_notes(notes) if i)
     except OSError:
         print("Anki isn't reachable — is it open with AnkiConnect? Nothing added.")

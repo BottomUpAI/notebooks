@@ -28,6 +28,7 @@ import sys
 from dataclasses import dataclass, field
 
 import card_fields
+import solution_kind
 import exec_cards
 import paths
 from drill_core import BrokenCard, Verdict
@@ -216,7 +217,7 @@ def show_pictures(mine, target) -> None:
 BASE = f'"deck:{SHADER_DECK}" note:{MODEL} tag:{WGSL_TAG}'    # the deck term is quoted whole: it holds spaces and colons
 
 
-class ShaderKind(card_fields.SolutionKind):
+class ShaderKind(solution_kind.SolutionKind):
     """WGSL cards. A pass is the same picture as the reference at every render the card names."""
     key = log_name = rules = "shader"
 
@@ -233,7 +234,7 @@ class ShaderKind(card_fields.SolutionKind):
     def present(self, card, rng):
         """The card or one of its variants. The reference is rendered now, so a card that can't
         be checked is dropped before he writes anything."""
-        shown = card_fields.with_variant(card, rng.choice([None, *card.variants]))
+        shown = solution_kind.with_variant(card, rng.choice([None, *card.variants]))
         reference_pictures(shown)
         return shown
 
