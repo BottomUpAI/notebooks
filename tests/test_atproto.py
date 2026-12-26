@@ -24,9 +24,13 @@ def _deno(tmp_path, body: str) -> list[str]:
     script = tmp_path / "run.ts"
     script.write_text(f'import * as check from "{(ATPROTO / "checks02.ts").as_uri()}";\n'
                       f'import {{ todo }} from "{(ATPROTO / "checks02.ts").as_uri()}";\n' + body)
-    # --allow-env is for the SDK's own start-up; no --allow-net, so a check that reached the network would fail.
-    out = subprocess.run(["deno", "run", "--quiet", "--no-lock", "--allow-env", "--allow-read", str(script)],
+    # --cached-only: the npm packages come from Deno's cache, never the registry. --allow-env is for the SDK's own
+    # start-up; there is no --allow-net, so a check that reached the network would fail.
+    out = subprocess.run(["deno", "run", "--quiet", "--no-lock", "--cached-only", "--allow-env", "--allow-read", str(script)],
                          capture_output=True, text=True, timeout=300, env={**os.environ, "NO_COLOR": "1"})
+    if out.returncode != 0 and re.search(r"cached-only|not found in cache|isn't cached", out.stderr, re.I):
+        pytest.skip("Deno's cache lacks the SDK packages, so Atproto 2's checks were not run: run any cell that imports "
+                    "npm:@atproto/identity@0.5.32 and npm:@atproto/crypto@0.4.5 once, online, to fill it")
     assert out.returncode == 0, out.stderr[-2000:]
     return out.stdout.splitlines()
 
@@ -84,6 +88,10 @@ WRONG = [
      "handleMatches(\"Tenesm.US\", tenesm.us's document) gave false"),
     ("ex4", "(handle: string, doc: check.DidDocument) => (doc.alsoKnownAs ?? []).some((u) => u.toLowerCase() === `at://${handle.toLowerCase()}`)",
      'handleMatches("spoof.example", a document with alsoKnownAs ["at://tenesm.us", "at://spoof.example"]) gave true'),
+    ("ex4", "(handle: string, doc: check.DidDocument) => handleFromDoc(doc)?.toLowerCase().endsWith(handle.toLowerCase()) ?? false",
+     "handleMatches(\"us\", tenesm.us's document) gave true"),
+    ("ex4", "(handle: string, doc: check.DidDocument) => handleFromDoc(doc)?.toLowerCase().includes(handle.toLowerCase()) ?? false",
+     "handleMatches(\"us\", tenesm.us's document) gave true"),
     ("ex4", "(handle: string, doc: check.DidDocument) => true",
      "handleMatches(\"spoof.example\", atproto.com's document) gave true"),
     ("ex4", "(handle: string, doc: check.DidDocument) => handleFromDoc(doc) === handle",
@@ -112,6 +120,8 @@ WRONG = [
      'identity("@Tenesm.US").handle gave "handle.invalid"; expected "tenesm.us".'),
     ("ex8", "async (input: string) => { const h = input.trim().replace(/^@/, \"\").toLowerCase(); const did = await check.resolveHandle(h); if (!did) return undefined; const doc = (await fetchDoc(did))!; return { did, handle: handleMatches(h, doc) ? h : \"handle.invalid\", signingKey: signingKey(did, doc), pds: pdsEndpoint(did, doc) }; }",
      'identity("gone.example") threw TypeError'),
+    ("ex8", "async (input: string) => { const h = input.replace(/^@/, \"\").toLowerCase(); const did = await check.resolveHandle(h); if (!did) return undefined; const doc = await fetchDoc(did); if (!doc) return undefined; return { did, handle: handleMatches(h, doc) ? h : \"handle.invalid\", signingKey: signingKey(did, doc), pds: pdsEndpoint(did, doc) }; }",
+     'identity("  newcombot.pds.goldentooth.net ").handle gave "handle.invalid"'),
     ("ex9", "(fetch: typeof globalThis.fetch) => new DidResolver({})",
      "makeDidResolver(fetch) threw"),
     ("ex9", "(fetch: typeof globalThis.fetch) => new DidResolver({ fetch: (u: string | URL | Request, i?: RequestInit) => fetch(u, i) })",
