@@ -8,8 +8,10 @@ from __future__ import annotations
 import json
 from dataclasses import replace
 
+import card_tags
 import exec_cards
 import scale
+from code_checks import encode
 from drill_core import Kind
 
 
@@ -56,6 +58,25 @@ def variants_of(card_id: int, raw: str, needs: tuple, warn: bool) -> list:
     if warn and len(good) != (len(vs) if isinstance(vs, list) else 1):
         print(f"Card {card_id}: skipping variants without {', '.join(needs[:-1])} and {needs[-1]}.")
     return good
+
+
+def solution_fields(d: dict) -> dict:
+    """The note fields the rust and shader adders write for a draft: Front, Setup, Solution, Tests, Notes,
+    Source and the variants as JSON."""
+    variants = [{"front": v["front"], "setup": v.get("setup", ""), "solution": v["solution"], "tests": v["tests"]}
+                for v in d.get("variants") or []]
+    return {
+        "Front": encode(d["front"]), "Setup": encode(d.get("setup") or ""),
+        "Solution": encode(d["solution"]), "Tests": encode(d["tests"]),
+        "Notes": encode(d.get("notes") or ""), "Source": encode(d.get("source") or ""),
+        "Variants": encode(json.dumps(variants)) if variants else "",
+    }
+
+
+def solution_tags(kind_tag: str, d: dict) -> list:
+    """The tags the math, rust and shader adders write: the kind's tag, its notebook, the draft's own, its rating."""
+    rating = [scale.tag(d["rating"])] if d.get("rating") is not None else []
+    return sorted({kind_tag, card_tags.NB + d["nb"], *d.get("tags", []), *rating})
 
 
 def with_variant(card, v: dict | None):

@@ -19,27 +19,16 @@ import argparse
 import json
 import sys
 
-import card_hold
+import card_fields
 import exec_cards
-import scale
 import shader_cards
-from code_checks import encode
 
 
-def _fields(d: dict) -> dict:
-    variants = [{"front": v["front"], "setup": v.get("setup", ""), "solution": v["solution"], "tests": v["tests"]}
-                for v in d.get("variants") or []]
-    return {
-        "Front": encode(d["front"]), "Setup": encode(d.get("setup") or ""),
-        "Solution": encode(d["solution"]), "Tests": encode(d["tests"]),
-        "Notes": encode(d.get("notes") or ""), "Source": encode(d.get("source") or ""),
-        "Variants": encode(json.dumps(variants)) if variants else "",
-    }
+_fields = card_fields.solution_fields
 
 
 def _tags(d: dict) -> list:
-    rating = [scale.tag(d["rating"])] if d.get("rating") is not None else []
-    return sorted({shader_cards.WGSL_TAG, card_hold.PREFIX + d["nb"], *d.get("tags", []), *rating})
+    return card_fields.solution_tags(shader_cards.WGSL_TAG, d)
 
 
 def main(argv: list[str]) -> int:

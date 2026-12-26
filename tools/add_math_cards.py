@@ -18,12 +18,11 @@ import dataclasses
 import json
 import sys
 
-import card_hold
+import card_fields
 import exec_cards
 import math_cards
 import math_check
 import math_families
-import scale
 from code_checks import encode
 
 
@@ -92,8 +91,7 @@ def _fields(d: dict) -> dict:
 
 
 def _tags(d: dict) -> list:
-    rating = [scale.tag(d["rating"])] if d.get("rating") is not None else []
-    return sorted({math_cards.MATH_TAG, card_hold.PREFIX + d["nb"], *d.get("tags", []), *rating})
+    return card_fields.solution_tags(math_cards.MATH_TAG, d)
 
 
 def main(argv: list[str]) -> int:
