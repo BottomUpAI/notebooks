@@ -35,6 +35,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import card_tags  # noqa: E402
 import paths  # noqa: E402
 
 ROOT = paths.REPO
@@ -52,7 +53,7 @@ SUBJECTS = {
     "Ideonomy": ("ideonomy-and-diversity",),
 }
 
-NB_PREFIX = "nb::"
+NB_PREFIX = card_tags.NB
 LEAN_PREFIX = "src::nng::"
 CHECK = re.compile(r"check\.ex(\d+)\(|^%%(?:prove|rust)[ \t]+(\d+)[ \t]*$", re.M)   # a Lean cell is `%%prove N` and the proof; a Rust cell `%%rust N`
 CODE = re.compile(r"""("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|#.*""")   # a one-line string, or a comment

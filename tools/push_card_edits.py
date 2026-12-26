@@ -44,6 +44,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import card_hold
+import card_tags
 import paths
 import scale
 
@@ -143,7 +144,7 @@ def tags(card: dict) -> set[str]:
     if card.get("nb"):
         out.add(card_hold.PREFIX + card["nb"])
     if card.get("ex"):
-        out.add("ex::" + card["ex"])
+        out.add(card_tags.EX + card["ex"])
     if card.get("rating") is not None:
         out.add(scale.tag(card["rating"]))
     return out
@@ -303,8 +304,8 @@ def reconcile(path: str, cards: list, notes: list, held: dict, suspended=frozens
     for n in notes:
         by_front.setdefault(n["fields"]["Front"]["value"], []).append(n)
         for t in n["tags"]:
-            if t.startswith("ex::"):
-                by_ex.setdefault(t[4:], []).append(n)
+            if t.startswith(card_tags.EX):
+                by_ex.setdefault(t[len(card_tags.EX):], []).append(n)
         for f in ("Solution", "Answer"):
             if f in n["fields"]:
                 by_ref.setdefault(_trim(n["fields"][f]["value"]), []).append(n)

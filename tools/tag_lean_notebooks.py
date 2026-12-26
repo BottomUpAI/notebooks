@@ -22,9 +22,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import card_tags  # noqa: E402
 import paths  # noqa: E402
 
-WORLD, NB, MODEL = "src::nng::", "nb::", "exec-lean-v1"
+WORLD, NB, MODEL = "src::nng::", card_tags.NB, "exec-lean-v1"
 
 
 def world_notebooks(folder: Path) -> dict[str, str]:

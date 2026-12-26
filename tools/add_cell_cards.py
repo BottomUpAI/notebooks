@@ -19,6 +19,7 @@ import argparse
 import json
 import sys
 
+import card_tags
 import dsa_spec
 import exec_cards
 import scale
@@ -91,7 +92,7 @@ def main(argv: list[str]) -> int:
             "Variants": _variants_field(d),
         },
         "tags": sorted({CELL_TAG, *d.get("tags", []), *([scale.tag(d["rating"])] if d.get("rating") is not None else []),
-                        *(["ex::" + d["ex"]] if d.get("ex") else [])}),   # its exercise, for the drill's link (tools/card_links.py)
+                        *([card_tags.EX + d["ex"]] if d.get("ex") else [])}),   # its exercise, for the drill's link (tools/card_links.py)
     } for d in drafts]
     exec_cards.anki("createDeck", deck=a.deck)  # does nothing if it already exists
     ids = exec_cards.add_notes(notes)

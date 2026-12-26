@@ -25,10 +25,11 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+import card_tags
 import paths
 
-NB_TAG = "nb::"
-EX_TAG = "ex::"
+NB_TAG = card_tags.NB
+EX_TAG = card_tags.EX
 _KEY = re.compile(r"^([a-z0-9-]+)/(\d\d)")
 
 
@@ -94,7 +95,7 @@ def locate(path: Path, ex: str) -> Where:
 def where(tags: list[str], source: str, root: Path | None = None) -> Where | None:
     """Where a note with these tags and this Source field came from, or None."""
     import notebook_cards
-    key = next((t[len(NB_TAG):] for t in sorted(tags) if t.startswith(NB_TAG)), "")
+    key = card_tags.value(tags, NB_TAG)
     if not key:
         key = notebook_cards.notebook_of(source, set())
         if key == notebook_cards.OTHER:
@@ -102,7 +103,7 @@ def where(tags: list[str], source: str, root: Path | None = None) -> Where | Non
     path = notebook(key, root)
     if path is None:
         return None
-    ex = next((t[len(EX_TAG):] for t in sorted(tags) if t.startswith(EX_TAG)), "")
+    ex = card_tags.value(tags, EX_TAG)
     return locate(path, ex)
 
 
