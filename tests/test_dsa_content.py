@@ -243,7 +243,7 @@ WRONG_RUNGS = {  # the slip each rung added Dec 25 is there to catch, in 04, 06 
     ("06", "rung-end-of"): "def end_of(x, xs):\n    j = 0\n    while j < len(xs) and xs[j] != x:\n        j += 1\n    return j if j < len(xs) else None",   # the match's index, not one past it
     ("06", "rung-pair-end"): "def pair_end(a, b, xs):\n    return max(xs.index(a), xs.index(b)) + 1",   # b may come before a, or be a's own item
     ("06", "rung-in-sorted"): "def in_sorted(x, ys):\n    j = 0\n    while j < len(ys) and ys[j] < x:\n        j += 1\n    return j < len(ys)",   # stopped, but never asked if it's x
-    ("06", "rung-all-found"): "def all_found(xs, ys):\n    i = j = 0\n    while i < len(xs) and j < len(ys):\n        if ys[j] < xs[i]:\n            i += 1\n        elif ys[j] == xs[i]:\n            i += 1\n            j += 1\n        else:\n            j += 1\n    return i == len(xs)",   # moves the wrong index when ys[j] is smaller
+    ("06", "rung-skip-below"): "def skip_below(ys, start, x):\n    k = 0\n    while k < len(ys) and ys[k] < x:\n        k += 1\n    return k",   # starts over at 0, not at start
     ("07", "rung-run-last-indices"): "def run_last_indices(xs):\n    return [i for i in range(len(xs) - 1) if xs[i + 1] != xs[i]]",   # the last run never ends
     ("07", "rung-first-run"): "def first_run(xs):\n    for i in range(len(xs)):\n        if i + 1 == len(xs) or xs[i + 1] != xs[i]:\n            return (xs[i], i)",   # the last index, not the count
 }

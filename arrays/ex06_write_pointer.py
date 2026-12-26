@@ -566,47 +566,39 @@ def in_sorted(x, ys):
     return j < len(ys) and ys[j] == x""",
         notes="Sorted is what lets it stop early: once `ys[j]` is at least `x`, so is every item after it, and `ys[j]` is the only one left that could equal `x`. `first_missing` does this walk for each item of `xs` in turn, and never moves `j` back.",
     ),
-    "rung-all-found": Exercise(
-        spec={"sig": "all_found(xs: list[int], ys: list[int]) -> bool", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "xs[i] < xs[i + 1]", "0 <= len(ys) <= 10", "-10 <= ys[i] <= 10", "ys[i] <= ys[i + 1]"]},
+    "rung-skip-below": Exercise(
+        spec={"sig": "skip_below(ys: list[int], start: int, x: int) -> int", "where": ["0 <= len(ys) <= 10", "-10 <= ys[i] <= 10", "ys[i] <= ys[i + 1]", "0 <= start <= len(ys)", "-10 <= x <= 10"]},
         rating=2,
         section=S3,
         rung="first_missing",
-        prompt="Write `all_found(xs, ys)`: `True` if every value in `xs` is somewhere in `ys`. Walk both with their own index, both forward, with no `in`. `all_found([1, 3], [1, 2, 3, 4])` is `True`; `all_found([2, 4], [1, 2, 3])` is `False`, since nothing in `ys` is 4.",
-        how="Two meaning lines: `i` (every value in `xs[:i]` is in `ys`) and `j`, as in `in_sorted`, against `xs[i]`. Then say which index moves when `ys[j]` is smaller, equal and bigger.",
+        prompt="Write `skip_below(ys, start, x)`: starting at index `start`, the first index whose item isn't smaller than `x`, or `len(ys)` if there's none. `skip_below([1, 2, 3, 4], 0, 3)` is 2, and `skip_below([5, 6], 1, 0)` is 1: the walk begins at `start`, never before it.",
+        how="`in_sorted`'s walk, started at `start` instead of 0, giving back where it stopped instead of a yes or no. Meaning line first.",
         setup="",
-        tests=f"""assert all_found([1, 3], [1, 2, 3, 4]) is True
+        tests=f"""assert skip_below([1, 2, 3, 4], 0, 3) == 2
 
-assert all_found([1, 5], [1, 2, 3]) is False
+assert skip_below([1, 2, 3, 4], 2, 3) == 2
 
-assert all_found([2, 4], [1, 2, 3]) is False
+assert skip_below([1, 2, 3, 4], 1, 9) == 4
 
-assert all_found([2, 3], [2, 2, 3]) is True
+assert skip_below([1, 3], 0, 2) == 1
 
-assert all_found([], [1]) is True
+assert skip_below([5, 6], 1, 0) == 1
 
-assert all_found([1], []) is False
+assert skip_below([], 0, 1) == 0
 
-assert all_found([-4, -2], [-4, -3]) is False
+assert skip_below([-4, -2], 0, -3) == 1
 
-assert all_found([-4], [-4, 0]) is True
-
-against(all_found, lambda xs, ys: all(x in ys for x in xs), lambda r: (sorted(set(r.randint(1, 6) for _ in range(r.randint(0, 6)))), sorted(r.randint(1, 6) for _ in range(r.randint(0, 6)))))""",
-        solution="""# meaning (i): every value in xs[:i] is in ys
-# meaning (j): every value in ys[:j] is smaller than xs[i]
-# start: i = j = 0; both stretches are empty
-# step: if ys[j] < xs[i], j += 1; if they're equal, xs[i] is found, so i += 1; if ys[j] > xs[i], xs[i] can't be in ys
-# exit: i == len(xs) (all found), or j == len(ys) or ys[j] > xs[i] (xs[i] isn't in ys)
-def all_found(xs, ys):
-    i = j = 0
-    while i < len(xs):
-        if j == len(ys) or ys[j] > xs[i]:
-            return False
-        if ys[j] == xs[i]:
-            i += 1
-        else:
-            j += 1
-    return True""",
-        notes="`xs` has no repeats here, so moving `j` on a match too would also pass. `first_missing` allows repeats in `xs`, where only `i` may move on a match, and it gives back the value that wasn't found rather than `False`.",
+against(skip_below, lambda ys, start, x: next((k for k in range(start, len(ys)) if ys[k] >= x), len(ys)), lambda r: (lambda ys: (ys, r.randint(0, len(ys)), r.randint(1, 6)))(sorted(r.randint(1, 6) for _ in range(r.randint(0, 6)))))""",
+        solution="""# meaning (k): every value in ys[start:k] is smaller than x
+# start: k = start; ys[start:start] is empty
+# step: if ys[k] < x, k += 1; otherwise stop
+# exit: k == len(ys) (nothing left), or ys[k] >= x (the first item from start on that isn't smaller)
+def skip_below(ys, start, x):
+    k = start
+    while k < len(ys) and ys[k] < x:
+        k += 1
+    return k""",
+        notes="This is the half of `first_missing` that moves through `ys`: each item of `xs` resumes the walk where the last one stopped, which is why `j` there never goes back. The card adds the other half, what to do with `xs[i]` once the walk stops at an equal item, a bigger one, or the end.",
     ),
 }
 
