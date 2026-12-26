@@ -218,28 +218,16 @@ VARIANT_NEEDS = {"front", "solution", "tests"}
 BASE = f'"deck:{SHADER_DECK}" note:{MODEL} tag:{WGSL_TAG}'    # the deck term is quoted whole: it holds spaces and colons
 
 
-class ShaderKind(Kind):
+class ShaderKind(card_fields.SolutionKind):
     """WGSL cards. A pass is the same picture as the reference at every render the card names."""
     key = log_name = rules = "shader"
 
-    def due(self, new: int = 0) -> list:
-        ids = exec_cards.due_now(BASE)
-        if new:
-            # A new card waits for its notebook (tools/card_hold.py).
-            ids += exec_cards.released(exec_cards.new_ids(BASE), self.key)[:new]
-        if not ids:
-            return []
-        infos = exec_cards.anki("cardsInfo", cards=ids)
-        ratings = card_fields.ratings_of(infos)
-        out = []
-        for c in infos:
-            f = {k: exec_cards.decode(v["value"]) for k, v in c["fields"].items()}
-            out.append(ShaderCard(c["cardId"], f["Front"], f.get("Setup", ""), f["Solution"], f["Tests"], f.get("Notes", ""),
-                                  card_fields.variants_of(c["cardId"], f.get("Variants", ""), card_fields.SOLUTION_VARIANT, warn=True), ratings.get(c.get("note"))))
-        return out
+    base = BASE
 
-    def unseen(self) -> int:
-        return len(exec_cards.new_ids(BASE))
+    def build(self, info: dict, f: dict, ratings: dict) -> ShaderCard:
+        return ShaderCard(info["cardId"], f["Front"], f.get("Setup", ""), f["Solution"], f["Tests"], f.get("Notes", ""),
+                          card_fields.variants_of(info["cardId"], f.get("Variants", ""), card_fields.SOLUTION_VARIANT, warn=True),
+                          ratings.get(info.get("note")))
 
     def unavailable(self) -> str:
         return _gpu_problem()
@@ -266,9 +254,6 @@ class ShaderKind(Kind):
     def on_miss(self, card, v: Verdict) -> None:
         if v.detail is not None:
             show_pictures(*v.detail)
-
-    def answer_text(self, card) -> str:
-        return card.solution
 
     def explain_parts(self, card) -> tuple[str, str, str, str]:
         return card.front, card.solution, card.notes, card.setup

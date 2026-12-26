@@ -9,6 +9,7 @@ import json
 
 import exec_cards
 import scale
+from drill_core import Kind
 
 
 def ratings_for(note_ids: list) -> dict:
@@ -54,3 +55,30 @@ def variants_of(card_id: int, raw: str, needs: tuple, warn: bool) -> list:
     if warn and len(good) != (len(vs) if isinstance(vs, list) else 1):
         print(f"Card {card_id}: skipping variants without {', '.join(needs[:-1])} and {needs[-1]}.")
     return good
+
+
+class SolutionKind(Kind):
+    """A kind whose cards are notes of the cell cards' note type with a Solution and Tests (math, rust, shader).
+    A subclass names `base` (the Anki search for its cards) and builds a card from a note's decoded fields."""
+    base = ""
+
+    def build(self, info: dict, fields: dict, ratings: dict):
+        """One card from its cardsInfo reply, its decoded fields (name -> text) and the notes' ratings."""
+        raise NotImplementedError
+
+    def due(self, new: int = 0) -> list:
+        ids = exec_cards.due_now(self.base)
+        if new:
+            # A new card waits for its notebook (tools/card_hold.py).
+            ids += exec_cards.released(exec_cards.new_ids(self.base), self.key)[:new]
+        if not ids:
+            return []
+        infos = exec_cards.anki("cardsInfo", cards=ids)
+        ratings = ratings_of(infos)
+        return [self.build(c, {k: exec_cards.decode(v["value"]) for k, v in c["fields"].items()}, ratings) for c in infos]
+
+    def unseen(self) -> int:
+        return len(exec_cards.new_ids(self.base))
+
+    def answer_text(self, card) -> str:
+        return card.solution

@@ -89,29 +89,18 @@ def check(card, answer: str) -> Verdict:
     return Verdict("typo", message, log=SLIP) if r.slip else Verdict("failed", message)
 
 
-class MathKind(Kind):
+class MathKind(card_fields.SolutionKind):
     """Math cards, checked by tools/math_check.py."""
     key = log_name = rules = "math"
 
-    def due(self, new: int = 0) -> list:
-        ids = exec_cards.due_now(BASE)
-        if new:
-            ids += exec_cards.released(exec_cards.new_ids(BASE), self.key)[:new]
-        if not ids:
-            return []
-        infos = exec_cards.anki("cardsInfo", cards=ids)
-        ratings = card_fields.ratings_of(infos)
-        out = []
-        for c in infos:
-            f = {k: exec_cards.decode(v["value"]) for k, v in c["fields"].items()}
-            raw = f.get("Variants", "")
-            family = card_fields.family_of(raw)
-            out.append(MathCard(c["cardId"], f["Front"], f["Solution"], f["Tests"], f.get("Notes", ""),
-                                [] if family else card_fields.variants_of(c["cardId"], raw, card_fields.SOLUTION_VARIANT, warn=False), family, ratings.get(c.get("note"))))
-        return out
+    base = BASE
 
-    def unseen(self) -> int:
-        return len(exec_cards.new_ids(BASE))
+    def build(self, info: dict, f: dict, ratings: dict) -> MathCard:
+        raw = f.get("Variants", "")
+        family = card_fields.family_of(raw)
+        return MathCard(info["cardId"], f["Front"], f["Solution"], f["Tests"], f.get("Notes", ""),
+                        [] if family else card_fields.variants_of(info["cardId"], raw, card_fields.SOLUTION_VARIANT, warn=False),
+                        family, ratings.get(info.get("note")))
 
     def present(self, card, rng):
         if card.family:
@@ -137,9 +126,6 @@ class MathKind(Kind):
 
     def check(self, card, answer: str) -> Verdict:
         return check(card, answer)
-
-    def answer_text(self, card) -> str:
-        return card.solution
 
     def pass_line(self, v: Verdict) -> str:
         return v.message
