@@ -197,7 +197,7 @@ def due_cell_cards(new: int = 0, deck: str = CELL_DECK) -> list[CellCard]:
         raw = f.get("Variants", "")
         family = card_fields.family_of(raw)
         out.append(CellCard(c["cardId"], f["Front"], f["Setup"], f["Solution"], f["Tests"], f["Notes"],
-                            [] if family else card_fields.variants_of(c["cardId"], raw, ("front", "setup", "tests"), warn=True), family, rating=ratings.get(c.get("note"))))
+                            [] if family else card_fields.variants_of(c["cardId"], raw, ("front", "setup", "tests"), warn_dropped=True), family, rating=ratings.get(c.get("note"))))
     return out
 
 

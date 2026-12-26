@@ -69,7 +69,7 @@ def problems(drafts: list) -> list[str]:
         if why := reference_problem(d):
             out.append(f"{name}: {why}")
         for n, v in enumerate(d.get("variants") or [], 1):
-            if not (isinstance(v, dict) and math_cards.VARIANT_NEEDS <= v.keys()):
+            if not (isinstance(v, dict) and set(card_fields.SOLUTION_VARIANT_KEYS) <= v.keys()):
                 out.append(f"{name}: variant {n} needs front, solution and tests")
             elif why := reference_problem(v):
                 out.append(f"{name}: variant {n}, {why}")

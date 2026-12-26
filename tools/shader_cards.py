@@ -213,7 +213,6 @@ def show_pictures(mine, target) -> None:
 # ---------- The kind ----------
 
 
-VARIANT_NEEDS = {"front", "solution", "tests"}
 BASE = f'"deck:{SHADER_DECK}" note:{MODEL} tag:{WGSL_TAG}'    # the deck term is quoted whole: it holds spaces and colons
 
 
@@ -225,7 +224,7 @@ class ShaderKind(card_fields.SolutionKind):
 
     def build(self, info: dict, f: dict, ratings: dict) -> ShaderCard:
         return ShaderCard(info["cardId"], f["Front"], f.get("Setup", ""), f["Solution"], f["Tests"], f.get("Notes", ""),
-                          card_fields.variants_of(info["cardId"], f.get("Variants", ""), card_fields.SOLUTION_VARIANT, warn=True),
+                          card_fields.variants_of(info["cardId"], f.get("Variants", ""), card_fields.SOLUTION_VARIANT_KEYS, warn_dropped=True),
                           ratings.get(info.get("note")))
 
     def unavailable(self) -> str:
@@ -307,7 +306,7 @@ def problems(drafts: list) -> list[str]:
         if all(not p.any() for p in mine):
             out.append(f"{name}: the reference's picture is all black, so a shader that draws nothing would pass")
         for n, v in enumerate(d.get("variants") or [], 1):
-            if not (isinstance(v, dict) and VARIANT_NEEDS <= v.keys()):
+            if not (isinstance(v, dict) and set(card_fields.SOLUTION_VARIANT_KEYS) <= v.keys()):
                 out.append(f"{name}: variant {n} needs front, solution and tests")
                 continue
             theirs, why = _pictures(v)

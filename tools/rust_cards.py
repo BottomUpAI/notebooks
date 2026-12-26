@@ -31,7 +31,6 @@ MODEL = "exec-cell-v1"
 RUST_TAG = "exec::rust"
 RUST_DECK = "Boot Camp::Rust"
 SLIP = "SyntaxError"
-VARIANT_NEEDS = {"front", "solution", "tests"}
 BASE = f'"deck:{RUST_DECK}" note:{MODEL} tag:{RUST_TAG}'
 
 
@@ -80,7 +79,7 @@ class RustKind(card_fields.SolutionKind):
 
     def build(self, info: dict, f: dict, ratings: dict) -> RustCard:
         return RustCard(info["cardId"], f["Front"], f.get("Setup", ""), f["Solution"], f["Tests"], f.get("Notes", ""),
-                        card_fields.variants_of(info["cardId"], f.get("Variants", ""), card_fields.SOLUTION_VARIANT, warn=False),
+                        card_fields.variants_of(info["cardId"], f.get("Variants", ""), card_fields.SOLUTION_VARIANT_KEYS, warn_dropped=False),
                         ratings.get(info.get("note")))
 
     def unavailable(self) -> str:

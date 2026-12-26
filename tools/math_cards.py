@@ -27,7 +27,6 @@ MODEL = "exec-cell-v1"
 MATH_TAG = "exec::math"
 MATH_DECK = "Boot Camp::Math"
 SLIP = "SyntaxError"
-VARIANT_NEEDS = {"front", "solution", "tests"}
 BASE = f'"deck:{MATH_DECK}" note:{MODEL} tag:{MATH_TAG}'
 TIME_LIMIT = 5.0   # seconds a check may take; past it the answer is undecided, never a frozen drill
 
@@ -97,7 +96,7 @@ class MathKind(card_fields.SolutionKind):
         raw = f.get("Variants", "")
         family = card_fields.family_of(raw)
         return MathCard(info["cardId"], f["Front"], f["Solution"], f["Tests"], f.get("Notes", ""),
-                        [] if family else card_fields.variants_of(info["cardId"], raw, card_fields.SOLUTION_VARIANT, warn=False),
+                        [] if family else card_fields.variants_of(info["cardId"], raw, card_fields.SOLUTION_VARIANT_KEYS, warn_dropped=False),
                         family, ratings.get(info.get("note")))
 
     def present(self, card, rng):

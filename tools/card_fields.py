@@ -15,20 +15,16 @@ from code_checks import encode
 from drill_core import Kind
 
 
-def ratings_for(note_ids: list) -> dict:
-    """Each note's rating, from its tags. Cards carry no tags, so this asks for the notes.
+def ratings_of(infos: list) -> dict:
+    """Each card's note's rating, from its tags. Cards carry no tags, so this asks for the notes.
     Any failure means no ratings this session, never no drill."""
+    note_ids = [c["note"] for c in infos if "note" in c]
     if not note_ids:
         return {}
     try:
         return {n["noteId"]: scale.from_tags(n.get("tags", [])) for n in exec_cards.anki("notesInfo", notes=note_ids) if n}
     except Exception:      # a rating is a label: the drill starts without it
         return {}
-
-
-def ratings_of(infos: list) -> dict:
-    """`ratings_for` the notes of these cardsInfo replies."""
-    return ratings_for([c["note"] for c in infos if "note" in c])
 
 
 def family_of(raw: str) -> str:
@@ -40,12 +36,12 @@ def family_of(raw: str) -> str:
     return str(spec.get("family", "")) if isinstance(spec, dict) else ""
 
 
-SOLUTION_VARIANT = ("front", "solution", "tests")   # what a variant of a math, rust or shader card holds
+SOLUTION_VARIANT_KEYS = ("front", "solution", "tests")   # what a variant of a math, rust or shader card holds
 
 
-def variants_of(card_id: int, raw: str, needs: tuple, warn: bool) -> list:
+def variants_of(card_id: int, raw: str, needs: tuple, warn_dropped: bool) -> list:
     """The variants in a Variants field: dicts holding every key in `needs`. A field that isn't JSON is
-    ignored with a warning, never fatal; with `warn`, so is a variant that lacks a key (cell and shader
+    ignored with a warning, never fatal; with `warn_dropped`, so is a variant that lacks a key (cell and shader
     cards say so; math and rust drop it silently)."""
     if not raw:
         return []
@@ -55,7 +51,7 @@ def variants_of(card_id: int, raw: str, needs: tuple, warn: bool) -> list:
         print(f"Card {card_id}: its Variants field isn't valid JSON; drilling it without variants.")
         return []
     good = [v for v in vs if isinstance(v, dict) and set(needs) <= v.keys()] if isinstance(vs, list) else []
-    if warn and len(good) != (len(vs) if isinstance(vs, list) else 1):
+    if warn_dropped and len(good) != (len(vs) if isinstance(vs, list) else 1):
         print(f"Card {card_id}: skipping variants without {', '.join(needs[:-1])} and {needs[-1]}.")
     return good
 
@@ -89,7 +85,6 @@ def with_variant(card, v: dict | None):
 class SolutionKind(Kind):
     """A kind whose cards are notes of the cell cards' note type with a Solution and Tests (math, rust, shader).
     A subclass names `base` (the Anki search for its cards) and builds a card from a note's decoded fields."""
-    base = ""
 
     def build(self, info: dict, fields: dict, ratings: dict):
         """One card from its cardsInfo reply, its decoded fields (name -> text) and the notes' ratings."""
