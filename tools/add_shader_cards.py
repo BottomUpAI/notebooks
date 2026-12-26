@@ -24,13 +24,6 @@ import exec_cards
 import shader_cards
 
 
-_fields = card_fields.solution_fields
-
-
-def _tags(d: dict) -> list:
-    return card_fields.solution_tags(shader_cards.WGSL_TAG, d)
-
-
 def main(argv: list[str]) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("path")
@@ -63,7 +56,8 @@ def main(argv: list[str]) -> int:
         added = 0
         if new:
             exec_cards.anki("createDeck", deck=a.deck)  # does nothing if it already exists
-            notes = [{"deckName": a.deck, "modelName": shader_cards.MODEL, "fields": _fields(d), "tags": _tags(d)} for d in new]
+            notes = [{"deckName": a.deck, "modelName": shader_cards.MODEL, "fields": card_fields.solution_fields(d),
+                      "tags": card_fields.solution_tags(shader_cards.WGSL_TAG, d)} for d in new]
             added = sum(1 for i in exec_cards.add_notes(notes) if i)
     except OSError:
         print("Anki isn't reachable — is it open with AnkiConnect? Nothing added.")

@@ -91,12 +91,9 @@ def fields(path: str, card: dict) -> dict:
     if k == "code":
         import add_code_cards
         return add_code_cards._fields(card, True)
-    if k == "shader":
-        import add_shader_cards
-        return add_shader_cards._fields(card)
-    if k == "rust":
-        import add_rust_cards
-        return add_rust_cards._fields(card)
+    if k in ("shader", "rust"):
+        import card_fields
+        return card_fields.solution_fields(card)
     if k == "math":
         import add_math_cards
         return add_math_cards._fields(card)
