@@ -100,13 +100,8 @@ def fields(path: str, card: dict) -> dict:
     if k == "math":
         import add_math_cards
         return add_math_cards._fields(card)
-    import dsa_spec
-    from add_cell_cards import _solution, _variants_field
-    from code_checks import encode
-    return {"Front": encode(dsa_spec.front(card)), "Setup": encode(card["setup"]),
-            "Solution": encode(_solution(card)), "Tests": encode(card["tests"]),
-            "Notes": encode(card.get("notes", "")), "Source": encode(card.get("source", "")),
-            "Variants": _variants_field(card)}
+    import add_cell_cards
+    return add_cell_cards.cell_fields(card)
 
 
 def reference_problems(path: str, card: dict) -> list[str]:
