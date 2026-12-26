@@ -725,3 +725,17 @@ def test_a_pass_says_which_accepted_answer_it_matched():
     assert kind.check(shown, alt).matched == "alt-2"
     assert kind.check(shown, 'np.tile(img, 2)').matched == "other"       # right by value, in his own words
     assert kind.check(shown, "img").matched is None                      # a miss matches nothing
+
+
+def test_the_einops_functions_are_there_on_every_card():
+    import einops
+    ns = ec.namespace(card(setup="import numpy as np\nu = np.ones((2, 3))", answer="u"))
+    assert all(ns[name] is getattr(einops, name) for name in ec.EINOPS)
+    assert ec.evaluate('einsum(u, u, "b i, b i -> b")', ns).tolist() == [3.0, 3.0]
+    assert ec.namespace(card(setup="repeat = 3", answer="repeat"))["repeat"] == 3      # the card's own name wins
+
+
+def test_the_einops_functions_are_not_listed_as_inputs():
+    import tensor_view
+    said = str(tensor_view.inputs(ec.namespace(card(setup="import numpy as np\nu = np.ones(2)", answer="u"))))
+    assert "einsum" not in said and "rearrange" not in said

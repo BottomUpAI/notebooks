@@ -274,10 +274,17 @@ def tags_of(card_ids: list) -> dict:
 # ---------- Running and checking ----------
 
 
+EINOPS = ("einsum", "rearrange", "reduce", "repeat")   # usable on every one-line card, imported by it or not
+
+
 def namespace(card: Card) -> dict:
-    """Run the card's setup. Torch answers to both `t` and `torch`, whichever the setup imported."""
+    """Run the card's setup. Torch answers to both `t` and `torch`, whichever the setup imported, and
+    the einops functions are there on every card (his call, Dec 25, 2026). A name the card defines wins."""
+    import einops
     ns: dict = {}
     exec(card.setup, ns)
+    for name in EINOPS:
+        ns.setdefault(name, getattr(einops, name))
     for have, want in (("t", "torch"), ("torch", "t")):
         if getattr(ns.get(have), "__name__", None) == "torch":
             ns.setdefault(want, ns[have])
