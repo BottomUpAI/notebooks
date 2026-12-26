@@ -164,3 +164,16 @@ def test_a_grade_refused_by_a_halted_lefford_says_not_to_grade_it_elsewhere(monk
     passed().send()
     out = capsys.readouterr().out
     assert "stays due" in out and "by hand" not in out
+
+
+def test_stop_during_the_print_after_the_count_is_still_counted_once(anki, monkeypatch):
+    """The grade reached Anki and was counted; Stop lands in the line that follows. Review.send's restore
+    and settle must not count it a second time (the tests above stop inside the send, before the count)."""
+    r = passed()
+    real = ec._interval
+    monkeypatch.setattr(ec, "_interval", lambda card: (_ for _ in ()).throw(KeyboardInterrupt))
+    with pytest.raises(KeyboardInterrupt):
+        r.send()
+    monkeypatch.setattr(ec, "_interval", real)
+    assert r.send() is True
+    assert anki.answered == [(42, GOOD)] and r.tally[GOOD] == 1

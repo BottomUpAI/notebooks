@@ -2,7 +2,7 @@
 
 Dec 26, 2026. Line numbers are those of the tree before the refactor (c1d19ba). Each item below was seen while pinning today's behavior for the card-code refactor
 (`docs/card-code-design.md`) and is pinned by a characterization test (`tests/test_characterization_*.py`),
-mostly with a `PINNED BUG` comment. **None was fixed**: each would change a number, a message, a tag or a
+mostly with a `PINNED BUG` comment. **None was fixed by the refactor** (the fixes are listed in the next section): each would change a number, a message, a tag or a
 log row, and the refactor changes none. Decide each one separately, with its own commit.
 
 ## Sorted and fixed (citadel/card-found, Dec 26)
