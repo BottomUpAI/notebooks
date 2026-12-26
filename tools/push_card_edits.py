@@ -43,7 +43,6 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-import card_hold
 import card_tags
 import paths
 import scale
@@ -134,7 +133,7 @@ def reference_problems(path: str, card: dict) -> list[str]:
 def tags(card: dict) -> set[str]:
     out = set(card.get("tags", []))
     if card.get("nb"):
-        out.add(card_hold.PREFIX + card["nb"])
+        out.add(card_tags.NB + card["nb"])
     if card.get("ex"):
         out.add(card_tags.EX + card["ex"])
     if card.get("rating") is not None:

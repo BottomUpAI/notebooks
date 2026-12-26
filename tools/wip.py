@@ -41,7 +41,6 @@ def base(kind: str) -> str:
 
 def query(kind: str) -> str:
     """The Anki search for a kind's unsettled cards."""
-    import card_load
     return f"{base(kind)} -is:new -is:suspended prop:ivl<{SETTLED_DAYS}"
 
 

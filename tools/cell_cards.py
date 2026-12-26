@@ -5,7 +5,7 @@ what is logged) are in tools/drill_core.py and are the same ones the input box
 uses (tools/exec_cards.py). This module prints, takes %%submit cells, and holds the
 grade until next_card().
 
-It runs every kind (CELL_KINDS), one at a time or all mixed together (tools/drill.ipynb):
+It runs every kind (ALL), one at a time or all mixed together (tools/drill.ipynb):
     code   one-line expressions (tools/exec_cards.py). A pass sends its grade and shows
            the next card at once; a cell holding `i` shows the inputs, and `= expr` tries
            an expression without answering.
@@ -51,6 +51,7 @@ from dataclasses import dataclass, field, replace
 
 import card_fields
 import card_links
+import card_tags
 import drill_core
 import dsa_spec
 import exec_cards
@@ -138,7 +139,7 @@ def exercises_first(groups: list, deck: str = CELL_DECK) -> tuple[list, Counter]
 
         def passed(key):
             ex = exec_cards.anki("findCards", query=f'"deck:{deck}" note:{CELL_MODEL} tag:{CELL_TAG} '
-                                                    f'"tag:{card_hold.PREFIX}{key}" -is:suspended '
+                                                    f'"tag:{card_tags.NB}{key}" -is:suspended '
                                                     f'-tag:{card_hold.DRAFTED_SOURCE}*')
             if not ex:
                 return True
@@ -314,7 +315,7 @@ def ml_kind() -> CellKind:
     return CellKind("ml", "ml", ML_DECK)
 
 
-CELL_KINDS = ALL = drill_core.KEYS   # the kinds the cell drill runs: all of them
+ALL = drill_core.KEYS   # the kinds the cell drill runs: all of them
 ONE_LINE = ("code",)   # these show their own reference after a pass: the note, and the card's version if his differs
 
 
@@ -675,7 +676,7 @@ def unseen(kinds=None) -> None:
 def start(new=0, dry_run: bool = False, deck: str | None = None, kinds=None, mix: bool = False, ratings: bool = True) -> None:
     """Start a cell drill.
 
-    kinds   which kinds to run, from CELL_KINDS; the default is ["dsa"].
+    kinds   which kinds to run, from ALL; the default is ["dsa"].
     deck    the older way to choose: start(deck=ML_DECK) means kinds=["ml"].
     new     how many new cards to pull in: a number, or a mapping such as {"dsa": 5, "lean": 2}.
     mix     shuffle the kinds together, so the next card can be any of them.

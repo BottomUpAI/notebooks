@@ -13,7 +13,7 @@ Three layers (docs/superpowers/specs/2026-11-30-one-drill-engine-design.md):
 
 A front end (the input box in exec_cards.drill, the %%submit cell in cell_cards)
 reads answers, hands them to the review and prints what comes back. To add a kind:
-subclass Kind, add its key to REGISTRY, and give it a rule in explainer.KIND_RULES.
+subclass Kind, add a row to KIND_TABLE, and give it a rule in explainer.KIND_RULES.
 
 Every kind is checked: a machine says pass or fail, and he may try again. First pass
 is Good, a pass after any miss is Again, giving up is Again and a passing answer is owed.

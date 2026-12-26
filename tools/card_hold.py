@@ -25,7 +25,6 @@ from pathlib import Path
 import card_tags
 import paths
 
-PREFIX = card_tags.NB
 NO_NOTEBOOK = "no notebook"
 DRAFTED = "drafted::"          # a held count's key: drafted cards waiting on this notebook's exercise cards
 
@@ -72,7 +71,7 @@ def exercises_first(groups, tags_of, exercises_passed) -> tuple[list, Counter]:
 
 def notebook_of(tags) -> str:
     """The notebook key a card's tags name ("cnns/01"), or "" when they name none."""
-    return card_tags.value(tags, PREFIX)
+    return card_tags.value(tags, card_tags.NB)
 
 
 def finished(key: str, roots=paths.notebook_roots()) -> bool:
