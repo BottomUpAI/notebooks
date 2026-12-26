@@ -537,9 +537,6 @@ class CodeKind(Kind):
     def unseen(self) -> int:
         return len(new_ids(f"note:{MODEL} tag:{TAG}"))
 
-    def intro(self, n: int) -> str:
-        return f"{n} code card(s). {self.commands}."
-
     def show(self, head: str, card) -> None:
         """In the notebook the question is rendered (bold, italic, code, math); elsewhere, plain."""
         if in_jupyter() and card.front_html:

@@ -165,9 +165,6 @@ class MathKind(Kind):
         """The terminal's question: a family's plain front, since LaTeX isn't typeset there."""
         print(f"{head} {card.plain or card.front}")
 
-    def is_multiline(self, card) -> bool:
-        return False
-
     def check(self, card, answer: str) -> Verdict:
         return check(card, answer)
 
@@ -176,6 +173,3 @@ class MathKind(Kind):
 
     def pass_line(self, v: Verdict) -> str:
         return v.message
-
-    def explain_parts(self, card) -> tuple[str, str, str, str]:
-        return card.front, card.solution, card.notes, ""

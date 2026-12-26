@@ -236,7 +236,6 @@ class LeanKind(Kind):
     key = log_name = rules = "lean"
     preformatted = True      # the goal is laid out in lines, as Lean prints it
     strip_answer = False     # a proof's indentation is part of it
-    commands = "'?' shows the answer and has you type it, '??' explains it too (both Again), 's' skips, 'q' quits"
 
     def due(self, new: int = 0) -> list:
         return ec.due_lean_cards(new)

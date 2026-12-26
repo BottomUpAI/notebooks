@@ -113,9 +113,6 @@ class Kind:
     def check(self, card, answer: str) -> Verdict:
         raise NotImplementedError
 
-    def reference(self, card) -> str:
-        raise NotImplementedError
-
     def pass_line(self, v: Verdict) -> str:
         """A line printed after a pass, or "" for none (math cards: how his answer was read)."""
         return ""
