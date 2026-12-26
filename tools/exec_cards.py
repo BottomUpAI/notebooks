@@ -798,7 +798,9 @@ def drill(new=0, dry_run: bool = False, lean: bool = True, *, kinds=None) -> Non
     except ValueError as e:
         print(e)
         return
-    elsewhere = [f"{key} cards run in {CELL_NOTEBOOKS[key]}." for key, _ in wanted if key in CELL_NOTEBOOKS]
+    elsewhere = [f"{key} cards run in {CELL_NOTEBOOKS[key]}." if key in CELL_NOTEBOOKS
+                 else f"{key} cards aren't drilled in the input box; use the notebook drill."
+                 for key, _ in wanted if key not in INPUT_KINDS]
     if elsewhere:
         print("\n".join(elsewhere))
         return
