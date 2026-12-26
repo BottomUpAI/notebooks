@@ -214,20 +214,6 @@ def show_pictures(mine, target) -> None:
 # ---------- The kind ----------
 
 
-def _variants(card_id: int, raw: str) -> list:
-    if not raw:
-        return []
-    try:
-        vs = json.loads(raw)
-    except ValueError:
-        print(f"Card {card_id}: its Variants field isn't valid JSON; drilling it without variants.")
-        return []
-    good = [v for v in vs if isinstance(v, dict) and VARIANT_NEEDS <= v.keys()] if isinstance(vs, list) else []
-    if len(good) != (len(vs) if isinstance(vs, list) else 1):
-        print(f"Card {card_id}: skipping variants without front, solution and tests.")
-    return good
-
-
 VARIANT_NEEDS = {"front", "solution", "tests"}
 BASE = f'"deck:{SHADER_DECK}" note:{MODEL} tag:{WGSL_TAG}'    # the deck term is quoted whole: it holds spaces and colons
 
@@ -249,7 +235,7 @@ class ShaderKind(Kind):
         for c in infos:
             f = {k: exec_cards.decode(v["value"]) for k, v in c["fields"].items()}
             out.append(ShaderCard(c["cardId"], f["Front"], f.get("Setup", ""), f["Solution"], f["Tests"], f.get("Notes", ""),
-                                  _variants(c["cardId"], f.get("Variants", "")), ratings.get(c.get("note"))))
+                                  card_fields.variants_of(c["cardId"], f.get("Variants", ""), card_fields.SOLUTION_VARIANT, warn=True), ratings.get(c.get("note"))))
         return out
 
     def unseen(self) -> int:

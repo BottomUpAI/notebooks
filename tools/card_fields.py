@@ -34,3 +34,23 @@ def family_of(raw: str) -> str:
     except ValueError:
         return ""
     return str(spec.get("family", "")) if isinstance(spec, dict) else ""
+
+
+SOLUTION_VARIANT = ("front", "solution", "tests")   # what a variant of a math, rust or shader card holds
+
+
+def variants_of(card_id: int, raw: str, needs: tuple, warn: bool) -> list:
+    """The variants in a Variants field: dicts holding every key in `needs`. A field that isn't JSON is
+    ignored with a warning, never fatal; with `warn`, so is a variant that lacks a key (cell and shader
+    cards say so; math and rust drop it silently)."""
+    if not raw:
+        return []
+    try:
+        vs = json.loads(raw)
+    except ValueError:
+        print(f"Card {card_id}: its Variants field isn't valid JSON; drilling it without variants.")
+        return []
+    good = [v for v in vs if isinstance(v, dict) and set(needs) <= v.keys()] if isinstance(vs, list) else []
+    if warn and len(good) != (len(vs) if isinstance(vs, list) else 1):
+        print(f"Card {card_id}: skipping variants without {', '.join(needs[:-1])} and {needs[-1]}.")
+    return good

@@ -89,17 +89,6 @@ def check(card, answer: str) -> Verdict:
     return Verdict("typo", message, log=SLIP) if r.slip else Verdict("failed", message)
 
 
-def _variants(card_id: int, raw: str) -> list:
-    if not raw:
-        return []
-    try:
-        vs = json.loads(raw)
-    except ValueError:
-        print(f"Card {card_id}: its Variants field isn't valid JSON; drilling it without variants.")
-        return []
-    return [v for v in vs if isinstance(v, dict) and VARIANT_NEEDS <= v.keys()] if isinstance(vs, list) else []
-
-
 class MathKind(Kind):
     """Math cards, checked by tools/math_check.py."""
     key = log_name = rules = "math"
@@ -118,7 +107,7 @@ class MathKind(Kind):
             raw = f.get("Variants", "")
             family = card_fields.family_of(raw)
             out.append(MathCard(c["cardId"], f["Front"], f["Solution"], f["Tests"], f.get("Notes", ""),
-                                [] if family else _variants(c["cardId"], raw), family, ratings.get(c.get("note"))))
+                                [] if family else card_fields.variants_of(c["cardId"], raw, card_fields.SOLUTION_VARIANT, warn=False), family, ratings.get(c.get("note"))))
         return out
 
     def unseen(self) -> int:

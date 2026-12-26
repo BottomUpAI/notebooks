@@ -197,23 +197,8 @@ def due_cell_cards(new: int = 0, deck: str = CELL_DECK) -> list[CellCard]:
         raw = f.get("Variants", "")
         family = card_fields.family_of(raw)
         out.append(CellCard(c["cardId"], f["Front"], f["Setup"], f["Solution"], f["Tests"], f["Notes"],
-                            [] if family else _variants(c["cardId"], raw), family, rating=ratings.get(c.get("note"))))
+                            [] if family else card_fields.variants_of(c["cardId"], raw, ("front", "setup", "tests"), warn=True), family, rating=ratings.get(c.get("note"))))
     return out
-
-
-def _variants(card_id: int, raw: str) -> list:
-    """Parse a Variants field; a bad one is ignored with a warning, never fatal."""
-    if not raw:
-        return []
-    try:
-        vs = json.loads(raw)
-    except ValueError:
-        print(f"Card {card_id}: its Variants field isn't valid JSON; drilling it without variants.")
-        return []
-    good = [v for v in vs if isinstance(v, dict) and {"front", "setup", "tests"} <= v.keys()] if isinstance(vs, list) else []
-    if len(good) != (len(vs) if isinstance(vs, list) else 1):
-        print(f"Card {card_id}: skipping variants without front, setup and tests.")
-    return good
 
 
 def _show_front(text: str) -> None:

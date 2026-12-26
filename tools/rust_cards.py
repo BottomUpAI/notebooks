@@ -74,17 +74,6 @@ def reference_problem(d: dict) -> str:
     return "" if r.hint is None else f"the reference fails: {r.hint}"
 
 
-def _variants(card_id: int, raw: str) -> list:
-    if not raw:
-        return []
-    try:
-        vs = json.loads(raw)
-    except ValueError:
-        print(f"Card {card_id}: its Variants field isn't valid JSON; drilling it without variants.")
-        return []
-    return [v for v in vs if isinstance(v, dict) and VARIANT_NEEDS <= v.keys()] if isinstance(vs, list) else []
-
-
 class RustKind(Kind):
     """Rust cards, checked by rustc."""
     key = log_name = rules = "rust"
@@ -101,7 +90,7 @@ class RustKind(Kind):
         for c in infos:
             f = {k: exec_cards.decode(v["value"]) for k, v in c["fields"].items()}
             out.append(RustCard(c["cardId"], f["Front"], f.get("Setup", ""), f["Solution"], f["Tests"], f.get("Notes", ""),
-                                _variants(c["cardId"], f.get("Variants", "")), ratings.get(c.get("note"))))
+                                card_fields.variants_of(c["cardId"], f.get("Variants", ""), card_fields.SOLUTION_VARIANT, warn=False), ratings.get(c.get("note"))))
         return out
 
     def unseen(self) -> int:
