@@ -20,14 +20,12 @@ is a real miss. No card asks what a program prints or which error rustc gives.
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass, field
 
 import card_fields
-import exec_cards
 import rust_checks
 import rust_run
-from drill_core import BrokenCard, Kind, Verdict
+from drill_core import BrokenCard, Verdict
 
 MODEL = "exec-cell-v1"
 RUST_TAG = "exec::rust"

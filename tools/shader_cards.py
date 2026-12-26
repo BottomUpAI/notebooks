@@ -23,7 +23,6 @@ wrong type or number of arguments, assigning to a `let`) is a miss, logged as "C
 
 from __future__ import annotations
 
-import json
 import re
 import sys
 from dataclasses import dataclass, field
@@ -31,7 +30,7 @@ from dataclasses import dataclass, field
 import card_fields
 import exec_cards
 import paths
-from drill_core import BrokenCard, Kind, Verdict
+from drill_core import BrokenCard, Verdict
 
 MODEL = "exec-cell-v1"            # the cell cards' note type (tools/cell_cards.py)
 WGSL_TAG = "exec::wgsl"

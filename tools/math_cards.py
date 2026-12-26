@@ -16,14 +16,12 @@ unknown name is a typo, not counted; a misreading (`1/2x` for `1/(2x)`) is a rea
 
 from __future__ import annotations
 
-import json
 import threading
 from dataclasses import dataclass, field, replace
 
 import card_fields
-import exec_cards
 import math_check
-from drill_core import BrokenCard, Kind, Verdict
+from drill_core import BrokenCard, Verdict
 
 MODEL = "exec-cell-v1"
 MATH_TAG = "exec::math"

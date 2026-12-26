@@ -98,7 +98,8 @@ def test_family_review_reaches_the_family_log(monkeypatch):
         "axes": {"function": "sec", "quadrant": "I"}})
     monkeypatch.setitem(sys.modules, "math_families", fake)
     s = cell_cards.Session([(m.MathKind(), card(family="unit-circle-value"))], dry_run=False)
-    monkeypatch.setattr(m.exec_cards, "anki", lambda action, **p: [True] if action == "answerCards" else [])
+    import exec_cards
+    monkeypatch.setattr(exec_cards, "anki", lambda action, **p: [True] if action == "answerCards" else [])
     s.next_card()
     s.submit("3")
     s.submit("2")
