@@ -128,3 +128,15 @@ def request(action: str, params: dict | None = None, timeout: float | None = Non
     if _current is None:
         raise urllib.error.URLError("no Anki answered: " + ", ".join(u for u, _ in endpoints()))
     return _post(*_current, action, params, timeout)
+
+
+def gateway(timeout: float, prefix: str = ""):
+    """A checked call to AnkiConnect: `anki = gateway(30)`, then `anki("findCards", query=...)` returns the
+    reply's result, and raises RuntimeError(f"{prefix}{action}: {error}") when Anki answers with an error.
+    `timeout` is for each request (a timed-out request is raised, never resent, see `request`)."""
+    def anki(action: str, **params):
+        reply = request(action, params, timeout=timeout)
+        if reply["error"]:
+            raise RuntimeError(f"{prefix}{action}: {reply['error']}")
+        return reply["result"]
+    return anki

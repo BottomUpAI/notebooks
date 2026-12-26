@@ -473,11 +473,7 @@ def unlock_view(root, today, anki_=None, found=None) -> list[str]:
 
 # --- AnkiConnect ---
 
-def anki(action: str, **params):
-    reply = anki_connect.request(action, params, timeout=10)
-    if reply["error"]:
-        raise RuntimeError(f"{action}: {reply['error']}")
-    return reply["result"]
+anki = anki_connect.gateway(10)
 
 
 def fetch_counts(note_type: str, deck: str = DECK) -> Counts:
