@@ -1001,14 +1001,36 @@ def test_an_edit_whose_note_is_missing_is_left_alone(push_repo, monkeypatch, cap
     assert f.notes == {}
 
 
-def test_a_deleted_card_file_suspends_every_note_it_held(push_repo, monkeypatch, capsys):
+def test_a_deleted_card_file_is_refused_and_nothing_is_sent(push_repo, monkeypatch, capsys):
+    # Changed from a pinned bug: a missing file used to read as [] and suspend every note it held.
     f = S.fake(monkeypatch, "exec-cell-v1")
     rel = "arrays/cards01.json"
     seed(push_repo, rel, [cellc("Front A.", "def a(): pass"), cellc("Front B.", "def b(): pass")], add_cell_cards, capsys)
     (push_repo / rel).unlink()
-    assert push([rel], capsys) == (0, "arrays/cards01.json: suspend: Front A.\narrays/cards01.json: suspend: Front B.\n"
-                                      "Updated 0 note(s), suspended 2; 0 left alone.\n")
-    assert [n["suspended"] for n in S.notes(f)] == [True, True]
+    f.calls.clear()
+    assert push([rel], capsys) == (1, "arrays/cards01.json: not pushed, there is no such file; nothing was changed in Anki.\n"
+                                      "Updated 0 note(s), suspended 0; 1 left alone.\n")
+    assert [n["suspended"] for n in S.notes(f)] == [False, False]
+    assert [c[0] for c in f.calls if c[0] in ("suspend", "unsuspend", "updateNoteFields", "addTags", "removeTags")] == []
+
+
+def test_a_card_file_in_a_deleted_folder_is_refused_not_a_crash(push_repo, monkeypatch, capsys):
+    f = S.fake(monkeypatch, "exec-cell-v1")
+    rel = "arrays/cards01.json"
+    seed(push_repo, rel, [cellc("Front A.", "def a(): pass")], add_cell_cards, capsys)
+    shutil.rmtree(push_repo / "arrays")
+    assert push([rel], capsys) == (1, "arrays/cards01.json: not pushed, there is no such file; nothing was changed in Anki.\n"
+                                      "Updated 0 note(s), suspended 0; 1 left alone.\n")
+    assert [n["suspended"] for n in S.notes(f)] == [False]
+
+
+def test_an_empty_card_file_still_suspends_every_note_it_held(push_repo, monkeypatch, capsys):
+    f = S.fake(monkeypatch, "exec-cell-v1")
+    rel = "arrays/cards01.json"
+    seed(push_repo, rel, [cellc("Front A.", "def a(): pass")], add_cell_cards, capsys)
+    S.write(push_repo, rel, [])
+    assert push([rel], capsys) == (0, "arrays/cards01.json: suspend: Front A.\nUpdated 0 note(s), suspended 1; 0 left alone.\n")
+    assert [n["suspended"] for n in S.notes(f)] == [True]
 
 
 def test_since_compares_with_the_named_revision(push_repo, monkeypatch, capsys):
