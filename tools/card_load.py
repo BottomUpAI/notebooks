@@ -25,7 +25,8 @@ kind of card and for all of them together:
                     (shown as n=<count> until there are MIN_SETTLED of them in the window)
   slips             of the cards missed at least once, the share where every failed try was a
                     typing slip: code that didn't parse or a wrong name (from the drills' log).
-                    A slip is still a miss: it counts against both rates and it drives the verdict.
+                    Since Dec 25, 2026 a typo is not a miss and doesn't count here; the line under
+                    the table says how many cards had one.
                     This column only says which kind of miss is behind the number.
   wip               unsettled cards (shown, not suspended, interval under SETTLED_DAYS) of the
                     kind's work-in-progress limit (tools/wip.py, his call, Dec 18, 2026): a kind
@@ -121,6 +122,7 @@ class Activity:
     sec_per_answer: float = 0.0
     reviews: int = 0          # answers to cards seen before, in the window
     learning_share: float = 0.0  # share of answers that were learning or relearning steps
+    typos: int = 0            # logged reviews with at least one typo, which is not a miss (since Dec 25)
     slip_share: float | None = None   # of logged cards missed at least once, the share that were only typing slips
     missed_logged: int = 0    # logged cards missed at least once
     timed_days: int = 0       # drill days whose minutes come from the drills' own log
@@ -223,20 +225,22 @@ def activity(reviews: list[Review], today, days: int, kind: str | None = None, t
     settled = [r for r in old if r.last_ivl >= SETTLED_DAYS]
     young = [r for r in old if r.last_ivl < SETTLED_DAYS]
     # What kind of miss: of the logged cards missed at least once, how many were typing slips only.
-    missed = slipped = 0
+    missed = slipped = typos = 0
     for t in times:
         try:
             day = (datetime.fromisoformat(t["at"]) - timedelta(hours=ROLLOVER_H)).date()
         except (KeyError, TypeError, ValueError):
             continue
-        if start <= day < today and (kind is None or LOG_KIND.get(t.get("kind")) == kind) and t.get("misses"):
-            missed += 1
-            slipped += card_times.only_slips(t)
+        if start <= day < today and (kind is None or LOG_KIND.get(t.get("kind")) == kind):
+            typos += bool(t.get("typos"))
+            if t.get("misses"):
+                missed += 1
+                slipped += card_times.only_slips(t)
     return Activity(drill_days=drill_days, new_per_day=len(introduced) / drill_days,
                     answers_per_day=len(rows) / drill_days, min_per_day=secs / 60 / drill_days,
                     sec_per_answer=secs / len(rows), reviews=len(old), learning_share=1 - len(old) / len(rows),
                     clean=clean, slip_share=slipped / missed if missed else None, missed_logged=missed,
-                    timed_days=timed_days, away=away, settled=len(settled),
+                    typos=typos, timed_days=timed_days, away=away, settled=len(settled),
                     clean_settled=rate(settled), clean_young=rate(young))
 
 
@@ -378,6 +382,8 @@ def render(counts: dict[str, Counts], acts: dict[str, Activity], total_act: Acti
                      f"(new cards and misses repeated the same day) and {1 - total_act.learning_share:.0%} were reviews.")
     if total_act.missed_logged:
         lines.append(f"Of {total_act.missed_logged} cards missed at least once (logged), {total_act.slip_share:.0%} were typing slips only.")
+    if total_act.typos:
+        lines.append(f"{total_act.typos} reviews had a typo fixed on the way (not counted as misses).")
     if total_act.drill_days:
         how = (f"measured by the drills on {total_act.timed_days} of {total_act.drill_days} drill days" if total_act.timed_days
                else "estimated from the gaps between answers; the drills log real times from now on")

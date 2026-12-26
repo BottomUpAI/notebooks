@@ -35,7 +35,7 @@ def fake_gpu(monkeypatch):
         rendered.append((code, height, width, time))
         name = code.strip().split("\n")[-1]
         if name == "BROKEN":
-            raise RuntimeError("Validation Error\n\nShader error: expected ',', found '0.1'\n  at line 2")
+            raise RuntimeError("Validation Error\n\nShader '' parsing error: expected ',', found '0.1'\n  at line 2")
         picture = np.zeros((height, width, 3))
         picture[:] = (time, 0, 0) if name.startswith("PULSE") else COLORS["ORANGE" if name == "NEARLY" else name]
         if name == "NEARLY":       # orange, with one pixel off
@@ -123,9 +123,9 @@ def test_a_few_pixels_on_an_edge_are_forgiven_as_the_notebook_checks_forgive_the
     assert sc.ShaderKind().check(card(tests="120 200", solution="ORANGE"), "NEARLY").passed   # 1 of 24,000 is an edge
 
 
-def test_a_shader_that_does_not_compile_is_a_miss_that_counts_as_a_typing_slip(fake_gpu):
+def test_a_shader_that_does_not_parse_is_a_typo(fake_gpu):
     v = sc.ShaderKind().check(card(), "BROKEN")
-    assert v.state == "failed" and "expected ',', found '0.1'" in v.message and "Validation Error" not in v.message
+    assert v.state == "typo" and "expected ',', found '0.1'" in v.message and "Validation Error" not in v.message
     assert card_times.label(v.log) in card_times.SLIPS
 
 
@@ -353,7 +353,21 @@ def test_on_the_gpu_a_right_shader_passes_and_a_wrong_or_broken_one_is_a_miss():
     assert k.check(c, ORANGE.replace("    ", "  ")).passed
     assert "15 of 15 pixels differ" in k.check(c, TEAL).message
     v = k.check(c, BROKEN)
-    assert v.state == "failed" and card_times.label(v.log) in card_times.SLIPS and v.message.endswith("(line 2, column 27)")
+    assert v.state == "typo" and card_times.label(v.log) in card_times.SLIPS and v.message.endswith("(line 2, column 27)")
+
+
+@pytest.mark.parametrize("line, state, says", [
+    ("var t = 0.0; for (var i = 0, i < 4; i++) { t += 0.1; } return vec3f(t);", "typo", "expected `;`"),
+    ("return vec3f(circle(pos));", "typo", "circle"),
+    ("var t = 0.0; for (var i = 0; i < 4; i++) { t = i * 0.4; } return vec3f(t);", "failed", "f32("),
+    ("return vec3f(1.0 - step(0.3, pos));", "failed", "`step`"),
+    ("return vec3f(vec3f(1.0), 0.5);", "failed", "expects 3 components"),
+    ("return pos;", "failed", "not the type it declares"),
+])
+def test_on_the_gpu_a_typo_is_told_from_a_wrong_type(line, state, says):
+    gpu_or_skip()
+    v = sc.ShaderKind().check(card(solution=ORANGE), "fn shade(pos: vec2f) -> vec3f {\n    " + line + "\n}")
+    assert v.state == state and says in v.message and "Validation Error" not in v.message
 
 
 def test_on_the_gpu_given_functions_reach_both_shaders_and_time_is_passed():

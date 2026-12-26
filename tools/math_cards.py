@@ -10,8 +10,8 @@ The cards use the cell cards' note type (exec-cell-v1), with their own tag and d
                {"family": "<name>"}: a generated family (tools/math_families.py), each showing a
                fresh instance of it, built when the card is presented.
 
-Drilled in cells (tools/drill.ipynb) and in the terminal, the `math` kind. A parse error is logged
-as a typing slip; a misreading (`1/2x` for `1/(2x)`) is a real miss, and the answer says how it was read.
+Drilled in cells (tools/drill.ipynb) and in the terminal, the `math` kind. A parse error or an
+unknown name is a typo, not counted; a misreading (`1/2x` for `1/(2x)`) is a real miss, and the answer says how it was read.
 """
 
 from __future__ import annotations
@@ -86,7 +86,7 @@ def check(card, answer: str) -> Verdict:
     if r.ok:
         return Verdict("passed", reading)
     message = "\n".join(p for p in (reading, r.hint) if p)
-    return Verdict("failed", message, log=SLIP if r.slip else None)
+    return Verdict("typo", message, log=SLIP) if r.slip else Verdict("failed", message)
 
 
 def _variants(card_id: int, raw: str) -> list:

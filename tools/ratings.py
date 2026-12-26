@@ -16,7 +16,7 @@ the problem is. This prints, and saves nothing:
 
 A card's reviews say how hard that card is for him, never his level: he has seen it
 before. Only settled reviews count (the card's interval was a week or more), so a new
-card is never mistaken for a hard one. A typing slip is still a miss.
+card is never mistaken for a hard one. Since Dec 25, 2026 a typo is not a miss, so the slips here are older ones.
 
 What he did is read from Anki and from the private folder (tools/paths.py). Nothing
 here is written into this repository.

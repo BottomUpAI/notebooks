@@ -13,8 +13,8 @@ The cards use the cell cards' note type (exec-cell-v1), with their own tag and d
     Variants   optional JSON list of {front, setup, solution, tests}: other instances, each
                with its own reference.
 
-Drilled in cells (tools/drill.ipynb), the `rust` kind. A miss that is only a parse error or a
-name typed wrong is logged as a typing slip, as on the Python cards; a borrow or lifetime error
+Drilled in cells (tools/drill.ipynb), the `rust` kind. A parse error or a
+name typed wrong is a typo, not counted, as on the Python cards; a borrow or lifetime error
 is a real miss. No card asks what a program prints or which error rustc gives.
 """
 
@@ -59,7 +59,7 @@ def check(card, answer: str) -> Verdict:
         return Verdict("undecided", r.undecided)
     if r.hint is None:
         return Verdict("passed")
-    return Verdict("failed", r.hint, log=SLIP if r.slip else None)
+    return Verdict("typo", r.hint, log=SLIP) if r.slip else Verdict("failed", r.hint)
 
 
 def reference_problem(d: dict) -> str:

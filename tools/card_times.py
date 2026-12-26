@@ -10,7 +10,9 @@ drill/card-times.jsonl, one line per graded card:
 try before the grade: the exception's name when your code didn't run (SyntaxError,
 NameError, ...) and "value" when it ran and gave the wrong thing. `attempts` holds the code of
 each of those failed tries, in the same order (since Dec 17, 2026), so a card that keeps missing
-can be read for what was actually typed. tools/card_load.py reads the log. A log that can't be written never stops a drill.
+can be read for what was actually typed. Since Dec 25, 2026 a typo (code that didn't parse, or an
+undefined name) is not a miss: it goes in `typos`, with its code in `typo_attempts`, and both are
+left out of a row without one. Rows before that date list them in `misses`. tools/card_load.py reads the log. A log that can't be written never stops a drill.
 
 Since Dec 19, 2026 a row also carries what the drill already knew about the review (`note`):
 the session, the card's place in the queue, the front end and host, the variant shown, how many
@@ -38,14 +40,15 @@ import paths
 LOG = paths.drill_log()   # private: never inside a public repository (tools/paths.py)
 SKIPS = paths.skips_log()
 GRADES = {1: "again", 2: "hard", 3: "good"}
-SLIPS = {"SyntaxError", "IndentationError", "TabError", "NameError"}  # typed wrong, not recalled wrong
-ROW_KEYS = frozenset({"at", "card", "kind", "grade", "seconds", "misses", "attempts"})
+SLIPS = frozenset({"SyntaxError", "IndentationError", "TabError", "NameError"})  # typed wrong, not recalled wrong
+ROW_KEYS = frozenset({"at", "card", "kind", "grade", "seconds", "misses", "attempts", "typos", "typo_attempts"})
 _ERROR = re.compile(r"\b([A-Z]\w*(?:Error|Exception))\b")
 
 _shown: dict[int, float] = {}
 _stopped: dict[int, float] = {}   # card -> when its grade was decided, if that was before it was sent
 _misses: dict[int, list[str]] = {}
 _attempts: dict[int, list[str]] = {}   # card -> the code of each failed try
+_typos: dict[int, list[tuple[str, str]]] = {}   # card -> (label, code) of each try that couldn't run as typed
 _facts: dict[int, dict] = {}   # card -> what the drill knew about this review (note)
 
 
@@ -55,6 +58,7 @@ def shown(card_id: int, clock=time.monotonic) -> None:
     _stopped.pop(card_id, None)
     _misses[card_id] = []
     _attempts[card_id] = []
+    _typos[card_id] = []
     _facts[card_id] = {}
 
 
@@ -75,6 +79,16 @@ def miss(card_id: int, failure: str, code: str | None = None) -> None:
     _attempts.setdefault(card_id, []).append(code if code is not None else "")
 
 
+def typo(card_id: int, failure: str, code: str | None = None) -> None:
+    """A try that couldn't run as typed: logged beside the misses, never as one."""
+    _typos.setdefault(card_id, []).append((label(failure), code if code is not None else ""))
+
+
+def _typo_fields(card_id: int) -> dict:
+    typos = _typos.pop(card_id, [])
+    return {"typos": [t for t, _ in typos], "typo_attempts": [c for _, c in typos]} if typos else {}
+
+
 def stop(card_id: int, clock=time.monotonic) -> None:
     """The grade is decided now, though it is sent later (the cell drill holds a passed card's
     grade while the next card is up): the card's time ends here, not when the grade goes out."""
@@ -88,6 +102,7 @@ def forget(card_id: int) -> None:
     _stopped.pop(card_id, None)
     _misses.pop(card_id, None)
     _attempts.pop(card_id, None)
+    _typos.pop(card_id, None)
     _facts.pop(card_id, None)
 
 
@@ -99,6 +114,9 @@ def skipped(card, kind: str, clock=time.monotonic, path: Path | None = None, out
            "at": datetime.now().astimezone().isoformat(timespec="seconds"), "card": card_id, "kind": kind,
            "outcome": outcome, "seconds": round(clock() - start, 1) if start is not None else None,
            "misses": list(_misses.get(card_id, []))}
+    typos = _typo_fields(card_id)
+    if typos:
+        row["typos"] = typos["typos"]      # what they were, never the code
     forget(card_id)
     _append(row, path or SKIPS)
 
@@ -126,6 +144,7 @@ def graded(card, ease: int, kind: str, clock=time.monotonic, path: Path | None =
     attempts = _attempts.pop(card_id, [])
     if any(attempts):
         row["attempts"] = attempts
+    row.update(_typo_fields(card_id))
     row.update(_facts.pop(card_id, {}))
     _append(row, path or LOG)
 

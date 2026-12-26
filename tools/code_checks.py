@@ -267,6 +267,16 @@ def _check(setup: str, code: str, tests: str | list[str], timeout: float) -> str
     return None
 
 
+_TYPO = re.compile(r"^(?:your code|  ) ?raised (SyntaxError|IndentationError|TabError|NameError):", re.M)
+
+
+def typo(fail: str) -> str:
+    """The error's name when a failure `check` returned is code that can't run as typed (it doesn't
+    parse, or a name isn't defined), else "". UnboundLocalError isn't one: that is about the logic."""
+    m = _TYPO.search(fail)
+    return m.group(1) if m else ""
+
+
 def encode(src: str) -> str:
     """Plain source to the HTML Anki stores; exec_cards.decode reverses it."""
     return html.escape(src, quote=False).replace("\n", "<br>")

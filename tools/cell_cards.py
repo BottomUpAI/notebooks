@@ -35,8 +35,8 @@ In a notebook:
     skip()               # leave this card due and show the next; refused once it has a grade
     next_card()          # sends the grade to Anki and shows the next card
 
-Grades: pass on the first submit -> Good, after a failed submit -> Again
-(Hard when every failed submit was a typing slip), gave up -> Again. You can lower a grade, never raise it. Nothing reaches Anki
+Grades: pass on the first submit -> Good, after a failed submit -> Again, gave up -> Again.
+A submit that can't run as typed (it doesn't parse, or a name isn't defined) isn't counted: fix it and go on. You can lower a grade, never raise it. Nothing reaches Anki
 until you move on, so you can still lower it after seeing the reference.
 """
 
@@ -56,7 +56,7 @@ import exec_cards
 import family_log
 import scale
 from card_families import FAMILIES
-from code_checks import check, mark
+from code_checks import check, mark, typo
 from drill_core import Kind, Verdict, undecided_line
 from exec_cards import AGAIN, GOOD, HARD, decode
 
@@ -331,7 +331,10 @@ class CellKind(Kind):
 
     def check(self, card, answer: str) -> Verdict:
         fail = check(card.setup, answer, card.tests)
-        return Verdict("failed", fail) if fail else Verdict("passed")
+        if not fail:
+            return Verdict("passed")
+        name = typo(fail)
+        return Verdict("typo", fail, log=name) if name else Verdict("failed", fail)
 
     def answer_text(self, card) -> str:
         return card.solution
@@ -519,6 +522,10 @@ class Session:
             print(r.kind.partial_line(v))
             print(f"Add the next line and resubmit. The grade stays {LABEL[r.pending]}." if graded else
                   "Add the next line and resubmit, or give_up() / eli5() (here or in its own cell).")
+            return False
+        if v.state == "typo":
+            print(r.kind.typo_line(v))
+            print(f"Fix it and resubmit. The grade stays {LABEL[r.pending]}." if graded else "Fix it and resubmit.")
             return False
         fail = "" if v.passed else r.kind.miss_line(v)
         if graded:

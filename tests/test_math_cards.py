@@ -14,9 +14,9 @@ def test_misread_is_a_real_miss():
     v = m.check(card(solution="1/(2x)", tests='{"check": "identity"}'), "1/2x")
     assert v.state == "failed" and v.log is None and v.message.startswith("read as: x/2")
 
-def test_parse_error_is_a_slip():
+def test_parse_error_is_a_typo():
     v = m.check(card(), "sinn(x)")
-    assert v.state == "failed" and v.log == m.SLIP
+    assert v.state == "typo" and v.log == m.SLIP
 
 def test_bad_spec_is_undecided():
     assert m.check(card(tests="{not json"), "2").state == "undecided"
@@ -26,10 +26,10 @@ def test_registered_everywhere():
     assert "math" in drill_core.KEYS and drill_core.REGISTRY["math"] == ("math_cards", "MathKind")
     assert "math" in cell_cards.ALL and "math" in exec_cards.INPUT_KINDS and "math" in explainer.KIND_RULES
 
-def test_slip_then_pass_is_again():
+def test_typo_then_pass_is_good():
     r = drill_core.Review(m.MathKind(), card(), dry_run=True)
     r.answer("sinn(x)"); r.answer("2")
-    assert r.pending == drill_core.AGAIN
+    assert r.pending == drill_core.GOOD
 
 def test_misread_then_pass_is_again():
     r = drill_core.Review(m.MathKind(), card(solution="1/(2x)", tests='{"check": "identity"}'), dry_run=True)

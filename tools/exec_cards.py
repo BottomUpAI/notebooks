@@ -36,8 +36,8 @@ The same keys on both kinds:
 These are commands at a card's first prompt. While you retype an answer ("Now type it", or
 from memory after "??") they are checked as answers; there, ":skip" moves on.
   q        quit: the card in front of you stays due.
-Right first try -> Good, right after a miss -> Again (Hard when every miss was a typing
-slip). `return <expression>` is read as the expression. A check that couldn't finish leaves
+Right first try -> Good, right after a miss -> Again. An answer that can't run as typed (it
+doesn't parse, or a name isn't defined) isn't counted: fix it and go on. `return <expression>` is read as the expression. A check that couldn't finish leaves
 the card due. The API key for "??" comes from the environment or the private folder's .env.
 
 Run in a terminal:   uv run tools/exec_cards.py [--kinds code,lean] [--new N | --new lean=2,code=5]
@@ -571,8 +571,10 @@ class CodeKind(Kind):
         try:
             mine = evaluate(answer, namespace(card))  # fresh inputs each try
         except Exception as e:
-            return Outcome("failed", f"{type(e).__name__}: {e}", detail=Miss(steps=self._steps(card, answer)),
-                           log=type(e).__name__)
+            name = type(e).__name__
+            if name in card_times.SLIPS:
+                return Outcome("typo", f"{name}: {e}", log=name)
+            return Outcome("failed", f"{name}: {e}", detail=Miss(steps=self._steps(card, answer)), log=name)
         if same(mine, card.target, card.compare):
             return Outcome("passed", matched=matched(answer, card))
         return Outcome("failed", diagnose(mine, card.target),
@@ -677,6 +679,9 @@ def _type_it_out(kind: Kind, review: Review, read) -> str:
         if v.state == "partial":
             print(indented(kind.partial_line(v)))
             continue
+        if v.state == "typo":
+            print(indented(kind.typo_line(v)))
+            continue
         if v.state != "failed":      # passed, or a check that couldn't finish
             return "done"
         print(not_yet(v.message))
@@ -749,6 +754,9 @@ def input_round(kind: Kind, cards: list, dry_run: bool, tally: dict, *, read=Non
                 break
             if v.state == "partial":
                 print(indented(kind.partial_line(v)))
+                continue
+            if v.state == "typo":
+                print(indented(kind.typo_line(v)))
                 continue
             if v.passed:
                 kind.show_notes(shown, "  Right.")

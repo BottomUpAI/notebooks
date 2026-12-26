@@ -168,11 +168,22 @@ def test_out_of_order_calls_are_harmless(empty_session, sent, capsys):
     assert "No card" in out and "Nothing to lower" in out and sent == []
 
 
-def test_error_in_submission_is_a_miss(session, sent):
-    session.submit("def total(xs) return 1")
+@pytest.mark.parametrize("typed", ["def total(xs) return 1", "def total(xs):", "def total(xs):\n    return sum(x)", "def totl(xs):\n    return sum(xs)"])
+def test_a_typo_is_named_and_not_counted(session, sent, capsys, typed):
+    assert session.submit(typed) is False
+    assert "Typo, not counted" in capsys.readouterr().out and session.misses == 0
     session.submit(RIGHT)
     session.finish()
-    assert sent == [(42, 1)]      # a SyntaxError is a miss like any other: Again (Dec 18)
+    assert sent == [(42, 3)]
+
+
+@pytest.mark.parametrize("typed", ["def total(xs):\n    return sum(xs) + 1", "def total(xs):\n    return xs[len(xs)]",
+                                   "def total(xs):\n    if not xs:\n        s = 0\n    return s"])
+def test_an_answer_that_runs_wrong_is_a_miss(session, sent, typed):
+    session.submit(typed)
+    session.submit(RIGHT)
+    session.finish()
+    assert sent == [(42, 1)]
 
 
 def test_pass_shows_the_reference(session, capsys):
@@ -393,7 +404,7 @@ def test_a_command_under_code_left_by_a_miss_runs_the_command(session, sent, mon
 def test_code_that_merely_calls_a_function_is_still_checked(session, monkeypatch, capsys):
     monkeypatch.setattr(cell_cards, "SESSION", session)
     cell_cards.submit_cell("solve()")
-    assert session.misses == 1
+    assert session.review.last == "solve()" and "Typo, not counted" in capsys.readouterr().out     # checked, and solve isn't defined
 
 
 def test_reference_takes_the_variant_parameter_names():
@@ -674,7 +685,7 @@ def test_a_code_card_variant_shown_in_a_cell_is_the_one_checked(code, sent, caps
     assert "ys" in capsys.readouterr().out
     cell_cards.submit_cell("max(ys)")
     out = capsys.readouterr().out
-    assert sent == [(7, 1)] and "Card's version: ys.max()" in out and "The total." in out
+    assert sent == [(7, 3)] and "Card's version: ys.max()" in out and "The total." in out
 
 
 def test_giving_up_a_code_card_holds_it_until_it_is_typed(code, sent, capsys):

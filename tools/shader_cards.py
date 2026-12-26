@@ -16,8 +16,9 @@ The cards use the cell cards' note type (exec-cell-v1), with their own tag and d
                with its own reference (a variant draws a different picture).
 
 Drilled in cells (tools/drill.ipynb), the `shader` kind. The rules of a review are in
-tools/drill_core.py. A shader that doesn't compile is a miss of the typing-slip sort, as
-code that doesn't parse is on the Python cards.
+tools/drill_core.py. A shader that doesn't parse, or uses a name that isn't defined, is a
+typo and isn't counted, as on the Python cards. One the compiler refuses for any other reason (the
+wrong type or number of arguments, assigning to a `let`) is a miss, logged as "CompileError".
 """
 
 from __future__ import annotations
@@ -37,7 +38,7 @@ WGSL_TAG = "exec::wgsl"
 SHADER_DECK = "Boot Camp::Graphics"
 COLOR_STEP = 1.5 / 255            # two colors this close are the same color (shaders/checks02.py)
 EDGE_SHARE = 1000                 # and one pixel in this many may differ: a hard edge lands a little differently
-SLIP = "SyntaxError"              # what a shader that doesn't compile is logged as (card_times.SLIPS)
+SLIP = "SyntaxError"              # what a typo in a shader is logged as (card_times.SLIPS)
 
 
 @dataclass
@@ -80,12 +81,47 @@ def _gpu_problem() -> str:
     return ""
 
 
+TYPO = ("expected ", "no definition in scope for identifier", "unknown type")   # how wgpu's parser words a typo
+
+
+def is_typo(error: Exception) -> bool:
+    """Whether a shader was refused for how it was typed: it doesn't parse, or a name isn't defined.
+    A wrong type or number of arguments is something else, though the parser reports some of those."""
+    m = re.search(r"^\s*Shader '[^']*' parsing error: (.*)$", str(error), re.M)
+    return bool(m) and m.group(1).startswith(TYPO)
+
+
+def _invalid(error: Exception) -> str:
+    """What a shader that parses but isn't valid did wrong: wgpu's last reason, with the line of code it
+    points at. "" when the error isn't of that sort."""
+    text = str(error)
+    if not re.search(r"^\s*Shader validation error: ", text, re.M):
+        return ""
+    reasons = re.findall(r"^\s*= (.+)$", text, re.M)
+    if not reasons:
+        return ""
+    why = reasons[-1].strip()
+    if "does not match the declared return type" in why:
+        why = "What the function returns is not the type it declares"
+    elif why == "Abstract types may only appear in constant expressions":
+        why += " (often an integer and a float in one operation: convert with f32(...))"
+    source = ""
+    for line in text.splitlines():
+        numbered = re.match(r"\s*\d+ │ ?(.*)$", line)
+        if numbered:
+            source = numbered.group(1).lstrip("│╭ ").strip()
+        elif "^" in line and "╰" not in line:
+            return f"{why}, at `{source}`"
+    return why
+
+
 def compile_error(error: Exception, given_lines: int = 0) -> str:
     """What a wgpu validation error says is wrong, and the line and column of his shader it names.
     `given_lines` is how many lines the card put before his, which are taken off the line number."""
     lines = [line.strip() for line in str(error).splitlines() if line.strip()]
     said = [line for line in lines if "error" in line.lower() and "validation error" not in line.lower()]
     what = re.sub(r"^Shader '[^']*' (parsing )?error: ", "", (said or lines or ["unknown error"])[0])
+    what = _invalid(error) or what
     where = re.search(r"wgsl:(\d+):(\d+)", str(error))
     if not where:
         return what
@@ -151,7 +187,8 @@ def check(card, answer: str) -> Verdict:
             return Verdict("undecided", f"the GPU didn't render it: {e}")
         except Exception as e:
             given = len(card.setup.strip().splitlines())
-            return Verdict("failed", f"The shader did not run. {compile_error(e, given)}", log=SLIP)
+            said = f"The shader did not run. {compile_error(e, given)}"
+            return Verdict("typo", said, log=SLIP) if is_typo(e) else Verdict("failed", said, log="CompileError")
         if not same_picture(mine, target):
             when = f", at time {time:g}" if time else ""
             return Verdict("failed", f"{differing(mine, target):,} of {height * width:,} pixels differ from the card's picture "

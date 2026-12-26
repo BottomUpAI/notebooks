@@ -16,7 +16,10 @@ reads answers, hands them to the review and prints what comes back. To add a kin
 subclass Kind, add its key to REGISTRY, and give it a rule in explainer.KIND_RULES.
 
 Every kind is checked: a machine says pass or fail, and he may try again. First pass
-is Good, a pass after any miss is Again (slips too, since Dec 18), giving up is Again and a passing answer is owed.
+is Good, a pass after any miss is Again, giving up is Again and a passing answer is owed.
+An answer that can't run yet because of how it was typed (it doesn't parse, or it uses a name that
+isn't defined) is a "typo": the message is shown, he fixes it, and it is neither a miss nor a grade
+(his call, Dec 25, 2026; from Dec 18 it was Again). Typos are logged apart from misses.
 A kind may also say "partial": the answer runs as far as it goes and isn't finished (a
 Lean proof with goals left). That is neither a miss nor a grade; he goes on from it.
 """
@@ -70,10 +73,10 @@ class BrokenCard(Exception):
 
 @dataclass
 class Verdict:
-    state: str               # "passed" | "failed" | "undecided" | "partial"
+    state: str               # "passed" | "failed" | "undecided" | "partial" | "typo"
     message: str = ""        # failure text, why it is undecided, or what a partial answer leaves to do
     detail: object = None    # the kind's own account of a miss (code cards: the steps that ran)
-    log: str | None = None   # what a miss is logged as; None means the message
+    log: str | None = None   # what a miss or a typo is logged as; None means the message
     matched: str | None = None   # on a pass, which accepted answer it was, where the kind can tell
                                  # (code cards: "answer", "alt-N" or "other"); None for every other kind
 
@@ -176,6 +179,10 @@ class Kind:
         """What he sees for an answer that runs so far and isn't finished."""
         return v.message
 
+    def typo_line(self, v: Verdict) -> str:
+        """What he sees for an answer that can't run as typed."""
+        return f"Typo, not counted: {v.message}"
+
     def on_miss(self, card, v: Verdict) -> None:
         pass
 
@@ -208,7 +215,6 @@ class Review:
         self.dry_run = dry_run
         self.tally = tally if tally is not None else {GOOD: 0, HARD: 0, AGAIN: 0}
         self.misses = 0
-        self.real_miss = False    # any miss that wasn't a typing slip
         self.pending: int | None = None
         self.owed = False
         self.sent = False
@@ -234,6 +240,10 @@ class Review:
         v = self.kind.check(self.shown, text)
         if v.state == "partial":          # unfinished, not wrong: no miss, no grade, nothing settled
             return v
+        if v.state == "typo":             # can't run as typed: told, logged, not counted (his call, Dec 25)
+            if self.pending is None:
+                card_times.typo(self.card.card_id, v.message if v.log is None else v.log, text)
+            return v
         if v.state == "undecided":
             if self.pending is not None:
                 self.owed = False     # the check can't finish, so he isn't held on this card for it
@@ -247,13 +257,11 @@ class Review:
         if v.state == "failed":
             self.misses += 1
             logged = v.message if v.log is None else v.log
-            self.real_miss = self.real_miss or card_times.label(logged) not in card_times.SLIPS
             card_times.miss(self.card.card_id, logged, text)
         elif self.misses == 0:
             self.pending = GOOD
         else:
-            # Right after any miss: Again, slips included (his call, Dec 18: "kein Mitleid für
-            # SyntaxError"). Slips are still logged and counted apart in card_load's report.
+            # Right after any miss: Again. A typo never gets here: it isn't a miss.
             self.pending = AGAIN
         return v
 

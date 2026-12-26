@@ -26,6 +26,8 @@ class Checked(dc.Kind):
             return Verdict("passed")
         if answer == "hang":
             return Verdict("undecided", "it took too long")
+        if answer == "typo":
+            return Verdict("typo", "NameError: name 'D' is not defined", log="NameError")
         if answer == "off":
             return Verdict("failed", "got 3, wanted 4")
         return Verdict("failed", "raised NameError: nope")
@@ -50,10 +52,10 @@ def test_first_pass_is_good(sent):
     assert r.answer("right").state == "passed" and r.pending == GOOD
 
 
-def test_pass_after_a_slip_is_again(sent):
+def test_pass_after_a_miss_is_again_and_logged(sent):
     r = Review(Checked(), Card())
     assert r.answer("wrong").state == "failed"
-    assert r.answer("right").passed and r.pending == AGAIN and r.misses == 1     # the fake kind's miss is a NameError: a slip, Again since Dec 18
+    assert r.answer("right").passed and r.pending == AGAIN and r.misses == 1
     r.send()
     assert rows()[0]["misses"] == ["NameError"]
 
@@ -229,14 +231,35 @@ def test_right_after_a_real_miss_is_again(sent):
     assert r.answer("right").passed and r.pending == AGAIN and r.owed is False
 
 
-def test_right_after_only_typing_slips_is_again(sent):
+def test_typos_cost_nothing_and_are_logged_apart(sent):     # his call, Dec 25
     r = Review(Checked(), Card())
-    r.answer("typo")                     # the fake kind fails these with a NameError
-    r.answer("tyop")
-    assert r.answer("right").passed and r.pending == AGAIN
+    assert r.answer("typo").state == "typo" and r.pending is None and r.last == "typo"
+    r.answer("typo")
+    assert r.answer("right").passed and r.pending == GOOD and r.misses == 0
+    r.send()
+    row = rows()[0]
+    assert sent == [(7, GOOD)] and row["misses"] == [] and row["outcome"] == "passed"
+    assert row["typos"] == ["NameError", "NameError"] and row["typo_attempts"] == ["typo", "typo"]
 
 
-def test_one_real_miss_among_slips_is_again(sent):
+def test_a_typo_leaves_a_passing_version_owed_and_is_not_logged_after_the_grade(sent):
+    r = Review(Checked(), Card())
+    r.give_up()
+    r.answer("typo")
+    assert r.owed and r.pending == AGAIN
+    r.send()
+    assert "typos" not in rows()[0]
+
+
+def test_a_skipped_cards_typos_are_named_without_the_code(sent):
+    r = Review(Checked(), Card())
+    r.answer("typo")
+    r.skip()
+    row = json.loads(card_times.SKIPS.read_text().splitlines()[-1])
+    assert row["typos"] == ["NameError"] and "typo_attempts" not in row
+
+
+def test_one_real_miss_among_typos_is_again(sent):
     r = Review(Checked(), Card())
     r.answer("typo")
     r.answer("off")

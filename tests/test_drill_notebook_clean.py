@@ -25,9 +25,9 @@ def test_only_the_drill_notebook_is_filtered():
 
 
 def test_the_grading_note_matches_the_engine():
-    """A pass after any miss is Again, typing slips included (drill_core.Review.answer, Dec 18)."""
+    """A pass after any miss is Again, and a typo isn't a miss (drill_core.Review.answer, Dec 25)."""
     blob = subprocess.run(["git", "show", "HEAD:tools/drill.ipynb"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
     for text in (blob, DRILL.read_text()):
         note = "".join(json.loads(text)["cells"][0]["source"])
-        assert "Pass after a miss: **Again**" in note and "Hard" not in note.split("Pass after a miss")[1].split("\n")[0]
+        assert "Pass after a miss: **Again**" in note and "isn't counted" in note and "Hard" not in note.split("Pass after a miss")[1].split("\n")[0]
         assert "Pass after a miss: **Hard**" not in note
