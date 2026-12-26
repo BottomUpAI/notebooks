@@ -209,7 +209,13 @@ def run_case(ns: dict, case: str, timeout: float | None = None) -> str | None:
                         got = _eval(t.left, ns)                     # `is True`, `is None`, `is int`: say what came back
                         want = _eval(t.comparators[0], ns)
                         if got is not want:
-                            return f"{head}\n  got {short(got)}, expected {short(want)}"
+                            if want is None or isinstance(want, (bool, type)):
+                                return f"{head}\n  got {short(got)}, expected {short(want)}"
+                            try:
+                                equal = bool(got == want)
+                            except Exception:
+                                equal = False
+                            return f"{head}\n  not the same object" + (", though equal: a copy?" if equal else f" (got {short(got)})")
                     elif not _eval(t, ns):
                         return f"{head}\n  assertion failed"
                 else:

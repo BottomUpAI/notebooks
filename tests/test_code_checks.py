@@ -28,6 +28,8 @@ def test_a_failed_is_shows_what_came_back():
     assert cc.check("", "def f():\n    return 0", "assert f() is True") == "assert f() is True\n  got 0, expected True"
     assert cc.check("", "def f():\n    return 3.0", "assert type(f()) is int") == "assert type(f()) is int\n  got <class 'float'>, expected <class 'int'>"
     assert cc.check("", "def f():\n    return None", "assert f() is None") is None
+    copy = cc.check("xs = [1, 2]", "def f(xs):\n    return list(xs)", "assert f(xs) is xs")
+    assert copy == "assert f(xs) is xs\n  not the same object, though equal: a copy?"
 
 
 def test_error_in_code_is_a_miss_not_a_crash():
