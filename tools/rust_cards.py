@@ -21,7 +21,7 @@ is a real miss. No card asks what a program prints or which error rustc gives.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 
 import card_fields
 import exec_cards
@@ -89,9 +89,7 @@ class RustKind(card_fields.SolutionKind):
         return "" if rust_run.rustc() else "rustc isn't installed or can't be found"
 
     def present(self, card, rng):
-        v = rng.choice([None, *card.variants])
-        shown = card if v is None else replace(card, front=v["front"], setup=v.get("setup", ""),
-                                               solution=v["solution"], tests=v["tests"])
+        shown = card_fields.with_variant(card, rng.choice([None, *card.variants]))
         try:
             rust_checks.parse(shown.tests)
         except ValueError as e:

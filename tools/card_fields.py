@@ -6,6 +6,7 @@ The cell, math, rust and shader kinds each had a copy of these; they read here n
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 
 import exec_cards
 import scale
@@ -55,6 +56,13 @@ def variants_of(card_id: int, raw: str, needs: tuple, warn: bool) -> list:
     if warn and len(good) != (len(vs) if isinstance(vs, list) else 1):
         print(f"Card {card_id}: skipping variants without {', '.join(needs[:-1])} and {needs[-1]}.")
     return good
+
+
+def with_variant(card, v: dict | None):
+    """The card as one of its variants (a rust or shader card's question, setup, solution and tests; the
+    id and notes stay the stored card's), or the card itself for None."""
+    return card if v is None else replace(card, front=v["front"], setup=v.get("setup", ""),
+                                          solution=v["solution"], tests=v["tests"])
 
 
 class SolutionKind(Kind):

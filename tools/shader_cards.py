@@ -26,7 +26,7 @@ from __future__ import annotations
 import json
 import re
 import sys
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 
 import card_fields
 import exec_cards
@@ -235,9 +235,7 @@ class ShaderKind(card_fields.SolutionKind):
     def present(self, card, rng):
         """The card or one of its variants. The reference is rendered now, so a card that can't
         be checked is dropped before he writes anything."""
-        v = rng.choice([None, *card.variants])
-        shown = card if v is None else replace(card, front=v["front"], setup=v.get("setup", ""),
-                                               solution=v["solution"], tests=v["tests"])
+        shown = card_fields.with_variant(card, rng.choice([None, *card.variants]))
         reference_pictures(shown)
         return shown
 
