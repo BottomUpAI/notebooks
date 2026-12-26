@@ -1,7 +1,7 @@
 """A work-in-progress limit per kind of card (his call, Dec 18, 2026).
 
 A kind gets new cards only while it has fewer than its limit of unsettled cards: cards shown at
-least once, not suspended, whose interval is still under card_load.SETTLED_DAYS (7 days), the
+least once, not suspended, whose interval is still under SETTLED_DAYS (7 days, defined below), the
 same line card_load.py draws between young and settled. A day's new count for a kind is
 min(the number asked for it - those already first shown today, limit - unsettled), never
 below 0. The number asked for is the day's total, so starting the drill again brings no fresh
@@ -14,6 +14,7 @@ boot-camp standup all read the limits here. Change a kind's limit in LIMITS, by 
 
 from __future__ import annotations
 
+SETTLED_DAYS = 7           # a card is settled once its interval is this many days or more (his point, Nov 19); every count of settled and unsettled cards reads it
 LIMIT = 15                 # every kind, unless LIMITS says otherwise
 LIMITS: dict[str, int] = {}   # per kind, by its day-file name, e.g. {"DSA": 20}
 
@@ -41,7 +42,7 @@ def base(kind: str) -> str:
 def query(kind: str) -> str:
     """The Anki search for a kind's unsettled cards."""
     import card_load
-    return f"{base(kind)} -is:new -is:suspended prop:ivl<{card_load.SETTLED_DAYS}"
+    return f"{base(kind)} -is:new -is:suspended prop:ivl<{SETTLED_DAYS}"
 
 
 def _anki(anki):

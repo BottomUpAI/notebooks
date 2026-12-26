@@ -45,8 +45,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import paths  # noqa: E402
+from wip import SETTLED_DAYS  # noqa: E402  (a card at this interval or more is settled)
 
-SETTLED_DAYS = 7         # card_load.SETTLED_DAYS
 SETTLE_SHARE = 0.8       # of a notebook's cards, settled before the next notebook unlocks
 STALE_DAYS = 21          # a finished notebook's cards not started this long after: redo it first
 NEW_PER_DAY_TARGET = 10  # new cards a day, all kinds together, while the backlog is over WAITING_LIMIT

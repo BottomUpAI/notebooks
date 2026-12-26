@@ -23,8 +23,8 @@ from datetime import date
 from pathlib import Path
 
 import paths
+from wip import SETTLED_DAYS
 
-SETTLED_DAYS = 7
 OTHER = "other"
 NOTEBOOK_KEY = re.compile(r"^([a-z0-9-]+/\d\d-[a-z0-9-]+)")
 NNG_WORLD = re.compile(r"· (.+?) World, level")
