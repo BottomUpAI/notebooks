@@ -37,7 +37,8 @@ def test_lead_names_the_next_notebook_and_whether_it_is_done():
             "arrays/10-triple-reversal": nc.Row("arrays/10-triple-reversal", 17, 17)}
     line = nc.lead(rows, {"arrays/09-prefix-suffix": (0, 10)}, 8, name)
     assert "next from Arrays 9 (13 waiting)" in line
-    assert "30 DSA cards wait in all, about 4 days at 8 new a day" in line
+    assert "30 DSA cards are not yet shown, some held until their notebooks are finished." in line
+    assert "about" not in line and "a day" not in line   # no days figure: the hold's count is not known here
     assert "Do Arrays 9 before its cards come up (0 of 10 exercises)" in line
     assert "Then Arrays 10 (17)" in line
     assert "is done" in nc.lead(rows, {"arrays/09-prefix-suffix": (10, 10)}, 8, name)

@@ -4,7 +4,7 @@ His point (Dec 15, 2026): he couldn't tell which cards were attached to which no
 couldn't judge whether he was doing too many notebooks (cards piling up) or too few (nothing new
 coming in). The table answers that per notebook: how far the notebook is, how many of its cards
 are not yet shown, still being learned, settled, and due today. Above it, one line on DSA:
-which notebook's cards the drill brings in next and how many days they last at today's rate.
+which notebook's cards the drill brings in next and how many DSA cards are not yet shown.
 
 A card's notebook comes from its Source field: `dsa/arrays/09-prefix-suffix`, `shaders/01-...`,
 `cnns/01-modules-to-mlp, *...*`, or a Natural Number Game world, which maps to its `lean/` notebook.
@@ -124,13 +124,12 @@ def dsa_new_today(start: str) -> int:
 
 
 def lead(rows: dict[str, Row], progress: dict[str, tuple[int, int]], a_day: int, name) -> str:
-    """One line on DSA: whose cards come in next, how long they last, and whether that notebook is done."""
+    """One line on DSA: whose cards come in next, how many are not yet shown, and whether that notebook is done."""
     waiting = [k for k in sorted(rows) if k.startswith("arrays/") and rows[k].new]
     if not waiting:
         return "No DSA cards are waiting: the drill has nothing new to bring in, so it's time for the next notebook."
     first = waiting[0]
     total = sum(rows[k].new for k in waiting)
-    days = f", about {-(-total // a_day)} days at {a_day} new a day" if a_day else ""
     done, of = progress.get(first, (0, 0))
     if of and done < of:
         now = f"Do {name(first)} before its cards come up ({done} of {of} exercises)."
@@ -138,7 +137,7 @@ def lead(rows: dict[str, Row], progress: dict[str, tuple[int, int]], a_day: int,
         now = f"{name(first)} is done, so its cards are ready."
     after = f" Then {name(waiting[1])} ({rows[waiting[1]].new})." if len(waiting) > 1 else ""
     return (f"New DSA cards come next from {name(first)} ({rows[first].new} waiting). "
-            f"{total} DSA cards wait in all{days}. {now}{after}")
+            f"{total} DSA cards are not yet shown, some held until their notebooks are finished. {now}{after}")
 
 
 def with_schedule_rows(rows: dict[str, Row], names: list[str]) -> dict[str, Row]:

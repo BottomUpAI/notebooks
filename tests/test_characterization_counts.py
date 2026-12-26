@@ -839,8 +839,8 @@ def test_today_cards_by_notebook_with_anki_counts(world):
     text = today.by_notebook(w.root, TODAY, day_cards.as_call({"dsa": 4}), rows, None)
     assert text == "\n".join([
         *TABLE_HEAD,
-        "New DSA cards come next from Arrays 1: walking an array (3 waiting). 9 DSA cards wait in all, about 3 days at 4 "
-        "new a day. Arrays 1: walking an array is done, so its cards are ready. Then Arrays 2: pairs (1).",
+        "New DSA cards come next from Arrays 1: walking an array (3 waiting). 9 DSA cards are not yet shown, some held until "
+        "their notebooks are finished. Arrays 1: walking an array is done, so its cards are ready. Then Arrays 2: pairs (1).",
         "",
         "| Notebook | Exercises | Cards | Not yet shown | Learning | Settled | Due today | Status |",
         "|---|---|---|---|---|---|---|---|",
@@ -864,7 +864,7 @@ def test_today_cards_by_notebook_with_anki_counts(world):
         "- CNNs 2 unlocks when CNNs 1 settles (1 of 5 settled).",
         "- Graphs: every notebook finished; 0 of 1 cards settled.",
         ""])
-    # The lead's "9 DSA cards wait" (Source arrays/*, held ones too) is a fifth count: unseen says DSA 10,
+    # The lead's "9 DSA cards are not yet shown" (Source arrays/*, held ones too) is a fifth count: unseen says DSA 10,
     # card_load's waiting column 10, and the drill can bring in 4.
 
 
@@ -876,8 +876,8 @@ def test_today_cards_by_notebook_when_the_schedule_cannot_read_anki(world):
     rows, _ = tracker.collect(w.root, None, None, None)
     text = today.by_notebook(w.root, TODAY, "", rows, None)
     lines = text.splitlines()
-    assert lines[2] == ("New DSA cards come next from Arrays 1: walking an array (3 waiting). 9 DSA cards wait in all. "
-                        "Arrays 1: walking an array is done, so its cards are ready. Then Arrays 2: pairs (1).")
+    assert lines[2] == ("New DSA cards come next from Arrays 1: walking an array (3 waiting). 9 DSA cards are not yet shown, some held until "
+                        "their notebooks are finished. Arrays 1: walking an array is done, so its cards are ready. Then Arrays 2: pairs (1).")
     # The statuses used to come from the schedule run on the Source counts ("settled (1 of 1)", "next in"),
     # which flipped CNNs 2 from locked; now none is shown.
     assert [l for l in lines if l.startswith("| CNNs")] == [
