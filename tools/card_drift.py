@@ -27,6 +27,7 @@ import json
 import sys
 from pathlib import Path
 
+import card_tags
 import paths
 
 DECKS = '"deck:Boot Camp*"'     # quoted whole: the deck name holds a space
@@ -48,7 +49,7 @@ def known_unlinked(doc: Path = paths.REPO / "docs" / "tensors.md") -> set[int]:
 
 def unlinked_tags(note: dict) -> list[str]:
     """The note's `nb::` tags: none on a card still waiting for a notebook."""
-    return [t for t in note.get("tags", []) if t.startswith("nb::")]
+    return [t for t in note.get("tags", []) if t.startswith(card_tags.NB)]
 
 
 def card_files(root: Path = paths.REPO) -> list[Path]:

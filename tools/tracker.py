@@ -35,6 +35,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import card_tags  # noqa: E402
 import paths  # noqa: E402
 
 ROOT = paths.REPO
@@ -52,7 +53,6 @@ SUBJECTS = {
     "Ideonomy": ("ideonomy-and-diversity",),
 }
 
-NB_PREFIX = "nb::"
 LEAN_PREFIX = "src::nng::"
 CHECK = re.compile(r"check\.ex(\d+)\(|^%%(?:prove|rust)[ \t]+(\d+)[ \t]*$", re.M)   # a Lean cell is `%%prove N` and the proof; a Rust cell `%%rust N`
 CODE = re.compile(r"""("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|#.*""")   # a one-line string, or a comment
@@ -148,7 +148,7 @@ def check_rows(family: str, folder: Path, owes_cards: bool, in_anki: Counter | N
             if owes_cards and row.done == row.total:
                 nn = path.name[:2]
                 key = (Path(folder.name) / path.parent.relative_to(folder) / nn).as_posix()
-                files, tag = sorted(path.parent.glob(f"cards{nn}*.json")), NB_PREFIX + key
+                files, tag = sorted(path.parent.glob(f"cards{nn}*.json")), card_tags.NB + key
                 if key in (elsewhere or {}):
                     files, tag = [elsewhere[key][0]], elsewhere[key][1]
                 drafted = sum(len(_cards(p)) for p in files)
@@ -280,7 +280,7 @@ def cards_due() -> dict[str, int] | None:
 def main() -> int:
     import dsa_coverage
     dsa_anki = anki_tags(dsa_coverage.PREFIX, f"note:exec-cell-v1 tag:{dsa_coverage.PREFIX}*")
-    nb_anki = anki_tags("", f"tag:{NB_PREFIX}* OR " + " OR ".join(f"tag:{tag}" for _, tag in elsewhere(ROOT).values()))
+    nb_anki = anki_tags("", f"tag:{card_tags.NB}* OR " + " OR ".join(f"tag:{tag}" for _, tag in elsewhere(ROOT).values()))
     lean_anki = anki_tags(LEAN_PREFIX, f"note:exec-lean-v1 tag:{LEAN_PREFIX}*")
     rows, problems = collect(ROOT, dsa_anki, nb_anki, lean_anki)
     try:   # which notebooks their series hasn't unlocked (tools/schedule.py)

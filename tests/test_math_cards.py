@@ -71,9 +71,9 @@ def test_the_matrix_card_that_hung_now_answers():
 
 
 def test_family_is_read_from_the_variants_field():
-    import math_cards
-    assert math_cards._family('{"family": "sec_values"}') == "sec_values"
-    assert math_cards._family("") == "" and math_cards._family("[1]") == "" and math_cards._family("{x") == ""
+    import card_fields
+    assert card_fields.family_of('{"family": "sec_values"}') == "sec_values"
+    assert card_fields.family_of("") == "" and card_fields.family_of("[1]") == "" and card_fields.family_of("{x") == ""
 
 def test_family_card_presents_a_generated_instance(monkeypatch):
     import sys, types
@@ -98,7 +98,8 @@ def test_family_review_reaches_the_family_log(monkeypatch):
         "axes": {"function": "sec", "quadrant": "I"}})
     monkeypatch.setitem(sys.modules, "math_families", fake)
     s = cell_cards.Session([(m.MathKind(), card(family="unit-circle-value"))], dry_run=False)
-    monkeypatch.setattr(m.exec_cards, "anki", lambda action, **p: [True] if action == "answerCards" else [])
+    import exec_cards
+    monkeypatch.setattr(exec_cards, "anki", lambda action, **p: [True] if action == "answerCards" else [])
     s.next_card()
     s.submit("3")
     s.submit("2")

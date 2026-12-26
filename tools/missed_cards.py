@@ -22,15 +22,12 @@ import sys
 from collections import defaultdict
 
 import anki_connect
+import card_tags
 import exec_cards
 import paths
 
 
-def anki(action: str, **params):
-    reply = anki_connect.request(action, params, timeout=10)
-    if reply["error"]:
-        raise RuntimeError(f"{action}: {reply['error']}")
-    return reply["result"]
+anki = anki_connect.gateway(10)
 
 
 def tally(lines) -> dict[int, dict]:
@@ -60,10 +57,10 @@ def ranked(counts: dict[int, dict], min_again: int) -> list[tuple[int, dict]]:
 def home(tags: list[str]) -> str:
     """Where a card comes from: its notebook, else its DSA atom, else its source (older cards; their
     planned notebooks are in docs/tensors.md, "Coverage")."""
-    for prefix in ("nb::", "atom::", "src::"):
+    for prefix in (card_tags.NB, "atom::", "src::"):
         found = next((tag for tag in tags if tag.startswith(prefix)), None)
         if found:
-            return found if prefix != "nb::" else found[4:]
+            return found if prefix != card_tags.NB else found[len(card_tags.NB):]
     return "no source"
 
 

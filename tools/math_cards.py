@@ -16,20 +16,18 @@ unknown name is a typo, not counted; a misreading (`1/2x` for `1/(2x)`) is a rea
 
 from __future__ import annotations
 
-import json
 import threading
 from dataclasses import dataclass, field, replace
 
-import exec_cards
+import card_fields
+import solution_kind
 import math_check
-import scale
-from drill_core import BrokenCard, Kind, Verdict
+from drill_core import BrokenCard, Verdict
 
 MODEL = "exec-cell-v1"
 MATH_TAG = "exec::math"
 MATH_DECK = "Boot Camp::Math"
 SLIP = "SyntaxError"
-VARIANT_NEEDS = {"front", "solution", "tests"}
 BASE = f'"deck:{MATH_DECK}" note:{MODEL} tag:{MATH_TAG}'
 TIME_LIMIT = 5.0   # seconds a check may take; past it the answer is undecided, never a frozen drill
 
@@ -89,59 +87,18 @@ def check(card, answer: str) -> Verdict:
     return Verdict("typo", message, log=SLIP) if r.slip else Verdict("failed", message)
 
 
-def _variants(card_id: int, raw: str) -> list:
-    if not raw:
-        return []
-    try:
-        vs = json.loads(raw)
-    except ValueError:
-        print(f"Card {card_id}: its Variants field isn't valid JSON; drilling it without variants.")
-        return []
-    return [v for v in vs if isinstance(v, dict) and VARIANT_NEEDS <= v.keys()] if isinstance(vs, list) else []
-
-
-def _ratings(infos: list) -> dict:
-    notes = [c["note"] for c in infos if "note" in c]
-    if not notes:
-        return {}
-    try:
-        return {n["noteId"]: scale.from_tags(n.get("tags", [])) for n in exec_cards.anki("notesInfo", notes=notes) if n}
-    except Exception:
-        return {}
-
-
-def _family(raw: str) -> str:
-    """A Variants field holding {"family": name} names a generated family instead of rewordings."""
-    try:
-        spec = json.loads(raw) if raw else None
-    except ValueError:
-        return ""
-    return str(spec.get("family", "")) if isinstance(spec, dict) else ""
-
-
-class MathKind(Kind):
+class MathKind(solution_kind.SolutionKind):
     """Math cards, checked by tools/math_check.py."""
     key = log_name = rules = "math"
 
-    def due(self, new: int = 0) -> list:
-        ids = exec_cards.due_now(BASE)
-        if new:
-            ids += exec_cards.released(exec_cards.new_ids(BASE), self.key)[:new]
-        if not ids:
-            return []
-        infos = exec_cards.anki("cardsInfo", cards=ids)
-        ratings = _ratings(infos)
-        out = []
-        for c in infos:
-            f = {k: exec_cards.decode(v["value"]) for k, v in c["fields"].items()}
-            raw = f.get("Variants", "")
-            family = _family(raw)
-            out.append(MathCard(c["cardId"], f["Front"], f["Solution"], f["Tests"], f.get("Notes", ""),
-                                [] if family else _variants(c["cardId"], raw), family, ratings.get(c.get("note"))))
-        return out
+    base = BASE
 
-    def unseen(self) -> int:
-        return len(exec_cards.new_ids(BASE))
+    def build(self, info: dict, f: dict, ratings: dict) -> MathCard:
+        raw = f.get("Variants", "")
+        family = card_fields.family_of(raw)
+        return MathCard(info["cardId"], f["Front"], f["Solution"], f["Tests"], f.get("Notes", ""),
+                        [] if family else card_fields.variants_of(info["cardId"], raw, card_fields.SOLUTION_VARIANT_KEYS, warn_dropped=False),
+                        family, ratings.get(info.get("note")))
 
     def present(self, card, rng):
         if card.family:
@@ -165,17 +122,8 @@ class MathKind(Kind):
         """The terminal's question: a family's plain front, since LaTeX isn't typeset there."""
         print(f"{head} {card.plain or card.front}")
 
-    def is_multiline(self, card) -> bool:
-        return False
-
     def check(self, card, answer: str) -> Verdict:
         return check(card, answer)
 
-    def answer_text(self, card) -> str:
-        return card.solution
-
     def pass_line(self, v: Verdict) -> str:
         return v.message
-
-    def explain_parts(self, card) -> tuple[str, str, str, str]:
-        return card.front, card.solution, card.notes, ""

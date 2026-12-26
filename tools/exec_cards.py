@@ -83,11 +83,7 @@ LEADING_RETURN = re.compile(r"^\s*return\s+(?=\S)")   # `return x @ W.T + b` on 
 TIMEOUT = 30     # seconds: a hung Anki raises instead of needing Stop (a timed-out request is never resent)
 
 
-def anki(action: str, **params):
-    reply = anki_connect.request(action, params, timeout=TIMEOUT)
-    if reply["error"]:
-        raise RuntimeError(f"AnkiConnect {action}: {reply['error']}")
-    return reply["result"]
+anki = anki_connect.gateway(TIMEOUT, "AnkiConnect ")
 
 
 def due_now(query: str) -> list:
@@ -536,9 +532,6 @@ class CodeKind(Kind):
 
     def unseen(self) -> int:
         return len(new_ids(f"note:{MODEL} tag:{TAG}"))
-
-    def intro(self, n: int) -> str:
-        return f"{n} code card(s). {self.commands}."
 
     def show(self, head: str, card) -> None:
         """In the notebook the question is rendered (bold, italic, code, math); elsewhere, plain."""

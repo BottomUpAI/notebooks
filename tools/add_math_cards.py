@@ -18,12 +18,12 @@ import dataclasses
 import json
 import sys
 
-import card_hold
+import card_fields
+import card_tags
 import exec_cards
 import math_cards
 import math_check
 import math_families
-import scale
 from code_checks import encode
 
 
@@ -70,7 +70,7 @@ def problems(drafts: list) -> list[str]:
         if why := reference_problem(d):
             out.append(f"{name}: {why}")
         for n, v in enumerate(d.get("variants") or [], 1):
-            if not (isinstance(v, dict) and math_cards.VARIANT_NEEDS <= v.keys()):
+            if not (isinstance(v, dict) and set(card_fields.SOLUTION_VARIANT_KEYS) <= v.keys()):
                 out.append(f"{name}: variant {n} needs front, solution and tests")
             elif why := reference_problem(v):
                 out.append(f"{name}: variant {n}, {why}")
@@ -89,11 +89,6 @@ def _fields(d: dict) -> dict:
         "Notes": encode(d.get("notes") or ""), "Source": encode(d.get("source") or ""),
         "Variants": encode(variants) if variants else "",
     }
-
-
-def _tags(d: dict) -> list:
-    rating = [scale.tag(d["rating"])] if d.get("rating") is not None else []
-    return sorted({math_cards.MATH_TAG, card_hold.PREFIX + d["nb"], *d.get("tags", []), *rating})
 
 
 def main(argv: list[str]) -> int:
@@ -122,7 +117,7 @@ def main(argv: list[str]) -> int:
         added = 0
         if new:
             exec_cards.anki("createDeck", deck=a.deck)
-            notes = [{"deckName": a.deck, "modelName": math_cards.MODEL, "fields": _fields(d), "tags": _tags(d)} for d in new]
+            notes = [{"deckName": a.deck, "modelName": math_cards.MODEL, "fields": _fields(d), "tags": card_tags.solution_tags(math_cards.MATH_TAG, d)} for d in new]
             added = sum(1 for i in exec_cards.add_notes(notes) if i)
     except OSError:
         print("Anki isn't reachable — is it open with AnkiConnect? Nothing added.")

@@ -523,15 +523,15 @@ def _push_ex_tag(note: dict, ex: str, dry_run: bool) -> int:
     """Give the note the `ex::<name>` tag its card's `ex` field names (tools/card_links.py reads
     it to link the card to its exercise), dropping any other. 1 if the note changed, else 0."""
     import exec_cards
-    from card_links import EX_TAG
-    have = {t for t in note.get("tags", []) if t.startswith(EX_TAG)}
-    want = {EX_TAG + ex} if ex else set()
+    import card_tags
+    have = {t for t in note.get("tags", []) if t.startswith(card_tags.EX)}
+    want = {card_tags.EX + ex} if ex else set()
     if not ex or have == want:          # a card without `ex` leaves the note's tags alone
         return 0
     if not dry_run:
         if have - want:
             exec_cards.anki("removeTags", notes=[note["noteId"]], tags=" ".join(sorted(have - want)))
-        exec_cards.anki("addTags", notes=[note["noteId"]], tags=EX_TAG + ex)
+        exec_cards.anki("addTags", notes=[note["noteId"]], tags=card_tags.EX + ex)
     return 1
 
 

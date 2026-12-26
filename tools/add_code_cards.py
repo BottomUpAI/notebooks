@@ -23,7 +23,7 @@ import json
 import sys
 from collections import Counter
 
-import card_hold
+import card_tags
 import card_markup
 import exec_cards
 from code_checks import encode
@@ -149,7 +149,7 @@ def main(argv: list[str]) -> int:
         if new:
             exec_cards.anki("createDeck", deck=a.deck)  # does nothing if it already exists
             notes = [{"deckName": a.deck, "modelName": MODEL, "fields": _fields(d, has_field),
-                      "tags": sorted({TAG, card_hold.PREFIX + d["nb"], *d.get("tags", [])})} for d in new]
+                      "tags": sorted({TAG, card_tags.NB + d["nb"], *d.get("tags", [])})} for d in new]
             added = sum(1 for i in exec_cards.add_notes(notes) if i)
     except OSError:
         print("Anki isn't reachable — is it open with AnkiConnect? Nothing added.")

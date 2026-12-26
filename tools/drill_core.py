@@ -13,7 +13,7 @@ Three layers (docs/superpowers/specs/2026-11-30-one-drill-engine-design.md):
 
 A front end (the input box in exec_cards.drill, the %%submit cell in cell_cards)
 reads answers, hands them to the review and prints what comes back. To add a kind:
-subclass Kind, add its key to REGISTRY, and give it a rule in explainer.KIND_RULES.
+subclass Kind, add a row to KIND_TABLE, and give it a rule in explainer.KIND_RULES.
 
 Every kind is checked: a machine says pass or fail, and he may try again. First pass
 is Good, a pass after any miss is Again, giving up is Again and a passing answer is owed.
@@ -40,17 +40,18 @@ HOST = socket.gethostname().split(".")[0]   # asked once, at import: the drill n
 GOOD, HARD, AGAIN = 3, 2, 1
 LABEL = {GOOD: "Good", HARD: "Hard", AGAIN: "Again"}
 
-KEYS = ("code", "lean", "dsa", "ml", "shader", "rust", "math")
 ALIAS = {"tensors": "code"}   # the name to type for the one-line cards; "code" is the engine's own key and still works
-REGISTRY = {  # key -> (module, a callable there that takes no arguments and returns the Kind)
-    "code": ("exec_cards", "CodeKind"),
-    "lean": ("lean_cards", "LeanKind"),
-    "dsa": ("cell_cards", "dsa_kind"),
-    "ml": ("cell_cards", "ml_kind"),
-    "shader": ("shader_cards", "ShaderKind"),
-    "rust": ("rust_cards", "RustKind"),
-    "math": ("math_cards", "MathKind"),
-}
+KIND_TABLE = (  # one row per kind: its key, the day file's name for it, and the module and no-argument callable that returns it
+    ("code", "Tensors", "exec_cards", "CodeKind"),
+    ("lean", "Lean", "lean_cards", "LeanKind"),
+    ("dsa", "DSA", "cell_cards", "dsa_kind"),
+    ("ml", "ML", "cell_cards", "ml_kind"),
+    ("shader", "Shaders", "shader_cards", "ShaderKind"),
+    ("rust", "Rust", "rust_cards", "RustKind"),
+    ("math", "Math", "math_cards", "MathKind"),
+)
+KEYS = tuple(row[0] for row in KIND_TABLE)
+REGISTRY = {key: (module, factory) for key, _, module, factory in KIND_TABLE}   # key -> (module, callable)
 
 
 def undecided_line(reason: str) -> str:
@@ -110,9 +111,6 @@ class Kind:
         return False
 
     def check(self, card, answer: str) -> Verdict:
-        raise NotImplementedError
-
-    def reference(self, card) -> str:
         raise NotImplementedError
 
     def pass_line(self, v: Verdict) -> str:
@@ -402,8 +400,8 @@ class Session:
         return f"Done: {t[GOOD]} good, {t[HARD]} hard, {t[AGAIN]} again."
 
 
-SHOWN_KEYS = ("tensors", "lean", "dsa", "ml", "shader", "rust", "math")   # the kinds as they are typed in start(new={...})
-SHOWN_AS = {"code": "Tensors", "lean": "Lean", "dsa": "DSA", "ml": "ML", "shader": "Shaders", "rust": "Rust", "math": "Math"}   # the day file's names for the kinds
+SHOWN_KEYS = tuple({code: typed for typed, code in ALIAS.items()}.get(key, key) for key in KEYS)   # the kinds as they are typed in start(new={...})
+SHOWN_AS = {key: name for key, name, _, _ in KIND_TABLE}   # the day file's names for the kinds
 
 
 def unseen_line(kinds) -> str:
