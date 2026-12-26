@@ -868,9 +868,9 @@ def test_today_cards_by_notebook_with_anki_counts(world):
     # card_load's waiting column 10, and the drill can bring in 4.
 
 
-def test_today_cards_by_notebook_when_the_schedule_falls_back_to_sources(world):
-    """Anki read for the table (notebook_cards) but not for the schedule: the schedule then runs on the
-    Source counts, and the statuses change with it."""
+def test_today_cards_by_notebook_when_the_schedule_cannot_read_anki(world):
+    """Anki read for the table (notebook_cards) but not for the schedule: no status is made up from the
+    cached Source counts; the Status column is blank and one line says why."""
     w = world
     w.mp.setattr(notebook_cards, "_fetch", REAL_NOTEBOOK_FETCH)
     rows, _ = tracker.collect(w.root, None, None, None)
@@ -878,13 +878,13 @@ def test_today_cards_by_notebook_when_the_schedule_falls_back_to_sources(world):
     lines = text.splitlines()
     assert lines[2] == ("New DSA cards come next from Arrays 1: walking an array (3 waiting). 9 DSA cards wait in all. "
                         "Arrays 1: walking an array is done, so its cards are ready. Then Arrays 2: pairs (1).")
-    # PINNED BUG: by Source cnns/01 is settled (1 of 1), so CNNs 2 is "next in" here and "locked" when Anki
-    # answers the schedule's own read (the test above): the same page flips with which read failed.
+    # The statuses used to come from the schedule run on the Source counts ("settled (1 of 1)", "next in"),
+    # which flipped CNNs 2 from locked; now none is shown.
     assert [l for l in lines if l.startswith("| CNNs")] == [
-        "| CNNs 1: layers | 2 of 2 | 1 | 0 | 0 | 1 | 0 | settled (1 of 1) |",
-        "| CNNs 2: pooling | 1 of 3 | 1 | 1 | 0 | 0 | 0 | next in |"]
-    assert lines[-3:] == ["- Arrays 3 unlocks when Arrays 1–2 settle (2 of 13 settled).", "- CNNs 2 is next.",
-                          "- Graphs: every notebook finished; 0 of 1 cards settled."]
+        "| CNNs 1: layers | 2 of 2 | 1 | 0 | 0 | 1 | 0 |  |",
+        "| CNNs 2: pooling | 1 of 3 | 1 | 1 | 0 | 0 | 0 |  |"]
+    assert lines[-2:] == ["", "Unlock status needs Anki open."]
+    assert "next in" not in text and "settled (" not in text
 
 
 def test_today_page_marks_locked_notebooks(world):
