@@ -49,6 +49,7 @@ import re
 from collections import Counter
 from dataclasses import dataclass, field, replace
 
+import card_fields
 import card_links
 import drill_core
 import dsa_spec
@@ -190,7 +191,7 @@ def due_cell_cards(new: int = 0, deck: str = CELL_DECK) -> list[CellCard]:
         return []
     out = []
     infos = exec_cards.anki("cardsInfo", cards=ids)
-    ratings = _ratings([c["note"] for c in infos if "note" in c])
+    ratings = card_fields.ratings_of(infos)
     for c in infos:
         f = {k: decode(v["value"]) for k, v in c["fields"].items()}
         raw = f.get("Variants", "")
@@ -198,17 +199,6 @@ def due_cell_cards(new: int = 0, deck: str = CELL_DECK) -> list[CellCard]:
         out.append(CellCard(c["cardId"], f["Front"], f["Setup"], f["Solution"], f["Tests"], f["Notes"],
                             [] if family else _variants(c["cardId"], raw), family, rating=ratings.get(c.get("note"))))
     return out
-
-
-def _ratings(note_ids: list) -> dict:
-    """Each note's rating, from its tags. Cards carry no tags, so this asks for the notes.
-    Any failure means no ratings this session, never no drill."""
-    if not note_ids:
-        return {}
-    try:
-        return {n["noteId"]: scale.from_tags(n.get("tags", [])) for n in exec_cards.anki("notesInfo", notes=note_ids) if n}
-    except Exception:      # a rating is a label: the drill starts without it
-        return {}
 
 
 def _family(raw: str) -> str:

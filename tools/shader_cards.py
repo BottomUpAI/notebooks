@@ -28,9 +28,9 @@ import re
 import sys
 from dataclasses import dataclass, field, replace
 
+import card_fields
 import exec_cards
 import paths
-import scale
 from drill_core import BrokenCard, Kind, Verdict
 
 MODEL = "exec-cell-v1"            # the cell cards' note type (tools/cell_cards.py)
@@ -232,16 +232,6 @@ VARIANT_NEEDS = {"front", "solution", "tests"}
 BASE = f'"deck:{SHADER_DECK}" note:{MODEL} tag:{WGSL_TAG}'    # the deck term is quoted whole: it holds spaces and colons
 
 
-def _ratings(infos: list) -> dict:
-    notes = [c["note"] for c in infos if "note" in c]
-    if not notes:
-        return {}
-    try:
-        return {n["noteId"]: scale.from_tags(n.get("tags", [])) for n in exec_cards.anki("notesInfo", notes=notes) if n}
-    except Exception:      # a rating is a label: the drill starts without it
-        return {}
-
-
 class ShaderKind(Kind):
     """WGSL cards. A pass is the same picture as the reference at every render the card names."""
     key = log_name = rules = "shader"
@@ -254,7 +244,7 @@ class ShaderKind(Kind):
         if not ids:
             return []
         infos = exec_cards.anki("cardsInfo", cards=ids)
-        ratings = _ratings(infos)
+        ratings = card_fields.ratings_of(infos)
         out = []
         for c in infos:
             f = {k: exec_cards.decode(v["value"]) for k, v in c["fields"].items()}

@@ -23,10 +23,10 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field, replace
 
+import card_fields
 import exec_cards
 import rust_checks
 import rust_run
-import scale
 from drill_core import BrokenCard, Kind, Verdict
 
 MODEL = "exec-cell-v1"
@@ -85,16 +85,6 @@ def _variants(card_id: int, raw: str) -> list:
     return [v for v in vs if isinstance(v, dict) and VARIANT_NEEDS <= v.keys()] if isinstance(vs, list) else []
 
 
-def _ratings(infos: list) -> dict:
-    notes = [c["note"] for c in infos if "note" in c]
-    if not notes:
-        return {}
-    try:
-        return {n["noteId"]: scale.from_tags(n.get("tags", [])) for n in exec_cards.anki("notesInfo", notes=notes) if n}
-    except Exception:
-        return {}
-
-
 class RustKind(Kind):
     """Rust cards, checked by rustc."""
     key = log_name = rules = "rust"
@@ -106,7 +96,7 @@ class RustKind(Kind):
         if not ids:
             return []
         infos = exec_cards.anki("cardsInfo", cards=ids)
-        ratings = _ratings(infos)
+        ratings = card_fields.ratings_of(infos)
         out = []
         for c in infos:
             f = {k: exec_cards.decode(v["value"]) for k, v in c["fields"].items()}
