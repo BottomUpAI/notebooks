@@ -39,7 +39,7 @@
    "t.cross(u, v, dim=-1)"
   ],
   "compare": "allclose",
-  "notes": "`linalg.cross` works along the last dim by default, so a batch of vectors needs nothing extra."
+  "notes": "The cross product of two 3D vectors is a third vector perpendicular to both; its length is the area of the parallelogram they make. `linalg.cross` works along the last dim by default, so a batch of vectors needs nothing extra."
  },
  {
   "front": "`u, v, w: (5, 3)`, each row a vector. The `(5, 3, 3)` batch of matrices where matrix `n` has `u[n]`, `v[n]` and `w[n]` as its columns.",
