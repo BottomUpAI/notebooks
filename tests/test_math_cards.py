@@ -71,9 +71,9 @@ def test_the_matrix_card_that_hung_now_answers():
 
 
 def test_family_is_read_from_the_variants_field():
-    import math_cards
-    assert math_cards._family('{"family": "sec_values"}') == "sec_values"
-    assert math_cards._family("") == "" and math_cards._family("[1]") == "" and math_cards._family("{x") == ""
+    import card_fields
+    assert card_fields.family_of('{"family": "sec_values"}') == "sec_values"
+    assert card_fields.family_of("") == "" and card_fields.family_of("[1]") == "" and card_fields.family_of("{x") == ""
 
 def test_family_card_presents_a_generated_instance(monkeypatch):
     import sys, types

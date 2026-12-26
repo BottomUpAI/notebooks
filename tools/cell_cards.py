@@ -195,19 +195,10 @@ def due_cell_cards(new: int = 0, deck: str = CELL_DECK) -> list[CellCard]:
     for c in infos:
         f = {k: decode(v["value"]) for k, v in c["fields"].items()}
         raw = f.get("Variants", "")
-        family = _family(raw)
+        family = card_fields.family_of(raw)
         out.append(CellCard(c["cardId"], f["Front"], f["Setup"], f["Solution"], f["Tests"], f["Notes"],
                             [] if family else _variants(c["cardId"], raw), family, rating=ratings.get(c.get("note"))))
     return out
-
-
-def _family(raw: str) -> str:
-    """A Variants field holding {"family": name} names a generated family instead of rewordings."""
-    try:
-        spec = json.loads(raw) if raw else None
-    except ValueError:
-        return ""
-    return str(spec.get("family", "")) if isinstance(spec, dict) else ""
 
 
 def _variants(card_id: int, raw: str) -> list:

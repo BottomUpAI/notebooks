@@ -100,15 +100,6 @@ def _variants(card_id: int, raw: str) -> list:
     return [v for v in vs if isinstance(v, dict) and VARIANT_NEEDS <= v.keys()] if isinstance(vs, list) else []
 
 
-def _family(raw: str) -> str:
-    """A Variants field holding {"family": name} names a generated family instead of rewordings."""
-    try:
-        spec = json.loads(raw) if raw else None
-    except ValueError:
-        return ""
-    return str(spec.get("family", "")) if isinstance(spec, dict) else ""
-
-
 class MathKind(Kind):
     """Math cards, checked by tools/math_check.py."""
     key = log_name = rules = "math"
@@ -125,7 +116,7 @@ class MathKind(Kind):
         for c in infos:
             f = {k: exec_cards.decode(v["value"]) for k, v in c["fields"].items()}
             raw = f.get("Variants", "")
-            family = _family(raw)
+            family = card_fields.family_of(raw)
             out.append(MathCard(c["cardId"], f["Front"], f["Solution"], f["Tests"], f.get("Notes", ""),
                                 [] if family else _variants(c["cardId"], raw), family, ratings.get(c.get("note"))))
         return out

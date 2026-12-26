@@ -25,3 +25,12 @@ def ratings_for(note_ids: list) -> dict:
 def ratings_of(infos: list) -> dict:
     """`ratings_for` the notes of these cardsInfo replies."""
     return ratings_for([c["note"] for c in infos if "note" in c])
+
+
+def family_of(raw: str) -> str:
+    """A Variants field holding {"family": name} names a generated family instead of rewordings."""
+    try:
+        spec = json.loads(raw) if raw else None
+    except ValueError:
+        return ""
+    return str(spec.get("family", "")) if isinstance(spec, dict) else ""
