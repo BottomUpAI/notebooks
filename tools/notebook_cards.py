@@ -6,7 +6,8 @@ coming in). The table answers that per notebook: how far the notebook is, how ma
 are not yet shown, still being learned, settled, and due today. Above it, one line on DSA:
 which notebook's cards the drill brings in next and how many DSA cards are not yet shown.
 
-A card's notebook comes from its Source field: `dsa/arrays/09-prefix-suffix`, `shaders/01-...`,
+A card's notebook comes from its nb:: tag, as the schedule and the hold count it; a card with no
+nb:: tag falls back to its Source field: `dsa/arrays/09-prefix-suffix`, `shaders/01-...`,
 `cnns/01-modules-to-mlp, *...*`, or a Natural Number Game world, which maps to its `lean/` notebook.
 Anything else (ARENA preparation, tutorials) is grouped as one row of other sources.
 
@@ -63,13 +64,17 @@ def notebook_of(source: str, keys: set[str]) -> str:
     return OTHER
 
 
-def tally(cards: list[dict], due: set[int], keys: set[str]) -> dict[str, Row]:
-    """Rows from AnkiConnect cardsInfo entries (suspended cards left out)."""
+def tally(cards: list[dict], due: set[int], keys: set[str], nb_tags: dict[int, str] | None = None) -> dict[str, Row]:
+    """Rows from AnkiConnect cardsInfo entries (suspended cards left out). A card's notebook is its nb:: tag
+    (`nb_tags`: note id to the tag's key, as schedule.read_counts counts), else the one its Source names."""
+    nb_tags = nb_tags or {}
     rows: dict[str, Row] = {}
     for c in cards:
         if c.get("queue") == -1:
             continue
-        key = notebook_of(c.get("fields", {}).get("Source", {}).get("value", ""), keys)
+        tag = nb_tags.get(c.get("note"), "")
+        key = (next((k for k in sorted(keys) if k.startswith(tag + "-")), tag) if tag
+               else notebook_of(c.get("fields", {}).get("Source", {}).get("value", ""), keys))
         row = rows.setdefault(key, Row(key))
         row.cards += 1
         if c.get("type") == 0:
@@ -87,6 +92,7 @@ def cache_file() -> Path:
 
 
 def _fetch(keys: set[str]) -> dict[str, Row]:
+    import card_hold
     import card_load
 
     ids, due = [], set()
@@ -96,7 +102,9 @@ def _fetch(keys: set[str]) -> dict[str, Row]:
         ids += card_load.anki("findCards", query=query)
         due |= set(card_load.anki("findCards", query=query + " is:due"))
     ids = sorted(set(ids))
-    return tally(card_load.anki("cardsInfo", cards=ids) if ids else [], due, keys)
+    cards = card_load.anki("cardsInfo", cards=ids) if ids else []
+    notes = card_load.anki("notesInfo", notes=sorted({c["note"] for c in cards})) if cards else []
+    return tally(cards, due, keys, {n["noteId"]: card_hold.notebook_of(n["tags"]) for n in notes})
 
 
 def read(today: date, keys: set[str], fetch=None) -> tuple[dict[str, Row], date | None]:

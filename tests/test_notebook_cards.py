@@ -28,6 +28,14 @@ def test_tally_splits_new_learning_settled_and_due_and_skips_suspended():
     assert (r.cards, r.new, r.learning, r.settled, r.due) == (4, 1, 2, 1, 2)
 
 
+def test_tally_counts_by_the_nb_tag_and_falls_back_to_source_without_one():
+    cards = [dict(card(1, "cnns/02-pooling, *x*"), note=11),            # tagged cnns/01: the tag wins over its Source
+             dict(card(2, "ARENA 0.2, residual networks"), note=12),    # tagged, Source names no notebook
+             dict(card(3, "dsa/arrays/10-triple-reversal"), note=13)]   # no nb:: tag: its Source
+    rows = nc.tally(cards, set(), KEYS, {11: "cnns/01", 12: "cnns/01", 13: ""})
+    assert {k: r.cards for k, r in rows.items()} == {"cnns/01-modules-to-mlp": 2, "arrays/10-triple-reversal": 1}
+
+
 def name(key):
     return {"arrays/09-prefix-suffix": "Arrays 9", "arrays/10-triple-reversal": "Arrays 10"}.get(key, key)
 
