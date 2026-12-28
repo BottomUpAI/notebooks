@@ -43,7 +43,7 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-import card_hold
+import card_tags
 import paths
 import scale
 
@@ -90,22 +90,14 @@ def fields(path: str, card: dict) -> dict:
     if k == "code":
         import add_code_cards
         return add_code_cards._fields(card, True)
-    if k == "shader":
-        import add_shader_cards
-        return add_shader_cards._fields(card)
-    if k == "rust":
-        import add_rust_cards
-        return add_rust_cards._fields(card)
+    if k in ("shader", "rust"):
+        import card_fields
+        return card_fields.solution_fields(card)
     if k == "math":
         import add_math_cards
         return add_math_cards._fields(card)
-    import dsa_spec
-    from add_cell_cards import _solution, _variants_field
-    from code_checks import encode
-    return {"Front": encode(dsa_spec.front(card)), "Setup": encode(card["setup"]),
-            "Solution": encode(_solution(card)), "Tests": encode(card["tests"]),
-            "Notes": encode(card.get("notes", "")), "Source": encode(card.get("source", "")),
-            "Variants": _variants_field(card)}
+    import add_cell_cards
+    return add_cell_cards.cell_fields(card)
 
 
 def reference_problems(path: str, card: dict) -> list[str]:
@@ -141,9 +133,9 @@ def reference_problems(path: str, card: dict) -> list[str]:
 def tags(card: dict) -> set[str]:
     out = set(card.get("tags", []))
     if card.get("nb"):
-        out.add(card_hold.PREFIX + card["nb"])
+        out.add(card_tags.NB + card["nb"])
     if card.get("ex"):
-        out.add("ex::" + card["ex"])
+        out.add(card_tags.EX + card["ex"])
     if card.get("rating") is not None:
         out.add(scale.tag(card["rating"]))
     return out
@@ -303,8 +295,8 @@ def reconcile(path: str, cards: list, notes: list, held: dict, suspended=frozens
     for n in notes:
         by_front.setdefault(n["fields"]["Front"]["value"], []).append(n)
         for t in n["tags"]:
-            if t.startswith("ex::"):
-                by_ex.setdefault(t[4:], []).append(n)
+            if t.startswith(card_tags.EX):
+                by_ex.setdefault(t[len(card_tags.EX):], []).append(n)
         for f in ("Solution", "Answer"):
             if f in n["fields"]:
                 by_ref.setdefault(_trim(n["fields"][f]["value"]), []).append(n)
@@ -382,7 +374,11 @@ def main(argv: list[str] | None = None) -> int:
         by_front.setdefault(n["fields"]["Front"]["value"], []).append(n)
     total_u = total_s = bad = 0
     for path in a.paths:
-        new = json.loads(Path(path).read_text()) if Path(path).exists() else []
+        if not Path(path).exists():
+            print(f"{path}: not pushed, there is no such file; nothing was changed in Anki.")
+            bad += 1
+            continue
+        new = json.loads(Path(path).read_text())
         if a.reconcile:
             result = reconcile(path, new, notes, held_values(path, history(path)), suspended)
         else:

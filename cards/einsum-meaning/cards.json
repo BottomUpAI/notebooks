@@ -17,7 +17,7 @@
    "t.outer(x, y).sum()"
   ],
   "compare": "allclose",
-  "notes": "`out = Σᵢ Σⱼ x[i] · y[j]`. Neither index is in the output, so all 15 products are summed. Summing first and multiplying once gives the same number, by distributing: `Σᵢ Σⱼ x[i]·y[j] = (Σᵢ x[i]) · (Σⱼ y[j])`, here 19 · 70 = 1330.",
+  "notes": "$\\displaystyle \\text{out} = \\sum_{i} \\sum_{j} x[i] \\cdot y[j]$. Neither index is in the output, so all 15 products are summed. Summing first and multiplying once gives the same number, by distributing: $\\displaystyle \\sum_{i} \\sum_{j} x[i] \\cdot y[j] = \\Big(\\sum_{i} x[i]\\Big) \\cdot \\Big(\\sum_{j} y[j]\\Big)$, here 19 · 70 = 1330.",
   "nb": "tensors/10"
  },
  {
@@ -29,7 +29,7 @@
    "a[0].dot(b[:, 2])"
   ],
   "compare": "allclose",
-  "notes": "`out[i, k] = Σⱼ a[i, j] · b[j, k]`. `i` and `k` are fixed by the output; `j` is missing from it, so `j` is the one that gets summed. For `out[0, 2]`, row 0 of `a` meets column 2 of `b`.",
+  "notes": "$\\displaystyle \\text{out}[i, k] = \\sum_{j} a[i, j] \\cdot b[j, k]$. `i` and `k` are fixed by the output; `j` is missing from it, so `j` is the one that gets summed. For `out[0, 2]`, row 0 of `a` meets column 2 of `b`.",
   "nb": "tensors/11"
  },
  {
@@ -75,7 +75,7 @@
    "a.flatten() @ b.flatten()"
   ],
   "compare": "allclose",
-  "notes": "`out = Σᵢ Σⱼ a[i, j] · b[i, j]`. Same indices on both inputs means elementwise product. An empty output means sum all of it.",
+  "notes": "$\\displaystyle \\text{out} = \\sum_{i} \\sum_{j} a[i, j] \\cdot b[i, j]$. Same indices on both inputs means elementwise product. An empty output means sum all of it.",
   "nb": "tensors/11"
  },
  {
@@ -147,7 +147,7 @@
    "t.cdist(p, q) ** 2"
   ],
   "compare": "allclose",
-  "notes": "`out[i, j] = Σₖ (p[i, k] − q[j, k])²`. Every difference first, `(5, 3, 2)`, then square and sum away the coordinate dim, `k`.",
+  "notes": "$\\displaystyle \\text{out}[i, j] = \\sum_{k} (p[i, k] - q[j, k])^2$. Every difference first, `(5, 3, 2)`, then square and sum away the coordinate dim, `k`.",
   "nb": "tensors/14"
  }
 ]

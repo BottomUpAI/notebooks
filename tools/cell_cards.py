@@ -5,7 +5,7 @@ what is logged) are in tools/drill_core.py and are the same ones the input box
 uses (tools/exec_cards.py). This module prints, takes %%submit cells, and holds the
 grade until next_card().
 
-It runs every kind (CELL_KINDS), one at a time or all mixed together (tools/drill.ipynb):
+It runs every kind (ALL), one at a time or all mixed together (tools/drill.ipynb):
     code   one-line expressions (tools/exec_cards.py). A pass sends its grade and shows
            the next card at once; a cell holding `i` shows the inputs, and `= expr` tries
            an expression without answering.
@@ -49,7 +49,9 @@ import re
 from collections import Counter
 from dataclasses import dataclass, field, replace
 
+import card_fields
 import card_links
+import card_tags
 import drill_core
 import dsa_spec
 import exec_cards
@@ -137,7 +139,7 @@ def exercises_first(groups: list, deck: str = CELL_DECK) -> tuple[list, Counter]
 
         def passed(key):
             ex = exec_cards.anki("findCards", query=f'"deck:{deck}" note:{CELL_MODEL} tag:{CELL_TAG} '
-                                                    f'"tag:{card_hold.PREFIX}{key}" -is:suspended '
+                                                    f'"tag:{card_tags.NB}{key}" -is:suspended '
                                                     f'-tag:{card_hold.DRAFTED_SOURCE}*')
             if not ex:
                 return True
@@ -190,49 +192,14 @@ def due_cell_cards(new: int = 0, deck: str = CELL_DECK) -> list[CellCard]:
         return []
     out = []
     infos = exec_cards.anki("cardsInfo", cards=ids)
-    ratings = _ratings([c["note"] for c in infos if "note" in c])
+    ratings = card_fields.ratings_of(infos)
     for c in infos:
         f = {k: decode(v["value"]) for k, v in c["fields"].items()}
         raw = f.get("Variants", "")
-        family = _family(raw)
+        family = card_fields.family_of(raw)
         out.append(CellCard(c["cardId"], f["Front"], f["Setup"], f["Solution"], f["Tests"], f["Notes"],
-                            [] if family else _variants(c["cardId"], raw), family, rating=ratings.get(c.get("note"))))
+                            [] if family else card_fields.variants_of(c["cardId"], raw, ("front", "setup", "tests"), warn_dropped=True), family, rating=ratings.get(c.get("note"))))
     return out
-
-
-def _ratings(note_ids: list) -> dict:
-    """Each note's rating, from its tags. Cards carry no tags, so this asks for the notes.
-    Any failure means no ratings this session, never no drill."""
-    if not note_ids:
-        return {}
-    try:
-        return {n["noteId"]: scale.from_tags(n.get("tags", [])) for n in exec_cards.anki("notesInfo", notes=note_ids) if n}
-    except Exception:      # a rating is a label: the drill starts without it
-        return {}
-
-
-def _family(raw: str) -> str:
-    """A Variants field holding {"family": name} names a generated family instead of rewordings."""
-    try:
-        spec = json.loads(raw) if raw else None
-    except ValueError:
-        return ""
-    return str(spec.get("family", "")) if isinstance(spec, dict) else ""
-
-
-def _variants(card_id: int, raw: str) -> list:
-    """Parse a Variants field; a bad one is ignored with a warning, never fatal."""
-    if not raw:
-        return []
-    try:
-        vs = json.loads(raw)
-    except ValueError:
-        print(f"Card {card_id}: its Variants field isn't valid JSON; drilling it without variants.")
-        return []
-    good = [v for v in vs if isinstance(v, dict) and {"front", "setup", "tests"} <= v.keys()] if isinstance(vs, list) else []
-    if len(good) != (len(vs) if isinstance(vs, list) else 1):
-        print(f"Card {card_id}: skipping variants without front, setup and tests.")
-    return good
 
 
 def _show_front(text: str) -> None:
@@ -348,7 +315,7 @@ def ml_kind() -> CellKind:
     return CellKind("ml", "ml", ML_DECK)
 
 
-CELL_KINDS = ALL = ("code", "lean", "dsa", "ml", "shader", "rust", "math")   # the kinds the cell drill runs: all of them
+ALL = drill_core.KEYS   # the kinds the cell drill runs: all of them
 ONE_LINE = ("code",)   # these show their own reference after a pass: the note, and the card's version if his differs
 
 
@@ -709,7 +676,7 @@ def unseen(kinds=None) -> None:
 def start(new=0, dry_run: bool = False, deck: str | None = None, kinds=None, mix: bool = False, ratings: bool = True) -> None:
     """Start a cell drill.
 
-    kinds   which kinds to run, from CELL_KINDS; the default is ["dsa"].
+    kinds   which kinds to run, from ALL; the default is ["dsa"].
     deck    the older way to choose: start(deck=ML_DECK) means kinds=["ml"].
     new     how many new cards to pull in: a number, or a mapping such as {"dsa": 5, "lean": 2}.
     mix     shuffle the kinds together, so the next card can be any of them.

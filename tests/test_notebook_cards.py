@@ -2,6 +2,8 @@ from datetime import date
 
 import notebook_cards as nc
 
+REAL_FETCH = nc._fetch   # conftest replaces nc._fetch with a stub that raises
+
 KEYS = {"arrays/09-prefix-suffix", "arrays/10-triple-reversal", "lean/02-addition-world", "cnns/01-modules-to-mlp"}
 
 
@@ -28,6 +30,14 @@ def test_tally_splits_new_learning_settled_and_due_and_skips_suspended():
     assert (r.cards, r.new, r.learning, r.settled, r.due) == (4, 1, 2, 1, 2)
 
 
+def test_tally_counts_by_the_nb_tag_and_falls_back_to_source_without_one():
+    cards = [dict(card(1, "cnns/02-pooling, *x*"), note=11),            # tagged cnns/01: the tag wins over its Source
+             dict(card(2, "ARENA 0.2, residual networks"), note=12),    # tagged, Source names no notebook
+             dict(card(3, "dsa/arrays/10-triple-reversal"), note=13)]   # no nb:: tag: its Source
+    rows = nc.tally(cards, set(), KEYS, {11: "cnns/01", 12: "cnns/01", 13: ""})
+    assert {k: r.cards for k, r in rows.items()} == {"cnns/01-modules-to-mlp": 2, "arrays/10-triple-reversal": 1}
+
+
 def name(key):
     return {"arrays/09-prefix-suffix": "Arrays 9", "arrays/10-triple-reversal": "Arrays 10"}.get(key, key)
 
@@ -37,7 +47,8 @@ def test_lead_names_the_next_notebook_and_whether_it_is_done():
             "arrays/10-triple-reversal": nc.Row("arrays/10-triple-reversal", 17, 17)}
     line = nc.lead(rows, {"arrays/09-prefix-suffix": (0, 10)}, 8, name)
     assert "next from Arrays 9 (13 waiting)" in line
-    assert "30 DSA cards wait in all, about 4 days at 8 new a day" in line
+    assert "30 DSA cards are not yet shown, some held until their notebooks are finished." in line
+    assert "about" not in line and "a day" not in line   # no days figure: the hold's count is not known here
     assert "Do Arrays 9 before its cards come up (0 of 10 exercises)" in line
     assert "Then Arrays 10 (17)" in line
     assert "is done" in nc.lead(rows, {"arrays/09-prefix-suffix": (10, 10)}, 8, name)
@@ -91,3 +102,10 @@ def test_rows_for_notebooks_without_cards_come_from_the_schedule():
                                  ["arrays/09-prefix-suffix", "atproto/01-handle-to-did"])
     assert rows["atproto/01-handle-to-did"] == nc.Row("atproto/01-handle-to-did")
     assert rows["arrays/09-prefix-suffix"].cards == 13
+
+
+def test_fetch_survives_a_note_that_vanished_between_the_two_reads(monkeypatch):
+    import card_load
+    calls = {"findCards": [3], "cardsInfo": [dict(card(3, "dsa/arrays/09-prefix-suffix"), note=9)], "notesInfo": [{}]}
+    monkeypatch.setattr(card_load, "anki", lambda action, **kw: calls[action])
+    assert REAL_FETCH(KEYS)["arrays/09-prefix-suffix"].cards == 1

@@ -19,6 +19,7 @@ import argparse
 import json
 import sys
 
+import card_tags
 import dsa_spec
 import exec_cards
 import scale
@@ -39,6 +40,16 @@ def _variants_field(d: dict) -> str:
     if not d.get("variants"):
         return ""
     return encode(json.dumps(dsa_spec.variants_with_fronts(d)))
+
+
+def cell_fields(d: dict) -> dict:
+    """The note fields a cell card is added with."""
+    return {
+        "Front": encode(dsa_spec.front(d)), "Setup": encode(d["setup"]),
+        "Solution": encode(_solution(d)), "Tests": encode(d["tests"]),
+        "Notes": encode(d.get("notes", "")), "Source": encode(d.get("source", "")),
+        "Variants": _variants_field(d),
+    }
 
 
 def main(argv: list[str]) -> int:
@@ -84,14 +95,9 @@ def main(argv: list[str]) -> int:
     notes = [{
         "deckName": a.deck,
         "modelName": CELL_MODEL,
-        "fields": {
-            "Front": encode(dsa_spec.front(d)), "Setup": encode(d["setup"]),
-            "Solution": encode(_solution(d)), "Tests": encode(d["tests"]),
-            "Notes": encode(d.get("notes", "")), "Source": encode(d.get("source", "")),
-            "Variants": _variants_field(d),
-        },
+        "fields": cell_fields(d),
         "tags": sorted({CELL_TAG, *d.get("tags", []), *([scale.tag(d["rating"])] if d.get("rating") is not None else []),
-                        *(["ex::" + d["ex"]] if d.get("ex") else [])}),   # its exercise, for the drill's link (tools/card_links.py)
+                        *([card_tags.EX + d["ex"]] if d.get("ex") else [])}),   # its exercise, for the drill's link (tools/card_links.py)
     } for d in drafts]
     exec_cards.anki("createDeck", deck=a.deck)  # does nothing if it already exists
     ids = exec_cards.add_notes(notes)

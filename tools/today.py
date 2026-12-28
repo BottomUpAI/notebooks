@@ -238,12 +238,14 @@ def by_notebook(root: Path, day: date, start: str, rows, sched=None) -> str:
     import schedule
 
     plan = sched
-    if plan is None:   # the nb:: tags, as the drill's hold and card_load count them; else the Source fields kept here
+    if plan is None:   # the schedule's own read of Anki failed (or was not asked for): read it here
         try:
-            counts = _counts()
+            plan = schedule.plan(root, day, _counts())   # the rules, in one place
         except (OSError, RuntimeError):
-            counts = notebook_cards.counts(found)
-        plan = schedule.plan(root, day, counts)   # the rules, in one place
+            plan = None   # no status is made up from the kept Source counts
+    if plan is None:
+        return (notebook_cards.section(found, read_on, day, counted, notebook_cards.dsa_new_today(start), name)
+                + "\nUnlock status needs Anki open.\n")
     nbs = [nb for series in plan.values() for nb in series]
     status = {nb.name: schedule.status_text(nb) for nb in nbs}
     shown = [nb.name for nb in nbs if nb.status in (schedule.NEXT, schedule.REDO, schedule.NO_CARDS)]

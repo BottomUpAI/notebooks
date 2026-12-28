@@ -23,15 +23,15 @@ wrong type or number of arguments, assigning to a `let`) is a miss, logged as "C
 
 from __future__ import annotations
 
-import json
 import re
 import sys
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 
+import card_fields
+import solution_kind
 import exec_cards
 import paths
-import scale
-from drill_core import BrokenCard, Kind, Verdict
+from drill_core import BrokenCard, Verdict
 
 MODEL = "exec-cell-v1"            # the cell cards' note type (tools/cell_cards.py)
 WGSL_TAG = "exec::wgsl"
@@ -214,56 +214,19 @@ def show_pictures(mine, target) -> None:
 # ---------- The kind ----------
 
 
-def _variants(card_id: int, raw: str) -> list:
-    if not raw:
-        return []
-    try:
-        vs = json.loads(raw)
-    except ValueError:
-        print(f"Card {card_id}: its Variants field isn't valid JSON; drilling it without variants.")
-        return []
-    good = [v for v in vs if isinstance(v, dict) and VARIANT_NEEDS <= v.keys()] if isinstance(vs, list) else []
-    if len(good) != (len(vs) if isinstance(vs, list) else 1):
-        print(f"Card {card_id}: skipping variants without front, solution and tests.")
-    return good
-
-
-VARIANT_NEEDS = {"front", "solution", "tests"}
 BASE = f'"deck:{SHADER_DECK}" note:{MODEL} tag:{WGSL_TAG}'    # the deck term is quoted whole: it holds spaces and colons
 
 
-def _ratings(infos: list) -> dict:
-    notes = [c["note"] for c in infos if "note" in c]
-    if not notes:
-        return {}
-    try:
-        return {n["noteId"]: scale.from_tags(n.get("tags", [])) for n in exec_cards.anki("notesInfo", notes=notes) if n}
-    except Exception:      # a rating is a label: the drill starts without it
-        return {}
-
-
-class ShaderKind(Kind):
+class ShaderKind(solution_kind.SolutionKind):
     """WGSL cards. A pass is the same picture as the reference at every render the card names."""
     key = log_name = rules = "shader"
 
-    def due(self, new: int = 0) -> list:
-        ids = exec_cards.due_now(BASE)
-        if new:
-            # A new card waits for its notebook (tools/card_hold.py).
-            ids += exec_cards.released(exec_cards.new_ids(BASE), self.key)[:new]
-        if not ids:
-            return []
-        infos = exec_cards.anki("cardsInfo", cards=ids)
-        ratings = _ratings(infos)
-        out = []
-        for c in infos:
-            f = {k: exec_cards.decode(v["value"]) for k, v in c["fields"].items()}
-            out.append(ShaderCard(c["cardId"], f["Front"], f.get("Setup", ""), f["Solution"], f["Tests"], f.get("Notes", ""),
-                                  _variants(c["cardId"], f.get("Variants", "")), ratings.get(c.get("note"))))
-        return out
+    base = BASE
 
-    def unseen(self) -> int:
-        return len(exec_cards.new_ids(BASE))
+    def build(self, info: dict, f: dict, ratings: dict) -> ShaderCard:
+        return ShaderCard(info["cardId"], f["Front"], f.get("Setup", ""), f["Solution"], f["Tests"], f.get("Notes", ""),
+                          card_fields.variants_of(info["cardId"], f.get("Variants", ""), card_fields.SOLUTION_VARIANT_KEYS, warn_dropped=True),
+                          ratings.get(info.get("note")))
 
     def unavailable(self) -> str:
         return _gpu_problem()
@@ -271,9 +234,7 @@ class ShaderKind(Kind):
     def present(self, card, rng):
         """The card or one of its variants. The reference is rendered now, so a card that can't
         be checked is dropped before he writes anything."""
-        v = rng.choice([None, *card.variants])
-        shown = card if v is None else replace(card, front=v["front"], setup=v.get("setup", ""),
-                                               solution=v["solution"], tests=v["tests"])
+        shown = solution_kind.with_variant(card, rng.choice([None, *card.variants]))
         reference_pictures(shown)
         return shown
 
@@ -290,9 +251,6 @@ class ShaderKind(Kind):
     def on_miss(self, card, v: Verdict) -> None:
         if v.detail is not None:
             show_pictures(*v.detail)
-
-    def answer_text(self, card) -> str:
-        return card.solution
 
     def explain_parts(self, card) -> tuple[str, str, str, str]:
         return card.front, card.solution, card.notes, card.setup
@@ -349,7 +307,7 @@ def problems(drafts: list) -> list[str]:
         if all(not p.any() for p in mine):
             out.append(f"{name}: the reference's picture is all black, so a shader that draws nothing would pass")
         for n, v in enumerate(d.get("variants") or [], 1):
-            if not (isinstance(v, dict) and VARIANT_NEEDS <= v.keys()):
+            if not (isinstance(v, dict) and set(card_fields.SOLUTION_VARIANT_KEYS) <= v.keys()):
                 out.append(f"{name}: variant {n} needs front, solution and tests")
                 continue
             theirs, why = _pictures(v)

@@ -20,20 +20,18 @@ is a real miss. No card asks what a program prints or which error rustc gives.
 
 from __future__ import annotations
 
-import json
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 
-import exec_cards
+import card_fields
+import solution_kind
 import rust_checks
 import rust_run
-import scale
-from drill_core import BrokenCard, Kind, Verdict
+from drill_core import BrokenCard, Verdict
 
 MODEL = "exec-cell-v1"
 RUST_TAG = "exec::rust"
 RUST_DECK = "Boot Camp::Rust"
 SLIP = "SyntaxError"
-VARIANT_NEEDS = {"front", "solution", "tests"}
 BASE = f'"deck:{RUST_DECK}" note:{MODEL} tag:{RUST_TAG}'
 
 
@@ -74,56 +72,22 @@ def reference_problem(d: dict) -> str:
     return "" if r.hint is None else f"the reference fails: {r.hint}"
 
 
-def _variants(card_id: int, raw: str) -> list:
-    if not raw:
-        return []
-    try:
-        vs = json.loads(raw)
-    except ValueError:
-        print(f"Card {card_id}: its Variants field isn't valid JSON; drilling it without variants.")
-        return []
-    return [v for v in vs if isinstance(v, dict) and VARIANT_NEEDS <= v.keys()] if isinstance(vs, list) else []
-
-
-def _ratings(infos: list) -> dict:
-    notes = [c["note"] for c in infos if "note" in c]
-    if not notes:
-        return {}
-    try:
-        return {n["noteId"]: scale.from_tags(n.get("tags", [])) for n in exec_cards.anki("notesInfo", notes=notes) if n}
-    except Exception:
-        return {}
-
-
-class RustKind(Kind):
+class RustKind(solution_kind.SolutionKind):
     """Rust cards, checked by rustc."""
     key = log_name = rules = "rust"
 
-    def due(self, new: int = 0) -> list:
-        ids = exec_cards.due_now(BASE)
-        if new:
-            ids += exec_cards.released(exec_cards.new_ids(BASE), self.key)[:new]
-        if not ids:
-            return []
-        infos = exec_cards.anki("cardsInfo", cards=ids)
-        ratings = _ratings(infos)
-        out = []
-        for c in infos:
-            f = {k: exec_cards.decode(v["value"]) for k, v in c["fields"].items()}
-            out.append(RustCard(c["cardId"], f["Front"], f.get("Setup", ""), f["Solution"], f["Tests"], f.get("Notes", ""),
-                                _variants(c["cardId"], f.get("Variants", "")), ratings.get(c.get("note"))))
-        return out
+    base = BASE
 
-    def unseen(self) -> int:
-        return len(exec_cards.new_ids(BASE))
+    def build(self, info: dict, f: dict, ratings: dict) -> RustCard:
+        return RustCard(info["cardId"], f["Front"], f.get("Setup", ""), f["Solution"], f["Tests"], f.get("Notes", ""),
+                        card_fields.variants_of(info["cardId"], f.get("Variants", ""), card_fields.SOLUTION_VARIANT_KEYS, warn_dropped=False),
+                        ratings.get(info.get("note")))
 
     def unavailable(self) -> str:
         return "" if rust_run.rustc() else "rustc isn't installed or can't be found"
 
     def present(self, card, rng):
-        v = rng.choice([None, *card.variants])
-        shown = card if v is None else replace(card, front=v["front"], setup=v.get("setup", ""),
-                                               solution=v["solution"], tests=v["tests"])
+        shown = solution_kind.with_variant(card, rng.choice([None, *card.variants]))
         try:
             rust_checks.parse(shown.tests)
         except ValueError as e:
@@ -139,9 +103,6 @@ class RustKind(Kind):
 
     def check(self, card, answer: str) -> Verdict:
         return check(card, answer)
-
-    def answer_text(self, card) -> str:
-        return card.solution
 
     def explain_parts(self, card) -> tuple[str, str, str, str]:
         return card.front, card.solution, card.notes, card.setup

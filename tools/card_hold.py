@@ -22,9 +22,9 @@ from __future__ import annotations
 from collections import Counter
 from pathlib import Path
 
+import card_tags
 import paths
 
-PREFIX = "nb::"
 NO_NOTEBOOK = "no notebook"
 DRAFTED = "drafted::"          # a held count's key: drafted cards waiting on this notebook's exercise cards
 
@@ -71,7 +71,7 @@ def exercises_first(groups, tags_of, exercises_passed) -> tuple[list, Counter]:
 
 def notebook_of(tags) -> str:
     """The notebook key a card's tags name ("cnns/01"), or "" when they name none."""
-    return next((t[len(PREFIX):] for t in sorted(tags) if t.startswith(PREFIX)), "")
+    return card_tags.value(tags, card_tags.NB)
 
 
 def finished(key: str, roots=paths.notebook_roots()) -> bool:

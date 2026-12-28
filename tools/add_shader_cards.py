@@ -19,27 +19,10 @@ import argparse
 import json
 import sys
 
-import card_hold
+import card_fields
+import card_tags
 import exec_cards
-import scale
 import shader_cards
-from code_checks import encode
-
-
-def _fields(d: dict) -> dict:
-    variants = [{"front": v["front"], "setup": v.get("setup", ""), "solution": v["solution"], "tests": v["tests"]}
-                for v in d.get("variants") or []]
-    return {
-        "Front": encode(d["front"]), "Setup": encode(d.get("setup") or ""),
-        "Solution": encode(d["solution"]), "Tests": encode(d["tests"]),
-        "Notes": encode(d.get("notes") or ""), "Source": encode(d.get("source") or ""),
-        "Variants": encode(json.dumps(variants)) if variants else "",
-    }
-
-
-def _tags(d: dict) -> list:
-    rating = [scale.tag(d["rating"])] if d.get("rating") is not None else []
-    return sorted({shader_cards.WGSL_TAG, card_hold.PREFIX + d["nb"], *d.get("tags", []), *rating})
 
 
 def main(argv: list[str]) -> int:
@@ -74,7 +57,8 @@ def main(argv: list[str]) -> int:
         added = 0
         if new:
             exec_cards.anki("createDeck", deck=a.deck)  # does nothing if it already exists
-            notes = [{"deckName": a.deck, "modelName": shader_cards.MODEL, "fields": _fields(d), "tags": _tags(d)} for d in new]
+            notes = [{"deckName": a.deck, "modelName": shader_cards.MODEL, "fields": card_fields.solution_fields(d),
+                      "tags": card_tags.solution_tags(shader_cards.WGSL_TAG, d)} for d in new]
             added = sum(1 for i in exec_cards.add_notes(notes) if i)
     except OSError:
         print("Anki isn't reachable — is it open with AnkiConnect? Nothing added.")
