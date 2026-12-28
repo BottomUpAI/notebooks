@@ -105,17 +105,83 @@ git mv nes/a.ipynb nes/renamed.ipynb && echo keep > shaders/k.py && git add -A &
 rm shaders/k.py
 run; expect_status 0; expect_out "pushed: "; [[ -z $(git status --porcelain) ]] || fail "the tree is not clean"; pass
 
-start "the remote is ahead: commits locally, does not push, never rewrites"
-git clone -q "$ROOT/origin.git" "$ROOT/other" && (cd "$ROOT/other" && git config user.email o@example.com && git config user.name O && echo theirs > nes/theirs.py && git add -A && git commit -q -m theirs && git push -q)
-THEIRS=$(git -C "$ROOT/origin.git" rev-parse main)
+# Someone else pushes: theirs <path> <content>
+theirs() {
+  [[ -d $ROOT/other ]] || git clone -q "$ROOT/origin.git" "$ROOT/other"
+  (cd "$ROOT/other" && git config user.email o@example.com && git config user.name O && git pull -q &&
+    mkdir -p "$(dirname "$1")" && echo "$2" > "$1" && git add -A -f && git commit -q -m theirs && git push -q)
+  THEIRS=$(git -C "$ROOT/origin.git" rev-parse main)
+}
+age() { touch -t 202601010000 "$1"; }
+expect_kept() { [[ $(cat "$1") == "$2" ]] || fail "$1 is '$(cat "$1")', expected '$2'"; }
+expect_settled() { [[ ! -e .git/MERGE_HEAD && -z $(git status --porcelain) ]] || fail "the tree was left unsettled"; }
+
+start "the remote is ahead, nothing waiting here: catches up"
+theirs nes/theirs.py theirs
+run --dry-run; expect_status 0; expect_out "would pull: 1 commit(s)"; expect_no_commit
+run; expect_status 0; expect_out "pulled: "; expect_kept nes/theirs.py theirs
+[[ $(git rev-parse HEAD) == "$THEIRS" ]] || fail "not a fast-forward"
+grep -q "pulled: " "$AUTOCOMMIT_LOG" || fail "the pull is not in the log"
+expect_origin "$THEIRS"; expect_settled
+run; expect_out "skip: clean"; pass
+
+start "the remote is ahead and there are changes here: merges and pushes both"
+theirs nes/theirs.py theirs
 echo two > nes/a.ipynb
-run; expect_status 1; expect_out "blocked: the remote has commits this checkout lacks; pull, then it will push"
+run; expect_status 0; expect_out "pushed: "
+expect_kept nes/theirs.py theirs; expect_kept nes/a.ipynb two; expect_settled
+expect_origin "$(git rev-parse HEAD)"
+git merge-base --is-ancestor "$THEIRS" HEAD || fail "their commit was lost"
+[[ $(git log --format=%s) == *"Auto-commit: nes (1 file)"* ]] || fail "the local commit was lost"; pass
+
+start "a file still being edited: no pull either"
+theirs nes/theirs.py theirs
+echo two > nes/a.ipynb
+AUTOCOMMIT_QUIET_SECONDS=120 run; expect_status 0; expect_out "skip: still being edited"; expect_no_commit
+[[ ! -e nes/theirs.py ]] || fail "it pulled"; pass
+
+start "a conflict: keeps the commit here, touches nothing, says why"
+theirs nes/a.ipynb theirs
+echo two > nes/a.ipynb
+AUTOCOMMIT_NOTEBOOK_SECONDS=0 run; expect_status 1; expect_out "blocked: can't pull: the remote's commits conflict"
 [[ $(git log -1 --format=%s) == "Auto-commit: nes (1 file)" ]] || fail "the commit was not kept locally"
-expect_origin "$THEIRS"
-# Once pulled, the next run pushes the waiting commit even though the tree is clean.
-git pull -q --rebase
-run; expect_status 0; expect_out "pushed: "; expect_origin "$(git rev-parse HEAD)"
-git merge-base --is-ancestor "$THEIRS" HEAD || fail "their commit was lost"; pass
+expect_kept nes/a.ipynb two; expect_settled; expect_origin "$THEIRS"; pass
+
+start "an incoming change to a notebook saved in the last hour: waits, then pulls"
+theirs nes/a.ipynb theirs
+run; expect_status 1; expect_out "blocked: not pulling yet: the remote changes nes/a.ipynb"; expect_no_commit; expect_kept nes/a.ipynb one
+age nes/a.ipynb
+run; expect_status 0; expect_out "pulled: "; expect_kept nes/a.ipynb theirs; pass
+
+start "an incoming file that exists here but is ignored: not overwritten"
+echo today.ipynb > .gitignore && git add -A && git commit -q -m ignore && git push -q && START_HEAD=$(git rev-parse HEAD)
+echo mine > today.ipynb && age today.ipynb
+theirs today.ipynb theirs
+run; expect_status 1; expect_out "blocked: can't pull: the remote adds today.ipynb"; expect_no_commit; expect_kept today.ipynb mine; pass
+
+start "an incoming change to a skip-worktree file: not overwritten"
+git update-index --skip-worktree nes/a.ipynb && echo typed > nes/a.ipynb && age nes/a.ipynb
+theirs nes/a.ipynb theirs
+run; expect_status 1; expect_out "marked skip-worktree here"; expect_no_commit; expect_kept nes/a.ipynb typed; pass
+
+start "the merged result fails the content check: not pushed, now or on the next run"
+theirs nes/theirs.py theirs
+cat > "$ROOT/site/sites/notebooks/scripts/check-content.mjs" <<'JS'
+import { existsSync } from "node:fs";
+if (existsSync("nes/theirs.py")) { console.error("merged tree is bad"); process.exit(1); }
+JS
+echo two > nes/a.ipynb
+run; expect_status 1; expect_out "blocked: merged tree is bad"; expect_origin "$THEIRS"
+run; expect_status 1; expect_out "blocked: merged tree is bad"; expect_origin "$THEIRS"; pass
+
+start "the remote can't be reached: quiet when clean, blocked when a commit is waiting"
+git remote set-url origin "$ROOT/nowhere.git"
+run; expect_status 0; expect_out "skip: clean (could not reach the remote)"
+echo two > nes/a.ipynb
+run; expect_status 1; expect_out "blocked: could not reach the remote"
+run; expect_status 1; expect_out "blocked: could not reach the remote"
+git remote set-url origin "$ROOT/origin.git"
+run; expect_status 0; expect_out "pushed: "; expect_origin "$(git rev-parse HEAD)"; pass
 
 start "the script never uses a command that rewrites or discards work"
 if grep -nE -- "git (-C [^ ]+ )?(rebase|reset|stash|clean|restore)( |$)|--force|--no-verify|push[^|;]* -f( |$)|checkout \\." <(grep -v '^[[:space:]]*#' "$SCRIPT"); then fail "found one"; fi

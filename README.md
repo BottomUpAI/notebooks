@@ -79,9 +79,15 @@ hand, run it with its dry-run option off.
 so that working in a notebook is all it takes to publish it. It commits only if
 the site's content check passes, never while a file was saved in the last two
 minutes, and never a `.env` or `*.jsonl` file. If it can't commit or push it
-changes nothing, shows a notification and writes the reason to
-`~/Library/Logs/notebooks-autocommit.log`. It only ever adds a commit and
-pushes it; it never rewrites or discards anything.
+leaves your files alone, shows a notification and writes the reason to
+`~/Library/Logs/notebooks-autocommit.log`. It only ever adds commits; it never
+rewrites or discards anything.
+
+It also pulls, so this checkout keeps up with what is pushed from elsewhere: it
+fast-forwards when nothing here is waiting, and merges when something is. It
+pulls nothing, and says why, if the two sides conflict, if a notebook that would
+change was saved here in the last hour, or if a file outside git (or marked
+`skip-worktree`) is in the way.
 
 ```sh
 tools/autocommit/install.sh       # run it every 10 minutes (a launchd agent)
