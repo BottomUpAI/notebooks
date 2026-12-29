@@ -690,7 +690,7 @@ against(front_size, lambda n: (n + 1) // 2, lambda r: (r.randint(0, 10),))""",
         solution="""# front is [0, m), back is [m, n); m is one past the left middle: (n - 1) // 2 + 1
 def front_size(n):
     return (n + 1) // 2""",
-        notes="Caution: `n // 2` gives the extra item to the back, 2 of 5. `(n + 1) // 2` rounds up instead, so an odd length puts its middle item in front; for an even `n` the two agree.",
+        notes="Caution: `n // 2` gives the extra item to the back, 2 of 5. `(n + 1) // 2` rounds up instead, so an odd length puts its middle item in front; for an even `n` the two agree. Next: `copy_range` copies any `[lo, hi)`, so a half is one call with `front_size` as its end.",
     ),
     "rung-copy-range": Exercise(
         spec={"sig": "copy_range(xs: list[int], lo: int, hi: int) -> list[int]", "where": ["0 <= len(xs) <= 10", "-10 <= xs[i] <= 10", "0 <= lo <= hi <= len(xs)"]},

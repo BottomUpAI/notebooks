@@ -498,7 +498,7 @@ def end_of(x, xs):
     return j if found else None""",
         pythonic="""def end_of(x, xs):
     return xs.index(x) + 1 if x in xs else None""",
-        notes="The step moves `j` past the match before the loop looks at `found` again, so at the exit `j` is already the answer, with no `+ 1` to add. Watch out: when `x` is the last item, `j` is `len(xs)` on both exits, so `found` has to say which one happened.",
+        notes="The step moves `j` past the match before the loop looks at `found` again, so at the exit `j` is already the answer, with no `+ 1` to add. Watch out: when `x` is the last item, `j` is `len(xs)` whether or not `x` was found, so `found` has to say which. Next: `pair_end` runs this walk twice, the second from where the first stopped.",
     ),
     "rung-pair-end": Exercise(
         spec={"sig": "pair_end(a: int, b: int, xs: list[int]) -> int", "where": ["-10 <= a <= 10", "-10 <= b <= 10", "2 <= len(xs) <= 10", "-10 <= xs[i] <= 10", {"text": "a appears in xs, and b somewhere after it", "check": "(lambda it: a in it and b in it)(iter(xs))"}]},
@@ -521,9 +521,10 @@ assert pair_end(-1, -2, [-1, 0, -2, 5]) == 3
 against(pair_end, lambda a, b, xs: next(j for j in range(len(xs) + 1) if (lambda it: a in it and b in it)(iter(xs[:j]))), lambda r: (lambda xs: (xs[0], xs[r.randint(1, len(xs) - 1)], xs))([r.randint(1, 3) for _ in range(r.randint(2, 7))]))""",
         solution="""# meaning (j): xs[:j] has been read
 # start: j = 0; nothing read
-# first walk: j += 1 until xs[j - 1] is a; then a is in xs[:j], and only because of xs[j - 1]
-# second walk: from there, the same until xs[j - 1] is b
-# exit: b has been read after a, so xs[:j] is the shortest start holding both
+# first walk: j += 1 while xs[j] isn't a; at the exit xs[j] is a, and isn't read yet
+# j += 1 reads it: now a is in xs[:j], and only because of xs[j - 1]
+# second walk: j += 1 while xs[j] isn't b; at the exit xs[j] is b, and isn't read yet
+# exit: reading that b too makes xs[:j + 1] the shortest start holding both, so return j + 1
 def pair_end(a, b, xs):
     j = 0
     while xs[j] != a:

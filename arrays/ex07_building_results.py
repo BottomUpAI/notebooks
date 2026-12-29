@@ -622,7 +622,7 @@ def run_last_indices(xs):
     return out""",
         pythonic="""def run_last_indices(xs):
     return [i for i in range(len(xs)) if i + 1 == len(xs) or xs[i + 1] != xs[i]]""",
-        notes="The last index always ends a run, so the test asks about it first, and `xs[i + 1]` is read only when it exists (`or` stops at the first true side). Watch out: `xs[i] != xs[i - 1]` finds where runs *start*, and a start comes before its run's count is known. Note: this is the last index of a run, not one past it as `run_end` in Arrays 2 gives.",
+        notes="The last index always ends a run, so the test asks about it first, and `xs[i + 1]` is read only when it exists (`or` stops at the first true side). Watch out: `xs[i] != xs[i - 1]` finds where runs *start*, and a start comes before its run's count is known. Note: this is the last index of a run, not one past it as `run_end` in Arrays 2 gives. Next: `first_run` counts the items up to the first of these indices.",
     ),
     "rung-first-run": Exercise(
         spec={"sig": "first_run(xs: list[int]) -> tuple[int, int]", "where": ["1 <= len(xs) <= 10", "-10 <= xs[i] <= 10"]},
@@ -643,9 +643,9 @@ assert first_run([5]) == (5, 1)
 assert unchanged(first_run, [-1, -1, 2]) == (-1, 2)
 
 against(first_run, lambda xs: (xs[0], len(list(next(__import__("itertools").groupby(xs))[1]))), {RUNNY_NONEMPTY})""",
-        solution="""# meaning: n is how many items of xs[:i + 1] there are, all in the first run
+        solution="""# meaning: n is how many items of xs[:i] there are, all in the first run
 # start: i = 0, n = 0; nothing counted yet
-# step: n += 1 for xs[i]; if i ends a run (the last index, or xs[i + 1] differs), that run is the first one, so return it
+# step: n += 1 for xs[i], so n counts xs[:i + 1]; if i ends a run (the last index, or xs[i + 1] differs), that run is the first one, so return it
 # exit: the return; the last index always ends a run, so the loop never runs out
 def first_run(xs):
     n = 0
